@@ -1,0 +1,90 @@
+# Technical decisions
+
+Updated: 2026-10-20. Networking/Steam sources were checked during the 2026-10-18/19 implementation; flashlight API and installed-package checks are recorded under decision 006.
+
+## 001 - First connection and movement slice
+
+**Status: selected and implemented; Windows-Mac two-computer acceptance confirmed by the user on 2026-10-19.**
+
+Use Unity **6000.6.6f1 (d20c9ac777da)**, URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects (NGO) **2.13.3**, and Unity Transport **2.6.0**. The project manifest pins the networking versions. Do not upgrade the Editor or unrelated packages for this slice.
+
+The first Windows-Mac test uses two computers on the same LAN, with one player hosting. Clients send input requests; the host simulates movement and replicates transforms. Input and camera control belong only to the local player's object. There is no client prediction or reconciliation in this slice, so client movement includes network and interpolation delay. This is a technical connection test, not a complete two-player PvP mode.
+
+NGO fits the existing GameObject/C# project, provides ownership, RPCs and transform synchronization, and has a Unity-supported transport suitable for the immediate LAN test. NGO 2.13.3 declares minimum Unity 6000.0 and a dependency on Transport 2.6.0. Unity's Editor package listing labels the 2.13 line **pre-release**, while its package manifest and release use the plain version **2.13.3**. This record does not treat that label as a verified-production stability guarantee. NGO 3.1.0 requires Unity 6000.7.0b1 and is unsuitable for the current Editor.
+
+Sources: [NGO 2.13 manual](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/index.html), [2.13.3 manifest](https://raw.githubusercontent.com/Unity-Technologies/com.unity.netcode.gameobjects/v2.13.3/com.unity.netcode.gameobjects/package.json), [Unity 6000.6 package listing](https://docs.unity3d.com/6000.6/Documentation/Manual/com.unity.netcode.gameobjects.html), [NGO releases](https://github.com/Unity-Technologies/com.unity.netcode.gameobjects/releases), [3.1.0 manifest](https://raw.githubusercontent.com/Unity-Technologies/com.unity.netcode.gameobjects/NGOv3.1.0/com.unity.netcode.gameobjects/package.json).
+
+### Authority constraints
+
+- Gate local input by ownership, and validate the RPC sender against the object's owner on the server. Use the current `Rpc` attribute and explicit owner invocation permission.
+- Treat movement input as a request. Clamp and validate it, then move at the server's simulation rate; extra packets must not grant extra movement.
+- Keep NetworkTransform in server authority mode. Its owner `SetState()` request path also needs rejection/validation; choosing server authority alone does not disable that path.
+- Future damage, captures, rescues, puzzle changes and match results require server validation and persistent synchronized state. These systems are not implemented by this slice.
+
+Sources: [RPC permissions](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/advanced-topics/message-system/rpc.html), [NetworkTransform](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/components/helper/networktransform.html), [2.13.3 NetworkTransform source](https://raw.githubusercontent.com/Unity-Technologies/com.unity.netcode.gameobjects/v2.13.3/com.unity.netcode.gameobjects/Runtime/Components/NetworkTransform.cs).
+
+## 002 - Steam integration is a separate slice
+
+**Status: proposed route; dependencies not installed; compatibility not verified in this project.**
+
+Keep three responsibilities separate: Steam identity/lobbies/invitations, NGO game-state replication, and the transport carrying gameplay packets through Steam.
+
+The proposed wrapper is **Steamworks.NET 2025.164.1**, the latest release found during research. Its maintainer provides Unity Package Manager installation with a pinned version. The proposed NGO adapter is the community **SteamNetworkingSockets transport 1.0.1**, which uses Steamworks.NET and Steam IDs to address peers. Steam must be initialized before that transport starts.
+
+The adapter is community content, not an official Unity product, and its maintainers do not guarantee compatibility with future NGO releases. Its combination with NGO 2.13.3 and this Unity Editor has **not** been compiled or tested here. Before adopting it, pin an exact adapter commit and perform a separate two-account/two-computer Steam connection test. Steam App ID and test-account access can be resolved then; they do not block this LAN slice. Valve's modern networking APIs provide relay support, but a successful LAN test does not establish Steam or Internet connectivity.
+
+Sources: [Steamworks.NET release](https://github.com/rlabrecque/Steamworks.NET/releases/tag/2025.164.1), [installation](https://steamworks.github.io/installation/), [adapter](https://github.com/Unity-Technologies/multiplayer-community-contributions/tree/main/Transports/com.community.netcode.transport.steamnetworkingsockets), [adapter manifest](https://raw.githubusercontent.com/Unity-Technologies/multiplayer-community-contributions/main/Transports/com.community.netcode.transport.steamnetworkingsockets/package.json), [community maintenance policy](https://github.com/Unity-Technologies/multiplayer-community-contributions#maintenance), [Valve networking](https://partner.steamgames.com/doc/features/multiplayer/networking).
+
+## 003 - Alternative considered
+
+**Status: FishNet considered; not installed.**
+
+FishNet's current manifest reports **4.7.4** and minimum Unity 2021.3. Its documented client prediction and FishySteamworks transport are relevant if responsive Internet movement becomes a near-term requirement. FishySteamworks uses Steamworks.NET. This is a viable alternative, not a claim that its exact package combination has been tested on Unity 6000.6.6f1. The present LAN connection slice does not require a prediction system, so NGO remains the selected foundation.
+
+Sources: [FishNet manifest](https://raw.githubusercontent.com/FirstGearGames/FishNet/main/Assets/FishNet/package.json), [features](https://fish-networking.gitbook.io/docs/overview/readme/features), [FishySteamworks](https://fish-networking.gitbook.io/docs/fishnet-building-blocks/transports/fishysteamworks).
+
+## 004 - Voice follows connection acceptance
+
+**Status: LAN gate passed; prototype permissions approved by the user on 2026-10-19. Recipient policy passed 165 Editor checks and is connected to the push-to-talk audio prototype. Basic physical voice routing accepted on 2026-10-20 following the user's Windows/Mac checklist report.**
+
+The user confirmed that two separate computers connect, ownership is correct, movement is visible both ways and disconnect/rejoin/rehost works. The implemented voice slice uses the approved sender/receiver permission table by room, role and life state. Proximity and radio are separate channels; radio follows adjacent rooms `1 <-> 2 <-> 3`.
+
+The approved prototype rules let living and imprisoned survivors speak/hear through proximity and adjacent-room radio. The monster hears nearby survivors but cannot transmit or use radio; eliminated survivors neither send nor receive normal speech. `VoiceRouting.md` contains the full table and test instructions. The configurable 8-unit proximity default is a provisional test value. The filter is wired into host-side audio forwarding, using server-owned diagnostic profiles and player positions. It does not implement gameplay roles, capture or room assignment.
+
+Use Unity Microphone and uncompressed 16 kHz mono PCM16 over the existing NGO named-message transport for the first LAN audio test. This avoids a new service, account or native codec dependency while testing the approved permission table. Explicit enable plus V/B push-to-talk controls capture/transmission. Playback buffers, stale-revision rejection, sequence validation and a 50-frame/s limit keep the prototype bounded. The host is the trusted relay; this does not hide packets from a modified host. An Opus or Steam Voice codec, echo/noise processing and Internet performance remain separate future decisions. No new packages were added. Both new builds use protocol VOICE-v2 and are incompatible with the earlier movement-only ZIPs.
+
+Steam Voice can capture, compress and decompress speech, but does not deliver it. A codec/capture choice does not solve routing. The application must send audio only to permitted recipients; broadcasting restricted speech and muting it on receiving clients does not enforce the information rule. Voice implementation, Steam integration and Internet transport should remain independently testable.
+
+Source: [Valve Steam Voice documentation](https://partner.steamgames.com/doc/features/voice).
+
+## 005 - Disconnect and unwinnable-state policy
+
+**Current technical test:** host shutdown ends the session with a reason. Clients may reconnect to the test; this is not support for joining an ongoing gameplay match. No host migration is planned.
+
+**Proposed first complete-match policy, not implemented or confirmed:** any player disconnect aborts the round and returns remaining players to the lobby with a clear reason. This deliberately simple proposal avoids inventing task reassignment before the puzzle/life-state rules exist. When the host is lost, each surviving client would return locally. Confirm the gameplay policy before implementing it.
+
+**Confirmed design invariant, not implemented:** if no free survivor remains and rescue is impossible, the round must end in defeat. Every other player-loss state must preserve progress/rescue or produce an explicit result. Detailed triggers and task reassignment remain deferred. Do not silently regenerate an active puzzle.
+
+## 006 - Small Windows flashlight slice
+
+**Status: implemented; local Windows integration results in `Progress.md`; human keyboard/visual check pending.**
+
+Reuse the existing `LanPlayer` NetworkBehaviour through a partial class rather than adding another networked prefab component. F sends an owner-permitted reliable toggle RPC; the host owns the persistent boolean state so late joiners receive the current value. Add finite, clamped vertical aim to the existing movement input and replicate it with server write permission. The existing NetworkTransform supplies yaw. Local aim is immediate; remote pitch is smoothed. A new player starts off; another player's join does not reset existing lights.
+
+Create a runtime URP spotlight per avatar. The existing PC render pipeline already supports additional per-pixel lights and shadows; no rendering package or pipeline setting changes are needed. Defaults are range 18, intensity 60 and 50-degree outer angle. The intensity was increased after inspecting an initial off/on render pair. These are provisional visual settings, not battery or combat rules. Neutral diagnostic avatars all receive a light; monster/survivor gameplay role restrictions remain separate.
+
+Use protocol `BackroomsPvP-LAN-LIGHT-v3` because the player input and synchronized-state layout changed. Preserve the accepted VOICE-v2 builds; they are not compatible with the new build. Per the user's explicit preference, make only a Windows build now. Check local presentation in one instance and replication in local host/client processes. Do not require two physical computers for unrelated local behavior or produce Mac builds without a planned Mac test.
+
+Sources checked 2026-10-20: [Unity Light API](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Light.html), [URP render requests](https://docs.unity3d.com/6000.6/Documentation/Manual/urp/User-Render-Requests.html), and the installed NGO 2.13.3 NetworkVariable documentation/RPC source and URP 17.6.0 render-request source. No version changes.
+
+## Verification boundary
+
+### Apple Silicon test client (2026-10-19)
+
+**Selected by the user:** the available second computer is a Mac, and Apple Silicon support alone is sufficient. Add an ARM64 macOS development build of the existing LAN slice; do not add Intel/universal output or change gameplay scope. Use the matching Unity 6000.6.6f1 Mac Mono module and keep the existing Windows x64 host build. No Unity installation is required on the receiving Mac.
+
+Unity documents building macOS players on Windows. Unity 6.6's Mac architecture setting is `UnityEditor.OSXStandalone.UserBuildSettings.architecture`; this build selects `OSArchitecture.ARM64`. `PlayerSettings.SetArchitecture` is not the current Mac API. The optional module is resolved when the build method runs so the project can still compile on Windows-only Editor installations. Preserve app contents and Unix executable permissions during transfer. Finder launch, per-app security prompts, local-network permission and cross-platform networking remain runtime acceptance checks.
+
+Sources: [Unity macOS build workflow](https://docs.unity3d.com/6000.6/Documentation/Manual/macos-building.html), [Unity 6.6 architecture API](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/osxstandalone/userbuildsettings/architecture), [Unity CLI reference](https://docs.unity.com/en-us/unity-cli/unity-cli-reference).
+
+Package metadata and documentation checks are separate from compilation and runtime testing. See `Progress.md`, `TestGuide.md`, `VoiceTestGuide.md` and `VoiceAcceptance.md` for evidence. The user confirmed physical Windows-Mac movement acceptance on 2026-10-19 and basic voice routing, mute and repeat acceptance on 2026-10-20. These user-performed results are distinct from local synthetic checks. Steam, four-player gameplay, Internet latency and security acceptance have not passed by implication.

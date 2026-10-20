@@ -1,0 +1,141 @@
+# Progress and acceptance status
+
+Updated 2026-10-20. Current task: networked flashlight controls, Windows build and local verification.
+
+**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac. Networked flashlight controls are now implemented and locally tested on Windows. A short one-instance F/visual-comfort check remains. No Mac build or two-physical-computer test is required for this slice.**
+
+## What was implemented
+
+- Existing Unity 6000.6.6f1 URP project reused; product named BackroomsPvP.
+- NGO 2.13.3 and Unity Transport 2.6.0 pinned and resolved.
+- Dedicated LAN test scene and player prefab; original sample scene retained.
+- Host/join UI, IPv4/port validation, four total connection slots including the host, unique spawn positions and disconnect status.
+- New Input System WASD/mouse movement, owner-only input/camera/audio listener, server-simulated CharacterController and transform replication.
+- Owner-permitted input RPC with sender/finite-value checks, clamped axes, fixed-step movement, stale-input timeout and rejection of direct client transform requests.
+- Editor menus to open/generate the scene and build a Windows player, with imported prefab-ID validation.
+- Opt-in development smoke probe and English project documentation.
+
+## Previously accepted movement-only compilation and test evidence
+
+The installed Unity Editor resolved the packages, compiled the runtime and Editor scripts, generated the assets and produced a Windows x64 **development** build. The final build log reports `BUILD SUCCEEDED` and Unity exit code **0**. It contains no C# or Unity analyzer compiler warnings/errors. Earlier deprecation warnings were corrected before this handoff build.
+
+Two standalone processes ran on this computer over `127.0.0.1:7777` with graphics disabled and synthetic input. Both returned **exit code 0** and logged `[BPVP-SMOKE] PASS`. Earlier local runs also passed; the final source and final player were tested again after the compilation-directive cleanup.
+
+Final-run observations:
+
+| Check | Observed result |
+| --- | --- |
+| Connection and spawning | Host and client both spawned two player objects |
+| Host movement | Host measured 8.000 m; client observed 7.996 m |
+| Inactive client during host movement | 0 m horizontal movement |
+| Client movement | Host measured 7.920 m; client observed 7.916 m |
+| Inactive host during client movement | 0 m horizontal movement |
+| Oversized movement input | Clamped; displacement stayed within the configured 4 m/s test bounds |
+| Remote-object input injection through the test entry point | Rejected by owner guard; inactive players stayed still |
+| Camera/listener and controller ownership | Exactly one active camera/listener per process, including overview checks; CharacterControllers active only on server |
+| Owner attempts direct NetworkTransform.SetState teleport | Server rejected the request; position remained unchanged |
+| Host shutdown | Client disconnected and completed its check |
+
+These checks establish a local integration result, not complete adversarial security validation or rendered gameplay acceptance. The small difference between server and observed displacement is within the smoke check's interpolation tolerance.
+
+The handoff `BackroomsPvP_Data/Managed/Assembly-CSharp.dll` SHA-256 is:
+
+`E5868B1DD5022E189926F0F089B2F8F940F1C0C4E5CCFF0B00E69A75C13CF08D`
+
+## Requested acceptance criteria
+
+### Apple Silicon handoff (2026-10-19)
+
+The second test computer is an Apple Silicon Mac. Installed the exact Unity **6000.6.6f1 Mac Build Support (Mono)** module through Unity's official CLI and added `Assets/BackroomsPvP/Editor/LanMacBuilder.cs`. It builds only the existing LAN scene for **ARM64**, uses Mono, and restores prior backend/architecture values. The build serialized the previously implicit Standalone Mono default as an explicit `Standalone: 0`; no runtime networking or movement source changed.
+
+The Windows Editor successfully compiled and produced `BackroomsPvP.app`; process exit code **0** and `[BPVP] MAC BUILD SUCCEEDED` were observed. Burst also compiled its macOS ARM library. No C# compiler warnings/errors were found. Unity reported a missing Cloud access token for optional native-symbol upload and a shutdown curl callback cancellation; these did not fail the local build.
+
+Inspected all six native Mach-O binaries: the player, Unity runtime, Mono libraries and Burst bundle are ARM64. The app manifest declares macOS **12.0** minimum. Unity-generated signature records are present; signature validity was not independently checked on a Mac. The app is not notarized for public distribution. The generated plist has no custom local-network usage description. The user subsequently confirmed launching and joining from the Mac; the exact Gatekeeper/permission steps used were not reported.
+
+The transfer ZIP excludes debug backup folders, includes both test guides, and sets native executable permissions to 0755. CRC checks and per-file SHA-256 comparison against the complete app passed. See `MacBuildEvidence.json` in the handoff outputs for the exact ZIP hash and native architecture inventory. The existing Windows build remains the matching host build.
+
+**Physical connection confirmed (2026-10-19):** the user reported, "ok i can join the game with my mac". The Windows host log `work/mac-client/windows-host-for-mac.log` also contains `[BPVP] Connected client=1 local=0`, following the local host connection. Together these establish Mac launch and a second physical computer joining the Windows host. They do not establish movement visibility or input ownership.
+
+**Physical acceptance confirmed (2026-10-19):** the user answered **"All checks passed"** when asked whether each computer controls only its own player, both see the other's movement, and disconnect/rejoin plus restarting the host works. These are user-performed test results, supported by the earlier automated local checks; the assistant did not independently operate the Mac. Mac hosting and a separate simultaneous-input scenario were not specifically reported and are not claimed as passed.
+
+| Criterion | Result |
+| --- | --- |
+| Two separate computers join the same test scene | **Passed:** user confirmed Mac joins Windows host; host log records remote client 1 connecting |
+| Each player controls only their own character | **Passed:** user confirmed independent controls on Windows and Mac; local automated ownership checks also passed |
+| Players see each other's movement | **Passed:** user confirmed movement is visible both ways; local replication checks also passed |
+| Test can be repeated using clear instructions | **Passed:** instructions supplied and user confirmed disconnect/rejoin and host restart/rejoin work |
+
+The initial requested connection/movement target is **accepted**. This does not establish four-player gameplay or voice delivery.
+
+## Voice policy slice
+
+The user approved the provisional role/life/channel rules on 2026-10-19: living and imprisoned survivors use proximity and adjacent-room radio; the monster listens to nearby survivors but does not transmit or use radio; eliminated players have no normal voice access. The full permission table and provisional distance/acoustic-area interpretation are in `VoiceRouting.md`.
+
+Implemented `VoiceRoutingPolicy.cs` and the Editor menu/batch runner `VoiceRoutingChecks.cs`. Unity **6000.6.6f1** compiled the project and ran the checks successfully on 2026-10-19: process exit code **0**, `[BPVP-VOICE-POLICY] PASS checks=165`, and no C# compiler warnings/errors in the check log. The checks cover the role/life permission matrix, all radio room pairs, acoustic separation, distance boundaries, self exclusion and invalid numerical/state inputs. They run against synthetic participant snapshots in the Editor.
+
+That earlier policy-only step did not include audio. Its original execution record remains in `VoicePolicyEvidence.txt`. The following implementation now connects the same filter to network audio; the old movement ZIPs remain unchanged.
+
+## Push-to-talk audio slice (2026-10-19)
+
+Implemented Unity Microphone capture with explicit activation, device selection and V proximity / B radio push-to-talk; host-side recipient filtering from authenticated connection IDs, server positions and host-only diagnostic profiles; unreliable 16 kHz mono PCM16 frames; payload/sequence/revision/rate checks; bounded playback resampling at the output device rate; spatial proximity, nonspatial radio and per-player/all-listener mute. Capture stops on focus loss, disconnect, disable or a forbidden sender profile. State changes clear queued playback. The Mac build includes `NSMicrophoneUsageDescription`. No extra packages were added.
+
+Runtime files: `LanVoice.cs`, `LanVoiceInput.cs`, `VoiceAudioBuffer.cs`, `VoicePlayback.cs` and the opt-in development `VoiceSmokeProbe.cs`. `LanSession.cs` attaches the voice components and uses the new matching-build protocol `BackroomsPvP-LAN-VOICE-v2`; `LanPlayer.cs` excludes the voice panel when capturing the mouse. `VoiceAudioChecks.cs` adds repeatable Editor checks. No Inspector edits are required.
+
+The user's original Editor was open, so the source was copied to `work/voice-audio/BuildProject` for batch builds. The source project remains the editable source of truth. Packaging verifies all BackroomsPvP C# source hashes and the package manifest against that build copy. Both platforms use Unity 6000.6.6f1; final build and artifact details are in `VoiceBuildEvidence.json` and `VoiceTestEvidence.txt`.
+
+Final **Windows x64 and macOS ARM64 Mono development builds both succeeded**, with Unity process exit code **0**. Both build runs passed the 165 policy and 7 audio checks. The Mac app's microphone purpose string and all six ARM64 native binaries were inspected. Physical voice testing was pending at the 2026-10-19 build handoff and was subsequently confirmed by the user on 2026-10-20.
+
+The local Windows host/client voice run used port 7788 and synthetic tones only. Both processes returned **exit code 0** and `[BPVP-VOICE-SMOKE] PASS phases=12`. All twelve phases passed: proximity, adjacent radio, blocked 1-to-3 radio, acoustic separation, monster listening, blocked monster radio, imprisoned survivor radio, eliminated client, eliminated host, local listening mute, out-of-range proximity and restored proximity. Server distance was explicitly verified as 10 units when blocked and 4 units when restored. Allowed routes admitted about 25 packets per measurement window; blocked routes admitted zero. The muted client received 25 permitted packets but admitted zero to playback. The restored host admitted 31 packets despite an injected 100-packet burst. Malformed, replay and forged downstream packets were also injected during the run. This is limited validation, not a complete adversarial audit.
+
+Permitted phases showed nonzero samples consumed by the real audio callback on both processes. This establishes the synthetic buffer/playback path, not audible quality, microphone operation or Mac runtime success. The Editor runner passed **165 policy checks plus 7 PCM/buffer/resampling checks**. Final Windows/Mac compilation and the separate movement regression are recorded in the evidence file.
+
+The final Windows voice build also passed the existing two-process movement regression on port 7789: both processes exited **0**; host and client each moved approximately 8 m while the inactive player stayed at 0 m. Camera/listener ownership, server controller gates, direct client transform rejection and host-disconnect handling passed. This confirms a local regression result, not a fresh physical Windows/Mac movement test.
+
+Two issues found during implementation were resolved before handoff: NGO named-message readers retain an already-read header, so payload checks now use unread bytes; the distance test now moves both the physics controller and authoritative network transform and asserts the actual distance. Earlier failed logs are retained in `work/voice-audio` for diagnosis.
+
+| Voice acceptance criterion | Status |
+| --- | --- |
+| Microphone push-to-talk and permitted hearing | Passed in the user's physical voice checklist; device switching and permission-denial recovery not separately reported |
+| Proximity distance and acoustic-area restrictions | Passed policy/local integration checks and user-reported physical checks |
+| Radio chain and monster/imprisoned/eliminated restrictions | Passed policy/local integration checks and user-reported physical checks |
+| Windows and Apple Silicon microphone conversation | Passed: user confirmed the physical voice checklist |
+| Mute, profile changes and repeat/rejoin/rehost | Passed: user confirmed mute, role/life checks and the documented repeat step; focus-loss behavior not separately reported |
+| Repeatable instructions | Passed: user completed the named checklist and repeat step |
+
+The basic voice-routing milestone is **accepted on 2026-10-20** based on the user's results. See `VoiceAcceptance.md` for the exact report and its scope. No code, packages or builds changed during this acceptance update, and no automated checks were rerun. The ZIPs and original build evidence remain the 2026-10-19 snapshots; their embedded pending status describes the handoff time.
+
+## Flashlight implementation and verification (2026-10-20)
+
+Implemented F toggling, a server-owned persistent on/off value, validated replicated pitch, local immediate aim and smoothed remote aim. Each player creates a URP spotlight at runtime. New players start off; late joiners see existing light state; player despawn removes its light. No scene/Inspector setup or package changes are required. Default range is 18 units, intensity 60 and outer cone angle 50 degrees, all provisional prefab settings.
+
+Changed `LanPlayer.cs`, added `LanPlayerFlashlight.cs`, saved the flashlight values in `Prefabs/LanPlayer.prefab`, added `FlashlightSmokeProbe.cs`, and updated the session controls/protocol plus the voice panel's build-version hint. Player input now includes finite/clamped pitch. Both local input ownership and server RPC sender checks protect toggling. This is a technical flashlight for neutral test avatars, with no battery or combat effects.
+
+The initial Windows development build compiled successfully and passed the existing 165 policy plus 7 PCM/buffer checks. Two local standalone processes passed all **six flashlight phases**: late join with the host light already on; independent states and positive/negative aim; host-off; client-off/rendered beam; reconnect with a new client ID and a fresh off light; independent toggles after reconnect. Both processes verified cleanup after host shutdown and exited **0**. The test also attempted local toggles on non-owned objects and sent nonfinite pitch requests.
+
+The same build passed the existing movement regression and all **12 synthetic voice phases**, with both host/client processes exiting **0** for each suite. These ran before the final intensity-only change from 12 to 60. Rendering verification found the initial illumination too faint against the bright test scene, so intensity was increased in the source default and prefab. Final-build flashlight and render results are recorded in `FlashlightTestEvidence.txt`; the movement/voice code was unchanged by that visual adjustment.
+
+The final Windows build succeeded with Unity exit code **0**, no C# or Unity analyzer compiler warnings/errors, and the 172 existing Editor checks passing again. Its flashlight host/client run also passed all six phases with both exit codes **0**. The final 640x360 render comparison found **15,687 pixels** brightened above the test threshold, and the off/on pair was visually inspected: a clear illuminated patch is visible on the floor.
+
+The off/on images are direct URP camera renders of the test scene, not desktop screenshots. Pixel comparisons establish that the spotlight illuminates surfaces; reviewing these images does not claim that a human pressed F, judged visual comfort, or tested a Mac. The test does not enable microphones.
+
+| Flashlight acceptance criterion | Status |
+| --- | --- |
+| Only the owner can request a toggle through the player control path | Passed local host/client ownership checks; server sender/permission checks implemented |
+| Both peers observe independent on/off states and vertical/horizontal aim | Passed six-phase local integration check |
+| Late join and reconnect receive correct current/fresh-player state | Passed local integration check; client ID changed from 1 to 2 |
+| Player lights disappear after shutdown | Passed cleanup checks in both processes |
+| Spotlight visibly illuminates scene geometry | Rendered off/on comparison; final artifact/evidence supplied |
+| F input and subjective visual comfort | Pending quick one-instance user check |
+| Mac or separate physical-computer flashlight test | Deferred unless needed/planned, per user preference |
+
+Build/test preference recorded in `Specification.md`: local checks first; Mac builds only when a Mac test is planned; two physical computers only for relevant networking/platform behavior. The new Windows build uses LIGHT-v3 and cannot join the accepted VOICE-v2 Mac build. Historical movement/voice builds remain unchanged.
+
+## Not yet tested or implemented
+
+Rendered visual quality beyond the functional movement report, Mac hosting, a separate simultaneous-input scenario, repeated Editor Play with domain reload disabled, simultaneous four-player admission and fifth-player rejection remain unverified. The present LAN configuration permits the Mac-to-Windows join; other networks and firewall configurations were not tested. Client movement is not predicted and includes network/interpolation delay.
+
+Monster/survivor gameplay role assignment, life-state transitions, automatic room/acoustic-area assignment, Steam, Internet relay, attacks, captures, puzzles, victory/defeat and the rest of the roadmap are not implemented. The voice profiles are diagnostic inputs, not gameplay systems. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
+
+## Next small step
+
+Run the short F/aim/visual-comfort check in `FlashlightTestGuide.md` on one Windows instance. Adjust any reported control or beam issue within this slice before advancing. The next proposed gameplay slice after acceptance is a small fixed-room greybox with server-assigned room/acoustic areas; puzzles and full match systems remain separate work. Steam integration remains a separate compatibility check.

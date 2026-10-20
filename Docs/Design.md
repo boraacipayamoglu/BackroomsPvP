@@ -1,0 +1,67 @@
+# BackroomsPvP design reference
+
+Updated: 2026-10-20. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
+
+## Confirmed scope
+
+- Unity 3D/C#, Universal 3D/URP; target PC/Steam.
+- Four total players: **one human-controlled monster and three survivors**. AI monsters and PvE are outside scope.
+- Initial playable map: simple geometry, three fixed puzzle rooms, an exit and an elevator. Shifting walls are a later feature; general procedural map generation is outside the initial scope.
+- Test whether survivors sharing incomplete information under pressure from a human monster creates enjoyable play.
+- The first complete playable version needs lobby, role assignment, match start, victory/defeat, results and restart. Those are future work, not capabilities of the current connection test.
+
+The current two-computer test is a technical milestone for connection, ownership and movement. It does not establish a two-player PvP mode. Later support for three to six total players needs separate validation; three total players would mean two survivors and a two-stage puzzle. A second monster is a separate experiment.
+
+## Current implementation boundary
+
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **No monster/survivor gameplay role assignment, life-state transitions, automatic room assignment, puzzles, attacks or match loop are implemented.** Neutral test characters should not be described as a functioning PvP match.
+
+The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. Host-only diagnostic profiles supply role/life/room/area test values; they are not a gameplay assignment system. The user confirmed the physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md` for the report, `VoiceRouting.md` for the permissions and provisional settings, and `Progress.md` for compilation and automated results.
+
+The new flashlight slice adds owner-controlled F toggles and a spotlight following local/replicated aim. Its LIGHT-v3 build is Windows-only for now; the older Windows/Mac VOICE-v2 builds remain the accepted voice baseline. Every neutral test avatar can use the light. Gameplay role restrictions, batteries and attack effects are not defined by this technical test.
+
+The original two-physical-computer movement acceptance has passed. Later tests should match the feature: use one instance for local behavior, local multiple instances for suitable networking checks, and physical computers only for relevant multiplayer/platform validation. Per the user's 2026-10-20 preference, do not build Mac unless a Mac test is planned. Consult `Progress.md` for actual results.
+
+## Planned core loop and information flow
+
+Survivors enter together through an elevator, explore and hide, exchange puzzle information, rescue teammates when possible, unlock the exit and escape. The monster chooses approach and attack timing, pressures communication and progress, and can later disable defensive systems.
+
+The confirmed initial puzzle chain is:
+
+1. Room 1 displays symbols.
+2. Room 2 translates symbols into numbers using its terminal.
+3. Room 3 enters the resulting code to unlock the exit.
+
+Processing is `1 -> 2 -> 3`; radio conversation is bidirectional between adjacent rooms, `1 <-> 2 <-> 3`. Rooms 1 and 3 have no direct radio link. A strictly one-way chain is a later comparison, not the initial rule. The detailed initial survivor distribution, room access, and task reassignment rules must be settled before puzzle implementation.
+
+Codes, symbols or mappings may vary between rounds, but every generated puzzle must be solvable and a problematic round reproducible. Random codes alone are not evidence of replayability. A symbol/message alternative for players without microphones must follow the same information restrictions and must not reveal the complete answer automatically.
+
+## Planned life states and combat
+
+The model needs living/free, injured, imprisoned and permanently eliminated survivor states, plus an explicit match outcome. Exact state transitions are not implemented.
+
+Confirmed attack direction: close-range attacks; an unseen successful attack can capture immediately, while a visible attack first injures and a second successful hit captures. Capture confirmation makes its jumpscare unavoidable. Range and cooldown must be configurable. Visibility must use explicit gameplay angle, line of sight and distance, independently of cosmetic camera FOV.
+
+Provisional first-test capture rules from the specification: first capture sends the survivor to a cell after the jumpscare; rescue preserves capture count; second capture permanently eliminates them for that round. Keep these configurable. Injury duration, rescue interaction, post-rescue health and protection against immediate recapture are undecided.
+
+## Progress and failure rules
+
+Confirmed invariant: a valid match state must permit progress or rescue, or lead to an explicit defeat. If no free survivor remains and rescue is impossible, the match ends in defeat. The puzzle must not silently regenerate when player availability changes.
+
+Before the first complete match, define outcomes for a captured sole room occupant, a dead/disconnected information holder, all survivors imprisoned, an inaccessible rescue route, and an unstaffed switch/terminal. Preserving terminal information or reopening access are possible approaches, not confirmed mechanics.
+
+Proposed simplest initial disconnect policy: abort the round on any player disconnect and return remaining players to the lobby with a reason. This is **not implemented or confirmed gameplay**. The current technical test only ends the session when the host stops and allows clients to rejoin the test. Midmatch joining and seamless host migration are outside the initial requirements.
+
+## Deferred systems and settings
+
+These are design references, not work to perform during this task:
+
+- **Voice follow-up:** basic routing is accepted following the user's physical test: living/imprisoned survivors use proximity and adjacent-room radio; the monster hears nearby survivors but cannot transmit or use radio; eliminated players have no normal voice access. Four simultaneous speakers and production audio quality remain later validation. External friend-group voice chat cannot be prevented by these rules.
+- **Visibility:** detection angle, required visible duration, flashlight dependency and attack evaluation timing remain unresolved. Test camera turns and latency when implementing combat.
+- **Barrier/fuse:** remote survivor switch protects a puzzle area; monster can disable its fuse. Area, effect, active duration, reuse/cooldown and fuse restoration remain unresolved. Test camping at barriers, switches and cells.
+- **Shifting walls:** later use a few predefined configurations with occupancy handling and access checks. Preserve routes to required terminals, switches, cells and exits.
+- **CCTV:** later eliminated players lose ordinary voice/radio access to the living. Limited warning-light or predefined-sound interactions may use a provisional shared **45-second** team cooldown. Avoid continuous monster tracking and hidden-puzzle disclosure.
+- **Voice deception:** later optional replay of a captured player's recent transmitted speech. Require explicit preference, bounded temporary buffering, retention/deletion rules and respect for mute settings. Persistent voice storage is outside scope; a game sound can be a fallback. Basic hearing should start with in-game action sounds, not assumptions about microphone loudness.
+- **Escape finale:** later the final code triggers alarms, open routes and faster monster movement. A **60-second** timer is only provisional. Imprisoned-player handling, elevator behavior, individual/team victory and simultaneous exit/timer outcomes remain unresolved. Build a basic exit/result before the enhanced finale.
+
+The deferred visibility, fuse, rescue and exit questions do not block the present LAN movement test. Resolve each before implementing its system. The first complete playable match must not ship with unresolved unwinnable states.

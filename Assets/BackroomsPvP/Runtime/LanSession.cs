@@ -1,0 +1,190 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
+    public sealed class LanSession : MonoBehaviour
+    {
+        public Camera OverviewCamera;
+        public const int PlayerLimit = 4;
+        private const string Protocol = "BackroomsPvP-LAN-LIGHT-v3";
+        private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
+        private NetworkManager manager;
+        private UnityTransport transport;
+        private string address = "127.0.0.1";
+        private string portText = "7777";
+        private string status = "Ready. Host, or enter the host computer's LAN IPv4 address.";
+
+        private void Awake()
+        {
+            Application.runInBackground = true;
+            manager = GetComponent<NetworkManager>();
+            transport = GetComponent<UnityTransport>();
+            if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
+            if (GetComponent<VoiceSmokeProbe>() == null) gameObject.AddComponent<VoiceSmokeProbe>();
+            if (GetComponent<FlashlightSmokeProbe>() == null) gameObject.AddComponent<FlashlightSmokeProbe>();
+            manager.NetworkConfig.ConnectionApproval = true;
+            manager.ConnectionApprovalCallback = Approve;
+            manager.OnClientConnectedCallback += Connected;
+            manager.OnClientDisconnectCallback += Disconnected;
+            manager.OnTransportFailure += TransportFailed;
+            manager.OnServerStopped += ServerStopped;
+        }
+
+        private void Start()
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-lanPort") portText = args[i + 1];
+            if (Array.IndexOf(args, "-lanHost") >= 0) StartSession(true);
+            int join = Array.IndexOf(args, "-lanJoin");
+            if (join >= 0 && join + 1 < args.Length)
+            {
+                address = args[join + 1];
+                StartSession(false);
+            }
+        }
+
+        private void Update()
+        {
+            if (OverviewCamera == null) return;
+            bool hasPlayer = manager.IsConnectedClient && manager.LocalClient != null &&
+                             manager.LocalClient.PlayerObject != null;
+            OverviewCamera.enabled = !hasPlayer;
+            AudioListener listener = OverviewCamera.GetComponent<AudioListener>();
+            if (listener != null) listener.enabled = !hasPlayer;
+        }
+
+        private void Approve(NetworkManager.ConnectionApprovalRequest request,
+            NetworkManager.ConnectionApprovalResponse response)
+        {
+            response.Pending = false;
+            if (Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>()) != Protocol)
+            {
+                response.Reason = "Prototype version differs. Use the same build on both computers.";
+                return;
+            }
+            if (slots.Count >= PlayerLimit)
+            {
+                response.Reason = "Test session is full (four total players, including the host).";
+                return;
+            }
+            int slot = 0;
+            while (slots.ContainsValue(slot)) slot++;
+            slots[request.ClientNetworkId] = slot;
+            response.Approved = true;
+            response.CreatePlayerObject = true;
+            response.Position = new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
+            response.Rotation = Quaternion.identity;
+        }
+
+        private void StartSession(bool host)
+        {
+            if (manager.IsListening || manager.ShutdownInProgress) return;
+            if (!ushort.TryParse(portText, out ushort port) || port == 0)
+            {
+                status = "Enter a port between 1 and 65535.";
+                return;
+            }
+            if (!host && (!IPAddress.TryParse(address.Trim(), out IPAddress ip) ||
+                          ip.AddressFamily != AddressFamily.InterNetwork))
+            {
+                status = "Enter the host computer's IPv4 address, for example 192.168.1.20.";
+                return;
+            }
+            slots.Clear();
+            manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol);
+            transport.SetConnectionData(host ? "127.0.0.1" : address.Trim(), port, host ? "0.0.0.0" : null);
+            status = host ? "Starting host..." : "Connecting...";
+            try
+            {
+                bool started = host ? manager.StartHost() : manager.StartClient();
+                if (!started) status = "Could not start. Check the Console or Player.log.";
+                else if (host) status = "Hosting on UDP " + port + ". Waiting for players.";
+            }
+            catch (Exception exception)
+            {
+                status = "Start failed: " + exception.Message;
+                Debug.LogException(exception);
+                manager.Shutdown();
+            }
+        }
+
+        private void Connected(ulong clientId)
+        {
+            status = manager.IsHost ? "Host active. Players may join." : "Connected to host.";
+            Debug.Log("[BPVP] Connected client=" + clientId + " local=" + manager.LocalClientId);
+        }
+
+        private void Disconnected(ulong clientId)
+        {
+            slots.Remove(clientId);
+            if (manager.IsServer)
+                status = "A client left. The connection test remains open.";
+            else
+                status = string.IsNullOrEmpty(manager.DisconnectReason)
+                    ? "Disconnected: host stopped, connection failed, or connection was lost. You can reconnect."
+                    : "Disconnected: " + manager.DisconnectReason;
+            Debug.Log("[BPVP] Disconnected client=" + clientId);
+        }
+
+        private void TransportFailed() { status = "Network transport failed. Stop and retry; check the log."; }
+        private void ServerStopped(bool wasHost) { slots.Clear(); status = "Host stopped. Ready for a new test."; }
+
+        private void OnGUI()
+        {
+            GUILayout.BeginArea(new Rect(10, 10, 340, 230), GUI.skin.box);
+            GUILayout.Label("BackroomsPvP | LAN connection test");
+            if (!manager.IsListening && !manager.ShutdownInProgress)
+            {
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("Host IPv4", GUILayout.Width(70));
+                address = GUILayout.TextField(address, 45);
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("UDP port", GUILayout.Width(70));
+                portText = GUILayout.TextField(portText, 5);
+                GUILayout.EndHorizontal();
+                GUILayout.BeginHorizontal();
+                if (GUILayout.Button("Host")) StartSession(true);
+                if (GUILayout.Button("Join")) StartSession(false);
+                GUILayout.EndHorizontal();
+            }
+            else if (!manager.ShutdownInProgress)
+            {
+                GUILayout.Label(manager.IsHost ? "HOST | total connected: " + manager.ConnectedClientsIds.Count
+                    : "CLIENT | local ID: " + manager.LocalClientId);
+                if (GUILayout.Button("Disconnect / Stop host"))
+                {
+                    manager.Shutdown();
+                    Cursor.lockState = CursorLockMode.None;
+                    Cursor.visible = true;
+                    status = "Stopping session...";
+                }
+            }
+            GUILayout.Label(status);
+            GUILayout.Label("Click world: capture mouse | WASD: walk | Mouse: look | Esc: release mouse");
+            var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
+                ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+            GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : ""));
+            GUILayout.EndArea();
+        }
+
+        private void OnDestroy()
+        {
+            if (manager == null) return;
+            manager.ConnectionApprovalCallback = null;
+            manager.OnClientConnectedCallback -= Connected;
+            manager.OnClientDisconnectCallback -= Disconnected;
+            manager.OnTransportFailure -= TransportFailed;
+            manager.OnServerStopped -= ServerStopped;
+        }
+    }
+}

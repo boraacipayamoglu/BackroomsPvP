@@ -1,0 +1,180 @@
+BackroomsPvP flashlight verification - 2026-10-20
+Unity 6000.6.6f1; NGO 2.13.3; Unity Transport 2.6.0; URP 17.6.0; no package changes.
+Windows x64 only. No Mac build: user requested platform builds only when testing is planned.
+Final build exit code: 0. Final flashlight host/client exit codes: 0 / 0.
+Final build passed 165 voice policy + 7 PCM/buffer checks; no C# or Unity analyzer compiler warnings/errors.
+Movement and 12-phase synthetic voice regression passed before the final intensity-only tuning from 12 to 60.
+Final flashlight tests and render comparison used the packaged build. Human keyboard/comfort check is still pending.
+Scene render images were visually inspected; the spotlight makes a clear illuminated floor patch.
+No microphone was enabled. No Mac or separate physical computer was tested.
+
+unity-windows-flashlight.log
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\flashlight\BackroomsPvP-Flashlight-Windows\BackroomsPvP.exe
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
+
+flashlight-host.log
+[BPVP-VOICE] State revision=2 players=1
+[BPVP] Connected client=0 local=0
+[BPVP-LIGHT-SMOKE] Host light on before client joins.
+[BPVP-VOICE] State revision=3 players=2
+[BPVP] Connected client=1 local=0
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] Rendered spotlight brightened pixels=15687
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP-VOICE] State revision=4 players=1
+[BPVP] Disconnected client=1
+[BPVP-VOICE] State revision=5 players=2
+[BPVP] Connected client=2 local=0
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP] Disconnected client=2
+[BPVP-VOICE] State revision=6 players=0
+[BPVP] Disconnected client=0
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+flashlight-client.log
+[BPVP] Connected client=1 local=1
+[BPVP-VOICE] Received state revision=3 players=2
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP] Disconnected client=1
+[BPVP] Connected client=2 local=2
+[BPVP-VOICE] Received state revision=5 players=2
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP] Disconnected client=2
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+movement-host.log
+[BPVP-VOICE] State revision=2 players=1
+[BPVP] Connected client=0 local=0
+[BPVP-VOICE] State revision=3 players=2
+[BPVP] Connected client=1 local=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.999997; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP] Disconnected client=1
+[BPVP-VOICE] State revision=4 players=0
+[BPVP] Disconnected client=0
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+
+movement-client.log
+[BPVP] Connected client=1 local=1
+[BPVP-VOICE] Received state revision=3 players=2
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.995349; idle client=0
+[BPVP-SMOKE] Client movement=7.995523; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP] Disconnected client=1
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+voice-host.log
+[BPVP-VOICE] State revision=2 players=1
+[BPVP] Connected client=0 local=0
+[BPVP-VOICE] State revision=3 players=2
+[BPVP] Connected client=1 local=0
+[BPVP-VOICE] State revision=4 players=2
+[BPVP-VOICE] State revision=5 players=2
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7680
+[BPVP-VOICE] State revision=6 players=2
+[BPVP-VOICE] State revision=7 players=2
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=8000
+[BPVP-VOICE] State revision=8 players=2
+[BPVP-VOICE] State revision=9 players=2
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=10 players=2
+[BPVP-VOICE] State revision=11 players=2
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=12 players=2
+[BPVP-VOICE] State revision=13 players=2
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=14 players=2
+[BPVP-VOICE] State revision=15 players=2
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=16 players=2
+[BPVP-VOICE] State revision=17 players=2
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=7360
+[BPVP-VOICE] State revision=18 players=2
+[BPVP-VOICE] State revision=19 players=2
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=20 players=2
+[BPVP-VOICE] State revision=21 players=2
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=22 players=2
+[BPVP-VOICE] State revision=23 players=2
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=25 consumed=8000
+[BPVP-VOICE] State revision=24 players=2
+[BPVP-VOICE] State revision=25 players=2
+[BPVP-VOICE-SMOKE] server distance=10
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE] State revision=26 players=2
+[BPVP-VOICE] State revision=27 players=2
+[BPVP-VOICE-SMOKE] server distance=4
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=30 playback=30 consumed=9600
+[BPVP-VOICE] State revision=28 players=1
+[BPVP] Disconnected client=1
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+[BPVP-VOICE] State revision=29 players=0
+[BPVP] Disconnected client=0
+
+voice-client.log
+[BPVP] Connected client=1 local=1
+[BPVP-VOICE] Received state revision=3 players=2
+[BPVP-VOICE] Received state revision=4 players=2
+[BPVP-VOICE] Received state revision=5 players=2
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=8000
+[BPVP-VOICE] Received state revision=6 players=2
+[BPVP-VOICE] Received state revision=7 players=2
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=8000
+[BPVP-VOICE] Received state revision=8 players=2
+[BPVP-VOICE] Received state revision=9 players=2
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE] Received state revision=11 players=2
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=12 players=2
+[BPVP-VOICE] Received state revision=13 players=2
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=25 playback=25 consumed=7680
+[BPVP-VOICE] Received state revision=14 players=2
+[BPVP-VOICE] Received state revision=15 players=2
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=16 players=2
+[BPVP-VOICE] Received state revision=17 players=2
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=8000
+[BPVP-VOICE] Received state revision=18 players=2
+[BPVP-VOICE] Received state revision=19 players=2
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=20 players=2
+[BPVP-VOICE] Received state revision=21 players=2
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=22 players=2
+[BPVP-VOICE] Received state revision=23 players=2
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=24 players=2
+[BPVP-VOICE] Received state revision=25 players=2
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE] Received state revision=26 players=2
+[BPVP-VOICE] Received state revision=27 players=2
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+[BPVP] Disconnected client=1
+
+Initial full-suite process results (before intensity-only tuning):
+flashlight host exit=0
+flashlight client exit=0
+movement host exit=0
+movement client exit=0
+voice host exit=0
+voice client exit=0
+Final flashlight process results:
+flashlight host exit=0
+flashlight client exit=0

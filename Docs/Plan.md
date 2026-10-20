@@ -1,0 +1,17 @@
+# Current development plan
+
+Updated 2026-10-20. Reference: `Specification.md`; concise current design: `Design.md`.
+
+1. **Completed:** inspect the existing URP project, pin networking dependencies, create the LAN scene and owned first-person movement, and compile Windows x64 and Apple Silicon clients. Local transport smoke checks passed.
+2. **Accepted 2026-10-19:** the user confirmed Windows-Mac joining, independent controls, visible movement and disconnect/rejoin/rehost all work. See `Progress.md` for the evidence and remaining supplemental checks.
+3. **Completed policy slice:** recorded the user-approved voice permission table, implemented its recipient filter, and compiled/passed 165 repeatable Editor checks. See `VoiceRouting.md`.
+4. **Implemented:** host-routed push-to-talk audio using that filter, explicit mic activation, bounded playback, host-only diagnostic profiles and local muting. Windows/Mac development builds and automated evidence are recorded in `Progress.md`.
+5. **Accepted 2026-10-20:** the user confirmed proximity boundary, acoustic separation, radio chain, monster, imprisoned, eliminated, mute and repeat checks on the physical Windows/Mac voice test. See `VoiceAcceptance.md`. Diagnostic room/role/life profiles remain distinct from future gameplay systems; voice recording and deception remain deferred.
+6. **Implemented:** basic networked flashlight controls from Stage 2: F toggles the local player's server-owned light state; vertical aim joins the validated movement input. Local Windows host/client checks cover late join, independent toggles/aim, reconnect and cleanup. See `FlashlightTestGuide.md` and `Progress.md`.
+7. **Current small acceptance check:** review F and the beam in one Windows instance for keyboard behavior and visual comfort. No Mac build or second physical computer is required for this check.
+
+Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
+
+Keep Steam identity/lobbies/transport as a separate compatibility spike. The framework decision and conditional integration recommendation are in `Decisions.md`. The Steam App ID and access to two test accounts are future inputs, not blockers to this LAN test.
+
+Role assignment, puzzles, combat, capture/rescue, results/restart, walls, enhanced escape, CCTV and expanded player counts remain later work. Do not implement the remaining roadmap during this task.

@@ -1,0 +1,85 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    // Part of the existing player NetworkBehaviour, so no prefab component order changes are needed.
+    public sealed partial class LanPlayer
+    {
+        [Header("Prototype flashlight")]
+        [Min(1f)] public float FlashlightRange = 18f;
+        [Min(0f)] public float FlashlightIntensity = 60f;
+        [Range(10f, 90f)] public float FlashlightAngle = 50f;
+        private readonly NetworkVariable<bool> flashlightOn = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<float> flashlightPitch = new NetworkVariable<float>(0,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private Light flashlight;
+        private float displayedPitch;
+
+        public bool FlashlightIsOn => IsSpawned && flashlightOn.Value;
+        public float FlashlightAimPitch => flashlightPitch.Value;
+
+        private void CreateFlashlight()
+        {
+            var mount = new GameObject("Flashlight");
+            mount.transform.SetParent(transform, false);
+            flashlight = mount.AddComponent<Light>();
+            flashlight.enabled = false;
+            flashlight.type = LightType.Spot;
+            flashlight.color = new Color(1f, 0.96f, 0.86f);
+            flashlight.range = FlashlightRange;
+            flashlight.intensity = FlashlightIntensity;
+            flashlight.spotAngle = FlashlightAngle;
+            flashlight.innerSpotAngle = FlashlightAngle * 0.6f;
+            flashlight.shadows = LightShadows.Soft;
+            flashlight.shadowStrength = 1;
+            flashlight.renderMode = LightRenderMode.ForcePixel;
+        }
+
+        private void SpawnFlashlight()
+        {
+            // A new player starts off. Existing players keep their state when another client joins.
+            if (IsServer) { flashlightOn.Value = false; flashlightPitch.Value = 0; }
+            displayedPitch = flashlightPitch.Value;
+            UpdateFlashlightPose();
+        }
+
+        public bool TryToggleFlashlight()
+        {
+            if (!IsSpawned || !IsOwner) return false;
+            ToggleFlashlightRpc();
+            return true;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void ToggleFlashlightRpc(RpcParams rpcParams = default)
+        {
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId) return;
+            flashlightOn.Value = !flashlightOn.Value;
+        }
+
+        private void UpdateFlashlightPose()
+        {
+            if (flashlight == null) return;
+            flashlight.enabled = FlashlightIsOn;
+            displayedPitch = IsOwner ? lookPitch :
+                Mathf.LerpAngle(displayedPitch, flashlightPitch.Value, 1f - Mathf.Exp(-18f * Time.deltaTime));
+            Quaternion aim = IsOwner ? Quaternion.Euler(lookPitch, lookYaw, 0) :
+                Quaternion.Euler(displayedPitch, transform.eulerAngles.y, 0);
+            Vector3 eye = transform.TransformPoint(cameraOffset);
+            // Keep the light in front of the capsule to avoid its own body blocking the beam.
+            flashlight.transform.SetPositionAndRotation(eye + aim * new Vector3(0.18f, -0.12f, 0.5f), aim);
+        }
+
+#if UNITY_EDITOR || DEBUG
+        public Light TestFlashlight => flashlight;
+
+        public void SendTestPitch(float pitch)
+        {
+            if (Debug.isDebugBuild && IsSpawned && IsOwner)
+                SubmitInputRpc(Vector2.zero, lookYaw, pitch);
+        }
+#endif
+    }
+}

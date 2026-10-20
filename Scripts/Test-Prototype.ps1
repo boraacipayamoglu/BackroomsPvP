@@ -1,0 +1,51 @@
+param(
+    [ValidateSet('Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
+    [string]$PlayerPath,
+    [ValidateRange(1024,65532)][int]$BasePort = 7790
+)
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Windows\BackroomsPvP.exe' }
+$PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
+$resultFolder = Join-Path $projectRoot 'TestResults'
+New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
+$results = @()
+$suites = @(
+    @{Name='Flashlight';Flag='-flashlightSmoke';Offset=0;Delay=6;Marker='[BPVP-LIGHT-SMOKE] PASS'},
+    @{Name='Movement';Flag='-lanSmoke';Offset=1;Delay=2;Marker='[BPVP-SMOKE] PASS'},
+    @{Name='Voice';Flag='-voiceSmoke';Offset=2;Delay=2;Marker='[BPVP-VOICE-SMOKE] PASS'})
+foreach ($test in $suites) {
+    if ($Suite -ne 'All' -and $Suite -ne $test.Name) { continue }
+    $port = [string]($BasePort + $test.Offset)
+    $hostLog = Join-Path $resultFolder ($test.Name + '-host.log')
+    $clientLog = Join-Path $resultFolder ($test.Name + '-client.log')
+    $hostArgs = @('-batchmode','-screen-fullscreen','0','-lanHost',$test.Flag,'-lanPort',$port,
+        '-logFile',('"' + $hostLog + '"'))
+    if ($test.Name -eq 'Flashlight') {
+        $hostArgs += @('-flashlightRenderOutput',('"' + (Join-Path $resultFolder 'renders') + '"'))
+    }
+    $clientArgs = @('-batchmode','-screen-fullscreen','0','-lanJoin','127.0.0.1',$test.Flag,
+        '-lanPort',$port,'-logFile',('"' + $clientLog + '"'))
+    $hostProcess = Start-Process -FilePath $PlayerPath -ArgumentList $hostArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
+    $clientProcess = $null
+    try {
+        Start-Sleep -Seconds $test.Delay
+        $clientProcess = Start-Process -FilePath $PlayerPath -ArgumentList $clientArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
+        if (!$clientProcess.WaitForExit(60000)) { throw "$($test.Name) client timeout" }
+        if (!$hostProcess.WaitForExit(15000)) { throw "$($test.Name) host timeout" }
+        foreach ($entry in @(@{Process=$hostProcess;Log=$hostLog;Role='host'},@{Process=$clientProcess;Log=$clientLog;Role='client'})) {
+            $entry.Process.Refresh()
+            $results += "$($test.Name) $($entry.Role) exit=$($entry.Process.ExitCode)"
+            Write-Output $results[-1]
+            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
+            if ($entry.Process.ExitCode -ne 0 -or !(Select-String -LiteralPath $entry.Log -SimpleMatch $test.Marker -Quiet)) {
+                throw "$($test.Name) $($entry.Role) failed. See $($entry.Log)"
+            }
+        }
+    }
+    finally {
+        if (!$hostProcess.HasExited) { $hostProcess.Kill() }
+        if ($null -ne $clientProcess -and !$clientProcess.HasExited) { $clientProcess.Kill() }
+        $results | Set-Content -LiteralPath (Join-Path $resultFolder 'process-results.txt') -Encoding UTF8
+    }
+}
