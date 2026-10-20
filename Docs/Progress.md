@@ -125,10 +125,17 @@ The off/on images are direct URP camera renders of the test scene, not desktop s
 | Late join and reconnect receive correct current/fresh-player state | Passed local integration check; client ID changed from 1 to 2 |
 | Player lights disappear after shutdown | Passed cleanup checks in both processes |
 | Spotlight visibly illuminates scene geometry | Rendered off/on comparison; final artifact/evidence supplied |
-| F input and subjective visual comfort | Pending quick one-instance user check |
+| F input | Passed: user confirmed on 2026-10-20 that the F toggle works fine |
+| Final lighting feel, appearance and behavior | Deferred until much later by the user; no final visual-design acceptance claimed |
 | Mac or separate physical-computer flashlight test | Deferred unless needed/planned, per user preference |
 
 Build/test preference recorded in `Specification.md`: local checks first; Mac builds only when a Mac test is planned; two physical computers only for relevant networking/platform behavior. The new Windows build uses LIGHT-v3 and cannot join the accepted VOICE-v2 Mac build. Historical movement/voice builds remain unchanged.
+
+### User flashlight confirmation (2026-10-20)
+
+The user reported completing the flashlight test and explicitly confirmed that **F toggling works fine**. They asked to defer changes to the light's behavior until much later. This confirms the manual toggle criterion; it does not claim a new manual multiplayer, focus/rehost, or final visual-comfort result. Networking behavior remains supported by the already-passed six-phase local host/client checks. The basic flashlight slice is sufficient to proceed with that scope; later lighting design is deferred.
+
+The guide now explains host/client, the local address and port, what the other player should see, and optional two-window steps. No runtime code, packages or builds changed for this confirmation, and no Unity or multiplayer tests were rerun.
 
 ## Not yet tested or implemented
 
@@ -138,4 +145,4 @@ Monster/survivor gameplay role assignment, life-state transitions, automatic roo
 
 ## Next small step
 
-Run the short F/aim/visual-comfort check in `FlashlightTestGuide.md` on one Windows instance. Adjust any reported control or beam issue within this slice before advancing. The next proposed gameplay slice after acceptance is a small fixed-room greybox with server-assigned room/acoustic areas; puzzles and full match systems remain separate work. Steam integration remains a separate compatibility check.
+The user has confirmed the F toggle, and the local networking checks have passed. Lighting behavior/design changes are deferred. The next proposed gameplay slice is a small fixed-room greybox with server-assigned room/acoustic areas; it has not been started in this documentation update. Puzzles and full match systems remain separate work. Steam integration remains a separate compatibility check.

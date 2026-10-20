@@ -20,7 +20,7 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | --- | --- |
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
 | Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
-| Networked flashlight | Windows build and six local host/client phases passed; F input/visual comfort awaiting user check |
+| Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
 | Four-player match, puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 

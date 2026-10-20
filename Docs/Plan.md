@@ -8,7 +8,8 @@ Updated 2026-10-20. Reference: `Specification.md`; concise current design: `Desi
 4. **Implemented:** host-routed push-to-talk audio using that filter, explicit mic activation, bounded playback, host-only diagnostic profiles and local muting. Windows/Mac development builds and automated evidence are recorded in `Progress.md`.
 5. **Accepted 2026-10-20:** the user confirmed proximity boundary, acoustic separation, radio chain, monster, imprisoned, eliminated, mute and repeat checks on the physical Windows/Mac voice test. See `VoiceAcceptance.md`. Diagnostic room/role/life profiles remain distinct from future gameplay systems; voice recording and deception remain deferred.
 6. **Implemented:** basic networked flashlight controls from Stage 2: F toggles the local player's server-owned light state; vertical aim joins the validated movement input. Local Windows host/client checks cover late join, independent toggles/aim, reconnect and cleanup. See `FlashlightTestGuide.md` and `Progress.md`.
-7. **Current small acceptance check:** review F and the beam in one Windows instance for keyboard behavior and visual comfort. No Mac build or second physical computer is required for this check.
+7. **F toggle accepted 2026-10-20:** the user confirmed that F works fine. The six-phase local networking check already passed. Changes to the light's appearance/behavior are deferred until much later; no additional Mac or physical two-computer flashlight test is required now.
+8. **Next proposed slice, not started:** a small fixed-room greybox with automatic server-assigned room/acoustic areas. Keep puzzles and complete match systems separate.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 
