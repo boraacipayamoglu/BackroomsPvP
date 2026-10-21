@@ -236,6 +236,14 @@ Monster/survivor gameplay role assignment, life-state transitions, Steam, Intern
 
 The user requested Editor-first local gameplay testing. Updated the interaction guide accordingly, including the Netcode scene-registration popup. Unity has saved RoomGreybox in EditorBuildSettings and corrected the LAN scene GUID; both entries match their scene metadata. Preserve these Editor changes. No gameplay code changed, no new build was made, and the manual panel checks remain pending explicit results. Open room access with persistent station clues is proposed for the first puzzle, not yet confirmed.
 
+## Panel acceptance and first clues — 2026-10-21
+
+The user explicitly confirmed that E toggles, holding E does not repeat, and stopping/rehosting resets OFF. These are user-performed Editor results. They also approved provisional open access, no room assignments, station takeover and persistent clues/progress when survivors become unavailable.
+
+Added an idempotent Editor setup for two static clue boards in the existing room scene. Symbols use basic font characters (+, X, =) to avoid missing decorative glyphs. The boards use the existing depth-tested world-label shader. No dynamic network state, role permissions, randomized puzzle, code submission or exit unlock was added. No Windows/Mac build is needed for the manual check.
+
+Validation: Unity 6000.6.6f1 Editor batch execution of `PuzzleClueAssets.PrepareAndCheck` exited 0. Compilation completed; two-board setup, repeat/idempotent setup and the existing panel wiring/front-reach/partition checks passed. Log: ignored `TestResults/clue-editor.log`. No C# compiler warnings/errors were reported. In-game readability, visual occlusion and the human translation walkthrough remain unverified. These Editor checks do not constitute multiplayer or full puzzle acceptance.
+
 ## Next small step
 
-Complete the one-instance E/prompt/panel/reset check in `InteractionTestGuide.md`. After acceptance, settle the first puzzle's room access/distribution and player-loss rules before implementing its first clue/translation slice. Do not infer a complete communication puzzle from this switch. Host smoothing remains ON; lighting redesign and Steam remain separate later work.
+Check board readability and the fixed translation in one Editor instance using `PuzzleClueTestGuide.md`. After acceptance, add the smallest Room 3 code-submission slice with host-owned validation. Host smoothing remains ON; lighting redesign and Steam remain separate later work.

@@ -38,7 +38,9 @@ The confirmed initial puzzle chain is:
 2. Room 2 translates symbols into numbers using its terminal.
 3. Room 3 enters the resulting code to unlock the exit.
 
-Processing is `1 -> 2 -> 3`; radio conversation is bidirectional between adjacent rooms, `1 <-> 2 <-> 3`. Rooms 1 and 3 have no direct radio link. A strictly one-way chain is a later comparison, not the initial rule. The detailed initial survivor distribution, room access, and task reassignment rules must be settled before puzzle implementation.
+Processing is `1 -> 2 -> 3`; radio conversation is bidirectional between adjacent rooms, `1 <-> 2 <-> 3`. Rooms 1 and 3 have no direct radio link. A strictly one-way chain is a later comparison, not the initial rule.
+
+Provisional rules approved 2026-10-21: open access, no assigned rooms, survivors can take over another station, and clues and puzzle progress persist when someone is captured/eliminated. All avatars still spawn in Room 1. The first small puzzle slice is a fixed symbol board in Room 1 and a translation key in Room 2. Open access permits solo completion; enforced cooperation is not established by this fixture. No code entry, exit unlock, randomized rounds or life-state implementation is included. Full-match defeat/disconnect rules remain future work.
 
 Codes, symbols or mappings may vary between rounds, but every generated puzzle must be solvable and a problematic round reproducible. Random codes alone are not evidence of replayability. A symbol/message alternative for players without microphones must follow the same information restrictions and must not reveal the complete answer automatically.
 
