@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-21. Current task: fixed three-room layout, automatic voice locations, Windows build and local verification.
+Updated 2026-10-21. Current task: record room acceptance and investigate reported host movement smoothness.
 
-**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac; the user also accepted F toggling and deferred lighting redesign. The new Windows Room Greybox assigns room/acoustic area from server positions and has passed local room/network checks. A one-instance room navigation/HUD/rehost check remains. No Mac build or physical two-computer test is required for this slice.**
+**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac; the user also accepted F toggling and deferred lighting redesign. The Windows Room Greybox passed local room/network checks, and the user now reports that everything works. Functional room acceptance is recorded; the host feels less smooth than the joining client in two standalone windows on the same PC. Actual FPS and the cause remain unmeasured.**
 
 ## What was implemented
 
@@ -158,11 +158,19 @@ The packaged `BackroomsPvP-Rooms-Windows.zip` is 72,088,813 bytes; ZIP CRC and e
 | Room acceptance criterion | Status |
 | --- | --- |
 | Three connected rooms, blocked solid walls, clear spawn locations | Passed Editor geometry checks and local movement/collision phases |
-| Server assigns rooms/areas; both peers display the same values | Passed local host/client profile checks; manual HUD walkthrough pending |
+| Server assigns rooms/areas; both peers display the same values | Passed local host/client profile checks; user reports the room test works |
 | Proximity separation and 1-2-3 radio follow physical location | Passed synthetic packet-routing checks; no new microphone test claimed |
 | Reconnect and shutdown state | Passed: client ID changed from 1 to 2; new player in Room 1, host still in Room 3; profiles cleared on shutdown |
-| Human navigation/label/rehost check | Pending one-instance Windows walkthrough in `RoomTestGuide.md` |
+| Human navigation/label/rehost check | User-reported functional acceptance on 2026-10-21; individual checks were not separately enumerated |
 | Mac or physical multi-computer room test | Not performed or required for this step; no Mac build produced |
+
+### User room confirmation and host smoothness observation (2026-10-21)
+
+The user reported, "ok everything works fine", then noted that FPS feels lower on the host than on the joining client. This records functional room acceptance based on the user's general report, not a measured performance result or a new microphone test. They clarified that both players were separate standalone game windows on this PC, with neither running inside the Unity Editor. They have not compared walking with stationary mouse-look yet.
+
+Source inspection found that both host and join modes use the same development executable. `LanPlayer.FixedUpdate` simulates movement on the server at the configured 0.02-second fixed timestep (50 steps per second), and the host camera follows that position directly in `LateUpdate`. The prefab enables NetworkTransform interpolation; the installed NGO 2.13.3 source applies it on non-authoritative instances, so the joining client has positional smoothing that the host currently lacks. This is a plausible explanation for movement judder, not proof of lower rendering FPS. Both standalone instances also keep running in the background, with VSync disabled and no ordinary-play frame cap, so shared CPU/GPU load is another possible contributor. The host additionally simulates all players and routes voice.
+
+No FPS/frame-time capture, performance fix, compilation, build or runtime test was performed for this investigation. Existing build/ZIP hashes and test snapshots remain unchanged. Next compare stationary mouse-look with walking, then measure FPS/frame time before choosing a targeted fix.
 
 ## Not yet tested or implemented
 
@@ -172,4 +180,4 @@ Monster/survivor gameplay role assignment, life-state transitions, Steam, Intern
 
 ## Next small step
 
-Complete the short one-instance room walkthrough in `RoomTestGuide.md`: walk 1 -> 2 -> 3 and back, check labels/walls, then stop/rehost. Resolve any reported layout problem before the next slice. Lighting redesign remains deferred. Puzzle interactions, gameplay role assignment and the full match loop have not been started; select their next small scope after room acceptance. Steam remains a separate compatibility check.
+Distinguish host movement judder from low rendering FPS: compare stationary mouse-look with walking in the standalone host, then measure frame times under the same window/resolution conditions. Use that evidence to decide whether host camera smoothing or render/load work is needed. Functional room acceptance is recorded; lighting redesign remains deferred. Puzzle interactions, gameplay role assignment and the full match loop have not been started. Steam remains a separate compatibility check.

@@ -79,7 +79,7 @@ Sources checked 2026-10-20: [Unity Light API](https://docs.unity3d.com/6000.6/Do
 
 ## 007 - Fixed rooms and automatic acoustic areas
 
-**Status: implemented in a separate Room Greybox scene; manual navigation acceptance pending.**
+**Status: implemented in a separate Room Greybox scene; user reported functional acceptance on 2026-10-21. Host smoothness is a separate open investigation.**
 
 Use three connected 10-by-10-unit rooms as a small spatial test. Preserve the original LAN arena and its diagnostic voice fixtures. All neutral avatars initially spawn in Room 1; there is no gameplay role distribution yet. Doorways are 3 units wide and 2.5 units high. The map is an open-roof greybox, with no puzzles, elevator, exit logic or shifting walls.
 

@@ -4,6 +4,8 @@ Updated 2026-10-21.
 
 This slice adds three connected rooms and automatic voice locations. It is still a technical prototype with neutral avatars, not a playable four-player match. There are no puzzles, assigned gameplay roles, capture/rescue, exit or elevator systems yet.
 
+The user reported that the room test works on 2026-10-21, with the host feeling less smooth than the joining client in two standalone windows on one PC. FPS has not been measured. The walkthrough below remains available for repetition; see `Progress.md` for the acceptance scope and ongoing smoothness investigation.
+
 ## Quick check on one Windows PC
 
 1. Open the supplied room-test build's `BackroomsPvP.exe` and click **Host**. Keep all files in the extracted build folder together.
