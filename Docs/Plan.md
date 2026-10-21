@@ -15,10 +15,11 @@ Updated 2026-10-21. Reference: `Specification.md`; concise current design: `Desi
 11. **Smoothing accepted 2026-10-21:** the user prefers ON and authorized the next step. Keep it enabled by default. No numerical FPS improvement or separately enumerated HUD/rehost check is claimed.
 12. **Implemented:** an E-operated wall panel in Room 1, with host-validated reach/line of sight and a replicated on/off indicator. This prepares the interaction path for later puzzle terminals; it does not implement the puzzle or assign gameplay roles. Local validation and regressions are recorded in `Progress.md`.
 13. **Accepted 2026-10-21:** the user confirmed E toggling, no repeat while held, and OFF reset after rehosting all passed in Unity.
-14. **Current slice:** fixed Room 1 symbols and Room 2 translation board, with open room access, no assigned stations and persistent clues. The user approved these provisional access/takeover rules. Check readability and translation in one Editor instance using `PuzzleClueTestGuide.md`; code entry and exit unlocking come later.
+14. **Accepted 2026-10-21:** the user checked both fixed clue boards and authorized the next step. Open room access, no assigned stations, station takeover and persistent clues/progress remain the approved provisional rules.
+15. **Current slice:** Room 3 four-digit entry and host-validated submission. A correct answer latches a shared SOLVED state; a new hosted session resets it. Check physical typing, Backspace, wrong-code feedback, correct solution and reset in one Editor instance using `CodeTerminalTestGuide.md`. After acceptance, connect the solved state to a basic exit unlock.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 
 Keep Steam identity/lobbies/transport as a separate compatibility spike. The framework decision and conditional integration recommendation are in `Decisions.md`. The Steam App ID and access to two test accounts are future inputs, not blockers to this LAN test.
 
-Gameplay role assignment, puzzles, combat, capture/rescue, results/restart, shifting walls, enhanced escape, CCTV and expanded player counts remain later work. Do not implement the remaining roadmap during this task.
+Gameplay role assignment, exit/match outcomes, variable puzzles, combat, capture/rescue, results/restart, shifting walls, enhanced escape, CCTV and expanded player counts remain later work. Do not implement the remaining roadmap during this task.

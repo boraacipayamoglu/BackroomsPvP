@@ -58,6 +58,8 @@ namespace BackroomsPvP
             hostView.Reset(transform.position);
             controller.enabled = IsServer;
             nextInteraction = 0;
+            codeDraft = ""; lookedAtTerminal = null;
+            LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0; codeFeedbackUntil = 0;
             if (IsServer)
             {
                 // Reject NetworkTransform.SetState requests: only validated input moves this player.
@@ -70,6 +72,7 @@ namespace BackroomsPvP
         public override void OnNetworkDespawn()
         {
             bool wasLocal = localViewActive;
+            codeDraft = ""; lookedAtTerminal = null;
             SetLocalView(false);
             controller.enabled = false;
             networkTransform.OnClientRequestChange = null;

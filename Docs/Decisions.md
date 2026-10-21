@@ -115,6 +115,16 @@ Bump the room protocol to INTERACT-v5 because the scene now includes a network o
 
 Sources checked 2026-10-21: [Unity Physics.Raycast](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Physics.Raycast.html), [NGO 2.13 NetworkObjectReference](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkObjectReference.html), and the installed NGO RPC/NetworkVariable implementation. Scene-object restart and late-join behavior are runtime acceptance checks, not inferred from documentation alone.
 
+## 010 - Fixed Room 3 code submission before exit unlocking
+
+**Status: implemented; physical input acceptance pending.** The user accepted both clue boards and approved proceeding. Preserve their provisional open room access, no assigned stations and station takeover rules. Keep a fixed four-digit answer for this exercise, with no penalty for incorrect guesses. Do not implement randomized rounds, role/life access restrictions, exit unlocking or match outcomes yet.
+
+Aim at the terminal to type four digits locally, use Backspace to edit and E to submit. Leaving the target/reach, Escape or losing focus clears only the unfinished local entry. The owner's player sends a bounded FixedString32Bytes and target reference through an owner-permitted RPC. Reuse the interaction's server-derived origin, first-hit raycast, finite aim checks and cooldown. The server validates the target type, four ASCII digits and fixed answer. A server-write NetworkVariable latches success until a new host session; wrong/repeated guesses cannot clear it. A server-only owner-targeted RPC returns private feedback. Late join/rejoin receives the solved state without any player's unfinished digits.
+
+Room protocol CODE-v6 rejects older scene clients. Keep testing Editor-first for the user, and use a local Windows build only for the automated network fixture. No new downloadable package or Mac build is required. Acceptance still needs physical typing, Backspace, aim/cursor behavior and visible feedback.
+
+Sources checked 2026-10-21: [NGO RpcAttribute](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.RpcAttribute.html) and [Input System ButtonControl](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/api/UnityEngine.InputSystem.Controls.ButtonControl.html). Verified the pinned NGO 2.13.3 permission enum and Input System 1.20.0 button implementation locally; the online Input System 1.20 docs currently serve 1.20.1. No package version was changed.
+
 ## Verification boundary
 
 ### Apple Silicon test client (2026-10-19)

@@ -8,7 +8,7 @@ This slice adds two fixed, world-space boards. It is a readability and informati
 4. Walk into Room 2 and find the translation board on the same side. Translate the symbols while preserving their order; repeated symbols must give repeated digits.
 5. Confirm that both boards are readable, remain available when you walk away and return, and are hidden by the intervening walls. Stop and rehost: this fixed exercise should remain the same.
 
-Expected translation for this development fixture: **7427**. This answer is in the test guide only; neither in-game board displays the complete solution. There is no Room 3 input or exit unlock yet.
+Expected translation for this development fixture: **7427**. Neither in-game board displays the complete solution. The user accepted both boards on 2026-10-21. The next slice now adds Room 3 input; see `CodeTerminalTestGuide.md`. Exit unlocking remains later work.
 
 One Editor instance is enough. Later, players can occupy separate stations to test communication, but this slice adds no replicated changing state and needs no second-computer test. Static clues are included in the scene; old standalone executables will not contain them.
 

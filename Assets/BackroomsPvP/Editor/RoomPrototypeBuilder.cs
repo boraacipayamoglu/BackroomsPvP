@@ -22,6 +22,7 @@ namespace BackroomsPvP.Editor
             EditorSceneManager.OpenScene(ScenePath);
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
+            CodeTerminalAssets.EnsureTerminal();
         }
 
         public static void CreateAssets()
@@ -89,6 +90,8 @@ namespace BackroomsPvP.Editor
             EditorSceneManager.OpenScene(ScenePath);
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
+            CodeTerminalAssets.EnsureTerminal();
+            CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
             ViewPositionChecks.Run();

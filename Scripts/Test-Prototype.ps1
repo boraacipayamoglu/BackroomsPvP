@@ -1,18 +1,20 @@
 param(
-    [ValidateSet('Interaction','Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
+    [ValidateSet('Code','Interaction','Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
     [string]$PlayerPath,
     [ValidateRange(1024,65532)][int]$BasePort = 7790
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (!$PlayerPath) {
-    $PlayerPath = Join-Path $projectRoot $(if ($Suite -in @('Interaction','Rooms')) { 'Builds\Rooms\BackroomsPvP.exe' } else { 'Builds\Windows\BackroomsPvP.exe' })
+    $PlayerPath = Join-Path $projectRoot $(if ($Suite -in @('Code','Interaction','Rooms')) { 'Builds\Rooms\BackroomsPvP.exe' } else { 'Builds\Windows\BackroomsPvP.exe' })
 }
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 $resultFolder = Join-Path $projectRoot 'TestResults'
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $results = @()
-$suites = if ($Suite -eq 'Interaction') {
+$suites = if ($Suite -eq 'Code') {
+    @(@{Name='Code';Flag='-codeSmoke';Offset=0;Delay=2;Marker='[BPVP-CODE-SMOKE] PASS'})
+} elseif ($Suite -eq 'Interaction') {
     @(@{Name='Interaction';Flag='-interactionSmoke';Offset=0;Delay=6;Marker='[BPVP-INTERACTION-SMOKE] PASS'})
 } elseif ($Suite -eq 'Rooms') {
     @(@{Name='Rooms';Flag='-roomSmoke';Offset=0;Delay=2;Marker='[BPVP-ROOM-SMOKE] PASS'})
@@ -49,7 +51,7 @@ foreach ($test in $suites) {
             $entry.Process.Refresh()
             $results += "$($test.Name) $($entry.Role) exit=$($entry.Process.ExitCode)"
             Write-Output $results[-1]
-            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(INTERACTION-SMOKE|ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
+            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(CODE-SMOKE|INTERACTION-SMOKE|ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
             if ($entry.Process.ExitCode -ne 0 -or !(Select-String -LiteralPath $entry.Log -SimpleMatch $test.Marker -Quiet)) {
                 throw "$($test.Name) $($entry.Role) failed. See $($entry.Log)"
             }

@@ -1,6 +1,6 @@
 # Wall-panel interaction test
 
-Updated 2026-10-21. One Windows PC is enough.
+Updated 2026-10-21. One Windows PC is enough. The user accepted this panel check. The current scene now uses CODE-v6 and adds a separate Room 3 terminal; see `CodeTerminalTestGuide.md`. INTERACT-v5 references below identify the historical panel build.
 
 This is the first small interaction step toward the room puzzle. It adds one test panel, not puzzle codes, assigned roles, an exit or a playable PvP round. Host smoothing stays ON by default following your acceptance.
 

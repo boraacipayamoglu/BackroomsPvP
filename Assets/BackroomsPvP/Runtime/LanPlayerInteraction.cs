@@ -15,10 +15,16 @@ namespace BackroomsPvP
         {
             lookedAtSwitch = null;
             if (!IsOwner || LocalCamera == null || !LocalCamera.enabled ||
-                Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
+                Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
+            { UpdateCodeInput(null); return; }
+            RoomCodeTerminal terminal = null;
             if (Physics.Raycast(LocalCamera.transform.position, LocalCamera.transform.forward, out var hit,
                 InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+            {
                 lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
+                terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
+            }
+            UpdateCodeInput(terminal);
             if (lookedAtSwitch != null && lookedAtSwitch.IsSpawned && Keyboard.current != null &&
                 Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(lookedAtSwitch.NetworkObject, lookYaw, lookPitch);
@@ -39,21 +45,28 @@ namespace BackroomsPvP
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
             nextInteraction = now + InteractionInterval;
-            if (!target.TryGet(out var networkObject, NetworkManager) || !networkObject.IsSpawned ||
-                !networkObject.TryGetComponent<RoomSwitch>(out var panel)) return;
+            if (CanReachInteraction(target, yaw, pitch, out var networkObject) &&
+                networkObject.TryGetComponent<RoomSwitch>(out var panel)) panel.ToggleOnServer();
+        }
+
+        private bool CanReachInteraction(NetworkObjectReference target, float yaw, float pitch, out NetworkObject networkObject)
+        {
+            networkObject = null;
+            if (!IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 ||
+                !target.TryGet(out networkObject, NetworkManager) || !networkObject.IsSpawned) return false;
             // Origin comes only from the server's player, never a camera position supplied by the client.
             Vector3 origin = transform.TransformPoint(cameraOffset);
             Vector3 direction = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
-            if (!Physics.Raycast(origin, direction, out var hit, InteractionReach,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
-                hit.collider.GetComponentInParent<RoomSwitch>() != panel) return;
-            panel.ToggleOnServer();
+            return Physics.Raycast(origin, direction, out var hit, InteractionReach,
+                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                hit.collider.GetComponentInParent<NetworkObject>() == networkObject;
         }
 
         private void OnGUI()
         {
             if (!IsSpawned || !IsOwner || Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
             GUI.Label(new Rect(Screen.width * 0.5f - 5, Screen.height * 0.5f - 10, 20, 20), "+");
+            DrawCodePrompt();
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;
             GUI.Box(new Rect(Screen.width * 0.5f - 140, Screen.height * 0.5f + 28, 280, 30),
                 "E: turn test panel " + (lookedAtSwitch.IsOn ? "OFF" : "ON"));

@@ -1,6 +1,8 @@
 # Verification snapshots
 
-Filtered results from the completed development steps are retained here so the initial repository preserves evidence without committing generated Unity logs or built players.
+Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
+
+- `CodeTestEvidence.txt`: CODE-v6 compilation, terminal/geometry/policy checks, 14-phase code submission and 10-phase E-panel regression with four process exits and tested runtime hash. Manual typing and visual feedback acceptance remain separate; no ZIP or Mac build was created.
 
 - `VoiceTestEvidence.txt`: Windows/Mac compilation and local synthetic voice/movement checks, recorded before the physical voice acceptance.
 - `FlashlightTestEvidence.txt`: Windows compilation, final flashlight/render checks and the movement/voice regressions before the final brightness-only adjustment.

@@ -1,0 +1,115 @@
+CODE-v6 verification - 2026-10-21
+Unity 6000.6.6f1; Windows room development build; no Mac build or downloadable package.
+Build helper exit=0; Code suite exit=0; Interaction regression suite exit=0.
+Manual Editor input and visual acceptance: PENDING.
+
+build-windows-Rooms.log
+[BPVP-CODE] Added Room 3 code terminal.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Rooms\BackroomsPvP.exe
+
+Code-host.log
+[BPVP-VOICE] State revision=2 players=1
+[BPVP-VOICE] State revision=3 players=2
+[BPVP-VOICE] State revision=4 players=2
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=0 result=None
+[BPVP-VOICE] State revision=5 players=2
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=0 result=None
+[BPVP-VOICE] State revision=6 players=2
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=0 result=None
+[BPVP-VOICE] State revision=7 players=1
+[BPVP-VOICE] State revision=8 players=2
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None
+[BPVP-VOICE] State revision=9 players=2
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=1 result=AlreadySolved
+[BPVP-VOICE] State revision=10 players=0
+[BPVP-VOICE] State revision=2 players=1
+[BPVP-VOICE] State revision=3 players=1
+[BPVP-CODE-SMOKE] PASS phases=14; host: validation, private replies, fresh-session reset and host solve
+[BPVP-VOICE] State revision=4 players=0
+
+Code-client.log
+[BPVP-VOICE] Received state revision=3 players=2
+[BPVP-VOICE] Received state revision=4 players=2
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=1 result=Wrong
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=1 result=Rejected
+[BPVP-VOICE] Received state revision=5 players=2
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=1 result=Rejected
+[BPVP-VOICE] Received state revision=6 players=2
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=2 result=Rejected
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=2 result=RateLimited
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=1 result=Accepted
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=1 result=AlreadySolved
+[BPVP-VOICE] Received state revision=8 players=2
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None
+[BPVP-VOICE] Received state revision=9 players=2
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] PASS phases=14; client: validation, private replies, solved replication and reconnect
+
+Interaction-host.log
+[BPVP-VOICE] State revision=2 players=1
+[BPVP-VOICE] State revision=3 players=2
+[BPVP-INTERACTION-SMOKE] phase=0 late join gets ON state=True
+[BPVP-INTERACTION-SMOKE] phase=1 client switches OFF state=False
+[BPVP-INTERACTION-SMOKE] phase=2 distance rejected state=False
+[BPVP-INTERACTION-SMOKE] phase=3 looking away rejected state=False
+[BPVP-VOICE] State revision=4 players=2
+[BPVP-INTERACTION-SMOKE] phase=4 wall blocks request state=False
+[BPVP-VOICE] State revision=5 players=2
+[BPVP-INTERACTION-SMOKE] phase=5 non-owner and invalid requests rejected state=False
+[BPVP-INTERACTION-SMOKE] phase=6 burst accepts only one state=True
+[BPVP-VOICE] State revision=6 players=1
+[BPVP-VOICE] State revision=7 players=2
+[BPVP-INTERACTION-SMOKE] phase=7 rejoin keeps ON state=True
+[BPVP-INTERACTION-SMOKE] phase=8 host switches OFF state=False
+[BPVP-INTERACTION-SMOKE] phase=9 client restores ON state=True
+[BPVP-VOICE] State revision=8 players=0
+[BPVP-VOICE] State revision=2 players=1
+[BPVP-INTERACTION-SMOKE] PASS phases=10; host: validation, replication and OFF after rehost
+[BPVP-VOICE] State revision=3 players=0
+
+Interaction-client.log
+[BPVP-VOICE] Received state revision=3 players=2
+[BPVP-INTERACTION-SMOKE] phase=0 late join gets ON state=True
+[BPVP-INTERACTION-SMOKE] phase=1 client switches OFF state=False
+[BPVP-INTERACTION-SMOKE] phase=2 distance rejected state=False
+[BPVP-INTERACTION-SMOKE] phase=3 looking away rejected state=False
+[BPVP-VOICE] Received state revision=4 players=2
+[BPVP-INTERACTION-SMOKE] phase=4 wall blocks request state=False
+[BPVP-VOICE] Received state revision=5 players=2
+[BPVP-INTERACTION-SMOKE] phase=5 non-owner and invalid requests rejected state=False
+[BPVP-INTERACTION-SMOKE] phase=6 burst accepts only one state=True
+[BPVP-VOICE] Received state revision=7 players=2
+[BPVP-INTERACTION-SMOKE] phase=7 rejoin keeps ON state=True
+[BPVP-INTERACTION-SMOKE] phase=8 host switches OFF state=False
+[BPVP-INTERACTION-SMOKE] phase=9 client restores ON state=True
+[BPVP-INTERACTION-SMOKE] PASS phases=10; client: state replication and host shutdown
+
+
+
+Room runtime Assembly-CSharp.dll SHA256: baa2abddf95d0f08d4dcc73292befd5ef99940dfda555b5555b0798b769b9f06
+
+Process exits (recorded from completed runner output):
+Code host exit=0
+Code client exit=0
+Interaction host exit=0
+Interaction client exit=0
