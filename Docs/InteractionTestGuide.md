@@ -6,7 +6,7 @@ This is the first small interaction step toward the room puzzle. It adds one tes
 
 ## Quick manual check
 
-1. Extract `BackroomsPvP-Interaction-Windows.zip` into its own folder. Keep all files together, launch `BackroomsPvP.exe`, and click **Host**. Check that the top-left controls include **INTERACT-v5**.
+1. In Unity, choose **BackroomsPvP > Open Room Greybox**, wait for compilation, press **Play**, then click **Host**. If Unity asks to add the scene to Scenes in Build, click **Yes**. Check that the top-left controls include **INTERACT-v5**. No download or standalone build is needed for this check.
 2. Click in the world to capture the mouse. In **Room 1**, find the blue **TEST PANEL** beside the first doorway, on the partition facing Room 1. Move within about two metres and aim the centre crosshair at the panel.
 3. The prompt should say **E: turn test panel ON**. Press **E** once. The indicator should turn green and the panel text should say **ON**. Release E and press it again: the indicator turns red and the text says **OFF**. Holding E should not repeatedly switch it.
 4. Step back until the prompt disappears, or turn away. E should have no effect. From Room 2, the partition should prevent using the panel through the wall.
@@ -27,8 +27,8 @@ This room build uses **INTERACT-v5** because a networked scene object was added.
 
 1. Open the project in Unity **6000.6.6f1** and let scripts compile.
 2. Choose **BackroomsPvP > Open Room Greybox**. This adds the panel if it is missing while preserving existing geometry and existing panel edits. No manual Inspector wiring is required.
-3. Enter Play and click Host. Run the same manual check above.
-4. To rebuild, leave Play and choose **BackroomsPvP > Build Windows Room Test**.
+3. Enter Play, accept **Yes** if prompted to add the scene to Scenes in Build, and click Host. Run the same manual check above.
+4. Only when a standalone test is needed, leave Play and choose **BackroomsPvP > Build Windows Room Test**. The Editor uses current project code; an existing EXE must be rebuilt after relevant changes. For optional local multiplayer, use the Editor plus a matching standalone, or two matching standalone windows.
 
 Automated reproduction from the repository root:
 

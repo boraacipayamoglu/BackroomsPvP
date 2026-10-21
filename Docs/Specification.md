@@ -14,6 +14,8 @@ Keep concise project documents for the current game design, development plan, de
 
 Testing/build preference confirmed 2026-10-20: build Mac versions only when a Mac test is planned. Test local behavior in the Editor or a single Windows instance. Use local multiple-instance checks for networking where sufficient; request two physical computers only for relevant multiplayer or cross-platform validation, not for every feature.
 
+Editor-first preference confirmed 2026-10-21: provide Unity Play mode instructions for local gameplay tests. Do not prepare downloadable Windows builds for every test. Build when standalone performance, packaging, platform or appropriate multiplayer validation needs it.
+
 Version-control preference confirmed 2026-10-20: commit meaningful project changes after the relevant checks and report the commit hash, clearly noting anything still unverified. Keep generated caches, logs and builds out of Git.
 
 # 1. CONFIRMED PRODUCT DIRECTION

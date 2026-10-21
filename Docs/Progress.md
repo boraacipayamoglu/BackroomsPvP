@@ -232,6 +232,10 @@ Rendered visual quality beyond the functional movement report, Mac hosting, a se
 
 Monster/survivor gameplay role assignment, life-state transitions, Steam, Internet relay, attacks, captures, puzzles, victory/defeat and the rest of the roadmap are not implemented. Role/life profiles are diagnostic inputs, not gameplay systems. Room/area assignment is automatic only in the new Room Greybox scene. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
 
+## Editor testing setup follow-up — 2026-10-21
+
+The user requested Editor-first local gameplay testing. Updated the interaction guide accordingly, including the Netcode scene-registration popup. Unity has saved RoomGreybox in EditorBuildSettings and corrected the LAN scene GUID; both entries match their scene metadata. Preserve these Editor changes. No gameplay code changed, no new build was made, and the manual panel checks remain pending explicit results. Open room access with persistent station clues is proposed for the first puzzle, not yet confirmed.
+
 ## Next small step
 
 Complete the one-instance E/prompt/panel/reset check in `InteractionTestGuide.md`. After acceptance, settle the first puzzle's room access/distribution and player-loss rules before implementing its first clue/translation slice. Do not infer a complete communication puzzle from this switch. Host smoothing remains ON; lighting redesign and Steam remain separate later work.

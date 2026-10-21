@@ -7,9 +7,12 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 1
     path: Assets/BackroomsPvP/Scenes/LanConnectionTest.unity
-    guid: 00000000000000000000000000000000
+    guid: d79c26d068e08a042bd136b905c18531
   - enabled: 1
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
+  - enabled: 1
+    path: Assets/BackroomsPvP/Scenes/RoomGreybox.unity
+    guid: c7fc53ee117791741b333e396a35c525
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
