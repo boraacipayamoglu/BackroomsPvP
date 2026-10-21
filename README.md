@@ -10,7 +10,7 @@ The current scene is a technical prototype, not a complete playable PvP match.
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host**. The older **Open LAN Test Scene** remains available for the original diagnostic tests.
-5. Click the world to capture the pointer. Use WASD/mouse, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**.
+5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
@@ -21,14 +21,15 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
 | Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
 | Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
-| Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; host smoothness observation remains under investigation in `Docs/Progress.md` |
-| Host camera smoothing and FPS display | Implemented with F8 comparison; see `Docs/HostViewTestGuide.md` and `Docs/Progress.md` for checks and pending manual acceptance |
+| Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; see `Docs/Progress.md` for acceptance scope |
+| Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
+| E-operated test panel | Server-validated interaction and replicated indicator; see `Docs/InteractionTestGuide.md` and `Docs/Progress.md` for results and manual acceptance |
 | Four-player match, puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-ROOMS-v4**. Its **VIEW-v1** presentation update keeps that protocol and adds host camera smoothing plus frame diagnostics. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching new builds for comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-INTERACT-v5**, with the new panel and accepted host smoothing. Older ROOMS-v4 / VIEW-v1 builds cannot join it. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching new builds for comparisons.
 
 ## Build and test
 
@@ -43,6 +44,7 @@ Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Prototype.ps1 -Suite Interaction
 .\Scripts\Test-HostView.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Rooms
 # Original-scene regressions when shared code changes:
@@ -61,6 +63,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
 - [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)
 - [Host smoothness and FPS comparison](Docs/HostViewTestGuide.md)
+- [E-operated panel test](Docs/InteractionTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

@@ -91,7 +91,7 @@ Validate the layout with Editor boundary/geometry checks, a two-process room/rou
 
 ## 008 - Host camera interpolation and frame diagnostics
 
-**Status: implemented 2026-10-21; manual comparison pending.**
+**Status: implemented and user accepted smoothing ON on 2026-10-21. Numerical FPS improvement is not claimed.**
 
 The user reports that the standalone host feels less smooth than a joining standalone client on the same PC. Both use development builds. Inspection found the host camera following the unsmoothed 50 Hz authoritative position while joining clients already use NGO interpolation. This explains a possible motion-cadence difference; the user's original frame times were not measured.
 
@@ -100,6 +100,20 @@ Interpolate only the owning host's displayed camera position between its two lat
 Add an elapsed-frame FPS/average/worst-ms panel and a development F8 comparison toggle. Do not change VSync, frame caps or quality settings in this slice: those would confound the comparison. The opt-in automated probe alone requests 144 FPS. The room protocol remains ROOMS-v4 because packet formats, simulation and geometry are unchanged; the presentation build is labeled VIEW-v1 in the panel. Test locally on Windows and request only a short single-instance comparison from the user.
 
 Sources checked 2026-10-21: [Unity fixedTimeAsDouble](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Time-fixedTimeAsDouble.html), [Unity interpolation timing](https://docs.unity3d.com/6000.6/Documentation/Manual/rigidbody-interpolation.html), and the installed NGO 2.13.3 `NetworkTransform.OnUpdate` authority guard. The controller is a CharacterController; this implements camera presentation interpolation directly rather than enabling Rigidbody interpolation.
+
+## 009 - A server-validated test panel before puzzle terminals
+
+**Status: implemented as a small interaction foundation; manual E/prompt acceptance pending.**
+
+Add one blue wall panel beside the first doorway, facing Room 1, without replacing the existing room geometry. E toggles a host-owned NetworkVariable; its text and colored indicator reflect that state. All current neutral test avatars may use it. Do not infer puzzle access permissions from the voice diagnostic role/life profiles or implement room allocation, codes, rewards or match outcomes yet.
+
+Send an owner-permitted player RPC with a NetworkObjectReference and finite/clamped-range aim angles. The server derives the eye origin from its own player position and requires the first raycast hit within 2.5 units to be the requested panel. Reject wrong target types, invalid aim and non-owner senders; rate-limit each player's requests to one every 0.35 seconds. These are provisional interaction settings, not attack/visibility rules. A client cannot supply the authoritative origin or set the panel state directly.
+
+Use a persistent replicated boolean so late join/rejoin sees current state; starting a new host session resets OFF. Simultaneous accepted presses are sequential toggles. The test panel is deliberately simple; the later communication puzzle still needs survivor distribution/access/player-loss decisions and a non-microphone alternative.
+
+Bump the room protocol to INTERACT-v5 because the scene now includes a network object. Keep the original arena separate. Preserve the accepted host smoothing default and defer lighting redesign. Verify this step with local Windows processes and ask only for the one-instance E/prompt/indicator check. No Mac build is planned.
+
+Sources checked 2026-10-21: [Unity Physics.Raycast](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Physics.Raycast.html), [NGO 2.13 NetworkObjectReference](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkObjectReference.html), and the installed NGO RPC/NetworkVariable implementation. Scene-object restart and late-join behavior are runtime acceptance checks, not inferred from documentation alone.
 
 ## Verification boundary
 

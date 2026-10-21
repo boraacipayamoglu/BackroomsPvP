@@ -2,6 +2,8 @@
 
 Updated 2026-10-21.
 
+The current source also includes the INTERACT-v5 wall panel and accepted host smoothing. For the newest build and E controls, use `InteractionTestGuide.md`; the layout walkthrough below is unchanged.
+
 This slice adds three connected rooms and automatic voice locations. It is still a technical prototype with neutral avatars, not a playable four-player match. There are no puzzles, assigned gameplay roles, capture/rescue, exit or elevator systems yet.
 
 The user reported that the room test works on 2026-10-21, with the host feeling less smooth than the joining client in two standalone windows on one PC. FPS has not been measured. The walkthrough below remains available for repetition; see `Progress.md` for the acceptance scope and ongoing smoothness investigation.

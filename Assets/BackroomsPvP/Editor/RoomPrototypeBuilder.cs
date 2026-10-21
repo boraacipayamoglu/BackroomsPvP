@@ -20,6 +20,7 @@ namespace BackroomsPvP.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
+            InteractionAssets.EnsurePanel();
         }
 
         public static void CreateAssets()
@@ -85,6 +86,8 @@ namespace BackroomsPvP.Editor
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
+            InteractionAssets.EnsurePanel();
+            InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
             ViewPositionChecks.Run();
             VoiceAudioChecks.Run();

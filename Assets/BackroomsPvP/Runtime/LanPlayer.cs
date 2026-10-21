@@ -57,6 +57,7 @@ namespace BackroomsPvP
             serverYaw = lookYaw = transform.eulerAngles.y;
             hostView.Reset(transform.position);
             controller.enabled = IsServer;
+            nextInteraction = 0;
             if (IsServer)
             {
                 // Reject NetworkTransform.SetState requests: only validated input moves this player.
@@ -164,6 +165,7 @@ namespace BackroomsPvP
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
             UpdateFlashlightPose();
+            UpdateInteraction();
         }
 
         private (Vector3, Quaternion, Vector3) RejectClientTransform(Vector3 position, Quaternion rotation, Vector3 scale)

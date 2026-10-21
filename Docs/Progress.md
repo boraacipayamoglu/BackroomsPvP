@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-21. Current task: host camera smoothing and frame-rate diagnostics (VIEW-v1).
+Updated 2026-10-21. Current task: server-validated wall-panel interaction (INTERACT-v5).
 
-**Status: LAN movement, basic voice routing, F toggling and functional room behavior are accepted within the scopes below. The VIEW-v1 follow-up adds host camera interpolation and FPS/frame-time diagnostics. Windows compilation, the automated view comparison, room checks and original-arena regressions passed. Manual smoothing/F8/HUD acceptance remains pending; the user's original rendering FPS was not measured. Lighting redesign remains deferred.**
+**Status: LAN movement, basic voice routing, F toggling, functional room behavior and host smoothing ON are accepted within the scopes below. The next small slice adds an E-operated wall panel with server validation and shared state. Final Windows builds, interaction checks and room/camera/movement/flashlight/voice regressions passed; the manual E/prompt check remains pending. Lighting redesign remains deferred.**
 
 ## What was implemented
 
@@ -193,9 +193,38 @@ New verification/support files: `ViewPositionChecks.cs`, `ViewSmokeProbe.cs`, `S
 | Host camera advances between physics steps without moving the authoritative body | Passed numerical and runtime comparison checks |
 | Camera remains bounded, stops, snaps on teleport and resets on rehost | Passed numerical/runtime checks |
 | Immediate look, owned movement, collisions and automatic rooms | Passed view, room and original-arena regression checks |
-| Readable FPS display, physical F8 control and perceived comfort | Pending one-instance manual check in `HostViewTestGuide.md` |
+| Readable FPS display, physical F8 control and perceived comfort | User accepted smoothing ON on 2026-10-21; numerical readings and individual HUD/input checks were not separately enumerated |
 | Higher rendering FPS or confirmed original bottleneck | Not claimed; this is presentation smoothing with measurement tools |
 | Mac/second physical computer | Not built or needed for this slice |
+
+### User smoothing acceptance (2026-10-21)
+
+The user reported, "i like on option", and authorized the next step. Record host smoothing ON as accepted and keep the existing default. No numerical FPS improvement is claimed. The earlier VIEW-v1 build/evidence files retain their original handoff status; they are not rewritten. This confirmation does not imply a new microphone, Mac or complete four-player test.
+
+## E-operated wall-panel foundation (2026-10-21)
+
+Added a blue test panel beside the first doorway, facing Room 1, using `RoomSwitch.cs` with a server-write NetworkVariable. E requests a toggle through the owning `LanPlayerInteraction.cs` RPC. The server checks sender ownership, finite/range-valid aim, a valid spawned target of the expected type, a 2.5-unit ray from its own player eye position, first-hit line of sight, and a per-player 0.35-second request interval. The local camera controls the crosshair/prompt; it never supplies the server's origin or writes indicator state. Every accepted request toggles once, including requests from different players. These are provisional interaction settings, not attack rules.
+
+Both peers display the replicated OFF/ON text and red/green indicator. Late joining and reconnecting see current state; a fresh host session resets OFF. Role/life profiles are still voice diagnostics: all neutral avatars may operate this panel. No puzzle generation, role assignment, exit, reward, capture or match outcome was added. The room protocol is now **INTERACT-v5** because its scene contains a networked panel; older ROOMS-v4 / VIEW-v1 builds cannot join. The original arena remains LIGHT-v3.
+
+`InteractionAssets.cs` adds the panel idempotently when opening/building the existing room scene, retaining geometry and existing panel edits. A rendered preview exposed an oversized label and default TextMesh labels visible through walls; the panel label was resized and `WorldLabel.cs` plus `WorldLabel.shader` now depth-test the room/panel labels. Shader references are saved in the scene, and font-atlas rebuilds update each label material. This changes text occlusion, not the deferred lighting design.
+
+The Windows room build compiled and passed the panel wiring/front-ray/partition checks, 34 existing geometry checks, view interpolation checks, 165 voice-policy checks and 7 PCM/buffer checks. Initial Unity warnings about deprecated object search were corrected to `FindAnyObjectByType`; the subsequent build has no C# or Unity analyzer warnings/errors. Direct OFF/ON URP renders were inspected: text fits the panel, the state text/indicator changes, and the Room 2 sign no longer draws through the wall/panel. These renders do not include the on-screen E prompt or prove physical key input.
+
+The local two-process interaction fixture passed all **10 phases** with both exits **0**: ON received by a late joiner; client OFF; distance rejection; looking-away rejection; partition obstruction; non-owner/invalid target/nonfinite requests; four rapid requests producing one toggle; reconnect retaining ON; host OFF; client ON. The client then observed host shutdown, and the host restarted with an OFF panel/label. The fixture uses synthetic requests and no microphones.
+
+Final regression results: the room build passed all **10 room phases**, and the host-view comparison passed at **144.0 measured frames/s** in both modes with 0 versus 141 between-step camera movements. The original arena was rebuilt from the same source and passed **six flashlight phases**, **movement/ownership/direct-transform-rejection checks**, and **twelve voice phases**. All eleven test processes exited **0**; both Unity build processes exited **0**. The arena and room runtime assembly hashes match. The flashlight render check found 15,689 brightened pixels; moving players traveled approximately 8 m while inactive players stayed at 0 m. These are local regressions, not new physical Windows/Mac or microphone acceptance. Results and artifact hashes are recorded in `Verification/InteractionTestEvidence.txt` and `Verification/InteractionBuildEvidence.json`.
+
+| Interaction acceptance criterion | Status |
+| --- | --- |
+| Host and joining client can switch the same panel | Passed local request/replication phases |
+| Range, first-hit visibility, ownership and rate checks | Passed targeted local rejection phases; not a complete hostile-client audit |
+| Late join/reconnect gets current state; new session starts OFF | Passed both-peer integration and host restart |
+| Readable world-space label and distinct OFF/ON indicator | Direct renders inspected after size/depth correction |
+| Physical E, holding/releasing E and on-screen prompt | Pending short one-instance check in `InteractionTestGuide.md` |
+| Mac, second physical PC or four-player gameplay | Not built/tested or required for this foundation |
+
+The separate `BackroomsPvP-Interaction-Windows.zip` includes the manual guide and preserves older ZIPs. No Inspector setup is required. See `Scripts/Test-Prototype.ps1 -Suite Interaction` for reproduction.
 
 ## Not yet tested or implemented
 
@@ -205,4 +234,4 @@ Monster/survivor gameplay role assignment, life-state transitions, Steam, Intern
 
 ## Next small step
 
-Run the short ON/OFF host comparison in `HostViewTestGuide.md`, using F8 while walking and then stationary mouse-look. Report the displayed frame times and whether smoothing feels better. One Windows instance is enough; a second local window is optional to reproduce the original observation. Resolve any remaining view issue before adding gameplay. Lighting redesign remains deferred; puzzles, gameplay role assignment and the full match loop have not been started. Steam remains a separate compatibility check.
+Complete the one-instance E/prompt/panel/reset check in `InteractionTestGuide.md`. After acceptance, settle the first puzzle's room access/distribution and player-loss rules before implementing its first clue/translation slice. Do not infer a complete communication puzzle from this switch. Host smoothing remains ON; lighting redesign and Steam remain separate later work.

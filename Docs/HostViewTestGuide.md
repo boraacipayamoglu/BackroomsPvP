@@ -2,6 +2,8 @@
 
 Updated 2026-10-21. Windows only; one PC is sufficient.
 
+The user subsequently preferred smoothing ON and authorized the next step. ON remains the default. The steps below are retained for repeat testing; no numeric FPS result was supplied.
+
 The room test's functional behavior was accepted. This small follow-up addresses the host's stepped camera movement and adds a frame-rate display so movement judder can be distinguished from slow rendering. The original report did not include measured FPS, so its exact cause is still unconfirmed.
 
 ## Quick comparison
