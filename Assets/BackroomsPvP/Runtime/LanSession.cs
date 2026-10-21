@@ -13,8 +13,9 @@ namespace BackroomsPvP
     public sealed class LanSession : MonoBehaviour
     {
         public Camera OverviewCamera;
+        public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        private const string Protocol = "BackroomsPvP-LAN-LIGHT-v3";
+        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-ROOMS-v4" : "BackroomsPvP-LAN-LIGHT-v3";
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
         private NetworkManager manager;
         private UnityTransport transport;
@@ -30,6 +31,7 @@ namespace BackroomsPvP
             if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
             if (GetComponent<VoiceSmokeProbe>() == null) gameObject.AddComponent<VoiceSmokeProbe>();
             if (GetComponent<FlashlightSmokeProbe>() == null) gameObject.AddComponent<FlashlightSmokeProbe>();
+            if (Rooms != null && GetComponent<RoomSmokeProbe>() == null) gameObject.AddComponent<RoomSmokeProbe>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -81,8 +83,9 @@ namespace BackroomsPvP
             slots[request.ClientNetworkId] = slot;
             response.Approved = true;
             response.CreatePlayerObject = true;
-            response.Position = new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
-            response.Rotation = Quaternion.identity;
+            response.Position = Rooms != null ? RoomLayout.SpawnPosition(slot) :
+                new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
+            response.Rotation = Rooms != null ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
         }
 
         private void StartSession(bool host)

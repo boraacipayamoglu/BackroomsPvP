@@ -1,6 +1,6 @@
 # BackroomsPvP design reference
 
-Updated: 2026-10-20. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
+Updated: 2026-10-21. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
 ## Confirmed scope
 
@@ -14,11 +14,13 @@ The current two-computer test is a technical milestone for connection, ownership
 
 ## Current implementation boundary
 
-The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **No monster/survivor gameplay role assignment, life-state transitions, automatic room assignment, puzzles, attacks or match loop are implemented.** Neutral test characters should not be described as a functioning PvP match.
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **No monster/survivor gameplay role assignment, life-state transitions, puzzles, attacks or match loop are implemented.** Neutral test characters should not be described as a functioning PvP match.
 
-The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. Host-only diagnostic profiles supply role/life/room/area test values; they are not a gameplay assignment system. The user confirmed the physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md` for the report, `VoiceRouting.md` for the permissions and provisional settings, and `Progress.md` for compilation and automated results.
+The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. Host-only diagnostic profiles supply role/life values; the original LAN scene also uses manual room/area values. The new Room Greybox scene derives room/area from server positions. Diagnostic roles/life are not a gameplay assignment system. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md` for that report, `VoiceRouting.md` for the permissions and provisional settings, and `Progress.md` for compilation and automated results.
 
 The new flashlight slice adds owner-controlled F toggles and a spotlight following local/replicated aim. Its LIGHT-v3 build is Windows-only for now; the older Windows/Mac VOICE-v2 builds remain the accepted voice baseline. Every neutral test avatar can use the light. Gameplay role restrictions, batteries and attack effects are not defined by this technical test.
+
+The user confirmed F toggling and deferred lighting changes until much later. The latest ROOMS-v4 Windows scene adds three fixed 10-by-10-unit rooms with open connecting doorways. All test avatars spawn in Room 1. Each room is one provisional acoustic area; the host updates room/area when the player's feet cross a doorway center plane. This blocks proximity between rooms while preserving adjacent-room radio. Out-of-map players have no voice area or valid radio room. The layout has no ceiling, elevator, exit or puzzles yet. Room navigation still requires the short human walkthrough in `RoomTestGuide.md`.
 
 The original two-physical-computer movement acceptance has passed. Later tests should match the feature: use one instance for local behavior, local multiple instances for suitable networking checks, and physical computers only for relevant multiplayer/platform validation. Per the user's 2026-10-20 preference, do not build Mac unless a Mac test is planned. Consult `Progress.md` for actual results.
 

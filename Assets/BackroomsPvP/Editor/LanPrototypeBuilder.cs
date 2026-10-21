@@ -16,7 +16,7 @@ namespace BackroomsPvP.Editor
     {
         private const string Root = "Assets/BackroomsPvP";
         public const string ScenePath = Root + "/Scenes/LanConnectionTest.unity";
-        private const string PrefabPath = Root + "/Prefabs/LanPlayer.prefab";
+        internal const string PrefabPath = Root + "/Prefabs/LanPlayer.prefab";
 
         [MenuItem("BackroomsPvP/Open LAN Test Scene")]
         public static void OpenScene()
@@ -159,7 +159,7 @@ namespace BackroomsPvP.Editor
             Debug.Log("[BPVP] BUILD SUCCEEDED: " + output);
         }
 
-        private static Material MaterialAsset(string name, Color color)
+        internal static Material MaterialAsset(string name, Color color)
         {
             string path = Root + "/Materials/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -171,7 +171,7 @@ namespace BackroomsPvP.Editor
             return material;
         }
 
-        private static void Box(string name, Vector3 position, Vector3 scale, Material material)
+        internal static void Box(string name, Vector3 position, Vector3 scale, Material material)
         {
             var box = GameObject.CreatePrimitive(PrimitiveType.Cube);
             box.name = name;

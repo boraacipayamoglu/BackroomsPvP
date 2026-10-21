@@ -5,7 +5,7 @@ namespace BackroomsPvP
     [RequireComponent(typeof(AudioSource))]
     public sealed class VoicePlayback : MonoBehaviour
     {
-        public VoiceAudioBuffer Buffer;
+        [System.NonSerialized] public VoiceAudioBuffer Buffer;
         private volatile int outputRate;
         private void OnEnable()
         {

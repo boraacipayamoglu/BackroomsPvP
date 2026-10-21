@@ -1,6 +1,6 @@
 # Current development plan
 
-Updated 2026-10-20. Reference: `Specification.md`; concise current design: `Design.md`.
+Updated 2026-10-21. Reference: `Specification.md`; concise current design: `Design.md`.
 
 1. **Completed:** inspect the existing URP project, pin networking dependencies, create the LAN scene and owned first-person movement, and compile Windows x64 and Apple Silicon clients. Local transport smoke checks passed.
 2. **Accepted 2026-10-19:** the user confirmed Windows-Mac joining, independent controls, visible movement and disconnect/rejoin/rehost all work. See `Progress.md` for the evidence and remaining supplemental checks.
@@ -9,10 +9,11 @@ Updated 2026-10-20. Reference: `Specification.md`; concise current design: `Desi
 5. **Accepted 2026-10-20:** the user confirmed proximity boundary, acoustic separation, radio chain, monster, imprisoned, eliminated, mute and repeat checks on the physical Windows/Mac voice test. See `VoiceAcceptance.md`. Diagnostic room/role/life profiles remain distinct from future gameplay systems; voice recording and deception remain deferred.
 6. **Implemented:** basic networked flashlight controls from Stage 2: F toggles the local player's server-owned light state; vertical aim joins the validated movement input. Local Windows host/client checks cover late join, independent toggles/aim, reconnect and cleanup. See `FlashlightTestGuide.md` and `Progress.md`.
 7. **F toggle accepted 2026-10-20:** the user confirmed that F works fine. The six-phase local networking check already passed. Changes to the light's appearance/behavior are deferred until much later; no additional Mac or physical two-computer flashlight test is required now.
-8. **Next proposed slice, not started:** a small fixed-room greybox with automatic server-assigned room/acoustic areas. Keep puzzles and complete match systems separate.
+8. **Implemented:** a separate fixed three-room greybox with room/acoustic areas derived from authoritative player positions. Windows layout and local host/client checks are recorded in `Progress.md`. The original arena remains available for regression checks.
+9. **Current manual acceptance check:** walk Room 1 -> 2 -> 3 and back in one Windows instance, confirm the labels and doorway/wall collisions, then stop/rehost. See `RoomTestGuide.md`. No Mac build or two-computer test is requested for this check.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 
 Keep Steam identity/lobbies/transport as a separate compatibility spike. The framework decision and conditional integration recommendation are in `Decisions.md`. The Steam App ID and access to two test accounts are future inputs, not blockers to this LAN test.
 
-Role assignment, puzzles, combat, capture/rescue, results/restart, walls, enhanced escape, CCTV and expanded player counts remain later work. Do not implement the remaining roadmap during this task.
+Gameplay role assignment, puzzles, combat, capture/rescue, results/restart, shifting walls, enhanced escape, CCTV and expanded player counts remain later work. Do not implement the remaining roadmap during this task.

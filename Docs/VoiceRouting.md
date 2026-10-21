@@ -1,6 +1,6 @@
 # First voice routing slice
 
-Updated 2026-10-20. The user confirmed the Windows-Mac connection, ownership, movement and reconnect/rehost checks passed, then approved the rules below for the prototype. The physical voice-routing, mute and repeat checklist was accepted on 2026-10-20; see `VoiceAcceptance.md`. Four-player gameplay remains one human monster and three survivors.
+Updated 2026-10-21. The user confirmed the Windows-Mac connection, ownership, movement and reconnect/rehost checks passed, then approved the rules below for the prototype. The physical voice-routing, mute and repeat checklist was accepted on 2026-10-20; see `VoiceAcceptance.md`. Four-player gameplay remains one human monster and three survivors.
 
 ## Approved prototype permissions
 
@@ -18,13 +18,13 @@ Same-room speech uses proximity in this first slice; the radio filter accepts ad
 ## Provisional technical settings
 
 - Proximity range defaults to **8 Unity units** and can be supplied to the policy call. This is a test value, not a settled gameplay balance value.
-- Proximity uses full 3D distance, including the exact range boundary, plus equality of nonnegative acoustic-area IDs. Different acoustic areas block proximity even at short range. Acoustic-area assignment and room geometry are not implemented in this slice; this is not a wall-occlusion simulation.
+- Proximity uses full 3D distance, including the exact range boundary, plus equality of nonnegative acoustic-area IDs. Different acoustic areas block proximity even at short range. The original test scene uses manually selected areas. The Room Greybox scene assigns one acoustic area per room from server position; crossing a doorway center plane changes it. This is not a wall-occlusion simulation.
 - Radio requires room IDs 1, 2 or 3 with an absolute difference of 1. Physical distance and acoustic-area IDs do not restrict radio.
 - These rules apply to normal speech only. Explicit microphone activation, push-to-talk and local listening preferences additionally restrict capture/transmission/playback.
 
 ## Implementation boundary
 
-`Assets/BackroomsPvP/Runtime/VoiceRoutingPolicy.cs` contains the participant snapshot and stateless `CanReceive` filter. `LanVoice.cs` now applies it on the host for every audio chunk before sending to each permitted recipient, including the host listener. The speaker ID comes from the NGO connection; position comes from the server-simulated player. Role/life/room/area values are server-owned diagnostic profiles changed only through the host panel. These are test controls, not gameplay assignment or capture systems.
+`Assets/BackroomsPvP/Runtime/VoiceRoutingPolicy.cs` contains the participant snapshot and stateless `CanReceive` filter. `LanVoice.cs` applies it on the host for every audio chunk before sending to each permitted recipient, including the host listener. The speaker ID comes from the NGO connection; position comes from the server-simulated player. Role/life values remain host-only diagnostics. Room/area values are manual in the original test scene, and derived automatically from server position in Room Greybox. Its room refresh runs before packet routing as well as each frame; manual room arguments are ignored in that scene. Missing/unspawned or outside players get room 0 and area -1, which block normal voice. These controls do not implement gameplay roles or capture systems.
 
 `LanVoiceInput.cs` captures only after **Enable microphone**. V sends proximity and B sends radio while the application is focused and the pointer captured. Changing to a forbidden sender profile, disconnecting, losing focus or disabling the mic stops capture. Re-enable it after returning. B takes priority when both keys are held. No microphone samples are stored in files; capture uses a one-second volatile ring and playback a bounded 250 ms ring with 60 ms initial buffering. There is no voice replay/deception feature.
 
@@ -32,9 +32,9 @@ For this LAN test, Unity Microphone captures and resamples to **16 kHz mono PCM1
 
 The host checks payload size, channel, connection/profile, state revision, packet sequence and a 50-frame/s token bucket with a six-frame burst allowance. Clients accept playback messages only from the server. Profile changes reliably advance a revision and clear queued playback; old-revision chunks are discarded. Local mute clears queued playback but permitted packets may still arrive. The host is trusted: restricted client speech necessarily reaches the host relay, even when its local player is not an allowed listener. This is not protection against a modified host or LAN packet interception.
 
-`VoiceAudioBuffer.cs` and `VoicePlayback.cs` feed the audio callback at the output device's rate. Proximity is spatialized at the speaker, while radio is nonspatial. Audio already accepted before movement crossed a boundary may finish within the short playback queue; profile changes and local mutes explicitly flush it. Rooms/acoustic areas are manual diagnostics: walls do not automatically block speech.
+`VoiceAudioBuffer.cs` and `VoicePlayback.cs` feed the audio callback at the output device's rate. Proximity is spatialized at the speaker, while radio is nonspatial. Audio already accepted before movement crossed the distance boundary may finish within the short playback queue; profile changes and local mutes explicitly flush it. In Room Greybox, crossing an acoustic boundary also advances the state revision and flushes queued playback. The change reaches remote peers over the network, so this does not claim instantaneous acoustic isolation or zero transition latency. Walls inside a room do not independently block speech.
 
-The connection protocol is `BackroomsPvP-LAN-VOICE-v2`; both computers need the new matching builds. See `VoiceTestGuide.md` for physical Windows/Mac microphone acceptance and `Progress.md` for actual execution evidence. [Unity Microphone.Start](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Microphone.Start.html) and [macOS microphone purpose setting](https://docs.unity3d.com/6000.6/Documentation/Manual/PlayerSettings-macOS.html), checked 2026-10-19. NGO named-message framing was also verified against the installed 2.13.3 package source.
+The physically accepted voice builds use `BackroomsPvP-LAN-VOICE-v2`; the original scene with flashlight uses LIGHT-v3, and the new automatic-room scene uses ROOMS-v4. Only matching scenes/builds can connect. See `VoiceTestGuide.md` for physical Windows/Mac microphone acceptance and `Progress.md` for actual execution evidence. [Unity Microphone.Start](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Microphone.Start.html) and [macOS microphone purpose setting](https://docs.unity3d.com/6000.6/Documentation/Manual/PlayerSettings-macOS.html), checked 2026-10-19. NGO named-message framing was also verified against the installed 2.13.3 package source.
 
 ## Repeat the policy checks in Unity
 
@@ -47,4 +47,4 @@ The checks use an explicit role/life permission matrix, all room pairs, proximit
 
 ## Next small step
 
-The basic Windows/Mac voice checklist is accepted based on the user's report. Device-switching, permission-denial recovery, focus-loss handling and measured quality/latency remain supplemental checks, not claimed results. The subsequent flashlight controls are implemented in a separate LIGHT-v3 Windows build; see `FlashlightTestGuide.md`. The accepted VOICE-v2 builds remain unchanged; their packaged guides retain the original handoff status. A new Mac build is deferred until a Mac test is planned.
+The basic Windows/Mac voice checklist is accepted based on the user's report. Device-switching, permission-denial recovery, focus-loss handling and measured quality/latency remain supplemental checks, not claimed results. The flashlight F toggle has been accepted, and the new ROOMS-v4 scene now assigns rooms automatically; see `RoomTestGuide.md` for its one-instance navigation check. The accepted VOICE-v2 builds remain unchanged; their packaged guides retain the original handoff status. A new Mac build is deferred until a Mac test is planned.

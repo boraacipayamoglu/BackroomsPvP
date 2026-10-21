@@ -67,7 +67,7 @@ Source: [Valve Steam Voice documentation](https://partner.steamgames.com/doc/fea
 
 ## 006 - Small Windows flashlight slice
 
-**Status: implemented; local Windows integration results in `Progress.md`; human keyboard/visual check pending.**
+**Status: implemented; local Windows integration results in `Progress.md`; user confirmed F toggling on 2026-10-20 and deferred lighting redesign.**
 
 Reuse the existing `LanPlayer` NetworkBehaviour through a partial class rather than adding another networked prefab component. F sends an owner-permitted reliable toggle RPC; the host owns the persistent boolean state so late joiners receive the current value. Add finite, clamped vertical aim to the existing movement input and replicate it with server write permission. The existing NetworkTransform supplies yaw. Local aim is immediate; remote pitch is smoothed. A new player starts off; another player's join does not reset existing lights.
 
@@ -76,6 +76,18 @@ Create a runtime URP spotlight per avatar. The existing PC render pipeline alrea
 Use protocol `BackroomsPvP-LAN-LIGHT-v3` because the player input and synchronized-state layout changed. Preserve the accepted VOICE-v2 builds; they are not compatible with the new build. Per the user's explicit preference, make only a Windows build now. Check local presentation in one instance and replication in local host/client processes. Do not require two physical computers for unrelated local behavior or produce Mac builds without a planned Mac test.
 
 Sources checked 2026-10-20: [Unity Light API](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Light.html), [URP render requests](https://docs.unity3d.com/6000.6/Documentation/Manual/urp/User-Render-Requests.html), and the installed NGO 2.13.3 NetworkVariable documentation/RPC source and URP 17.6.0 render-request source. No version changes.
+
+## 007 - Fixed rooms and automatic acoustic areas
+
+**Status: implemented in a separate Room Greybox scene; manual navigation acceptance pending.**
+
+Use three connected 10-by-10-unit rooms as a small spatial test. Preserve the original LAN arena and its diagnostic voice fixtures. All neutral avatars initially spawn in Room 1; there is no gameplay role distribution yet. Doorways are 3 units wide and 2.5 units high. The map is an open-roof greybox, with no puzzles, elevator, exit logic or shifting walls.
+
+The host derives room and acoustic area from the feet position of its server-simulated player. Use exactly one area per room for now, changing at the doorway center plane. At x=-5 a player enters Room 2; at x=5 they enter Room 3. Invalid/nonfinite/out-of-bounds positions and unavailable players use room 0/area -1 and cannot use ordinary voice. The room scene ignores manual room/area arguments, while role/life controls remain diagnostics. This does not change the approved speaking/hearing permissions or implement realistic sound propagation.
+
+Refresh assignments before routing audio as well as each frame. Publish only changed room state, advance the voice-state revision and clear queued speech when an assignment changes. A transition can briefly interrupt voice; network transit still delays remote playback updates. Use ROOMS-v4 for this scene so older arena builds cannot accidentally join a different map. The original arena retains LIGHT-v3 and its existing packet format/diagnostic behavior. No package versions change.
+
+Validate the layout with Editor boundary/geometry checks, a two-process room/routing/reconnect test, and the original-scene regressions for shared changes. Ask the user only for a one-instance navigation/label check at this step. No Mac build or new physical two-computer test is needed now. Keep the flashlight behavior unchanged; a runtime audio-buffer field is explicitly non-serialized to address the Unity analyzer warning found during compilation.
 
 ## Verification boundary
 

@@ -15,6 +15,7 @@ namespace BackroomsPvP
         private NetworkManager manager;
         private bool host, initialized, checkedPhase, acted, rejoining, rejoined, finished;
         private int phase = -1, checks;
+        private int stoppedFrame = -1;
         private ulong originalClient;
         private string renderDirectory;
         private static readonly string[] Names = { "late join", "independent lights and aim", "host off",
@@ -37,9 +38,20 @@ namespace BackroomsPvP
             if (Time.realtimeSinceStartupAsDouble > 55) { Fail("timeout"); return; }
             if (checks == Names.Length)
             {
-                if (host && manager.ServerTime.Time >= 29) manager.Shutdown();
+                if (host && manager.IsListening && manager.ServerTime.Time >= 29) manager.Shutdown();
                 if (!manager.IsListening && !manager.ShutdownInProgress)
                 {
+                    // NGO uses Object.Destroy for despawned players. Their lights must
+                    // be disabled now, but object removal completes at the end of this frame.
+                    if (stoppedFrame < 0)
+                    {
+                        foreach (var light in FindObjectsByType<Light>())
+                            if (light.name == "Flashlight" && light.enabled)
+                            { Fail("light still enabled after disconnect"); return; }
+                        stoppedFrame = Time.frameCount;
+                        return;
+                    }
+                    if (Time.frameCount <= stoppedFrame) return;
                     foreach (var light in FindObjectsByType<Light>())
                         if (light.name == "Flashlight") { Fail("orphan light after disconnect"); return; }
                     finished = true;

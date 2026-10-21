@@ -117,12 +117,14 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label("Host or join first. Use matching LIGHT-v3 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ROOMS-v4 builds." :
+                    "Host or join first. Use matching LIGHT-v3 builds for this test.");
             else
             {
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");
                 if (profiles.TryGetValue(manager.LocalClientId, out var local))
                     GUILayout.Label(local.Role + " / " + local.Life + " | Room " + local.Room + " | Area " + local.Area);
+                if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
                 if (GUILayout.Button(microphone == null ? "Enable microphone" : "Disable microphone"))
                 { if (microphone == null) StartCapture(); else StopCapture(); }
                 if (devices.Length > 0 && GUILayout.Button("Input: " + devices[deviceIndex] + " (click to change)"))
@@ -149,8 +151,11 @@ namespace BackroomsPvP
                             else if (p.Life == VoiceLifeState.Imprisoned) SetTestProfile(p.Id, p.Role, VoiceLifeState.Eliminated, p.Room, p.Area);
                             else SetTestProfile(p.Id, VoiceRole.Monster, VoiceLifeState.Free, p.Room, p.Area);
                         }
-                        if (GUILayout.Button("Room " + p.Room)) SetTestProfile(p.Id, p.Role, p.Life, p.Room % 3 + 1, p.Area);
-                        if (GUILayout.Button("Area " + p.Area)) SetTestProfile(p.Id, p.Role, p.Life, p.Room, 1 - p.Area);
+                        if (!AutomaticRooms)
+                        {
+                            if (GUILayout.Button("Room " + p.Room)) SetTestProfile(p.Id, p.Role, p.Life, p.Room % 3 + 1, p.Area);
+                            if (GUILayout.Button("Area " + p.Area)) SetTestProfile(p.Id, p.Role, p.Life, p.Room, 1 - p.Area);
+                        }
                         GUILayout.EndHorizontal();
                     }
                     if (p.Id != manager.LocalClientId)

@@ -1,19 +1,23 @@
 param(
-    [ValidateSet('Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
+    [ValidateSet('Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
     [string]$PlayerPath,
     [ValidateRange(1024,65532)][int]$BasePort = 7790
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Windows\BackroomsPvP.exe' }
+if (!$PlayerPath) {
+    $PlayerPath = Join-Path $projectRoot $(if ($Suite -eq 'Rooms') { 'Builds\Rooms\BackroomsPvP.exe' } else { 'Builds\Windows\BackroomsPvP.exe' })
+}
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 $resultFolder = Join-Path $projectRoot 'TestResults'
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $results = @()
-$suites = @(
+$suites = if ($Suite -eq 'Rooms') {
+    @(@{Name='Rooms';Flag='-roomSmoke';Offset=0;Delay=2;Marker='[BPVP-ROOM-SMOKE] PASS'})
+} else { @(
     @{Name='Flashlight';Flag='-flashlightSmoke';Offset=0;Delay=6;Marker='[BPVP-LIGHT-SMOKE] PASS'},
     @{Name='Movement';Flag='-lanSmoke';Offset=1;Delay=2;Marker='[BPVP-SMOKE] PASS'},
-    @{Name='Voice';Flag='-voiceSmoke';Offset=2;Delay=2;Marker='[BPVP-VOICE-SMOKE] PASS'})
+    @{Name='Voice';Flag='-voiceSmoke';Offset=2;Delay=2;Marker='[BPVP-VOICE-SMOKE] PASS'}) }
 foreach ($test in $suites) {
     if ($Suite -ne 'All' -and $Suite -ne $test.Name) { continue }
     $port = [string]($BasePort + $test.Offset)
@@ -23,6 +27,9 @@ foreach ($test in $suites) {
         '-logFile',('"' + $hostLog + '"'))
     if ($test.Name -eq 'Flashlight') {
         $hostArgs += @('-flashlightRenderOutput',('"' + (Join-Path $resultFolder 'renders') + '"'))
+    }
+    if ($test.Name -eq 'Rooms') {
+        $hostArgs += @('-roomsRenderOutput',('"' + (Join-Path $resultFolder 'rooms-renders') + '"'))
     }
     $clientArgs = @('-batchmode','-screen-fullscreen','0','-lanJoin','127.0.0.1',$test.Flag,
         '-lanPort',$port,'-logFile',('"' + $clientLog + '"'))
@@ -37,7 +44,7 @@ foreach ($test in $suites) {
             $entry.Process.Refresh()
             $results += "$($test.Name) $($entry.Role) exit=$($entry.Process.ExitCode)"
             Write-Output $results[-1]
-            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
+            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
             if ($entry.Process.ExitCode -ne 0 -or !(Select-String -LiteralPath $entry.Log -SimpleMatch $test.Marker -Quiet)) {
                 throw "$($test.Name) $($entry.Role) failed. See $($entry.Log)"
             }

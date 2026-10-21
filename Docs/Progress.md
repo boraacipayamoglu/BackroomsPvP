@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-20. Current task: networked flashlight controls, Windows build and local verification.
+Updated 2026-10-21. Current task: fixed three-room layout, automatic voice locations, Windows build and local verification.
 
-**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac. Networked flashlight controls are now implemented and locally tested on Windows. A short one-instance F/visual-comfort check remains. No Mac build or two-physical-computer test is required for this slice.**
+**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac; the user also accepted F toggling and deferred lighting redesign. The new Windows Room Greybox assigns room/acoustic area from server positions and has passed local room/network checks. A one-instance room navigation/HUD/rehost check remains. No Mac build or physical two-computer test is required for this slice.**
 
 ## What was implemented
 
@@ -137,12 +137,39 @@ The user reported completing the flashlight test and explicitly confirmed that *
 
 The guide now explains host/client, the local address and port, what the other player should see, and optional two-window steps. No runtime code, packages or builds changed for this confirmation, and no Unity or multiplayer tests were rerun.
 
+## Fixed-room layout and automatic voice locations (2026-10-20 to 2026-10-21)
+
+Implemented a separate `RoomGreybox.unity` scene with three 10-by-10-unit rooms, two open doorways, solid boundary/partition walls, room signs and distinct floor colors. All four spawn slots are in Room 1. The current layout has no roof, exit/elevator, puzzles or role allocation. `RoomLayout.cs` defines the fixed world-space bounds; geometry and bounds must be edited together in this prototype.
+
+`LanVoice` derives room/acoustic area from each server-simulated player's feet position in this scene, checks for changes before routing audio and every frame, and broadcasts a new revision only when assignments change. Each room has a distinct acoustic area. Crossing x=-5 or x=5 changes rooms without overlapping assignments. Invalid, unavailable or outside-map players have room 0/area -1 and no normal voice access. Room/area buttons are hidden and manual overrides ignored in this scene; role/life controls remain diagnostics. Existing proximity/adjacent-radio permissions are unchanged. Room transitions clear queued audio and may briefly interrupt speech.
+
+The new scene uses **BackroomsPvP-LAN-ROOMS-v4** and is built through **Build Windows Room Test** or `Scripts/Build-Windows.ps1 -Scene Rooms`. The original arena remains LIGHT-v3 with its manual diagnostic profiles, and has separate build/regression commands. New runtime files are `RoomLayout.cs` and `RoomSmokeProbe.cs`; new Editor files are `RoomPrototypeBuilder.cs` and `RoomLayoutChecks.cs`. No package or flashlight-design changes were made. Unity reported a serialization warning for the existing runtime-only `VoicePlayback.Buffer`; marking it `[NonSerialized]` resolved it.
+
+The first original-arena flashlight regression passed its six functional phases but reported an orphan light immediately after host shutdown. Inspection of NGO's installed source confirmed that despawn uses Unity's deferred `Object.Destroy`; the probe was checking for object removal before the frame ended. The probe now requires lights to be disabled immediately and then requires their objects to be absent on the next frame. It also stops requesting repeated shutdown after listening ends. No flashlight gameplay behavior changed. The initial failed logs are retained locally in `TestResults/first-room-regression-flashlight-*.log`.
+
+The final Windows room build succeeded with Unity exit **0**, **34 layout/geometry checks**, **165 voice-policy checks**, and **7 PCM/buffer checks**. Its log contains no C# or Unity analyzer warnings/errors. Two local Windows processes then passed all **10 room phases**, with both processes exiting **0**: same-room proximity; blocked proximity across a doorway; 1-2 radio; blocked 1-3 radio; 2-3 radio; actual owner input walking through a doorway; collision against a partition plus ignored room overrides; invalid/outside map state; reconnect with a new client ID and current host location; restored proximity. Allowed phases admitted 20-21 packets per measurement window and blocked phases admitted zero. Both peers checked room/area values, client setters could not alter them, and shutdown cleared profiles. This test uses synthetic PCM, not microphones.
+
+Direct URP renders of the overview and player view were inspected: the three labeled rooms, floor colors, partition walls and door openings are visible. The renders do not include the HUD and do not claim a human walkthrough. See `Verification/RoomTestEvidence.txt` for filtered build/integration/regression evidence and build hashes.
+
+The rebuilt original arena passed the **six flashlight phases**, **movement/ownership/transform-rejection regression**, and **all twelve synthetic voice phases**, with host/client exit **0** in every suite. This includes the corrected end-of-frame cleanup check. Movement remained approximately 8 m for each active player while the inactive player stayed at 0 m; the voice distance fixtures remained 10 m blocked and 4 m allowed. The final original-scene build also passed all 172 voice Editor checks without C# or Unity analyzer warnings/errors. These are local regressions, not fresh physical Windows/Mac acceptance.
+
+The packaged `BackroomsPvP-Rooms-Windows.zip` is 72,088,813 bytes; ZIP CRC and every packaged file's SHA-256 match the build/guide sources. It excludes the Unity debug backup directory. The room and original-scene builds contain the same runtime assembly SHA-256 (`7bdf9f503a30c67d77ab1a69480a46d5734b0cc7c00d8f3755345cb6d7d244e9`); the final room suite was rerun on that packaged build. Archive, scene and source hashes are in `Verification/RoomBuildEvidence.json`.
+
+| Room acceptance criterion | Status |
+| --- | --- |
+| Three connected rooms, blocked solid walls, clear spawn locations | Passed Editor geometry checks and local movement/collision phases |
+| Server assigns rooms/areas; both peers display the same values | Passed local host/client profile checks; manual HUD walkthrough pending |
+| Proximity separation and 1-2-3 radio follow physical location | Passed synthetic packet-routing checks; no new microphone test claimed |
+| Reconnect and shutdown state | Passed: client ID changed from 1 to 2; new player in Room 1, host still in Room 3; profiles cleared on shutdown |
+| Human navigation/label/rehost check | Pending one-instance Windows walkthrough in `RoomTestGuide.md` |
+| Mac or physical multi-computer room test | Not performed or required for this step; no Mac build produced |
+
 ## Not yet tested or implemented
 
 Rendered visual quality beyond the functional movement report, Mac hosting, a separate simultaneous-input scenario, repeated Editor Play with domain reload disabled, simultaneous four-player admission and fifth-player rejection remain unverified. The present LAN configuration permits the Mac-to-Windows join; other networks and firewall configurations were not tested. Client movement is not predicted and includes network/interpolation delay.
 
-Monster/survivor gameplay role assignment, life-state transitions, automatic room/acoustic-area assignment, Steam, Internet relay, attacks, captures, puzzles, victory/defeat and the rest of the roadmap are not implemented. The voice profiles are diagnostic inputs, not gameplay systems. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
+Monster/survivor gameplay role assignment, life-state transitions, Steam, Internet relay, attacks, captures, puzzles, victory/defeat and the rest of the roadmap are not implemented. Role/life profiles are diagnostic inputs, not gameplay systems. Room/area assignment is automatic only in the new Room Greybox scene. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
 
 ## Next small step
 
-The user has confirmed the F toggle, and the local networking checks have passed. Lighting behavior/design changes are deferred. The next proposed gameplay slice is a small fixed-room greybox with server-assigned room/acoustic areas; it has not been started in this documentation update. Puzzles and full match systems remain separate work. Steam integration remains a separate compatibility check.
+Complete the short one-instance room walkthrough in `RoomTestGuide.md`: walk 1 -> 2 -> 3 and back, check labels/walls, then stop/rehost. Resolve any reported layout problem before the next slice. Lighting redesign remains deferred. Puzzle interactions, gameplay role assignment and the full match loop have not been started; select their next small scope after room acceptance. Steam remains a separate compatibility check.

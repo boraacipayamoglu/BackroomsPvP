@@ -9,7 +9,7 @@ The current scene is a technical prototype, not a complete playable PvP match.
 1. Clone this repository.
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
-4. Choose **BackroomsPvP > Open LAN Test Scene**, enter Play mode and click **Host**.
+4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host**. The older **Open LAN Test Scene** remains available for the original diagnostic tests.
 5. Click the world to capture the pointer. Use WASD/mouse, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
@@ -21,31 +21,34 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
 | Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
 | Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
+| Fixed three-room layout and automatic acoustic areas | Implemented with server-derived room assignment; local checks recorded in `Docs/Progress.md`; human walkthrough pending |
 | Four-player match, puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
-Voice and flashlight role/room controls are diagnostic inputs, not gameplay role assignment. The product scope remains four participants even though initial networking checks use two instances.
+Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest code uses protocol **BackroomsPvP-LAN-LIGHT-v3**. Both network peers must use matching builds. Older VOICE-v2 builds are incompatible.
+The latest room scene uses protocol **BackroomsPvP-LAN-ROOMS-v4**. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Both peers must use matching scene/build versions.
 
 ## Build and test
 
 No custom Inspector setup is required. The scene and prefab are included.
 
-- **Windows:** exit Play mode and choose **BackroomsPvP > Build Windows LAN Test**.
-- **Mac only when a Mac test is planned:** install the matching Mac Mono module and use **Build Apple Silicon LAN Test**. This is not part of every step's build process.
+- **Windows room scene:** exit Play mode and choose **BackroomsPvP > Build Windows Room Test**.
+- **Original Windows arena:** use **Build Windows LAN Test** for its diagnostic/regression scene.
+- **Mac only when a Mac test is planned:** the existing **Build Apple Silicon LAN Test** builds the original arena, not Room Greybox. A matching Mac room build is deferred.
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 
 Portable Windows helpers:
 
 ```powershell
-.\Scripts\Build-Windows.ps1
-.\Scripts\Test-Prototype.ps1 -Suite Flashlight
-# Optional regressions:
+.\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Prototype.ps1 -Suite Rooms
+# Original-scene regressions when shared code changes:
+.\Scripts\Build-Windows.ps1 -Scene Lan
 .\Scripts\Test-Prototype.ps1 -Suite All
 ```
 
-The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Windows` and `TestResults`, both ignored by Git.
+The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Rooms` or `Builds/Windows`, plus `TestResults`; these folders are ignored by Git. The Rooms suite targets the room build. The All suite targets the original arena's flashlight, movement and voice fixtures.
 
 Use one instance for local controls and visual checks. Use two local instances for appropriate networking checks. Two physical computers are only needed for relevant multiplayer/network/platform validation; Mac builds are made only when the user plans a Mac test.
 
@@ -54,6 +57,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
 - [Progress and verification boundaries](Docs/Progress.md)
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
+- [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

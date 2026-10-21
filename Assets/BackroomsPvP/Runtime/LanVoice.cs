@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Deliberately separate diagnostic profiles from future gameplay roles/rooms.
+    // Roles/life remain diagnostic. The room scene derives location from server positions.
     public sealed partial class LanVoice : MonoBehaviour
     {
         private const string Up = "BPVP.Voice.Up.1", Down = "BPVP.Voice.Down.1", State = "BPVP.Voice.State.1";
@@ -36,6 +36,8 @@ namespace BackroomsPvP
             public double LastPacket;
         }
         private NetworkManager manager;
+        private RoomLayout roomLayout;
+        public bool AutomaticRooms => roomLayout != null;
         private CustomMessagingManager messaging;
         private readonly Dictionary<ulong, TestProfile> profiles = new Dictionary<ulong, TestProfile>();
         private readonly Dictionary<ulong, RateState> rates = new Dictionary<ulong, RateState>();
@@ -55,6 +57,7 @@ namespace BackroomsPvP
         private void Awake()
         {
             manager = GetComponent<NetworkManager>();
+            roomLayout = GetComponent<LanSession>().Rooms;
             manager.OnServerStarted += Started;
             manager.OnClientStarted += Started;
             manager.OnClientConnectedCallback += Connected;
@@ -78,7 +81,9 @@ namespace BackroomsPvP
         private void Connected(ulong id)
         {
             if (!manager.IsServer) return;
-            profiles[id] = new TestProfile { Id = id, Room = profiles.Count % 3 + 1 };
+            var profile = new TestProfile { Id = id, Room = profiles.Count % 3 + 1 };
+            profiles[id] = profile;
+            if (AutomaticRooms) AssignSpatialProfile(profile);
             BroadcastState();
         }
 
@@ -95,9 +100,32 @@ namespace BackroomsPvP
             if (!manager.IsServer || !profiles.TryGetValue(id, out var profile)) return;
             if ((role != VoiceRole.Survivor && role != VoiceRole.Monster) ||
                 (life != VoiceLifeState.Free && life != VoiceLifeState.Imprisoned && life != VoiceLifeState.Eliminated) ||
-                (role == VoiceRole.Monster && life != VoiceLifeState.Free) || room < 1 || room > 3 || area < 0 || area > 1) return;
-            profile.Role = role; profile.Life = life; profile.Room = room; profile.Area = area;
+                (role == VoiceRole.Monster && life != VoiceLifeState.Free)) return;
+            if (!AutomaticRooms && (room < 1 || room > 3 || area < 0 || area > 1)) return;
+            profile.Role = role; profile.Life = life;
+            if (AutomaticRooms) AssignSpatialProfile(profile);
+            else { profile.Room = room; profile.Area = area; }
             BroadcastState();
+        }
+
+        private bool AssignSpatialProfile(TestProfile profile)
+        {
+            int room = 0;
+            if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) &&
+                client.PlayerObject != null && client.PlayerObject.IsSpawned)
+                room = RoomLayout.RoomAt(client.PlayerObject.transform.position);
+            int area = RoomLayout.AreaForRoom(room);
+            bool changed = profile.Room != room || profile.Area != area;
+            profile.Room = room; profile.Area = area;
+            return changed;
+        }
+
+        private void RefreshSpatialProfiles()
+        {
+            if (!AutomaticRooms || !manager.IsServer || manager.ShutdownInProgress || messaging == null) return;
+            bool changed = false;
+            foreach (var profile in profiles.Values) changed |= AssignSpatialProfile(profile);
+            if (changed) BroadcastState(); // Also invalidates queued audio from the previous area.
         }
 
         private void BroadcastState()
@@ -111,7 +139,7 @@ namespace BackroomsPvP
             {
                 writer.WriteValueSafe(p.Id);
                 writer.WriteValueSafe((byte)p.Role); writer.WriteValueSafe((byte)p.Life);
-                writer.WriteValueSafe((byte)p.Room); writer.WriteValueSafe((byte)p.Area);
+                writer.WriteValueSafe((byte)p.Room); writer.WriteValueSafe(p.Area < 0 ? byte.MaxValue : (byte)p.Area);
             }
             foreach (ulong id in manager.ConnectedClientsIds)
                 if (id != NetworkManager.ServerClientId) messaging.SendNamedMessage(State, id, writer);
@@ -132,7 +160,8 @@ namespace BackroomsPvP
                 reader.ReadValueSafe(out ulong id);
                 reader.ReadValueSafe(out byte role); reader.ReadValueSafe(out byte life);
                 reader.ReadValueSafe(out byte room); reader.ReadValueSafe(out byte area);
-                profiles[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life, Room = room, Area = area };
+                profiles[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life,
+                    Room = room, Area = area == byte.MaxValue ? -1 : area };
             }
             revision = nextRevision;
             ClearStreams();
@@ -176,6 +205,8 @@ namespace BackroomsPvP
 
         private void Route(ulong from, uint packetRevision, VoiceChannel channel, uint sequence, byte[] pcm)
         {
+            // Re-evaluate before routing as network input may arrive before this frame's Update.
+            RefreshSpatialProfiles();
             if (packetRevision != revision || (channel != VoiceChannel.Proximity && channel != VoiceChannel.Radio) ||
                 !Snapshot(from, out var sender)) { DroppedPackets++; return; }
             double now = Time.realtimeSinceStartupAsDouble;
@@ -240,6 +271,7 @@ namespace BackroomsPvP
 
         private void Update()
         {
+            RefreshSpatialProfiles();
             UpdateCapture();
             foreach (var entry in streams)
             {
