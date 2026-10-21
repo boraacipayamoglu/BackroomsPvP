@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-21. Current task: record room acceptance and investigate reported host movement smoothness.
+Updated 2026-10-21. Current task: host camera smoothing and frame-rate diagnostics (VIEW-v1).
 
-**Status: LAN movement and basic voice routing are accepted on Windows and Apple Silicon Mac; the user also accepted F toggling and deferred lighting redesign. The Windows Room Greybox passed local room/network checks, and the user now reports that everything works. Functional room acceptance is recorded; the host feels less smooth than the joining client in two standalone windows on the same PC. Actual FPS and the cause remain unmeasured.**
+**Status: LAN movement, basic voice routing, F toggling and functional room behavior are accepted within the scopes below. The VIEW-v1 follow-up adds host camera interpolation and FPS/frame-time diagnostics. Windows compilation, the automated view comparison, room checks and original-arena regressions passed. Manual smoothing/F8/HUD acceptance remains pending; the user's original rendering FPS was not measured. Lighting redesign remains deferred.**
 
 ## What was implemented
 
@@ -170,7 +170,32 @@ The user reported, "ok everything works fine", then noted that FPS feels lower o
 
 Source inspection found that both host and join modes use the same development executable. `LanPlayer.FixedUpdate` simulates movement on the server at the configured 0.02-second fixed timestep (50 steps per second), and the host camera follows that position directly in `LateUpdate`. The prefab enables NetworkTransform interpolation; the installed NGO 2.13.3 source applies it on non-authoritative instances, so the joining client has positional smoothing that the host currently lacks. This is a plausible explanation for movement judder, not proof of lower rendering FPS. Both standalone instances also keep running in the background, with VSync disabled and no ordinary-play frame cap, so shared CPU/GPU load is another possible contributor. The host additionally simulates all players and routes voice.
 
-No FPS/frame-time capture, performance fix, compilation, build or runtime test was performed for this investigation. Existing build/ZIP hashes and test snapshots remain unchanged. Next compare stationary mouse-look with walking, then measure FPS/frame time before choosing a targeted fix.
+No FPS/frame-time capture, performance fix, compilation, build or runtime test was performed during that initial read-only investigation. Its existing build/ZIP snapshots remain unchanged. The following implementation is a separate follow-up authorized by the user's request to continue.
+
+## Host camera smoothing and diagnostics (2026-10-21)
+
+Implemented `FixedStepViewPosition.cs` and integrated it into `LanPlayer`: only the local owning host interpolates its camera position between the two latest simulated positions. The camera is one fixed step (20 ms) behind; look rotation remains immediate. The authoritative player transform, CharacterController, 50 Hz physics, input/network cadence and server room/voice locations are unchanged. Clients retain their existing NGO smoothing. Spawn, external repositioning and large discontinuities reset the view. The local flashlight origin follows the rendered eye; light design remains deferred.
+
+`LanSession` now shows a half-second FPS / average-ms / worst-ms panel, focus state and VIEW-v1 label. In development builds/Editor, F8 toggles the owning host's camera smoothing for comparison; each new player starts with it enabled. Normal-play frame caps, quality/VSync, packages and protocol are unchanged. The panel reports elapsed frame intervals, not CPU/GPU profiler timings or ping.
+
+Both Windows room and original-arena builds compiled successfully with exit **0**, with no C# or Unity analyzer warnings/errors. Both passed `ViewPositionChecks` (50 Hz simulation sampled at 30/60/144 Hz, bounded positions, stop, spawn, teleport and clamped fractions), plus the 165 voice-policy and 7 audio checks; the room build also passed its 34 geometry checks. Build logs mention an unavailable optional access token but the local builds succeeded.
+
+The final opt-in `ViewSmokeProbe` ran in one hidden standalone window at a requested 144 FPS and exited **0**. Each raw/smoothed measurement contained **216 frames at 144.0 measured frames/s**. In each mode, 141 frames occurred between physics steps: the raw camera moved on **0** of those frames; the smoothed camera moved on **141**. It also passed one-step lag bounds, stopping, immediate look input, same-frame teleport snap and fresh rehost state. This demonstrates the presentation difference at the same frame cadence; it does not measure GPU workload, establish the original two-window bottleneck, or confirm subjective comfort.
+
+An initial view-probe assertion incorrectly demanded zero view lag throughout the fall after a teleport to y=0.1. It now checks the teleport frame itself; subsequent falling is ordinary interpolated motion. The initial failed log remains in ignored `TestResults/view-initial-teleport-check.log`. A hidden-window screenshot attempt failed; capture code was removed before the final build. The new HUD's appearance and physical F8 input are therefore still manual checks.
+
+The final room build passed all **10 room phases** again with both process exits **0**, including owned doorway movement, blocked partitions, server room assignment, acoustic/radio routing, reconnect and shutdown. The rebuilt original arena also passed **six flashlight phases**, **movement/ownership/transform-rejection checks**, and **twelve voice phases**, with both process exits **0** in every suite. Active players moved approximately 8 m and inactive players stayed at 0 m. The flashlight render check found 15,697 brightened pixels. The checks use synthetic input/PCM, not microphones. The resumed regression run records all six original-arena process exits; an earlier interrupted run's partial result was not used as final evidence.
+
+New verification/support files: `ViewPositionChecks.cs`, `ViewSmokeProbe.cs`, `Scripts/Test-HostView.ps1` and `HostViewTestGuide.md`. The existing Windows build menus now run the view checks automatically. No Inspector, scene or prefab changes are required. The separate `BackroomsPvP-View-Windows.zip` preserves earlier handoff ZIPs; hashes and filtered results are in `Verification/ViewBuildEvidence.json` and `Verification/ViewTestEvidence.txt`.
+
+| View acceptance criterion | Status |
+| --- | --- |
+| Host camera advances between physics steps without moving the authoritative body | Passed numerical and runtime comparison checks |
+| Camera remains bounded, stops, snaps on teleport and resets on rehost | Passed numerical/runtime checks |
+| Immediate look, owned movement, collisions and automatic rooms | Passed view, room and original-arena regression checks |
+| Readable FPS display, physical F8 control and perceived comfort | Pending one-instance manual check in `HostViewTestGuide.md` |
+| Higher rendering FPS or confirmed original bottleneck | Not claimed; this is presentation smoothing with measurement tools |
+| Mac/second physical computer | Not built or needed for this slice |
 
 ## Not yet tested or implemented
 
@@ -180,4 +205,4 @@ Monster/survivor gameplay role assignment, life-state transitions, Steam, Intern
 
 ## Next small step
 
-Distinguish host movement judder from low rendering FPS: compare stationary mouse-look with walking in the standalone host, then measure frame times under the same window/resolution conditions. Use that evidence to decide whether host camera smoothing or render/load work is needed. Functional room acceptance is recorded; lighting redesign remains deferred. Puzzle interactions, gameplay role assignment and the full match loop have not been started. Steam remains a separate compatibility check.
+Run the short ON/OFF host comparison in `HostViewTestGuide.md`, using F8 while walking and then stationary mouse-look. Report the displayed frame times and whether smoothing feels better. One Windows instance is enough; a second local window is optional to reproduce the original observation. Resolve any remaining view issue before adding gameplay. Lighting redesign remains deferred; puzzles, gameplay role assignment and the full match loop have not been started. Steam remains a separate compatibility check.

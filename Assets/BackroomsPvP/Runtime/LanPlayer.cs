@@ -29,6 +29,8 @@ namespace BackroomsPvP
         private double lastServerInput;
         private double nextInputSend;
         private bool localViewActive;
+        private readonly FixedStepViewPosition hostView = new FixedStepViewPosition();
+        public bool HostViewSmoothing { get; private set; } = true;
 
 #if UNITY_EDITOR || DEBUG
         private Vector2 testAxes;
@@ -53,6 +55,7 @@ namespace BackroomsPvP
         public override void OnNetworkSpawn()
         {
             serverYaw = lookYaw = transform.eulerAngles.y;
+            hostView.Reset(transform.position);
             controller.enabled = IsServer;
             if (IsServer)
             {
@@ -71,6 +74,7 @@ namespace BackroomsPvP
             networkTransform.OnClientRequestChange = null;
             serverAxes = Vector2.zero;
             verticalVelocity = 0f;
+            hostView.Reset(transform.position);
             if (flashlight != null) flashlight.enabled = false;
             if (wasLocal) SetCursorLocked(false);
         }
@@ -81,6 +85,10 @@ namespace BackroomsPvP
             Vector2 axes = Vector2.zero;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
+#if UNITY_EDITOR || DEBUG
+            if (IsHost && Application.isFocused && keyboard != null && keyboard.f8Key.wasPressedThisFrame)
+                HostViewSmoothing = !HostViewSmoothing;
+#endif
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
             {
@@ -130,6 +138,7 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
+            Vector3 before = transform.position;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * WalkSpeed;
@@ -137,6 +146,7 @@ namespace BackroomsPvP
             verticalVelocity += -20f * Time.fixedDeltaTime;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.fixedDeltaTime);
+            if (IsOwner) hostView.RecordStep(before, transform.position);
         }
 
         private void LateUpdate()
@@ -144,8 +154,13 @@ namespace BackroomsPvP
             if (!IsSpawned) return;
             if (IsOwner && LocalCamera != null)
             {
-                // Local look is immediate; position waits for the server. No movement prediction yet.
-                LocalCamera.transform.SetPositionAndRotation(transform.TransformPoint(cameraOffset),
+                // Host presentation interpolates one physics step behind. Client NGO already interpolates.
+                // Local look remains immediate. Neither path predicts or changes authoritative movement.
+                Vector3 position = transform.position;
+                if (IsServer && HostViewSmoothing)
+                    position = hostView.Sample(position,
+                        (float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime));
+                LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset),
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
             UpdateFlashlightPose();
@@ -178,6 +193,11 @@ namespace BackroomsPvP
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
 #if UNITY_EDITOR || DEBUG
+        public void SetTestViewSmoothing(bool enabled)
+        {
+            if (Debug.isDebugBuild && IsSpawned && IsOwner && IsHost) HostViewSmoothing = enabled;
+        }
+
         // Test driver calls this each frame; ownership and server validation still apply.
         public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0)
         {

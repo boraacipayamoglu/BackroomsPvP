@@ -7,6 +7,7 @@ Filtered results from the completed development steps are retained here so the i
 - `RoomTestEvidence.txt`: the final room build's geometry/policy/audio checks, two-instance room integration results, and original-scene regressions for the shared changes.
 - `RoomBuildEvidence.json`: final Windows room ZIP integrity, archive/runtime/source hashes and the human walkthrough status at build handoff. The user subsequently reported functional room acceptance on 2026-10-21; see `../Progress.md` for the separate unresolved host smoothness observation. The historical build snapshot is unchanged.
 - `../VoiceAcceptance.md`: the user's physical Windows/Mac voice results from 2026-10-20.
+- `ViewTestEvidence.txt` and `ViewBuildEvidence.json`: Windows host camera smoothing, frame-cadence comparison, room/arena regressions and the separate VIEW-v1 ZIP. Manual F8/HUD/comfort acceptance remains pending. Earlier room and voice build snapshots are preserved.
 
 Machine-specific absolute paths in these historical records identify the original local runs; they are not requirements for a fresh checkout. The runtime scripts and Editor checks are included in `Assets/BackroomsPvP`. Portable build/test commands are documented in the root README.
 

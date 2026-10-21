@@ -22,6 +22,8 @@ The new flashlight slice adds owner-controlled F toggles and a spotlight followi
 
 The user confirmed F toggling and deferred lighting changes until much later. The latest ROOMS-v4 Windows scene adds three fixed 10-by-10-unit rooms with open connecting doorways. All test avatars spawn in Room 1. Each room is one provisional acoustic area; the host updates room/area when the player's feet cross a doorway center plane. This blocks proximity between rooms while preserving adjacent-room radio. Out-of-map players have no voice area or valid radio room. The layout has no ceiling, elevator, exit or puzzles yet. The user reported functional room acceptance on 2026-10-21; a host smoothness observation remains unmeasured. The repeatable walkthrough remains in `RoomTestGuide.md`.
 
+The VIEW-v1 follow-up smooths only the owning host's camera between physics positions, with one step (20 ms) of visual delay and immediate mouse-look. Server movement, collisions and voice locations remain unchanged; clients keep their existing network interpolation. The local flashlight follows the displayed eye. A frame-time panel and development F8 toggle support a manual comparison. This is not a physics-rate increase or a measured rendering-speed improvement.
+
 The original two-physical-computer movement acceptance has passed. Later tests should match the feature: use one instance for local behavior, local multiple instances for suitable networking checks, and physical computers only for relevant multiplayer/platform validation. Per the user's 2026-10-20 preference, do not build Mac unless a Mac test is planned. Consult `Progress.md` for actual results.
 
 ## Planned core loop and information flow

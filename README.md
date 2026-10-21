@@ -22,12 +22,13 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
 | Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
 | Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; host smoothness observation remains under investigation in `Docs/Progress.md` |
+| Host camera smoothing and FPS display | Implemented with F8 comparison; see `Docs/HostViewTestGuide.md` and `Docs/Progress.md` for checks and pending manual acceptance |
 | Four-player match, puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-ROOMS-v4**. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Both peers must use matching scene/build versions.
+The latest room scene uses protocol **BackroomsPvP-LAN-ROOMS-v4**. Its **VIEW-v1** presentation update keeps that protocol and adds host camera smoothing plus frame diagnostics. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching new builds for comparisons.
 
 ## Build and test
 
@@ -42,6 +43,7 @@ Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-HostView.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Rooms
 # Original-scene regressions when shared code changes:
 .\Scripts\Build-Windows.ps1 -Scene Lan
@@ -58,6 +60,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Progress and verification boundaries](Docs/Progress.md)
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
 - [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)
+- [Host smoothness and FPS comparison](Docs/HostViewTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

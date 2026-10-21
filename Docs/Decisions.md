@@ -89,6 +89,18 @@ Refresh assignments before routing audio as well as each frame. Publish only cha
 
 Validate the layout with Editor boundary/geometry checks, a two-process room/routing/reconnect test, and the original-scene regressions for shared changes. Ask the user only for a one-instance navigation/label check at this step. No Mac build or new physical two-computer test is needed now. Keep the flashlight behavior unchanged; a runtime audio-buffer field is explicitly non-serialized to address the Unity analyzer warning found during compilation.
 
+## 008 - Host camera interpolation and frame diagnostics
+
+**Status: implemented 2026-10-21; manual comparison pending.**
+
+The user reports that the standalone host feels less smooth than a joining standalone client on the same PC. Both use development builds. Inspection found the host camera following the unsmoothed 50 Hz authoritative position while joining clients already use NGO interpolation. This explains a possible motion-cadence difference; the user's original frame times were not measured.
+
+Interpolate only the owning host's displayed camera position between its two latest physics positions, with one fixed step (20 ms) of presentation delay. Keep immediate mouse-look and authoritative movement, collisions and room/voice locations. Do not add a second interpolation layer to joining clients or increase the physics tick rate. Do not extrapolate beyond the latest simulated position. Reset history at spawn, external repositioning and discontinuities. Keep the local flashlight origin with the displayed camera; defer other lighting changes.
+
+Add an elapsed-frame FPS/average/worst-ms panel and a development F8 comparison toggle. Do not change VSync, frame caps or quality settings in this slice: those would confound the comparison. The opt-in automated probe alone requests 144 FPS. The room protocol remains ROOMS-v4 because packet formats, simulation and geometry are unchanged; the presentation build is labeled VIEW-v1 in the panel. Test locally on Windows and request only a short single-instance comparison from the user.
+
+Sources checked 2026-10-21: [Unity fixedTimeAsDouble](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Time-fixedTimeAsDouble.html), [Unity interpolation timing](https://docs.unity3d.com/6000.6/Documentation/Manual/rigidbody-interpolation.html), and the installed NGO 2.13.3 `NetworkTransform.OnUpdate` authority guard. The controller is a CharacterController; this implements camera presentation interpolation directly rather than enabling Rigidbody interpolation.
+
 ## Verification boundary
 
 ### Apple Silicon test client (2026-10-19)

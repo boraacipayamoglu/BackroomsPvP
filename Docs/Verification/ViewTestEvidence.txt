@@ -1,0 +1,132 @@
+Host view verification - 2026-10-21
+Unity 6000.6.6f1; final Windows room and arena development builds exited 0.
+No C# or Unity serialization-analyzer compiler warnings/errors in final build logs.
+The build logs report an unavailable optional licensing access token; builds succeeded.
+View host exit=0
+Rooms host exit=0
+Rooms client exit=0
+Flashlight host exit=0
+Flashlight client exit=0
+Movement host exit=0
+Movement client exit=0
+Voice host exit=0
+Voice client exit=0
+Camera probe uses synthetic input and a 144 FPS target in one hidden standalone window.
+Reported FPS is measured frame-loop cadence, not GPU profiling or a user performance benchmark.
+No microphones, Mac build or second physical computer used.
+Initial probe falsely required zero camera lag during ordinary falling after a teleport.
+The corrected probe asserts the teleport frame snaps, independently of subsequent falling.
+An attempted hidden-window screenshot failed; screenshot calls were removed from the final probe.
+HUD appearance, physical F8 input and subjective smoothing comfort await user acceptance.
+
+--- build-windows-Rooms.log ---
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Rooms\BackroomsPvP.exe
+
+--- build-windows-Lan.log ---
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Windows\BackroomsPvP.exe
+
+--- View-host.log ---
+[BPVP-VIEW-SMOKE] smoothing=False samples=216 fps=144.0 betweenPhysicsSteps=141 movingViewBetweenSteps=0
+[BPVP-VIEW-SMOKE] smoothing=True samples=216 fps=144.0 betweenPhysicsSteps=141 movingViewBetweenSteps=141
+[BPVP-VIEW-SMOKE] PASS: camera advances between physics steps; body bounds, stop, immediate look, teleport and rehost. Not a performance benchmark.
+
+--- Rooms-host.log ---
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=21
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=20
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+--- Rooms-client.log ---
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=20
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+--- Flashlight-host.log ---
+[BPVP-LIGHT-SMOKE] Host light on before client joins.
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] Rendered spotlight brightened pixels=15697
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+--- Flashlight-client.log ---
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+--- Movement-host.log ---
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.999997; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+
+--- Movement-client.log ---
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.99553; idle client=0
+[BPVP-SMOKE] Client movement=7.995552; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+--- Voice-host.log ---
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] server distance=10
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] server distance=4
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=30 playback=30 consumed=9600
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+--- Voice-client.log ---
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.

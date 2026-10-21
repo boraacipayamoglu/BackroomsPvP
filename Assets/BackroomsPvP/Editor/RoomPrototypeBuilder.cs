@@ -86,6 +86,7 @@ namespace BackroomsPvP.Editor
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
             RoomLayoutChecks.Run();
+            ViewPositionChecks.Run();
             VoiceAudioChecks.Run();
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-lanBuildOutput");

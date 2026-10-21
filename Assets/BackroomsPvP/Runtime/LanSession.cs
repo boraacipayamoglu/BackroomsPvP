@@ -22,16 +22,21 @@ namespace BackroomsPvP
         private string address = "127.0.0.1";
         private string portText = "7777";
         private string status = "Ready. Host, or enter the host computer's LAN IPv4 address.";
+        private double lastFrameTime, frameWindow, longestFrame;
+        private int frameCount;
+        public string FrameTimingText { get; private set; } = "Measuring frame rate...";
 
         private void Awake()
         {
             Application.runInBackground = true;
+            lastFrameTime = Time.realtimeSinceStartupAsDouble;
             manager = GetComponent<NetworkManager>();
             transport = GetComponent<UnityTransport>();
             if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
             if (GetComponent<VoiceSmokeProbe>() == null) gameObject.AddComponent<VoiceSmokeProbe>();
             if (GetComponent<FlashlightSmokeProbe>() == null) gameObject.AddComponent<FlashlightSmokeProbe>();
             if (Rooms != null && GetComponent<RoomSmokeProbe>() == null) gameObject.AddComponent<RoomSmokeProbe>();
+            if (GetComponent<ViewSmokeProbe>() == null) gameObject.AddComponent<ViewSmokeProbe>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -56,6 +61,19 @@ namespace BackroomsPvP
 
         private void Update()
         {
+            double now = Time.realtimeSinceStartupAsDouble;
+            double frame = now - lastFrameTime;
+            lastFrameTime = now;
+            if (frame > 0)
+            {
+                frameWindow += frame; frameCount++;
+                longestFrame = Math.Max(longestFrame, frame);
+                if (frameWindow >= 0.5)
+                {
+                    FrameTimingText = $"{frameCount / frameWindow:F0} FPS | {1000 * frameWindow / frameCount:F1} ms avg | {1000 * longestFrame:F1} ms worst";
+                    frameWindow = longestFrame = 0; frameCount = 0;
+                }
+            }
             if (OverviewCamera == null) return;
             bool hasPlayer = manager.IsConnectedClient && manager.LocalClient != null &&
                              manager.LocalClient.PlayerObject != null;
@@ -177,6 +195,13 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : ""));
+            GUILayout.EndArea();
+            GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
+            GUILayout.Label(FrameTimingText);
+            GUILayout.Label(Application.isFocused ? "Focused window | 0.5-second sample" : "Background window | 0.5-second sample");
+            GUILayout.Label(localPlayer == null ? "VIEW-v1 | Host or join to compare" : manager.IsHost
+                ? "F8: host smoothing " + (localPlayer.HostViewSmoothing ? "ON" : "OFF") + " | VIEW-v1"
+                : "Client movement uses network smoothing | VIEW-v1");
             GUILayout.EndArea();
         }
 
