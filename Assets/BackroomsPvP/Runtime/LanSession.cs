@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-EXIT-v7" : "BackroomsPvP-LAN-LIGHT-v3";
+        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-RUN-v8" : "BackroomsPvP-LAN-LIGHT-v4";
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
         private NetworkManager manager;
         private UnityTransport transport;
@@ -40,6 +40,7 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<InteractionSmokeProbe>() == null) gameObject.AddComponent<InteractionSmokeProbe>();
             if (Rooms != null && GetComponent<CodeSmokeProbe>() == null) gameObject.AddComponent<CodeSmokeProbe>();
             if (Rooms != null && GetComponent<ExitSmokeProbe>() == null) gameObject.AddComponent<ExitSmokeProbe>();
+            if (Rooms != null && GetComponent<RunSmokeProbe>() == null) gameObject.AddComponent<RunSmokeProbe>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -107,6 +108,14 @@ namespace BackroomsPvP
             response.Position = Rooms != null ? RoomLayout.SpawnPosition(slot) :
                 new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
             response.Rotation = Rooms != null ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
+        }
+
+        internal bool TryGetSpawnPosition(ulong clientId, out Vector3 position)
+        {
+            position = default;
+            if (!slots.TryGetValue(clientId, out int slot)) return false;
+            position = RoomLayout.SpawnPosition(slot);
+            return true;
         }
 
         private void StartSession(bool host)
@@ -198,7 +207,7 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact | EXIT-v7" : ""));
+                (Rooms != null ? " | E: interact | RUN-v8" : ""));
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

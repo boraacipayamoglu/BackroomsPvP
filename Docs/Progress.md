@@ -268,6 +268,30 @@ Runtime: both Exit-suite processes exited 0 with all 8 phases passing. Server-dr
 
 Regression: both Code-suite processes also exited 0 with all 14 submission/feedback/reconnect/reset phases passing against EXIT-v7. Filtered build and runtime output plus the tested assembly hash are retained in `Verification/ExitTestEvidence.txt`. Structural scene comparison confirmed no original serialized objects were removed; only the old east wall's active flag and the root list changed, with the new exit objects added. Asset metadata and GUID uniqueness checks passed. Human exit acceptance remains pending.
 
+## Shared test completion and host restart — 2026-10-22
+
+The user explicitly deferred the exit walkthrough and authorized the next step before that manual check. They chose the proposed temporary rule: the first player reaching the exit finishes the test for everyone. Exit acceptance remains pending; this permission is not evidence that the exit was manually tested.
+
+Implemented `RoomTestRun.cs` and `LanPlayerRun.cs`: the host checks authoritative landing positions after the terminal opens the gate, replicates TEST COMPLETE, and stops movement/look, panel/code actions and flashlight toggles. Only the host can restart. Restart uses the same connected player objects and reserved Room 1 spawn slots, resets the terminal/panel/door, clears movement/cooldown/local draft/feedback/look state and releases the cursor. Flashlight on/off choices, diagnostic voice profiles and mutes are retained. The run stamp changes on finish and restart; server gameplay RPCs and private feedback reject requests/replies belonging to a previous state. A reconnect into a completed test sees that result and waits for the host. No gameplay roles, survivor/monster victory rule, defeat, timer, elevator or lobby was added.
+
+`TestRunAssets.cs` wires one additional in-scene NetworkObject and updates the unedited landing sign; existing geometry is retained. Room clients now use RUN-v8. The original arena uses LIGHT-v4 because the common player RPC signatures changed, rejecting older binaries there too. The original arena has no completion controller and keeps normal movement/flashlight behavior.
+
+Compilation: both Windows room and original-arena builds succeeded with exit 0, without C# compiler/analyzer warnings or shader errors. The room build passed new completion wiring plus exit, terminal, panel, 34 layout, view-position, 165 voice-policy and 7 audio-buffer checks. The original arena passed its existing prefab, view, policy and buffer checks. Both runtime assembly hashes match. The logs include an unavailable optional licensing access-token message; compilation/builds succeeded. These local executables were used for automated networking checks. No downloadable ZIP or Mac build was made.
+
+Runtime: all **12 Run phases passed on both peers**, with both processes exiting 0. Checks covered no finish while locked, a client finishing first, frozen gameplay, rejection of client restart, host restart preserving connection/object IDs and ownership, cleared puzzle/panel/door state and distinct spawn slots, rejection of stale movement/panel/code/light requests and old private feedback, fresh movement/interactions after restart, the host finishing the second run, a client reconnect receiving the completed state, and a second restart preserving the rejoined player. Flashlight choices persisted through restart. The actual first crossing stopped at x=16.54 on each tested finisher. These are synthetic inputs through real RPC/server movement paths, not physical keyboard/UI tests.
+
+Regressions: **14 Code phases**, **8 Exit phases**, original-arena owned movement/direct-transform rejection, and **6 flashlight phases** passed, with all eight additional processes exiting 0. The Exit fixture deliberately suppresses automatic completion only when launched with `-exitSmoke` in an Editor/development build so it can still exercise end-wall containment and backtracking; the Run fixture above used real completion. The arena movement checks observed approximately 8 m for the active player and 0 m for the idle player; the flashlight render check found 15,683 brightened pixels. Final review corrected an outdated original-arena LIGHT-v3 display hint to LIGHT-v4; both scenes were rebuilt and the Run suite was repeated. The other regressions precede that display-text-only correction. Filtered output, process exits and both tested/final assembly hashes are retained in `Verification/TestRunEvidence.txt`. Voice routing itself was not changed; no new microphone or physical Windows/Mac acceptance is claimed.
+
+| Acceptance criterion | Status |
+| --- | --- |
+| First avatar on the unlocked landing completes the test for everyone | Passed local host-first and client-first checks |
+| Completed gameplay is frozen; only host can restart | Passed both-peer RPC and restart checks |
+| Restart resets puzzle/panel/door and Room 1 positions without reconnecting or changing ownership | Passed two restarts, including after an intentional client rejoin |
+| Delayed old-run actions/feedback cannot affect the restarted run | Passed targeted stale-message injection checks |
+| Terminal, gate collision and original-arena owned movement/light behavior | Passed targeted regressions |
+| Physical controls, readable result screen, clickable restart and cursor usability | Pending combined one-instance Editor check |
+| Four-player gameplay, final victory/defeat, Internet conditions and Mac build | Not implemented/verified by this slice |
+
 ## Next small step
 
-Complete the one-instance locked/open/passage/reset check in `ExitDoorTestGuide.md`. After acceptance, settle minimal escape-result and restart rules before implementing match outcomes. Host smoothing remains ON; lighting redesign and Steam remain separate later work.
+When ready, perform the combined locked/open/finish/restart check in `TestRunGuide.md` in one Unity Editor instance. No download or second computer is required. Record that result before choosing the next gameplay slice; final PvP role assignment and victory/defeat rules remain unresolved. Host smoothing stays ON; lighting redesign and Steam remain later work.

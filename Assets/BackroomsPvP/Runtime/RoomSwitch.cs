@@ -33,6 +33,11 @@ namespace BackroomsPvP
         }
 
         private void Changed(bool previous, bool current) => Refresh();
+
+        internal void ResetOnServer()
+        {
+            if (IsServer && IsSpawned) { active.Value = false; Refresh(); }
+        }
         private void Refresh() => Show(IsSpawned && active.Value);
 
         private void Show(bool on)

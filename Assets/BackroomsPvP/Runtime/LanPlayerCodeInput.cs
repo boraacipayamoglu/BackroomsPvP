@@ -39,16 +39,16 @@ namespace BackroomsPvP
 
         private bool RequestCode(NetworkObject target, FixedString32Bytes code, float yaw, float pitch)
         {
-            if (!IsSpawned || !IsOwner || target == null || !target.IsSpawned) return false;
-            SubmitCodeRpc(new NetworkObjectReference(target), code, yaw, pitch);
+            if (!IsSpawned || !IsOwner || !GameplayAllowed || target == null || !target.IsSpawned) return false;
+            SubmitCodeRpc(new NetworkObjectReference(target), code, yaw, pitch, inputStamp);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void SubmitCodeRpc(NetworkObjectReference target, FixedString32Bytes code, float yaw, float pitch,
+        private void SubmitCodeRpc(NetworkObjectReference target, FixedString32Bytes code, float yaw, float pitch, uint stamp,
             RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp)) return;
             var result = CodeSubmitResult.Rejected;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) result = CodeSubmitResult.RateLimited;
@@ -59,13 +59,13 @@ namespace BackroomsPvP
                     hitObject.TryGetComponent<RoomCodeTerminal>(out var terminal))
                     result = terminal.SubmitOnServer(code);
             }
-            CodeResultRpc(result);
+            CodeResultRpc(result, stamp);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
-        private void CodeResultRpc(CodeSubmitResult result)
+        private void CodeResultRpc(CodeSubmitResult result, uint stamp)
         {
-            if (!IsOwner) return;
+            if (!IsOwner || stamp != CurrentRunStamp || !GameplayAllowed) return;
             LastCodeResult = result;
             CodeReplyCount++;
             codeFeedbackUntil = Time.realtimeSinceStartupAsDouble + 3;

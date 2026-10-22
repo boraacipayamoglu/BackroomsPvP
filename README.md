@@ -27,12 +27,13 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Fixed clue and translation boards | User accepted both boards in the Editor |
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
 | Terminal-controlled exit | Basic physical gate and enclosed landing; see `Docs/ExitDoorTestGuide.md` and `Docs/Progress.md` for checks and pending acceptance |
+| Shared test completion and host restart | First avatar on the unlocked landing finishes for everyone; in-session restart resets players/puzzle/panel/door; see `Docs/TestRunGuide.md` |
 | Four-player match, variable puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-EXIT-v7**, with the terminal-controlled exit and accepted host smoothing. Older room builds cannot join it. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching current code for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-RUN-v8**, with shared test completion, host restart and accepted host smoothing. The original arena now uses **LIGHT-v4** because shared player RPC signatures changed. Older builds cannot join either current scene. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching current code for multiplayer comparisons.
 
 ## Build and test
 
@@ -47,6 +48,7 @@ Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
 .\Scripts\Test-Prototype.ps1 -Suite Code
 .\Scripts\Test-Prototype.ps1 -Suite Interaction
@@ -57,7 +59,7 @@ Portable Windows helpers:
 .\Scripts\Test-Prototype.ps1 -Suite All
 ```
 
-The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Rooms` or `Builds/Windows`, plus `TestResults`; these folders are ignored by Git. The Rooms suite targets the room build. The All suite targets the original arena's flashlight, movement and voice fixtures.
+The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Rooms` or `Builds/Windows`, plus `TestResults`; these folders are ignored by Git. Run, Exit, Code, Interaction and Rooms target the room build. Run tests actual completion and restart; Exit deliberately disables automatic completion in a development build to isolate collision/landing checks. The All suite targets the original arena's flashlight, movement and voice fixtures. Run these scripts sequentially: each overwrites `TestResults/process-results.txt`.
 
 Use one instance for local controls and visual checks. Use two local instances for appropriate networking checks. Two physical computers are only needed for relevant multiplayer/network/platform validation; Mac builds are made only when the user plans a Mac test.
 
@@ -69,6 +71,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)
 - [Host smoothness and FPS comparison](Docs/HostViewTestGuide.md)
 - [E-operated panel test](Docs/InteractionTestGuide.md)
+- [Current exit, completion and restart check](Docs/TestRunGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

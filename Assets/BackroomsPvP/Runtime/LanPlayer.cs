@@ -55,6 +55,7 @@ namespace BackroomsPvP
         public override void OnNetworkSpawn()
         {
             serverYaw = lookYaw = transform.eulerAngles.y;
+            inputStamp = CurrentRunStamp;
             hostView.Reset(transform.position);
             controller.enabled = IsServer;
             nextInteraction = 0;
@@ -86,6 +87,8 @@ namespace BackroomsPvP
         private void Update()
         {
             if (!IsSpawned || !IsOwner) return;
+            SyncRunStamp();
+            if (!GameplayAllowed) { SetCursorLocked(false); return; }
             Vector2 axes = Vector2.zero;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
@@ -122,14 +125,14 @@ namespace BackroomsPvP
             if (Time.realtimeSinceStartupAsDouble >= nextInputSend)
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
-                SubmitInputRpc(axes, lookYaw, lookPitch);
+                SubmitInputRpc(axes, lookYaw, lookPitch, inputStamp);
             }
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, RpcParams rpcParams = default)
+        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId ||
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp) ||
                 !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
             axes.x = Mathf.Clamp(axes.x, -1f, 1f);
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
@@ -142,6 +145,7 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
+            if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; return; }
             Vector3 before = transform.position;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);

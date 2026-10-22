@@ -45,6 +45,11 @@ namespace BackroomsPvP
 
         private void Changed(bool before, bool after) => Show(after);
 
+        internal void ResetOnServer()
+        {
+            if (IsServer && IsSpawned) { solved.Value = false; Show(false); }
+        }
+
         private void Show(bool complete)
         {
             SolvedStateChanged?.Invoke(complete);

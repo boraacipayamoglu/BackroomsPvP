@@ -14,7 +14,7 @@ namespace BackroomsPvP
         private void UpdateInteraction()
         {
             lookedAtSwitch = null;
-            if (!IsOwner || LocalCamera == null || !LocalCamera.enabled ||
+            if (!IsOwner || !GameplayAllowed || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
             { UpdateCodeInput(null); return; }
             RoomCodeTerminal terminal = null;
@@ -32,15 +32,15 @@ namespace BackroomsPvP
 
         private bool RequestInteraction(NetworkObject target, float yaw, float pitch)
         {
-            if (!IsSpawned || !IsOwner || target == null || !target.IsSpawned) return false;
-            InteractRpc(new NetworkObjectReference(target), yaw, pitch);
+            if (!IsSpawned || !IsOwner || !GameplayAllowed || target == null || !target.IsSpawned) return false;
+            InteractRpc(new NetworkObjectReference(target), yaw, pitch, inputStamp);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void InteractRpc(NetworkObjectReference target, float yaw, float pitch, RpcParams rpcParams = default)
+        private void InteractRpc(NetworkObjectReference target, float yaw, float pitch, uint stamp, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId ||
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp) ||
                 !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;

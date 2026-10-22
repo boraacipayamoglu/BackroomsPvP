@@ -135,6 +135,18 @@ Use protocol EXIT-v7 to reject peers with older collision geometry. Verify close
 
 Sources checked 2026-10-21: [Unity GameObject.SetActive](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/GameObject.SetActive.html) and [NGO 2.13 NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html). Runtime verification, rather than these API descriptions alone, establishes actual collision and join/reset behavior.
 
+## 012 - Temporary shared completion and in-session restart
+
+**Status: implemented; manual acceptance pending.** On 2026-10-22 the user deferred the manual exit check, explicitly authorized continuing, and chose the first player reaching the exit to finish this test. This is a neutral-avatar prototype rule, not a survivor/monster victory decision.
+
+The host checks authoritative feet inside the bounded landing (x 16.5 to 19.3, |z| at most 1.5, y -0.15 to 0.5), only while the terminal is solved and its gate is open. A server-write run stamp encodes running (even) or completed (odd), advancing at both finish and restart. Every gameplay RPC carries the stamp; completion denies gameplay and a restart rejects delayed requests from the prior run. Private terminal feedback also carries a stamp to prevent an old reply appearing in the new run. Original-arena players use stamp zero because that scene has no run controller.
+
+Host restart teleports the existing connected player objects to their reserved Room 1 slots before closing the gate, clears authoritative motion/interaction cooldown and local input/draft/feedback/look state, then resets the terminal and panel. The gate continues to derive its state from the terminal, without a second replicated unlock flag. Connections, ownership, light on/off choices, voice diagnostics and mutes are retained. Completion releases the cursor; both peers display the result, and only the host gets the restart control. Final victory, defeat, roles, timers, elevator and lobby remain later work.
+
+Use room protocol RUN-v8 and original-arena protocol LIGHT-v4: the common player RPC signatures changed, so old binaries must be rejected in both scenes. Build Windows locally for networking checks; do not prepare a download or Mac build for this slice. The development-only Exit fixture suppresses automatic completion to retain its collision/end-wall regression; the separate Run fixture exercises real completion, two restarts, frozen and stale requests, reconnect and preserved identities. Its synthetic checks cannot establish button readability, cursor usability or physical keyboard acceptance.
+
+Source checked 2026-10-22: [NGO 2.13 NetworkTransform.Teleport](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.Components.NetworkTransform.html), also inspected in the pinned local NGO 2.13.3 source. Use the authoritative teleport API so interpolation resets, rather than moving an owner client locally. Independent scene state and teleport messages can briefly arrive at different times on a client; server validation governs accepted actions throughout the reset.
+
 ## Verification boundary
 
 ### Apple Silicon test client (2026-10-19)

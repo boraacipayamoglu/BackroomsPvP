@@ -1,10 +1,14 @@
 # Room 3 code entry
 
-Accepted by the user on 2026-10-21. The current EXIT-v7 scene now opens a basic exit on success; see `ExitDoorTestGuide.md`. CODE-v6 and the no-exit statements below describe this slice's original handoff.
+Code entry was accepted by the user on 2026-10-21. **The current scene is RUN-v8:** a correct code opens the exit, and the first neutral player to reach the landing finishes the test for everyone. The host can restart without disconnecting, returning players to Room 1 and resetting the terminal, panel and gate. Flashlight choices and voice diagnostic profiles/mutes are preserved. See the [current combined Editor checklist](TestRunGuide.md). Manual exit/result acceptance remains pending; the user deferred the gate walkthrough and authorized continuing on 2026-10-22.
+
+## Historical CODE-v6 handoff
+
+The instructions and no-exit statements below preserve the original terminal-only acceptance scope. **CODE-v6 is not the version expected in the current Editor**, and the current scene adds completion and in-session restart. Use `TestRunGuide.md` for today's check; no new download or second computer is needed.
 
 Use the Unity Editor; no download is required. This adds a fixed-answer terminal, not an exit door or complete match. All neutral test avatars can use it; the diagnostic voice roles do not grant or deny terminal access.
 
-## One-instance acceptance check
+### One-instance acceptance check
 
 1. Open the project in Unity 6000.6.6f1 and wait for compilation. Exit Play mode, choose **BackroomsPvP > Open Room Greybox**, then press **Play** and **Host**. Accept **Yes** if Unity asks to register the scene. No Inspector wiring is needed. The controls should show **CODE-v6**.
 2. Walk to Room 3. Its **CODE TERMINAL** is on the wall opposite the ROOM 3 sign, matching the side used by the two clue boards. Click in the world to capture the mouse, stand about two metres away and aim the crosshair at the terminal.
@@ -17,7 +21,7 @@ The entry is local to your character. Looking away clears only unfinished digits
 
 Only the solved state and world indicator are shared. Reconnecting/late-joining players receive SOLVED if it was already solved; a new hosted session starts unsolved. A wrong or repeated submission cannot undo a solution. There is no exit unlocking, win condition or random code generation yet. The fixed answer is included in the prototype software, not a secret protected from modified clients.
 
-## Automated local networking checks
+### Automated local networking checks
 
 Run from the repository root with Unity closed:
 

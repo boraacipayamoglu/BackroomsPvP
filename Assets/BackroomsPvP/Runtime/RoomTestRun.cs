@@ -1,0 +1,93 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    // Temporary neutral-avatar test completion, not a PvP victory condition.
+    [RequireComponent(typeof(NetworkObject))]
+    public sealed class RoomTestRun : NetworkBehaviour
+    {
+        public RoomCodeTerminal Terminal;
+        public RoomSwitch Panel;
+        public RoomExitDoor Exit;
+        public LanSession Session;
+        public static RoomTestRun Active { get; private set; }
+        // One atomic value: even = running, odd = complete; each transition invalidates old requests.
+        private readonly NetworkVariable<uint> stamp = new NetworkVariable<uint>(2,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public uint Stamp => stamp.Value;
+        public bool IsComplete => IsSpawned && (Stamp & 1) != 0;
+        private bool isolateExitFixture;
+
+        public override void OnNetworkSpawn()
+        {
+            Active = this;
+            if (IsServer) stamp.Value = 2;
+#if UNITY_EDITOR || DEBUG
+            // The older collision-only fixture must walk beyond the finish point to check the end wall.
+            isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
+#endif
+        }
+
+        public override void OnNetworkDespawn()
+        {
+            if (Active == this) Active = null;
+        }
+
+        private void Update()
+        {
+            if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
+                Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
+            foreach (var client in NetworkManager.ConnectedClients.Values)
+            {
+                if (client.PlayerObject == null || !client.PlayerObject.IsSpawned) continue;
+                Vector3 feet = client.PlayerObject.transform.position;
+                if (feet.x >= 16.5f && feet.x <= 19.3f && Mathf.Abs(feet.z) <= 1.5f && feet.y >= -0.15f && feet.y <= 0.5f)
+                {
+                    stamp.Value++;
+                    Debug.Log("[BPVP-RUN] Test complete; run=" + (Stamp / 2));
+                    break;
+                }
+            }
+        }
+
+        public bool TryRestart()
+        {
+            if (!IsSpawned || !IsHost || !IsComplete || Session == null || Terminal == null || Panel == null) return false;
+            // Teleport everyone away from the aperture before putting its collider back.
+            foreach (var client in NetworkManager.ConnectedClients.Values)
+            {
+                if (client.PlayerObject == null || !Session.TryGetSpawnPosition(client.ClientId, out var position)) return false;
+            }
+            foreach (var client in NetworkManager.ConnectedClients.Values)
+            {
+                Session.TryGetSpawnPosition(client.ClientId, out var position);
+                client.PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(position);
+            }
+            Terminal.ResetOnServer();
+            Panel.ResetOnServer();
+            stamp.Value++;
+            Debug.Log("[BPVP-RUN] Restarted without disconnect; run=" + (Stamp / 2));
+            return true;
+        }
+
+        private void OnGUI()
+        {
+            if (!IsSpawned || !IsClient || !IsComplete) return;
+            int depth = GUI.depth;
+            GUI.depth = -20;
+            GUILayout.BeginArea(new Rect((Screen.width - 400) * 0.5f, (Screen.height - 160) * 0.5f, 400, 160), GUI.skin.box);
+            GUILayout.Label("TEST COMPLETE");
+            GUILayout.Label("A player reached the exit. Run " + (Stamp / 2) + " finished.");
+            GUILayout.Label("Prototype test result - final PvP victory rules come later.");
+            if (IsHost)
+            {
+                if (GUILayout.Button("Restart test")) TryRestart();
+            }
+            else GUILayout.Label("Waiting for the host to restart.");
+            GUILayout.EndArea();
+            GUI.depth = depth;
+        }
+    }
+}

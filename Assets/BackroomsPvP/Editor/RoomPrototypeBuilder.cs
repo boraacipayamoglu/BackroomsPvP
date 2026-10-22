@@ -24,6 +24,7 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();
             ExitDoorAssets.EnsureExit();
+            TestRunAssets.EnsureRun();
         }
 
         public static void CreateAssets()
@@ -93,6 +94,8 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();
             ExitDoorAssets.EnsureExit();
+            TestRunAssets.EnsureRun();
+            TestRunAssets.CheckRun();
             ExitDoorAssets.CheckExit();
             CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();

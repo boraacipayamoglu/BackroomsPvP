@@ -1,0 +1,161 @@
+RUN-v8 verification - 2026-10-22
+Unity 6000.6.6f1; Windows room RUN-v8 and original-arena LIGHT-v4 development builds.
+Both final build helpers exited 0. No downloadable package or Mac build.
+Manual exit/result-screen, physical controls and cursor/restart usability: PENDING (deferred by user).
+Final Run suite uses automatic completion. Exit suite deliberately suppresses completion for collision-only regression.
+Code/Exit/Movement/Flashlight regressions preceded a single display-hint correction from LIGHT-v3 to LIGHT-v4.
+After that text-only correction both scenes were rebuilt and Run repeated; runtime logic did not change.
+Regression Assembly-CSharp.dll SHA256 (both scenes): ced3fe44296bc6c0725bbe3c98b7f6652ae649b9631f5200d59b2c650e9a7665
+Final Rooms Assembly-CSharp.dll SHA256: 45509c4071cf011e127aaa9bce07ec8e4103d7487a4b6c6136c816b17017806e
+Final Windows Assembly-CSharp.dll SHA256: 45509c4071cf011e127aaa9bce07ec8e4103d7487a4b6c6136c816b17017806e
+
+build-windows-Rooms.log
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Rooms\BackroomsPvP.exe
+
+build-windows-Lan.log
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Windows\BackroomsPvP.exe
+
+Run-host.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00)
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and resets puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=5 old requests cannot affect restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00)
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65)
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65)
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00)
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+
+Run-client.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00)
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00)
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65)
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00)
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and resets puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=5 old requests cannot affect restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00)
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00)
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00)
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00)
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00)
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Code-host.log
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=1 result=AlreadySolved
+[BPVP-CODE-SMOKE] PASS phases=14; host: validation, private replies, fresh-session reset and host solve
+
+Code-client.log
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=1 result=Wrong
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=1 result=Rejected
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=2 result=Rejected
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=2 result=RateLimited
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=1 result=Accepted
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=1 result=AlreadySolved
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=0 result=None
+[BPVP-CODE-SMOKE] PASS phases=14; client: validation, private replies, solved replication and reconnect
+
+Exit-host.log
+[BPVP-EXIT-SMOKE] phase=0 closed exit blocks both players open=False localPosition=(14.57, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] phase=1 wrong code keeps exit locked open=False localPosition=(12.00, 0.08, 2.00)
+[BPVP-EXIT-SMOKE] phase=2 exit still blocks after wrong code open=False localPosition=(14.57, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] phase=3 correct client code opens exit open=True localPosition=(12.00, 0.08, 2.00)
+[BPVP-EXIT-SMOKE] phase=4 both players walk onto landing open=True localPosition=(17.26, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] phase=5 landing end wall contains both players open=True localPosition=(18.87, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] phase=6 rejoined client receives open exit open=True localPosition=(18.87, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] phase=7 rejoined client crosses exit open=True localPosition=(17.20, 0.08, -0.65)
+[BPVP-EXIT-SMOKE] PASS phases=8; host: authoritative collision, solve, landing, reconnect and locked rehost
+
+Exit-client.log
+[BPVP-EXIT-SMOKE] phase=0 closed exit blocks both players open=False localPosition=(14.57, 0.08, 0.65)
+[BPVP-EXIT-SMOKE] phase=1 wrong code keeps exit locked open=False localPosition=(10.00, 0.08, -3.00)
+[BPVP-EXIT-SMOKE] phase=2 exit still blocks after wrong code open=False localPosition=(14.57, 0.08, 0.65)
+[BPVP-EXIT-SMOKE] phase=3 correct client code opens exit open=True localPosition=(10.00, 0.08, -3.00)
+[BPVP-EXIT-SMOKE] phase=4 both players walk onto landing open=True localPosition=(17.98, 0.08, 0.65)
+[BPVP-EXIT-SMOKE] phase=5 landing end wall contains both players open=True localPosition=(18.87, 0.08, 0.65)
+[BPVP-EXIT-SMOKE] phase=6 rejoined client receives open exit open=True localPosition=(-9.00, 0.08, -2.00)
+[BPVP-EXIT-SMOKE] phase=7 rejoined client crosses exit open=True localPosition=(17.98, 0.08, 0.65)
+[BPVP-EXIT-SMOKE] PASS phases=8; client: locked collision, solve replication, traversal and reconnect
+
+Movement-host.log
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.999997; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+
+Movement-client.log
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.995519; idle client=0
+[BPVP-SMOKE] Client movement=7.99554; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+Flashlight-host.log
+[BPVP-LIGHT-SMOKE] Host light on before client joins.
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] Rendered spotlight brightened pixels=15683
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+Flashlight-client.log
+[BPVP-LIGHT-SMOKE] phase=0 late join host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=1 independent lights and aim host=True client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=2 host off host=False client=True clientId=1
+[BPVP-LIGHT-SMOKE] phase=3 client off and rendered beam host=True client=False clientId=1
+[BPVP-LIGHT-SMOKE] phase=4 reconnect state host=True client=False clientId=2
+[BPVP-LIGHT-SMOKE] phase=5 independent toggles after reconnect host=False client=True clientId=2
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+Process exit records
+Run host exit=0
+Run client exit=0
+Code host exit=0
+Code client exit=0
+Exit host exit=0
+Exit client exit=0
+Movement host exit=0
+Movement client exit=0
+Flashlight host exit=0
+Flashlight client exit=0

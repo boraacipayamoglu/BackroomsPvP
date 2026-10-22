@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `TestRunEvidence.txt`: RUN-v8 room and LIGHT-v4 original-arena compilation, real 12-phase shared completion/restart test, 14-phase code regression, isolated 8-phase exit collision regression, owned movement and six-phase flashlight regressions. All ten processes exited 0. Manual exit/result/cursor acceptance was explicitly deferred and remains pending the combined Editor check. No ZIP or Mac build was created.
+
 - `ExitTestEvidence.txt`: EXIT-v7 compilation, gate/landing geometry checks, 8-phase two-player gate/collision/reconnect test and 14-phase code-terminal regression, four successful process exits and tested runtime hash. Human visible-opening/passage acceptance remains pending; no download package or Mac build was created.
 
 - `CodeTestEvidence.txt`: CODE-v6 compilation, terminal/geometry/policy checks, 14-phase code submission and 10-phase E-panel regression with four process exits and tested runtime hash. Manual typing and visual feedback acceptance remain separate; no ZIP or Mac build was created.
