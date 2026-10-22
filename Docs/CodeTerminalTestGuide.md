@@ -1,5 +1,7 @@
 # Room 3 code entry
 
+Accepted by the user on 2026-10-21. The current EXIT-v7 scene now opens a basic exit on success; see `ExitDoorTestGuide.md`. CODE-v6 and the no-exit statements below describe this slice's original handoff.
+
 Use the Unity Editor; no download is required. This adds a fixed-answer terminal, not an exit door or complete match. All neutral test avatars can use it; the diagnostic voice roles do not grant or deny terminal access.
 
 ## One-instance acceptance check

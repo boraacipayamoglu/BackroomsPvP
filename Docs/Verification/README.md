@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `ExitTestEvidence.txt`: EXIT-v7 compilation, gate/landing geometry checks, 8-phase two-player gate/collision/reconnect test and 14-phase code-terminal regression, four successful process exits and tested runtime hash. Human visible-opening/passage acceptance remains pending; no download package or Mac build was created.
+
 - `CodeTestEvidence.txt`: CODE-v6 compilation, terminal/geometry/policy checks, 14-phase code submission and 10-phase E-panel regression with four process exits and tested runtime hash. Manual typing and visual feedback acceptance remain separate; no ZIP or Mac build was created.
 
 - `VoiceTestEvidence.txt`: Windows/Mac compilation and local synthetic voice/movement checks, recorded before the physical voice acceptance.

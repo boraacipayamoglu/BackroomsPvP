@@ -18,6 +18,8 @@ Editor-first preference confirmed 2026-10-21: provide Unity Play mode instructio
 
 Version-control preference confirmed 2026-10-20: commit meaningful project changes after the relevant checks and report the commit hash, clearly noting anything still unverified. Keep generated caches, logs and builds out of Git.
 
+GitHub follow-up 2026-10-21: the user expects these commits to be visible in the existing GitHub repository. Publish checked project changes to its existing main branch and verify the remote; distinguish local commit status from successful push status.
+
 # 1. CONFIRMED PRODUCT DIRECTION
 
 - Engine: Unity 3D, C#.

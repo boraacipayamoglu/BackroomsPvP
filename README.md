@@ -25,13 +25,14 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
 | E-operated test panel | Server-validated interaction and replicated indicator; see `Docs/InteractionTestGuide.md` and `Docs/Progress.md` for results and manual acceptance |
 | Fixed clue and translation boards | User accepted both boards in the Editor |
-| Room 3 code terminal | Host-validated submissions and shared solved state; see `Docs/CodeTerminalTestGuide.md` and `Docs/Progress.md` for checks and manual acceptance |
+| Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
+| Terminal-controlled exit | Basic physical gate and enclosed landing; see `Docs/ExitDoorTestGuide.md` and `Docs/Progress.md` for checks and pending acceptance |
 | Four-player match, variable puzzles, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-CODE-v6**, with the Room 3 terminal and accepted host smoothing. Older room builds cannot join it. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching current code for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-EXIT-v7**, with the terminal-controlled exit and accepted host smoothing. Older room builds cannot join it. The original arena still uses LIGHT-v3; the physically accepted voice builds use VOICE-v2. Use matching current code for multiplayer comparisons.
 
 ## Build and test
 
@@ -46,6 +47,7 @@ Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Prototype.ps1 -Suite Exit
 .\Scripts\Test-Prototype.ps1 -Suite Code
 .\Scripts\Test-Prototype.ps1 -Suite Interaction
 .\Scripts\Test-HostView.ps1

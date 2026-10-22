@@ -1,3 +1,4 @@
+using System;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -15,6 +16,7 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private MaterialPropertyBlock colors;
         public bool IsSolved => solved.Value;
+        public event Action<bool> SolvedStateChanged;
 
         public override void OnNetworkSpawn()
         {
@@ -45,6 +47,7 @@ namespace BackroomsPvP
 
         private void Show(bool complete)
         {
+            SolvedStateChanged?.Invoke(complete);
             if (Label != null) Label.text = complete ? "CODE TERMINAL\n\nSOLVED" :
                 "CODE TERMINAL\n\nAWAITING CODE\n\nAim here to enter 4 digits";
             if (Indicator == null) return;

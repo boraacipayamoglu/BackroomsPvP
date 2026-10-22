@@ -1,6 +1,6 @@
 # Current development plan
 
-Updated 2026-10-21. Reference: `Specification.md`; concise current design: `Design.md`.
+Updated 2026-10-22. Reference: `Specification.md`; concise current design: `Design.md`.
 
 1. **Completed:** inspect the existing URP project, pin networking dependencies, create the LAN scene and owned first-person movement, and compile Windows x64 and Apple Silicon clients. Local transport smoke checks passed.
 2. **Accepted 2026-10-19:** the user confirmed Windows-Mac joining, independent controls, visible movement and disconnect/rejoin/rehost all work. See `Progress.md` for the evidence and remaining supplemental checks.
@@ -16,7 +16,8 @@ Updated 2026-10-21. Reference: `Specification.md`; concise current design: `Desi
 12. **Implemented:** an E-operated wall panel in Room 1, with host-validated reach/line of sight and a replicated on/off indicator. This prepares the interaction path for later puzzle terminals; it does not implement the puzzle or assign gameplay roles. Local validation and regressions are recorded in `Progress.md`.
 13. **Accepted 2026-10-21:** the user confirmed E toggling, no repeat while held, and OFF reset after rehosting all passed in Unity.
 14. **Accepted 2026-10-21:** the user checked both fixed clue boards and authorized the next step. Open room access, no assigned stations, station takeover and persistent clues/progress remain the approved provisional rules.
-15. **Current slice:** Room 3 four-digit entry and host-validated submission. A correct answer latches a shared SOLVED state; a new hosted session resets it. Check physical typing, Backspace, wrong-code feedback, correct solution and reset in one Editor instance using `CodeTerminalTestGuide.md`. After acceptance, connect the solved state to a basic exit unlock.
+15. **Accepted 2026-10-21:** the user reports that everything in the code-terminal test works and authorized proceeding. This is general functional acceptance of the provided check; the automated results remain recorded separately.
+16. **Current slice:** a basic exit gate in Room 3, automatically opened by the terminal's solved state, with a bounded landing and closed reset on a new hosted session. Check locked collision, wrong-code behavior, opening, passage and reset in one Editor instance using `ExitDoorTestGuide.md`. After acceptance, settle the minimal escape-result and restart rules before implementing match outcomes.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 

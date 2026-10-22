@@ -125,6 +125,16 @@ Room protocol CODE-v6 rejects older scene clients. Keep testing Editor-first for
 
 Sources checked 2026-10-21: [NGO RpcAttribute](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.RpcAttribute.html) and [Input System ButtonControl](https://docs.unity3d.com/Packages/com.unity.inputsystem@1.20/api/UnityEngine.InputSystem.Controls.ButtonControl.html). Verified the pinned NGO 2.13.3 permission enum and Input System 1.20.0 button implementation locally; the online Input System 1.20 docs currently serve 1.20.1. No package version was changed.
 
+## 011 - An exit gate derived from the accepted terminal state
+
+**Status: implemented; manual gate acceptance pending.** The user accepted the code-terminal test and authorized the next step. Add a simple gate in Room 3's east wall. The existing server-owned solved state opens it automatically on every peer. Do not add a second unlock state or a client unlock command. A small local state-change event also covers spawn/despawn, so join/rejoin and new-session reset can apply the same visuals and collider state. The leaf disappears instantly; animation/audio are deferred.
+
+Replace only the original east wall with side sections and a lintel, retaining the original object inactive for reference. The setup refuses to replace a wall whose known transform was edited. Add a bounded floor/landing beyond the gate so walking through cannot fall out of the greybox. Do not rebuild unrelated room geometry. The landing remains outside the existing acoustic map; normal voice there is unavailable until a later decision. No victory trigger, role gate, timer or elevator is implied. Starting a new hosted session respawns players in Room 1 and restores a locked exit; no in-round closing is introduced.
+
+Use protocol EXIT-v7 to reject peers with older collision geometry. Verify closed/open movement and reconnect/reset with local processes and give the user an Editor-first walkthrough. No Mac build or downloadable package is required.
+
+Sources checked 2026-10-21: [Unity GameObject.SetActive](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/GameObject.SetActive.html) and [NGO 2.13 NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html). Runtime verification, rather than these API descriptions alone, establishes actual collision and join/reset behavior.
+
 ## Verification boundary
 
 ### Apple Silicon test client (2026-10-19)
