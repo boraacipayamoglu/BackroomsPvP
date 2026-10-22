@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-RUN-v8" : "BackroomsPvP-LAN-LIGHT-v4";
+        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-PUZZLE-v9" : "BackroomsPvP-LAN-LIGHT-v4";
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
         private NetworkManager manager;
         private UnityTransport transport;
@@ -207,7 +207,7 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact | RUN-v8" : ""));
+                (Rooms != null ? " | E: interact | PUZZLE-v9" : ""));
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

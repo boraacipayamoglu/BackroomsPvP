@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-21. Current task: server-validated wall-panel interaction (INTERACT-v5).
+Updated 2026-10-22. Current task: variable puzzle mappings (PUZZLE-v9).
 
-**Status: LAN movement, basic voice routing, F toggling, functional room behavior and host smoothing ON are accepted within the scopes below. The next small slice adds an E-operated wall panel with server validation and shared state. Final Windows builds, interaction checks and room/camera/movement/flashlight/voice regressions passed; the manual E/prompt check remains pending. Lighting redesign remains deferred.**
+**Status: LAN movement, basic voice, flashlight toggle, rooms, host smoothing ON, panel, clue boards, code entry and the exit/completion/restart flow are accepted within the scopes below. The current PUZZLE-v9 slice varies the translation key and answer between runs. Compilation, exhaustive mapping checks and local multiplayer regressions passed; its short Editor walkthrough remains pending. Lighting redesign remains deferred.**
 
 ## What was implemented
 
@@ -230,7 +230,7 @@ The separate `BackroomsPvP-Interaction-Windows.zip` includes the manual guide an
 
 Rendered visual quality beyond the functional movement report, Mac hosting, a separate simultaneous-input scenario, repeated Editor Play with domain reload disabled, simultaneous four-player admission and fifth-player rejection remain unverified. The present LAN configuration permits the Mac-to-Windows join; other networks and firewall configurations were not tested. Client movement is not predicted and includes network/interpolation delay.
 
-Monster/survivor gameplay role assignment, life-state transitions, Steam, Internet relay, attacks, captures, randomized puzzles, victory/defeat and the rest of the roadmap are not implemented. Role/life profiles are diagnostic inputs, not gameplay systems. Room/area assignment is automatic only in the new Room Greybox scene. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
+Monster/survivor gameplay role assignment, life-state transitions, Steam, Internet relay, attacks, captures, final PvP victory/defeat and the rest of the roadmap are not implemented. Variable symbol-to-digit mappings and technical test completion/restart are covered by the later entries below. Role/life profiles are diagnostic inputs, not gameplay systems. Room/area assignment is automatic only in the Room Greybox scene. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
 
 ## Editor testing setup follow-up — 2026-10-21
 
@@ -292,6 +292,18 @@ Regressions: **14 Code phases**, **8 Exit phases**, original-arena owned movemen
 | Physical controls, readable result screen, clickable restart and cursor usability | Pending combined one-instance Editor check |
 | Four-player gameplay, final victory/defeat, Internet conditions and Mac build | Not implemented/verified by this slice |
 
+## Exit/completion acceptance and changing puzzle mappings — 2026-10-22
+
+The user reported "everything works" after the combined RUN-v8 walkthrough and authorized continuing. Record general functional acceptance of the previously deferred exit gate and completion/restart flow. This is a user-performed result, not a new four-player, microphone or Mac test. Earlier evidence snapshots retain their original handoff status.
+
+Implemented the next small Stage 3 slice: `PuzzleMapping.cs` enumerates 720 mappings of three distinct digits (0–9), keeping Room 1's + X = + sequence. The existing `RoomCodeTerminal` now replicates the mapping ID and solved flag together, updates the existing Room 2 label, and validates the corresponding four-digit answer. Leading zeros remain intact. An in-session restart chooses a different mapping/code; reconnect preserves the current mapping and solved state. Normal rehosting creates a new mapping; debug `-puzzleId N` reproduces a logged initial mapping. The room protocol is PUZZLE-v9; original-arena LIGHT-v4 and player RPC signatures are unchanged. No new network object, geometry, roles, combat, victory rule or microphone alternative was added.
+
+Compilation: the Windows room build succeeded with exit 0, without C# compiler/analyzer warnings or shader errors. `PuzzleMappingChecks` independently decoded every displayed key and passed all 720 unique answers, including 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls. Existing scene wiring, gate/terminal/panel/layout, view, voice-policy and audio-buffer checks also passed. The serialized scene changed only the terminal's translation-label reference and the Room 2 waiting text; no objects were added or removed. Metadata checks passed. The local Windows executable is for networking verification; no download package or Mac build was prepared.
+
+The 12-phase Run suite passed on both peers (exits 0): forced initial ID 0 decoded to 0120, restart changed to ID 488 / 6806 and then ID 345 / 4814, and both peers agreed at each phase. It independently read the displayed clues, verified the old answer gets Wrong feedback with the current run stamp, separately rejected a current correct answer sent with an old stamp, and retained the mapping through reconnect. The 14-phase Code suite also passed on both peers (exits 0), preserving ID 285 / 3963 through reconnect and generating ID 560 / 7807 on normal rehost. Previous range/line-of-sight/ownership/rate-limit/private-feedback validation still passed. The 8-phase Exit collision regression passed on both peers (exits 0), using ID 595 / 8248, preserving it through reconnect and restoring a locked gate on rehost. As previously documented, that fixture suppresses automatic completion; Run exercises the real result/restart path. All six process exits, filtered records and the runtime hash are in `Verification/PuzzleMappingEvidence.txt`.
+
+Manual readability and the human read/translate/restart flow for changing keys remain pending. Automated solvability and synchronization do not establish challenge, cooperation or replayability. The displayed key is replicated to clients; this is not a secret protected against modified clients. Voice, movement and flashlight implementation were not changed, and unrelated physical tests were not repeated.
+
 ## Next small step
 
-When ready, perform the combined locked/open/finish/restart check in `TestRunGuide.md` in one Unity Editor instance. No download or second computer is required. Record that result before choosing the next gameplay slice; final PvP role assignment and victory/defeat rules remain unresolved. Host smoothing stays ON; lighting redesign and Steam remain later work.
+Use `PuzzleMappingTestGuide.md` in one Unity Editor instance: solve from the current key, finish and restart, confirm the key/code changed, reject the preceding code and solve the new one. No download or second computer is required. After acceptance, choose the next small Stage 3 communication step; the microphone-free alternative and final PvP role/victory rules remain outstanding. Host smoothing stays ON; lighting redesign and Steam remain later work.

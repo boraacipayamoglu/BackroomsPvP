@@ -17,7 +17,8 @@ namespace BackroomsPvP
         private RoomExitDoor door;
         private RoomCodeTerminal terminal;
         private bool host, acted, checkedPhase, done, stopped, restarted, restartPlaced;
-        private int phase = -1, checks;
+        private int phase = -1, checks, originalPuzzleId = -1;
+        private string answer, originalAnswer;
         private ulong firstClient;
         private double restartTime;
 
@@ -39,6 +40,8 @@ namespace BackroomsPvP
             door = FindAnyObjectByType<RoomExitDoor>();
             terminal = FindAnyObjectByType<RoomCodeTerminal>();
             if (door == null || terminal == null || !terminal.IsSpawned) return;
+            answer = CodeSmokeProbe.ReadClueAnswer(terminal);
+            if (answer == null) { Fail("translation board is not a valid three-symbol key"); return; }
             var local = manager.LocalClient.PlayerObject.GetComponent<LanPlayer>();
             double elapsed = manager.ServerTime.Time - 8;
             if (elapsed < 0) { local.SubmitTestInput(Vector2.zero, 90); return; }
@@ -61,7 +64,7 @@ namespace BackroomsPvP
                 acted = true;
                 if (!host && (phase == 1 || phase == 3))
                 {
-                    if (!local.SendTestCode(terminal.NetworkObject, phase == 1 ? "0000" : "7427", 180))
+                    if (!local.SendTestCode(terminal.NetworkObject, phase == 1 ? "0000" : answer, 180))
                     { Fail("owner could not submit code"); return; }
                 }
                 if (!host && phase == 6) StartCoroutine(Rejoin());
@@ -88,6 +91,9 @@ namespace BackroomsPvP
 
         private void CheckPhase(LanPlayer local)
         {
+            if (phase == 0) { originalPuzzleId = terminal.PuzzleId; originalAnswer = answer; }
+            if (terminal.PuzzleId != originalPuzzleId || answer != originalAnswer)
+            { Fail("puzzle changed before a new hosted run, including reconnect"); return; }
             if (!CheckDoor(phase >= 3)) return;
             if (!host && phase == 1 && local.LastCodeResult != CodeSubmitResult.Wrong)
             { Fail("wrong-code feedback missing"); return; }
@@ -103,7 +109,8 @@ namespace BackroomsPvP
             else if (!CheckPosition(local.transform.position, manager.LocalClientId)) return;
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-EXIT-SMOKE] phase=" + phase + " " + Names[phase] + " open=" + door.IsOpen +
-                " localPosition=" + local.transform.position.ToString("F2"));
+                " localPosition=" + local.transform.position.ToString("F2") + " puzzleId=" + terminal.PuzzleId +
+                " clueAnswer=" + answer);
         }
 
         private bool CheckDoor(bool open)

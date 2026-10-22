@@ -14,7 +14,7 @@ namespace BackroomsPvP
         private static readonly Vector3 TerminalPosition = new Vector3(10, 0.1f, -3);
         private static readonly string[] Names = { "locked landing cannot finish", "client solves terminal",
             "first client crossing finishes everyone", "completed gameplay frozen and client restart rejected",
-            "host restart preserves connections and resets puzzle", "old requests cannot affect restarted run",
+            "host restart preserves connections and changes puzzle", "stale requests and previous answer cannot solve restarted run",
             "fresh movement and panel requests work", "client solves the second run",
             "first host crossing finishes everyone", "rejoined client receives completed state",
             "second restart preserves rejoined players", "fresh movement and no restart while running" };
@@ -23,8 +23,11 @@ namespace BackroomsPvP
         private RoomCodeTerminal terminal;
         private RoomExitDoor door;
         private RoomSwitch panel;
-        private bool host, acted, checkedPhase, done, sampled;
+        private bool host, acted, actedAgain, checkedPhase, done, sampled;
         private int phase = -1, checks, repliesBefore;
+        private readonly int[] puzzleIds = { -1, -1, -1 };
+        private readonly string[] answers = new string[3];
+        private string answer;
         private ulong originalClient, originalObject, originalHostObject;
         private ulong rejoinedClient, rejoinedObject, localClient, localObject;
         private Vector3 phasePosition;
@@ -56,6 +59,8 @@ namespace BackroomsPvP
             panel = FindAnyObjectByType<RoomSwitch>();
             if (run == null || !run.IsSpawned || terminal == null || !terminal.IsSpawned ||
                 door == null || panel == null || !panel.IsSpawned) return;
+            answer = CodeSmokeProbe.ReadClueAnswer(terminal);
+            if (answer == null) { Fail("translation board is not a valid three-symbol key"); return; }
             var local = manager.LocalClient.PlayerObject.GetComponent<LanPlayer>();
             double elapsed = manager.ServerTime.Time - 8;
             if (elapsed < 0) { local.SubmitTestInput(Vector2.zero, 90); return; }
@@ -64,7 +69,7 @@ namespace BackroomsPvP
             if (phase != next)
             {
                 if (phase >= 0 && !checkedPhase) { Fail("missed phase " + phase); return; }
-                phase = next; acted = sampled = checkedPhase = false;
+                phase = next; acted = actedAgain = sampled = checkedPhase = false;
                 if (host) Configure();
                 if (done) return;
             }
@@ -85,6 +90,15 @@ namespace BackroomsPvP
                 acted = true;
                 Act(local);
                 if (done) return;
+            }
+            if (!host && phase == 5 && !actedAgain && within >= 1.5)
+            {
+                actedAgain = true;
+                // Check stale traffic before deliberately requesting fresh feedback with the previous answer.
+                if (local.CodeReplyCount != repliesBefore || local.LastCodeResult != CodeSubmitResult.None || terminal.IsSolved)
+                { Fail("stale correct-code request or feedback affected the new run"); return; }
+                if (!local.SendTestCode(terminal.NetworkObject, answers[0], 180))
+                { Fail("previous-answer request with current stamp was not sent"); return; }
             }
             if (!checkedPhase && within >= 2.7) Check(local);
         }
@@ -136,13 +150,14 @@ namespace BackroomsPvP
             }
             else if (!host && (phase == 1 || phase == 7))
             {
-                if (!local.SendTestCode(terminal.NetworkObject, "7427", 180)) Fail("fresh code request failed");
+                if (!local.SendTestCode(terminal.NetworkObject, answer, 180)) Fail("fresh code request failed");
             }
             else if (phase == 3 || phase == 5)
             {
                 uint stamp = phase == 3 ? run.Stamp : 2u;
                 if (host) local.SendTestStaleInteraction(stamp, panel.NetworkObject, 90);
-                else local.SendTestStaleCode(phase == 3 ? stamp : 3u, terminal.NetworkObject, "7427", 180);
+                // The current correct answer would solve if the stale-stamp guard were broken.
+                else local.SendTestStaleCode(phase == 3 ? stamp : 3u, terminal.NetworkObject, answer, 180);
                 local.SendTestStaleFlashlight(stamp);
                 if (host && phase == 5)
                     foreach (var connected in manager.ConnectedClients.Values)
@@ -163,6 +178,17 @@ namespace BackroomsPvP
 
         private void Check(LanPlayer local)
         {
+            int puzzleRun = phase < 4 ? 0 : phase < 10 ? 1 : 2;
+            if (phase == 0 || phase == 4 || phase == 10)
+            {
+                puzzleIds[puzzleRun] = terminal.PuzzleId; answers[puzzleRun] = answer;
+                if (puzzleRun == 0 && (terminal.PuzzleId != 0 || answer != "0120"))
+                { Fail("initial explicit puzzle ID 0 did not reproduce the leading-zero clue on this peer"); return; }
+                if (puzzleRun > 0 && (puzzleIds[puzzleRun] == puzzleIds[puzzleRun - 1] || answers[puzzleRun] == answers[puzzleRun - 1]))
+                { Fail("restart did not change the puzzle mapping and answer"); return; }
+            }
+            if (terminal.PuzzleId != puzzleIds[puzzleRun] || answer != answers[puzzleRun])
+            { Fail("puzzle changed during a run, including reconnect"); return; }
             uint expectedStamp = phase < 2 ? 2u : phase < 4 ? 3u : phase < 8 ? 4u : phase < 10 ? 5u : 6u;
             bool complete = phase == 2 || phase == 3 || phase == 8 || phase == 9;
             bool solved = phase == 1 || complete || phase == 7;
@@ -176,8 +202,11 @@ namespace BackroomsPvP
             if (local.FlashlightIsOn != lightOn) { Fail("flashlight choice changed unexpectedly"); return; }
             if (phase == 3 || phase == 5)
             {
-                if (FlatDistance(local.transform.position, phasePosition) > 0.035f || local.CodeReplyCount != repliesBefore)
+                int expectedReplies = repliesBefore + (!host && phase == 5 ? 1 : 0);
+                if (FlatDistance(local.transform.position, phasePosition) > 0.035f || local.CodeReplyCount != expectedReplies)
                 { Fail("blocked movement or code feedback leaked across state boundary"); return; }
+                if (!host && phase == 5 && local.LastCodeResult != CodeSubmitResult.Wrong)
+                { Fail("previous answer was not rejected with current-run Wrong feedback"); return; }
             }
             if (phase == 0 && !host && local.transform.position.x < 16.5f)
             { Fail("locked landing precondition was not exercised"); return; }
@@ -241,7 +270,7 @@ namespace BackroomsPvP
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-RUN-SMOKE] phase=" + phase + " " + Names[phase] + " stamp=" + run.Stamp +
                 " complete=" + run.IsComplete + " local=" + manager.LocalClientId + " object=" + local.NetworkObjectId +
-                " position=" + local.transform.position.ToString("F2"));
+                " position=" + local.transform.position.ToString("F2") + " puzzleId=" + terminal.PuzzleId + " clueAnswer=" + answer);
         }
 
         private IEnumerator Rejoin()

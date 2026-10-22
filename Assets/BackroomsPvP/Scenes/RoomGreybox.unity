@@ -1888,6 +1888,7 @@ MonoBehaviour:
   ShowTopMostFoldoutHeaderGroup: 1
   Indicator: {fileID: 342946447}
   Label: {fileID: 1803415270}
+  TranslationLabel: {fileID: 1146351933}
 --- !u!1 &715817873
 GameObject:
   m_ObjectHideFlags: 0
@@ -2730,11 +2731,9 @@ TextMesh:
   m_Text: 'TRANSLATION KEY
 
 
-    = means 2
+    Host or join to reveal
 
-    + means 7
-
-    X means 4
+    this test''s mapping.
 
 
     Keep the symbol order.'

@@ -24,16 +24,16 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; see `Docs/Progress.md` for acceptance scope |
 | Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
 | E-operated test panel | Server-validated interaction and replicated indicator; see `Docs/InteractionTestGuide.md` and `Docs/Progress.md` for results and manual acceptance |
-| Fixed clue and translation boards | User accepted both boards in the Editor |
+| Fixed symbol board and changing translation key | Original boards accepted; 720 mappings implemented with a different code after restart; see `Docs/PuzzleMappingTestGuide.md` |
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
-| Terminal-controlled exit | Basic physical gate and enclosed landing; see `Docs/ExitDoorTestGuide.md` and `Docs/Progress.md` for checks and pending acceptance |
-| Shared test completion and host restart | First avatar on the unlocked landing finishes for everyone; in-session restart resets players/puzzle/panel/door; see `Docs/TestRunGuide.md` |
-| Four-player match, variable puzzles, combat, captures, rescue and victory | Planned; not implemented |
+| Terminal-controlled exit | User accepted the gate and landing walkthrough |
+| Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
+| Four-player match, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-RUN-v8**, with shared test completion, host restart and accepted host smoothing. The original arena now uses **LIGHT-v4** because shared player RPC signatures changed. Older builds cannot join either current scene. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching current code for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-PUZZLE-v9**, with a replicated variable mapping, shared test completion, host restart and accepted host smoothing. Older room builds cannot join. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
 
 ## Build and test
 
@@ -43,6 +43,7 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Original Windows arena:** use **Build Windows LAN Test** for its diagnostic/regression scene.
 - **Mac only when a Mac test is planned:** the existing **Build Apple Silicon LAN Test** builds the original arena, not Room Greybox. A matching Mac room build is deferred.
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
+- **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 
 Portable Windows helpers:
 
@@ -72,6 +73,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Host smoothness and FPS comparison](Docs/HostViewTestGuide.md)
 - [E-operated panel test](Docs/InteractionTestGuide.md)
 - [Current exit, completion and restart check](Docs/TestRunGuide.md)
+- [Changing puzzle key and code check](Docs/PuzzleMappingTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

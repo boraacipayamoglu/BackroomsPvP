@@ -127,7 +127,7 @@ Sources checked 2026-10-21: [NGO RpcAttribute](https://docs.unity3d.com/Packages
 
 ## 011 - An exit gate derived from the accepted terminal state
 
-**Status: implemented; manual gate acceptance pending.** The user accepted the code-terminal test and authorized the next step. Add a simple gate in Room 3's east wall. The existing server-owned solved state opens it automatically on every peer. Do not add a second unlock state or a client unlock command. A small local state-change event also covers spawn/despawn, so join/rejoin and new-session reset can apply the same visuals and collider state. The leaf disappears instantly; animation/audio are deferred.
+**Status: implemented; generally accepted in the combined walkthrough on 2026-10-22.** The user accepted the code-terminal test and authorized the next step. Add a simple gate in Room 3's east wall. The existing server-owned solved state opens it automatically on every peer. Do not add a second unlock state or a client unlock command. A small local state-change event also covers spawn/despawn, so join/rejoin and new-session reset can apply the same visuals and collider state. The leaf disappears instantly; animation/audio are deferred.
 
 Replace only the original east wall with side sections and a lintel, retaining the original object inactive for reference. The setup refuses to replace a wall whose known transform was edited. Add a bounded floor/landing beyond the gate so walking through cannot fall out of the greybox. Do not rebuild unrelated room geometry. The landing remains outside the existing acoustic map; normal voice there is unavailable until a later decision. No victory trigger, role gate, timer or elevator is implied. Starting a new hosted session respawns players in Room 1 and restores a locked exit; no in-round closing is introduced.
 
@@ -137,7 +137,7 @@ Sources checked 2026-10-21: [Unity GameObject.SetActive](https://docs.unity3d.co
 
 ## 012 - Temporary shared completion and in-session restart
 
-**Status: implemented; manual acceptance pending.** On 2026-10-22 the user deferred the manual exit check, explicitly authorized continuing, and chose the first player reaching the exit to finish this test. This is a neutral-avatar prototype rule, not a survivor/monster victory decision.
+**Status: implemented; generally accepted on 2026-10-22.** The user initially deferred the manual exit check, explicitly authorized continuing, and chose the first player reaching the exit to finish this test. They subsequently reported that the combined walkthrough works. This is a neutral-avatar prototype rule, not a survivor/monster victory decision.
 
 The host checks authoritative feet inside the bounded landing (x 16.5 to 19.3, |z| at most 1.5, y -0.15 to 0.5), only while the terminal is solved and its gate is open. A server-write run stamp encodes running (even) or completed (odd), advancing at both finish and restart. Every gameplay RPC carries the stamp; completion denies gameplay and a restart rejects delayed requests from the prior run. Private terminal feedback also carries a stamp to prevent an old reply appearing in the new run. Original-arena players use stamp zero because that scene has no run controller.
 
@@ -146,6 +146,18 @@ Host restart teleports the existing connected player objects to their reserved R
 Use room protocol RUN-v8 and original-arena protocol LIGHT-v4: the common player RPC signatures changed, so old binaries must be rejected in both scenes. Build Windows locally for networking checks; do not prepare a download or Mac build for this slice. The development-only Exit fixture suppresses automatic completion to retain its collision/end-wall regression; the separate Run fixture exercises real completion, two restarts, frozen and stale requests, reconnect and preserved identities. Its synthetic checks cannot establish button readability, cursor usability or physical keyboard acceptance.
 
 Source checked 2026-10-22: [NGO 2.13 NetworkTransform.Teleport](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.Components.NetworkTransform.html), also inspected in the pinned local NGO 2.13.3 source. Use the authoritative teleport API so interpolation resets, rather than moving an owner client locally. Independent scene state and teleport messages can briefly arrive at different times on a client; server validation governs accepted actions throughout the reset.
+
+## 013 - Vary the translation mapping while preserving the accepted puzzle loop
+
+**Status: implemented; manual variable-mapping acceptance pending.** After accepting the shared exit/restart test, the user authorized the next step. Variable mappings are already part of Stage 3. Keep Room 1's + X = + sequence and enumerate the 720 ordered selections of three distinct digits from 0 through 9. The variant ID deterministically yields both the Room 2 key and Room 3 answer. Leading zeros are valid, and 0000 is always wrong. This is a small mapping variation, not a new puzzle mechanic or demonstrated replayability.
+
+Store the ID and solved flag together in a server-write ushort NetworkVariable on the existing terminal. One value prevents a new ID being paired with a previous puzzle's solved flag. Update the existing Room 2 TextMesh from that state on spawn/change; keep its depth shader and geometry. Clients submit through the existing owner/range/line-of-sight/cooldown/run-stamp validation. Reconnect reads the current mapping and progress; it never generates a puzzle. Host restart chooses a different ID and clears solved state, preserving the existing finish/reset ordering.
+
+The host selects uniformly among variants except the immediately preceding ID, without resetting Unity's global random seed. A debug-only `-puzzleId N` argument fixes initial hosting to a reported ID for reproduction; restart still varies it. No puzzle ID or complete answer is added to ordinary player UI. Puzzle data is available to modified clients; server validation does not hide replicated clues. Protocol PUZZLE-v9 rejects old room terminal serialization. The original arena remains LIGHT-v4 because its networked layout and player RPC signatures are unchanged by this slice.
+
+Verify all variants exhaustively against independently parsed clue text, then use the real networking fixtures to solve a leading-zero example, preserve mappings through reconnect, change them on restart/rehost, and reject both old answers and stale requests. Normal users test the changed clue flow in one Editor instance. No Mac/download package is needed.
+
+Sources checked 2026-10-22: [NGO 2.13 NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html) and [Unity 6.6 Random.Range](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Random.Range.html). Package versions remain pinned; compilation and runtime tests are recorded separately in `Progress.md`.
 
 ## Verification boundary
 

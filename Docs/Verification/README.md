@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `PuzzleMappingEvidence.txt`: PUZZLE-v9 room compilation, exhaustive checks for 720 mappings including 72 leading-zero answers, 12-phase mapping/restart checks, 14-phase terminal validation and 8-phase exit collision regression. All six processes exited 0. The user accepted the preceding RUN-v8 flow; human variable-key acceptance remains pending. No ZIP or Mac build was created.
+
 - `TestRunEvidence.txt`: RUN-v8 room and LIGHT-v4 original-arena compilation, real 12-phase shared completion/restart test, 14-phase code regression, isolated 8-phase exit collision regression, owned movement and six-phase flashlight regressions. All ten processes exited 0. Manual exit/result/cursor acceptance was explicitly deferred and remains pending the combined Editor check. No ZIP or Mac build was created.
 
 - `ExitTestEvidence.txt`: EXIT-v7 compilation, gate/landing geometry checks, 8-phase two-player gate/collision/reconnect test and 14-phase code-terminal regression, four successful process exits and tested runtime hash. Human visible-opening/passage acceptance remains pending; no download package or Mac build was created.

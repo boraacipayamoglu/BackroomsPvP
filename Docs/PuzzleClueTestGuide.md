@@ -1,5 +1,7 @@
 # First clue and translation check
 
+Historical fixed-clue handoff. The current PUZZLE-v9 scene changes the translation key each restart; 7427 is no longer a universal answer. Use [PuzzleMappingTestGuide.md](PuzzleMappingTestGuide.md) for the current check. The text below preserves the original accepted fixture.
+
 This slice adds two fixed, world-space boards. It is a readability and information-flow test, not a complete puzzle. No E interaction is needed on these boards. The old E test panel remains available.
 
 1. Open Unity and wait for compilation. Exit Play mode if necessary.

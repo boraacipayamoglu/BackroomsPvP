@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace BackroomsPvP.Editor
 {
-    // Fixed teaching fixture. Round generation and code entry are later slices.
+    // Keep the physical boards; only the host-selected translation changes between runs.
     public static class PuzzleClueAssets
     {
         private const string RootName = "Puzzle clue prototype";
@@ -22,11 +22,27 @@ namespace BackroomsPvP.Editor
             if (shader == null) throw new InvalidOperationException("World label shader missing.");
             var root = new GameObject(RootName);
             AddBoard(root.transform, shader, "Room 1 symbol clue", -10,
-                "SYMBOL SEQUENCE\n\n+    X    =    +\n\nRead left to right.\nAsk Room 2 for the digits.");
+                PuzzleMapping.SymbolText);
             AddBoard(root.transform, shader, "Room 2 translation key", 0,
-                "TRANSLATION KEY\n\n= means 2\n+ means 7\nX means 4\n\nKeep the symbol order.");
+                PuzzleMapping.WaitingText);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
-            Debug.Log("[BPVP-CLUES] Added fixed Room 1 clue and Room 2 translation key.");
+            Debug.Log("[BPVP-CLUES] Added Room 1 clue and Room 2 translation board.");
+        }
+
+        public static void BindTerminal()
+        {
+            if (EditorApplication.isPlaying || SceneManager.GetActiveScene().path != RoomPrototypeBuilder.ScenePath)
+                throw new InvalidOperationException("Open Room Greybox outside Play mode first.");
+            var terminal = UnityEngine.Object.FindAnyObjectByType<RoomCodeTerminal>();
+            if (terminal == null) throw new InvalidOperationException("Code terminal is required for puzzle clues.");
+            if (terminal.TranslationLabel != null) return;
+            var labelObject = GameObject.Find("Room 2 translation key text");
+            if (labelObject == null || !labelObject.TryGetComponent<TextMesh>(out var label))
+                throw new InvalidOperationException("Room 2 translation text is missing.");
+            terminal.TranslationLabel = label;
+            label.text = PuzzleMapping.WaitingText;
+            EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+            Debug.Log("[BPVP-PUZZLE] Bound the existing Room 2 board to the terminal puzzle state.");
         }
 
         private static void AddBoard(Transform parent, Shader shader, string name, float x, string content)
@@ -62,7 +78,9 @@ namespace BackroomsPvP.Editor
             if (root.GetComponentsInChildren<TextMesh>().Length != 2)
                 throw new InvalidOperationException("Clue setup must be idempotent.");
             InteractionAssets.CheckPanel();
-            Debug.Log("[BPVP-CLUES] PASS: two static clues, repeat setup, existing panel checks.");
+            PuzzleMappingChecks.Run();
+            PuzzleMappingChecks.CheckWiring();
+            Debug.Log("[BPVP-CLUES] PASS: two clue boards, repeat setup, mapping and existing panel checks.");
         }
     }
 }

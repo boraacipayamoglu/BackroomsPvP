@@ -36,6 +36,7 @@ foreach ($test in $suites) {
     if ($test.Name -eq 'Flashlight') {
         $hostArgs += @('-flashlightRenderOutput',('"' + (Join-Path $resultFolder 'renders') + '"'))
     }
+    if ($test.Name -eq 'Run') { $hostArgs += @('-puzzleId','0') }
     if ($test.Name -eq 'Rooms') {
         $hostArgs += @('-roomsRenderOutput',('"' + (Join-Path $resultFolder 'rooms-renders') + '"'))
     }

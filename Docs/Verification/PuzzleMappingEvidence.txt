@@ -1,0 +1,123 @@
+PUZZLE-v9 verification - 2026-10-22
+Unity 6000.6.6f1; Windows room development build; build helper exit=0.
+No download package or Mac build. Original-arena code behavior and LIGHT-v4 protocol unchanged; arena not rebuilt for this slice.
+Manual variable-key readability/translation/restart acceptance: PENDING. Prior exit/completion/restart accepted by user.
+Run host initial override: -puzzleId 0. Code and Exit use normal host selection.
+Run exercises real completion/restart. Exit intentionally suppresses completion for collision-only checks.
+Room Assembly-CSharp.dll SHA256: 74fd76a23e263ee2bc5f90342e1bab66bf3d42e4593479021a5946c06759c4a9
+
+build-windows-Rooms.log
+[BPVP-PUZZLE] Bound the existing Room 2 board to the terminal puzzle state.
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Rooms\BackroomsPvP.exe
+
+Run-host.log
+[BPVP-PUZZLE] Started puzzle id=0; use -puzzleId 0 on a development host to reproduce.
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-PUZZLE] Started puzzle id=488; use -puzzleId 488 on a development host to reproduce.
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=488 clueAnswer=6806
+[BPVP-PUZZLE] Started puzzle id=345; use -puzzleId 345 on a development host to reproduce.
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=345 clueAnswer=4814
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=345 clueAnswer=4814
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+
+Run-client.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=488 clueAnswer=6806
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=345 clueAnswer=4814
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00) puzzleId=345 clueAnswer=4814
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Code-host.log
+[BPVP-PUZZLE] Started puzzle id=285; use -puzzleId 285 on a development host to reproduce.
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=1 result=AlreadySolved puzzleId=285 clueAnswer=3963
+[BPVP-PUZZLE] Started puzzle id=560; use -puzzleId 560 on a development host to reproduce.
+[BPVP-CODE-SMOKE] rehost puzzleId=560 clueAnswer=7807
+[BPVP-CODE-SMOKE] PASS phases=14; host: validation, private replies, fresh-session mapping/reset and host solve
+
+Code-client.log
+[BPVP-CODE-SMOKE] phase=0 join starts unsolved solved=False replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=1 wrong code stays unsolved solved=False replies=1 result=Wrong puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=2 short code rejected solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=3 letter code rejected solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=4 distance rejected solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=5 south wall blocks request solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=6 looking away rejected solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=7 non-owner and wrong target rejected solved=False replies=1 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=8 non-finite aim rejected solved=False replies=2 result=Rejected puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=9 burst limits second request solved=False replies=2 result=RateLimited puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=10 client solves solved=True replies=1 result=Accepted puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=11 wrong code cannot clear solved solved=True replies=1 result=AlreadySolved puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=12 new client object receives solved solved=True replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] phase=13 host gets private already-solved reply solved=True replies=0 result=None puzzleId=285 clueAnswer=3963
+[BPVP-CODE-SMOKE] PASS phases=14; client: validation, private replies, solved replication and reconnect
+
+Exit-host.log
+[BPVP-PUZZLE] Started puzzle id=595; use -puzzleId 595 on a development host to reproduce.
+[BPVP-EXIT-SMOKE] phase=0 closed exit blocks both players open=False localPosition=(14.57, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=1 wrong code keeps exit locked open=False localPosition=(12.00, 0.08, 2.00) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=2 exit still blocks after wrong code open=False localPosition=(14.57, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=3 correct client code opens exit open=True localPosition=(12.00, 0.08, 2.00) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=4 both players walk onto landing open=True localPosition=(17.42, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=5 landing end wall contains both players open=True localPosition=(18.87, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=6 rejoined client receives open exit open=True localPosition=(18.87, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=7 rejoined client crosses exit open=True localPosition=(17.20, 0.08, -0.65) puzzleId=595 clueAnswer=8248
+[BPVP-PUZZLE] Started puzzle id=632; use -puzzleId 632 on a development host to reproduce.
+[BPVP-EXIT-SMOKE] PASS phases=8; host: authoritative collision, solve, landing, reconnect and locked rehost
+
+Exit-client.log
+[BPVP-EXIT-SMOKE] phase=0 closed exit blocks both players open=False localPosition=(14.57, 0.08, 0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=1 wrong code keeps exit locked open=False localPosition=(10.00, 0.08, -3.00) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=2 exit still blocks after wrong code open=False localPosition=(14.57, 0.08, 0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=3 correct client code opens exit open=True localPosition=(10.00, 0.08, -3.00) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=4 both players walk onto landing open=True localPosition=(18.06, 0.08, 0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=5 landing end wall contains both players open=True localPosition=(18.87, 0.08, 0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=6 rejoined client receives open exit open=True localPosition=(-9.00, 0.08, -2.00) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] phase=7 rejoined client crosses exit open=True localPosition=(18.06, 0.08, 0.65) puzzleId=595 clueAnswer=8248
+[BPVP-EXIT-SMOKE] PASS phases=8; client: locked collision, solve replication, traversal and reconnect
+
+Process exit records
+Run host exit=0
+Run client exit=0
+Code host exit=0
+Code client exit=0
+Exit host exit=0
+Exit client exit=0

@@ -1,8 +1,8 @@
 # Terminal-controlled exit check
 
-**Current scene: RUN-v8.** The user deferred the manual exit walkthrough on 2026-10-22 and authorized adding a shared test result and host restart. Manual gate/result acceptance remains pending. Use the numbered [combined Editor checklist](TestRunGuide.md); one Editor instance is enough, with no download or second computer.
+**Current scene: PUZZLE-v9.** The user accepted the exit/completion/restart walkthrough on 2026-10-22. The next addition changes the puzzle key; use the numbered [mapping checklist](PuzzleMappingTestGuide.md). One Editor instance is enough, with no download or second computer.
 
-The gate still opens automatically when the terminal is solved with **7427**; **0000** leaves it locked. In current normal play, walking about 1.5 metres beyond the gate finishes the test for everyone and freezes movement. You cannot continue the old landing-and-back walkthrough after crossing that point. The host's **Restart test** button returns existing players to Room 1, resets the panel/terminal/gate, and keeps the connections open. Click the world after restarting to resume movement. Flashlight choices and voice profiles/mutes are preserved.
+The gate opens automatically when the terminal is solved using Room 2's current mapping; **0000** leaves it locked. In current normal play, walking about 1.5 metres beyond the gate finishes the test for everyone and freezes movement. You cannot continue the old landing-and-back walkthrough after crossing that point. The host's **Restart test** button returns existing players to Room 1, resets the panel/terminal/gate, changes the key, and keeps the connections open. Click the world after restarting to resume movement. Flashlight choices and voice profiles/mutes are preserved.
 
 Report unreadable signs, an invisible barrier after solving, walking through while locked, falling off the landing, or a reset that leaves it open. This is a simple instant-opening greybox gate; door animation and sound come later.
 
@@ -21,4 +21,4 @@ With Unity closed, run from the repository root:
 
 The Exit fixture uses two local processes and the normal movement/code RPC paths. It checks blocked movement before/after a wrong code, both peers' open state after a valid code, walking onto the landing, containment, reconnect and stopping/rehosting. Its `-exitSmoke` flag intentionally suppresses automatic completion in Editor/development builds only so it can check the landing's end wall. Normal Play mode does not have this exception. **Run** exercises real completion and restart without disconnecting. Physical keyboard input and human visual acceptance are separate. See `Progress.md` for performed checks and remaining limits.
 
-RUN-v8 rejects older room clients. Use matching current code if doing an optional Editor-plus-standalone check. The original EXIT-v7 handoff is historical; no new downloadable package is required for the current Editor check.
+PUZZLE-v9 rejects older room clients. Use matching current code if doing an optional Editor-plus-standalone check. The original EXIT-v7 handoff is historical; no new downloadable package is required for the current Editor check.

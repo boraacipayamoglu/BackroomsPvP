@@ -1,6 +1,8 @@
 # Room 3 code entry
 
-Code entry was accepted by the user on 2026-10-21. **The current scene is RUN-v8:** a correct code opens the exit, and the first neutral player to reach the landing finishes the test for everyone. The host can restart without disconnecting, returning players to Room 1 and resetting the terminal, panel and gate. Flashlight choices and voice diagnostic profiles/mutes are preserved. See the [current combined Editor checklist](TestRunGuide.md). Manual exit/result acceptance remains pending; the user deferred the gate walkthrough and authorized continuing on 2026-10-22.
+Current scene: PUZZLE-v9. Use [PuzzleMappingTestGuide.md](PuzzleMappingTestGuide.md) for changing keys and codes. The original code-entry and subsequent exit/restart checks were accepted; variable-mapping manual acceptance remains pending. Historical references to 7427 below apply to the old fixed fixture.
+
+Code entry was accepted by the user on 2026-10-21, and the exit/result/restart check was accepted on 2026-10-22. A correct code opens the exit, and the first neutral player to reach the landing finishes the test for everyone. The host can restart without disconnecting, returning players to Room 1 and resetting the terminal, panel and gate. PUZZLE-v9 also changes the translation key at restart. Flashlight choices and voice diagnostic profiles/mutes are preserved.
 
 ## Historical CODE-v6 handoff
 

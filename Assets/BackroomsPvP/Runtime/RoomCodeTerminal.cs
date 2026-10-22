@@ -12,46 +12,70 @@ namespace BackroomsPvP
     {
         public Renderer Indicator;
         public TextMesh Label;
-        private readonly NetworkVariable<bool> solved = new NetworkVariable<bool>(false,
+        public TextMesh TranslationLabel;
+        // One value keeps the puzzle identity and its solved state consistent for late joiners.
+        private readonly NetworkVariable<ushort> puzzleState = new NetworkVariable<ushort>(0,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private MaterialPropertyBlock colors;
-        public bool IsSolved => solved.Value;
+        private int lastPuzzleId = -1;
+        public int PuzzleId => puzzleState.Value >> 1;
+        public bool IsSolved => (puzzleState.Value & 1) != 0;
         public event Action<bool> SolvedStateChanged;
 
         public override void OnNetworkSpawn()
         {
-            if (IsServer) solved.Value = false;
-            solved.OnValueChanged += Changed;
-            Show(solved.Value);
+            if (IsServer) CreatePuzzle(true);
+            puzzleState.OnValueChanged += Changed;
+            Show(IsSolved);
         }
 
         public override void OnNetworkDespawn()
         {
-            solved.OnValueChanged -= Changed;
+            puzzleState.OnValueChanged -= Changed;
             Show(false);
+            if (TranslationLabel != null) TranslationLabel.text = PuzzleMapping.WaitingText;
         }
 
-        // The fixed answer matches the accepted clue boards. No round generation in this slice.
         internal CodeSubmitResult SubmitOnServer(FixedString32Bytes code)
         {
             if (!IsServer || !IsSpawned || code.Length != 4) return CodeSubmitResult.Rejected;
             for (int i = 0; i < code.Length; i++)
                 if (code[i] < (byte)'0' || code[i] > (byte)'9') return CodeSubmitResult.Rejected;
-            if (solved.Value) return CodeSubmitResult.AlreadySolved;
-            if (!code.Equals(new FixedString32Bytes("7427"))) return CodeSubmitResult.Wrong;
-            solved.Value = true;
+            if (IsSolved) return CodeSubmitResult.AlreadySolved;
+            if (!code.Equals(new FixedString32Bytes(PuzzleMapping.Answer(PuzzleId)))) return CodeSubmitResult.Wrong;
+            puzzleState.Value |= 1;
             return CodeSubmitResult.Accepted;
         }
 
-        private void Changed(bool before, bool after) => Show(after);
+        private void Changed(ushort before, ushort after) => Show(IsSolved);
 
         internal void ResetOnServer()
         {
-            if (IsServer && IsSpawned) { solved.Value = false; Show(false); }
+            if (IsServer && IsSpawned) CreatePuzzle(false);
+        }
+
+        private void CreatePuzzle(bool initial)
+        {
+            // Sample all variants except the preceding one without resetting Unity's global RNG.
+            int id = UnityEngine.Random.Range(0, PuzzleMapping.Count - (lastPuzzleId >= 0 ? 1 : 0));
+            if (lastPuzzleId >= 0 && id >= lastPuzzleId) id++;
+#if UNITY_EDITOR || DEBUG
+            if (initial && Debug.isDebugBuild)
+            {
+                string[] args = Environment.GetCommandLineArgs();
+                int option = Array.IndexOf(args, "-puzzleId");
+                if (option >= 0 && option + 1 < args.Length && int.TryParse(args[option + 1], out int requested) &&
+                    requested >= 0 && requested < PuzzleMapping.Count) id = requested;
+            }
+#endif
+            lastPuzzleId = id;
+            puzzleState.Value = (ushort)(id << 1);
+            Debug.Log("[BPVP-PUZZLE] Started puzzle id=" + id + "; use -puzzleId " + id + " on a development host to reproduce.");
         }
 
         private void Show(bool complete)
         {
+            if (TranslationLabel != null && IsSpawned) TranslationLabel.text = PuzzleMapping.TranslationText(PuzzleId);
             SolvedStateChanged?.Invoke(complete);
             if (Label != null) Label.text = complete ? "CODE TERMINAL\n\nSOLVED" :
                 "CODE TERMINAL\n\nAWAITING CODE\n\nAim here to enter 4 digits";

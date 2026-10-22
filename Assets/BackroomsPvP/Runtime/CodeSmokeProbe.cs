@@ -10,7 +10,6 @@ namespace BackroomsPvP
     public sealed class CodeSmokeProbe : MonoBehaviour
     {
 #if UNITY_EDITOR || DEBUG
-        private const string Answer = "7427";
         private static readonly Vector3 Near = new Vector3(10, 0.1f, -3);
         private static readonly Vector3 Away = new Vector3(10, 0.1f, 2);
         private static readonly string[] Names = { "join starts unsolved", "wrong code stays unsolved",
@@ -23,7 +22,8 @@ namespace BackroomsPvP
         private RoomCodeTerminal terminal;
         private GameObject outsideSupport;
         private bool host, acted, actedAgain, checkedPhase, done, stopped, restarted, restartSubmitted;
-        private int phase = -1, checks, replyBaseline;
+        private int phase = -1, checks, replyBaseline, originalPuzzleId = -1;
+        private string answer, originalAnswer;
         private ulong firstClient;
         private double restartTime;
 
@@ -44,6 +44,8 @@ namespace BackroomsPvP
             if (!manager.IsConnectedClient || manager.LocalClient.PlayerObject == null) return;
             terminal = FindAnyObjectByType<RoomCodeTerminal>();
             if (terminal == null || !terminal.IsSpawned) return;
+            answer = ReadClueAnswer(terminal);
+            if (answer == null) { Fail("translation board is not a valid three-symbol key"); return; }
             var local = manager.LocalClient.PlayerObject.GetComponent<LanPlayer>();
             local.SubmitTestInput(Vector2.zero, phase == 5 ? 0 : 180);
             double elapsed = manager.ServerTime.Time - 8;
@@ -62,12 +64,12 @@ namespace BackroomsPvP
             {
                 acted = true;
                 if (!host) SubmitPhase(local);
-                else if (phase == 13) Send(local, terminal.NetworkObject, Answer, 180);
+                else if (phase == 13) Send(local, terminal.NetworkObject, answer, 180);
             }
             if (!host && phase == 8 && !actedAgain && within >= 1.3)
             {
                 actedAgain = true;
-                Send(local, terminal.NetworkObject, Answer, 180, float.PositiveInfinity);
+                Send(local, terminal.NetworkObject, answer, 180, float.PositiveInfinity);
             }
             if (!checkedPhase && within >= 2.7) CheckPhase(local);
         }
@@ -79,21 +81,21 @@ namespace BackroomsPvP
                 case 1: Send(local, terminal.NetworkObject, "0000", 180); break;
                 case 2: Send(local, terminal.NetworkObject, "742", 180); break;
                 case 3: Send(local, terminal.NetworkObject, "74A7", 180); break;
-                case 4: Send(local, terminal.NetworkObject, Answer, 180); break;
-                case 5: Send(local, terminal.NetworkObject, Answer, 0); break;
-                case 6: Send(local, terminal.NetworkObject, Answer, 0); break;
+                case 4: Send(local, terminal.NetworkObject, answer, 180); break;
+                case 5: Send(local, terminal.NetworkObject, answer, 0); break;
+                case 6: Send(local, terminal.NetworkObject, answer, 0); break;
                 case 7:
                     foreach (var other in FindObjectsByType<LanPlayer>())
-                        if (!other.IsOwner && other.SendTestCode(terminal.NetworkObject, Answer, 180))
+                        if (!other.IsOwner && other.SendTestCode(terminal.NetworkObject, answer, 180))
                         { Fail("non-owner local request guard failed"); return; }
-                    Send(local, local.NetworkObject, Answer, 180);
+                    Send(local, local.NetworkObject, answer, 180);
                     break;
-                case 8: Send(local, terminal.NetworkObject, Answer, float.NaN); break;
+                case 8: Send(local, terminal.NetworkObject, answer, float.NaN); break;
                 case 9:
                     Send(local, terminal.NetworkObject, "0000", 180);
-                    Send(local, terminal.NetworkObject, Answer, 180);
+                    Send(local, terminal.NetworkObject, answer, 180);
                     break;
-                case 10: Send(local, terminal.NetworkObject, Answer, 180); break;
+                case 10: Send(local, terminal.NetworkObject, answer, 180); break;
                 case 11: Send(local, terminal.NetworkObject, "0000", 180); break;
                 case 12: StartCoroutine(Rejoin()); break;
             }
@@ -101,6 +103,9 @@ namespace BackroomsPvP
 
         private void CheckPhase(LanPlayer local)
         {
+            if (phase == 0) { originalPuzzleId = terminal.PuzzleId; originalAnswer = answer; }
+            if (terminal.PuzzleId != originalPuzzleId || answer != originalAnswer)
+            { Fail("puzzle mapping changed inside the hosted session, including reconnect"); return; }
             bool expectedSolved = phase >= 10;
             if (terminal.IsSolved != expectedSolved || terminal.Label == null ||
                 !terminal.Label.text.Contains(expectedSolved ? "SOLVED" : "AWAITING CODE"))
@@ -132,7 +137,8 @@ namespace BackroomsPvP
             }
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-CODE-SMOKE] phase=" + phase + " " + Names[phase] + " solved=" + terminal.IsSolved +
-                " replies=" + actualReplies + " result=" + local.LastCodeResult);
+                " replies=" + actualReplies + " result=" + local.LastCodeResult + " puzzleId=" + terminal.PuzzleId +
+                " clueAnswer=" + answer);
         }
 
         private void Configure()
@@ -174,20 +180,45 @@ namespace BackroomsPvP
             {
                 if (terminal == null || !terminal.IsSpawned || terminal.IsSolved || local.CodeReplyCount != 0)
                 { Fail("rehost did not reset terminal and local replies"); return; }
+                answer = ReadClueAnswer(terminal);
+                if (answer == null || terminal.PuzzleId == originalPuzzleId || answer == originalAnswer)
+                { Fail("normal rehost did not generate a different valid mapping"); return; }
                 Place(local.NetworkObject, Near);
                 restartSubmitted = true;
-                Send(local, terminal.NetworkObject, Answer, 180);
+                Send(local, terminal.NetworkObject, answer, 180);
             }
             if (restartSubmitted && afterRestart >= 2)
             {
                 if (!terminal.IsSolved || local.LastCodeResult != CodeSubmitResult.Accepted || local.CodeReplyCount != 1)
                 { Fail("new host could not solve using normal RPC and feedback path"); return; }
-                Pass("host: validation, private replies, fresh-session reset and host solve");
+                Debug.Log("[BPVP-CODE-SMOKE] rehost puzzleId=" + terminal.PuzzleId + " clueAnswer=" + answer);
+                Pass("host: validation, private replies, fresh-session mapping/reset and host solve");
             }
         }
 
         private void Send(LanPlayer local, NetworkObject target, string code, float yaw, float pitch = 0)
         { if (!local.SendTestCode(target, code, yaw, pitch)) Fail("owner request was not sent, phase=" + phase); }
+
+        // Read the displayed clue independently of PuzzleMapping.Answer so a mismatched board cannot pass.
+        internal static string ReadClueAnswer(RoomCodeTerminal source)
+        {
+            if (source == null || source.TranslationLabel == null) return null;
+            char plus = '\0', cross = '\0', equals = '\0';
+            foreach (string raw in source.TranslationLabel.text.Split('\n'))
+            {
+                string line = raw.Trim();
+                if (line.Length != 9 || line.Substring(1, 7) != " means " || line[8] < '0' || line[8] > '9') continue;
+                switch (line[0])
+                {
+                    case '+': if (plus != '\0') return null; plus = line[8]; break;
+                    case 'X': if (cross != '\0') return null; cross = line[8]; break;
+                    case '=': if (equals != '\0') return null; equals = line[8]; break;
+                }
+            }
+            if (plus == '\0' || cross == '\0' || equals == '\0' || plus == cross || plus == equals || cross == equals)
+                return null;
+            return new string(new[] { plus, cross, equals, plus });
+        }
 
         private IEnumerator Rejoin()
         {
