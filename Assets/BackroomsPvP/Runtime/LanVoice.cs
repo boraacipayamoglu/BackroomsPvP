@@ -76,6 +76,7 @@ namespace BackroomsPvP
             revision = manager.IsServer ? 1u : 0u;
             outgoingSequence = 0;
             SentPackets = ReceivedPackets = PlaybackPackets = DroppedPackets = ForwardedPackets = 0;
+            StartSymbols();
         }
 
         private void Connected(ulong id)
@@ -92,6 +93,7 @@ namespace BackroomsPvP
             if (!manager.IsServer) return;
             profiles.Remove(id);
             rates.Remove(id);
+            symbolRates.Remove(id);
             if (!manager.ShutdownInProgress) BroadcastState();
         }
 
@@ -272,6 +274,7 @@ namespace BackroomsPvP
         private void Update()
         {
             RefreshSpatialProfiles();
+            UpdateSymbols();
             UpdateCapture();
             foreach (var entry in streams)
             {
@@ -287,6 +290,7 @@ namespace BackroomsPvP
         {
             muteAll = value;
             ClearStreams();
+            ClearSymbolContent();
         }
 
         private void ClearStreams()
@@ -302,6 +306,7 @@ namespace BackroomsPvP
 
         private void Stopped(bool wasHost)
         {
+            StopSymbols();
             StopCapture(); ClearStreams(); profiles.Clear(); rates.Clear(); muted.Clear(); revision = 0;
             if (messaging == null) return;
             messaging.UnregisterNamedMessageHandler(Up); messaging.UnregisterNamedMessageHandler(Down);

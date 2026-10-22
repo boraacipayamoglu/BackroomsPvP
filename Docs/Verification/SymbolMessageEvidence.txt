@@ -1,0 +1,179 @@
+SYMBOLS-v10 verification - 2026-10-22
+Unity 6000.6.6f1; room and original-arena Windows development builds; both build helpers exit=0.
+NGO 2.13.3 / Transport 2.6.0 / URP 17.6.0; no package changes.
+No C# compiler/analyzer warnings or shader errors in either final build log.
+Manual symbol pad/button/readability/expiry/cursor acceptance: PENDING. Previous changing-puzzle walkthrough accepted by user.
+No microphones opened, no physical computer/Mac test, no downloadable package prepared.
+First symbol run: phases 0-14 passed, phase 15 fixture race failed; stale rejection and fresh send now use separate windows. Final rerun passed.
+Global voice revisions clear temporary symbol history/drafts on any player room/profile change. No persistent history.
+Room Assembly-CSharp.dll SHA256: 29a4d3a324d4e6287987d45540ac59bf19f93b7ac2e2a2d6b58d8984322d4e66
+Original-arena Assembly-CSharp.dll SHA256: 29a4d3a324d4e6287987d45540ac59bf19f93b7ac2e2a2d6b58d8984322d4e66
+
+build-windows-Rooms.log
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Rooms\BackroomsPvP.exe
+
+build-windows-Lan.log
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\Builds\Windows\BackroomsPvP.exe
+
+Symbols-host.log
+[BPVP-PUZZLE] Started puzzle id=137; use -puzzleId 137 on a development host to reproduce.
+[BPVP-SYMBOL-SMOKE] phase=0 nearby received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=1 room boundary received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=2 radio 1-2 received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=3 radio 1-3 blocked received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=4 radio 2-3 received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=5 nearby distance received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=6 monster hears nearby received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=7 monster radio blocked received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=8 prisoner radio received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=9 eliminated blocked received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=10 mute all received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=11 bounded validated traffic received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=12 outside map received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=13 rejoin and individual mute received=1 shown=1 echo=1
+[BPVP-RUN] Test complete; run=1
+[BPVP-SYMBOL-SMOKE] phase=14 completion clears messages received=0 shown=0 echo=0
+[BPVP-PUZZLE] Started puzzle id=93; use -puzzleId 93 on a development host to reproduce.
+[BPVP-RUN] Restarted without disconnect; run=2
+[BPVP-SYMBOL-SMOKE] phase=15 restart rejects old run and accepts fresh messages received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] PASS phases=16; routing, profiles, mutes, validation, reconnect and restart. No microphone.
+
+Symbols-client.log
+[BPVP-SYMBOL-SMOKE] phase=0 nearby received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=1 room boundary received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=2 radio 1-2 received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=3 radio 1-3 blocked received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=4 radio 2-3 received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=5 nearby distance received=0 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=6 monster hears nearby received=1 shown=1 echo=0
+[BPVP-SYMBOL-SMOKE] phase=7 monster radio blocked received=0 shown=0 echo=0
+[BPVP-SYMBOL-SMOKE] phase=8 prisoner radio received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=9 eliminated blocked received=0 shown=0 echo=0
+[BPVP-SYMBOL-SMOKE] phase=10 mute all received=1 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=11 bounded validated traffic received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] phase=12 outside map received=0 shown=0 echo=0
+[BPVP-SYMBOL-SMOKE] phase=13 rejoin and individual mute received=1 shown=0 echo=1
+[BPVP-SYMBOL-SMOKE] phase=14 completion clears messages received=0 shown=0 echo=0
+[BPVP-SYMBOL-SMOKE] phase=15 restart rejects old run and accepts fresh messages received=1 shown=1 echo=1
+[BPVP-SYMBOL-SMOKE] PASS phases=16; routing, profiles, mutes, validation, reconnect and restart. No microphone.
+
+Run-host.log
+[BPVP-PUZZLE] Started puzzle id=0; use -puzzleId 0 on a development host to reproduce.
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN] Test complete; run=1
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-PUZZLE] Started puzzle id=641; use -puzzleId 641 on a development host to reproduce.
+[BPVP-RUN] Restarted without disconnect; run=2
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN] Test complete; run=2
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=641 clueAnswer=8918
+[BPVP-PUZZLE] Started puzzle id=130; use -puzzleId 130 on a development host to reproduce.
+[BPVP-RUN] Restarted without disconnect; run=3
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=130 clueAnswer=1831
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=130 clueAnswer=1831
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+
+Run-client.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=641 clueAnswer=8918
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=130 clueAnswer=1831
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00) puzzleId=130 clueAnswer=1831
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Rooms-host.log
+[BPVP-PUZZLE] Started puzzle id=60; use -puzzleId 60 on a development host to reproduce.
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=18
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=20
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+Rooms-client.log
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=18
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=20
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+Voice-host.log
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] server distance=10
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] server distance=4
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=31 playback=31 consumed=9920
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Voice-client.log
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=8000
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Symbols host exit=0
+Symbols client exit=0
+Run host exit=0
+Run client exit=0
+Rooms host exit=0
+Rooms client exit=0
+Voice host exit=0
+Voice client exit=0

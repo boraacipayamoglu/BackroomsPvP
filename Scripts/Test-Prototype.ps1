@@ -1,18 +1,20 @@
 param(
-    [ValidateSet('Run','Exit','Code','Interaction','Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
+    [ValidateSet('Symbols','Run','Exit','Code','Interaction','Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
     [string]$PlayerPath,
     [ValidateRange(1024,65532)][int]$BasePort = 7790
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (!$PlayerPath) {
-    $PlayerPath = Join-Path $projectRoot $(if ($Suite -in @('Run','Exit','Code','Interaction','Rooms')) { 'Builds\Rooms\BackroomsPvP.exe' } else { 'Builds\Windows\BackroomsPvP.exe' })
+    $PlayerPath = Join-Path $projectRoot $(if ($Suite -in @('Symbols','Run','Exit','Code','Interaction','Rooms')) { 'Builds\Rooms\BackroomsPvP.exe' } else { 'Builds\Windows\BackroomsPvP.exe' })
 }
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 $resultFolder = Join-Path $projectRoot 'TestResults'
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $results = @()
-$suites = if ($Suite -eq 'Run') {
+$suites = if ($Suite -eq 'Symbols') {
+    @(@{Name='Symbols';Flag='-symbolSmoke';Offset=0;Delay=2;Marker='[BPVP-SYMBOL-SMOKE] PASS'})
+} elseif ($Suite -eq 'Run') {
     @(@{Name='Run';Flag='-runSmoke';Offset=0;Delay=2;Marker='[BPVP-RUN-SMOKE] PASS'})
 } elseif ($Suite -eq 'Exit') {
     @(@{Name='Exit';Flag='-exitSmoke';Offset=0;Delay=2;Marker='[BPVP-EXIT-SMOKE] PASS'})
@@ -56,7 +58,7 @@ foreach ($test in $suites) {
             $entry.Process.Refresh()
             $results += "$($test.Name) $($entry.Role) exit=$($entry.Process.ExitCode)"
             Write-Output $results[-1]
-            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(RUN-SMOKE|EXIT-SMOKE|CODE-SMOKE|INTERACTION-SMOKE|ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
+            Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(SYMBOL-SMOKE|RUN-SMOKE|EXIT-SMOKE|CODE-SMOKE|INTERACTION-SMOKE|ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
             if ($entry.Process.ExitCode -ne 0 -or !(Select-String -LiteralPath $entry.Log -SimpleMatch $test.Marker -Quiet)) {
                 throw "$($test.Name) $($entry.Role) failed. See $($entry.Log)"
             }

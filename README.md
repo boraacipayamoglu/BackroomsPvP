@@ -10,7 +10,7 @@ The current scene is a technical prototype, not a complete playable PvP match.
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host**. The older **Open LAN Test Scene** remains available for the original diagnostic tests.
-5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**.
+5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. With Esc, the right-hand **Symbol Messages** pad sends manually composed characters through Nearby/Radio without a microphone.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
@@ -24,7 +24,8 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; see `Docs/Progress.md` for acceptance scope |
 | Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
 | E-operated test panel | Server-validated interaction and replicated indicator; see `Docs/InteractionTestGuide.md` and `Docs/Progress.md` for results and manual acceptance |
-| Fixed symbol board and changing translation key | Original boards accepted; 720 mappings implemented with a different code after restart; see `Docs/PuzzleMappingTestGuide.md` |
+| Fixed symbol board and changing translation key | User accepted changing mappings and restart flow; 720 mappings with leading-zero support |
+| Microphone-free symbol messages | Manual pad using voice recipient rules; current check and verification boundaries in `Docs/SymbolMessageTestGuide.md` and `Docs/Progress.md` |
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
 | Terminal-controlled exit | User accepted the gate and landing walkthrough |
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
@@ -33,7 +34,7 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 
 Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-PUZZLE-v9**, with a replicated variable mapping, shared test completion, host restart and accepted host smoothing. Older room builds cannot join. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-SYMBOLS-v10**, with the manual message pad, replicated variable mapping, shared test completion, host restart and accepted host smoothing. Older room builds cannot join. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
 
 ## Build and test
 
@@ -44,11 +45,13 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Mac only when a Mac test is planned:** the existing **Build Apple Silicon LAN Test** builds the original arena, not Room Greybox. A matching Mac room build is deferred.
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
+- **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
 
 Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
 .\Scripts\Test-Prototype.ps1 -Suite Code
@@ -60,7 +63,7 @@ Portable Windows helpers:
 .\Scripts\Test-Prototype.ps1 -Suite All
 ```
 
-The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Rooms` or `Builds/Windows`, plus `TestResults`; these folders are ignored by Git. Run, Exit, Code, Interaction and Rooms target the room build. Run tests actual completion and restart; Exit deliberately disables automatic completion in a development build to isolate collision/landing checks. The All suite targets the original arena's flashlight, movement and voice fixtures. Run these scripts sequentially: each overwrites `TestResults/process-results.txt`.
+The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours differs. Close the Editor before using the batch helper. It writes to `Builds/Rooms` or `Builds/Windows`, plus `TestResults`; these folders are ignored by Git. Symbols, Run, Exit, Code, Interaction and Rooms target the room build. Run tests actual completion and restart; Exit deliberately disables automatic completion in a development build to isolate collision/landing checks. The All suite targets the original arena's flashlight, movement and voice fixtures. Run these scripts sequentially: each overwrites `TestResults/process-results.txt`.
 
 Use one instance for local controls and visual checks. Use two local instances for appropriate networking checks. Two physical computers are only needed for relevant multiplayer/network/platform validation; Mac builds are made only when the user plans a Mac test.
 
@@ -74,6 +77,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [E-operated panel test](Docs/InteractionTestGuide.md)
 - [Current exit, completion and restart check](Docs/TestRunGuide.md)
 - [Changing puzzle key and code check](Docs/PuzzleMappingTestGuide.md)
+- [Microphone-free symbol message check](Docs/SymbolMessageTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

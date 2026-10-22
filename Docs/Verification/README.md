@@ -2,7 +2,9 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
-- `PuzzleMappingEvidence.txt`: PUZZLE-v9 room compilation, exhaustive checks for 720 mappings including 72 leading-zero answers, 12-phase mapping/restart checks, 14-phase terminal validation and 8-phase exit collision regression. All six processes exited 0. The user accepted the preceding RUN-v8 flow; human variable-key acceptance remains pending. No ZIP or Mac build was created.
+- `SymbolMessageEvidence.txt`: SYMBOLS-v10 room and original-arena compilation, 1,051 bounded message cases, 16-phase symbol routing/validation/mute/reconnect/restart check, plus 12-phase Run, 10-phase Rooms and 12-phase Voice regressions. All eight processes exited 0. Human pad/button/readability/expiry acceptance remains pending. No ZIP or Mac build was created.
+
+- `PuzzleMappingEvidence.txt`: PUZZLE-v9 room compilation, exhaustive checks for 720 mappings including 72 leading-zero answers, 12-phase mapping/restart checks, 14-phase terminal validation and 8-phase exit collision regression. All six processes exited 0. Human variable-key acceptance was pending at that handoff and was subsequently confirmed on 2026-10-22; the snapshot is unchanged. No ZIP or Mac build was created.
 
 - `TestRunEvidence.txt`: RUN-v8 room and LIGHT-v4 original-arena compilation, real 12-phase shared completion/restart test, 14-phase code regression, isolated 8-phase exit collision regression, owned movement and six-phase flashlight regressions. All ten processes exited 0. Manual exit/result/cursor acceptance was explicitly deferred and remains pending the combined Editor check. No ZIP or Mac build was created.
 

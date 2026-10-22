@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-22. Current task: variable puzzle mappings (PUZZLE-v9).
+Updated 2026-10-22. Current task: microphone-free symbol messages (SYMBOLS-v10).
 
-**Status: LAN movement, basic voice, flashlight toggle, rooms, host smoothing ON, panel, clue boards, code entry and the exit/completion/restart flow are accepted within the scopes below. The current PUZZLE-v9 slice varies the translation key and answer between runs. Compilation, exhaustive mapping checks and local multiplayer regressions passed; its short Editor walkthrough remains pending. Lighting redesign remains deferred.**
+**Status: LAN movement, basic voice, flashlight toggle, rooms, host smoothing ON, panel, clue boards, code entry, exit/completion/restart and changing puzzle mappings are accepted within the scopes below. The current SYMBOLS-v10 slice adds a manual message pad using the existing voice permissions. Its compilation and 16-phase local routing check passed; the short Editor control/readability check remains pending. Lighting redesign remains deferred.**
 
 ## What was implemented
 
@@ -304,6 +304,26 @@ The 12-phase Run suite passed on both peers (exits 0): forced initial ID 0 decod
 
 Manual readability and the human read/translate/restart flow for changing keys remain pending. Automated solvability and synchronization do not establish challenge, cooperation or replayability. The displayed key is replicated to clients; this is not a secret protected against modified clients. Voice, movement and flashlight implementation were not changed, and unrelated physical tests were not repeated.
 
+## Variable-mapping acceptance and microphone-free messages — 2026-10-22
+
+The user reported **"nice job you can continue i tested everything"** after the changing-puzzle handoff. This records general acceptance of the supplied Editor walkthrough; it does not add independent platform, four-player or replayability measurements. `Verification/PuzzleMappingEvidence.txt` remains the unchanged historical handoff snapshot.
+
+Implemented a manual symbol/number pad inside the existing right-hand voice panel. Esc releases the pointer; buttons compose one to four characters from `0123456789+X=?`, Erase/Clear edit the draft, and Nearby/Radio select the route. No microphone is needed. The pad never reads a clue, calculates an answer, fills the terminal or relays another message automatically. The host applies the existing voice policy and actual positions. Free/imprisoned diagnostic survivors can transmit; the monster only receives nearby survivors; eliminated/outside-map players have no access. Mutes suppress received voice and symbols together. Your own echo confirms acceptance without exposing recipients.
+
+Runtime code is in `LanVoiceSymbols.cs` and `SymbolMessage.cs`; small lifecycle/UI hooks are in `LanVoice.cs`, `LanVoiceInput.cs` and `LanSession.cs`. New `SymbolMessageChecks.cs` validates the bounded wire format, `SymbolSmokeProbe.cs` provides the opt-in development fixture, and `Scripts/Test-Prototype.ps1 -Suite Symbols` runs it. No scene, prefab, Inspector or package changes are needed. Room protocol is SYMBOLS-v10; the original arena stays LIGHT-v4 and has no symbol pad or message handlers.
+
+Messages carry the current run stamp, voice revision and sender sequence. The host validates the allowed characters/channel/context and limits each sender to one accepted message per second. Only the host authors downstream delivery. Temporary feeds retain up to four entries for 12 seconds each and have no replay/persistent history. Run state, disconnect, mute and any room/profile revision change clear draft/feed; global revision clearing may also clear an uninvolved player's draft. That conservative behavior is explicit prototype scope. A rejected request is not retried automatically.
+
+Compilation: the Windows room development build succeeded with exit 0. All **1,051 symbol payload cases** passed, covering leading zeros/symbols/context, consumed headers, every malformed byte value for relevant fields, exact payload bounds and invalid drafts. Existing exhaustive 720-mapping, scene wiring, room/view, 165 voice-policy and 7 PCM/buffer checks also passed. No C# compiler/analyzer warnings or shader errors were found. The local executable is for multiplayer validation; no downloadable package or Mac build was prepared.
+
+Both local Windows symbol-test processes exited 0 and passed **16 phases**: same-room Nearby, blocked doorway/distance, adjacent radio 1-2 and 2-3, blocked 1-3, monster listening/transmit limits, imprisoned radio, eliminated blocking, mute all, malformed/replayed/old-revision/forged/burst traffic, outside-map rejection, new-ID reconnect with individual mute, completion clearing and restart with stale-run rejection followed by fresh leading-zero messages. Muted recipients still received permitted packets but displayed none. No microphone was opened. This is targeted prototype validation, not a comprehensive security audit.
+
+The first test run passed phases 0-14, then exposed a fixture timing race: one peer's fresh message could arrive while the other was still asserting that old-run messages had been rejected. The fixture now asserts rejection before a separate later send window; the rebuilt rerun passed. Failed logs remain locally in `TestResults/symbols-first-*.log`. No runtime permission was weakened to pass the check.
+
+Regressions: the final room player passed all **12 Run phases** (real puzzle completion, two restarts, changing mapping, stale requests and reconnect) and all **10 Rooms phases** (authoritative areas, movement/collision and synthetic voice routing). Shared voice lifecycle hooks also prompted an original-arena rebuild, which compiled successfully with its existing policy/audio/view checks; all **12 Voice phases** passed there. Both processes in every suite exited 0: eight successful process exits across Symbols, Run, Rooms and Voice. The final build logs have no C# compiler/analyzer warnings or shader errors. Filtered records and both runtime hashes are saved in `Verification/SymbolMessageEvidence.txt`. No scene/prefab/package changes were produced by either build.
+
+Manual button input, fifth-character limit, Erase/Clear, feed readability/expiry and cursor behavior remain pending the one-instance walkthrough in `SymbolMessageTestGuide.md`. Four human participants, real communication challenge, complete accessibility, Mac behavior and final PvP roles are not established by these automated checks.
+
 ## Next small step
 
-Use `PuzzleMappingTestGuide.md` in one Unity Editor instance: solve from the current key, finish and restart, confirm the key/code changed, reject the preceding code and solve the new one. No download or second computer is required. After acceptance, choose the next small Stage 3 communication step; the microphone-free alternative and final PvP role/victory rules remain outstanding. Host smoothing stays ON; lighting redesign and Steam remain later work.
+Use `SymbolMessageTestGuide.md` in one Unity Editor instance: compose/send symbols and a leading-zero number, check Erase/Clear and the four-character limit, observe expiry and room-change clearing, then finish/restart and send again. No download or second computer is required. After acceptance, choose the next small gameplay slice and resolve its actual role/match decisions before implementation. Host smoothing stays ON; lighting redesign and Steam remain later work.

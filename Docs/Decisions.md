@@ -149,7 +149,7 @@ Source checked 2026-10-22: [NGO 2.13 NetworkTransform.Teleport](https://docs.uni
 
 ## 013 - Vary the translation mapping while preserving the accepted puzzle loop
 
-**Status: implemented; manual variable-mapping acceptance pending.** After accepting the shared exit/restart test, the user authorized the next step. Variable mappings are already part of Stage 3. Keep Room 1's + X = + sequence and enumerate the 720 ordered selections of three distinct digits from 0 through 9. The variant ID deterministically yields both the Room 2 key and Room 3 answer. Leading zeros are valid, and 0000 is always wrong. This is a small mapping variation, not a new puzzle mechanic or demonstrated replayability.
+**Status: implemented; user accepted the supplied check on 2026-10-22.** After accepting the shared exit/restart test, the user authorized the next step. Variable mappings are already part of Stage 3. Keep Room 1's + X = + sequence and enumerate the 720 ordered selections of three distinct digits from 0 through 9. The variant ID deterministically yields both the Room 2 key and Room 3 answer. Leading zeros are valid, and 0000 is always wrong. This is a small mapping variation, not a new puzzle mechanic or demonstrated replayability.
 
 Store the ID and solved flag together in a server-write ushort NetworkVariable on the existing terminal. One value prevents a new ID being paired with a previous puzzle's solved flag. Update the existing Room 2 TextMesh from that state on spawn/change; keep its depth shader and geometry. Clients submit through the existing owner/range/line-of-sight/cooldown/run-stamp validation. Reconnect reads the current mapping and progress; it never generates a puzzle. Host restart chooses a different ID and clears solved state, preserving the existing finish/reset ordering.
 
@@ -158,6 +158,20 @@ The host selects uniformly among variants except the immediately preceding ID, w
 Verify all variants exhaustively against independently parsed clue text, then use the real networking fixtures to solve a leading-zero example, preserve mappings through reconnect, change them on restart/rehost, and reject both old answers and stale requests. Normal users test the changed clue flow in one Editor instance. No Mac/download package is needed.
 
 Sources checked 2026-10-22: [NGO 2.13 NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html) and [Unity 6.6 Random.Range](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Random.Range.html). Package versions remain pinned; compilation and runtime tests are recorded separately in `Progress.md`.
+
+## 014 - Manual symbol messages using the existing voice permissions
+
+**Status: implemented; manual pad acceptance pending.** The user accepted the variable-puzzle check and authorized continuing. Stage 3 already requires a microphone-free alternative. Add a button pad for one to four characters from `0123456789+X=?`, with a Nearby/Radio choice. The player must read, translate and enter information themselves. No board lookup, automatic answer assembly, terminal fill or room-to-room relay is included.
+
+Reuse the approved voice policy and host-authoritative positions/profiles: Nearby within 8 units in the same acoustic area; Radio between adjacent rooms only; free/imprisoned survivors transmit; monsters only receive nearby survivors; eliminated/outside-map players have no access. Existing local mutes also suppress received symbols. Profiles remain diagnostics. This does not define real capture or role assignment.
+
+Use separate NGO named messages with ReliableSequenced delivery because these are occasional deliberate inputs. The bounded 18-byte payload carries run stamp, voice revision, sender sequence, channel, length and four character bytes. Transport supplies sender identity; no claimed role/position is trusted. Only the host selects recipients and adds the sender ID to the downstream message. Permit at most one accepted message per sender per second, reject old sequence/stamp/revision, and admit downstream only from the server. Self echo confirms acceptance, without revealing listeners or delivery counts.
+
+The temporary feed has at most four entries, each lasting 12 seconds; no history is replayed to newcomers or persisted. Clear feed/draft on run change, disconnect, mute change and any authoritative room/profile revision. This conservative global revision rule can clear another player's draft when someone crosses a doorway; per-listener continuity is deferred. Inputs are disabled after completion and for forbidden diagnostic profiles. A rejected request requires the player to recompose; there is no retry queue.
+
+The room protocol becomes SYMBOLS-v10 to require matching messaging capabilities. No network object, prefab/scene geometry or package is added. The original arena remains LIGHT-v4 with no symbol UI/handlers. Verify bounded payloads and actual local host/client filtering, then ask for a short Editor control/readability check. No Mac build or downloadable package is needed.
+
+Sources checked 2026-10-22: [NGO 2.13 CustomMessagingManager](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.CustomMessagingManager.html) and [NetworkDelivery](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkDelivery.html). Installed NGO remains 2.13.3; actual compile/runtime evidence is recorded separately.
 
 ## Verification boundary
 

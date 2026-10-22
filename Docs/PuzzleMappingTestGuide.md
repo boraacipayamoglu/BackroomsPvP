@@ -1,6 +1,6 @@
 # Changing puzzle mappings
 
-Current scene: **PUZZLE-v9**. The user accepted the preceding exit/completion/restart walkthrough on 2026-10-22. This next slice changes the Room 2 translation key between runs; its manual check is still pending.
+Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **SYMBOLS-v10**; the same puzzle walkthrough applies, with a microphone-free message pad now added separately.
 
 Use one Unity Editor instance. No download, microphone, Mac build or second computer is needed.
 

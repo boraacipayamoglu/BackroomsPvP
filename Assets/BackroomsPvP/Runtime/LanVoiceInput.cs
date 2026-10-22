@@ -117,7 +117,7 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching PUZZLE-v9 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching SYMBOLS-v10 builds." :
                     "Host or join first. Use matching LIGHT-v4 builds for this test.");
             else
             {
@@ -125,6 +125,7 @@ namespace BackroomsPvP
                 if (profiles.TryGetValue(manager.LocalClientId, out var local))
                     GUILayout.Label(local.Role + " / " + local.Life + " | Room " + local.Room + " | Area " + local.Area);
                 if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
+                DrawSymbolPad();
                 if (GUILayout.Button(microphone == null ? "Enable microphone" : "Disable microphone"))
                 { if (microphone == null) StartCapture(); else StopCapture(); }
                 if (devices.Length > 0 && GUILayout.Button("Input: " + devices[deviceIndex] + " (click to change)"))
@@ -132,7 +133,7 @@ namespace BackroomsPvP
                 GUILayout.Label(microphoneStatus);
                 GUILayout.Label("Mic level (while talking): " + level.ToString("0.00") +
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
-                bool listeningMuted = GUILayout.Toggle(muteAll, "Mute all received voice");
+                bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");
                 if (listeningMuted != muteAll) SetListeningMuted(listeningMuted);
                 GUILayout.Label(manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
                 // Changing profiles sends a new authoritative revision and clears queued audio.
@@ -166,6 +167,7 @@ namespace BackroomsPvP
                         {
                             if (nowMuted) muted.Add(p.Id); else muted.Remove(p.Id);
                             ClearStreams();
+                            ClearSymbolContent();
                         }
                     }
                 }
@@ -173,6 +175,7 @@ namespace BackroomsPvP
                 GUILayout.Label("Use headphones. Microphone stops on disconnect or focus loss. Re-enable after returning.");
             }
             GUILayout.EndScrollView(); GUILayout.EndArea();
+            DrawSymbolHistory();
         }
     }
 }
