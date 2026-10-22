@@ -24,6 +24,8 @@ namespace BackroomsPvP
 
         private bool CanSpeak()
         {
+            var run = RoomTestRun.Active;
+            if (run != null && run.PvpEnabled && run.AssignedRole(manager.LocalClientId) != VoiceRole.Survivor) return false;
             return manager.IsConnectedClient && profiles.TryGetValue(manager.LocalClientId, out var p) &&
                    p.Role == VoiceRole.Survivor &&
                    (p.Life == VoiceLifeState.Free || p.Life == VoiceLifeState.Imprisoned);
@@ -117,7 +119,7 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching SYMBOLS-v10 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching LOBBY-v11 builds." :
                     "Host or join first. Use matching LIGHT-v4 builds for this test.");
             else
             {
@@ -135,14 +137,16 @@ namespace BackroomsPvP
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
                 bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");
                 if (listeningMuted != muteAll) SetListeningMuted(listeningMuted);
-                GUILayout.Label(manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
+                bool assigned = RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled;
+                GUILayout.Label(assigned ? "Roles come from the lobby. Life states are not gameplay yet." :
+                    manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
                 // Changing profiles sends a new authoritative revision and clears queued audio.
                 foreach (var p in profiles.Values)
                 {
                     GUILayout.Space(5);
                     GUILayout.Label("Player " + p.Id + (p.Id == manager.LocalClientId ? " (you)" : "") +
                         ": " + p.Role + " / " + p.Life + " / Room " + p.Room + " / Area " + p.Area);
-                    if (manager.IsServer)
+                    if (manager.IsServer && !assigned)
                     {
                         GUILayout.BeginHorizontal();
                         if (GUILayout.Button("Profile"))

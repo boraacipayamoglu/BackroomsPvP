@@ -101,7 +101,7 @@ namespace BackroomsPvP
             {
                 Vector2 position = mouse.position.ReadValue();
                 bool overSessionPanel = (position.x < 360f && position.y > Screen.height - 240f) ||
-                                        LanVoice.IsOverPanel(position);
+                                        LanVoice.IsOverPanel(position) || RoomTestRun.IsOverPvpPanel(position);
                 if (!overSessionPanel) SetCursorLocked(true);
             }
             if (Cursor.lockState == CursorLockMode.Locked && Application.isFocused)

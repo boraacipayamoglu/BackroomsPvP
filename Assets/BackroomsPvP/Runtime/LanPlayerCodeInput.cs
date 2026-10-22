@@ -39,7 +39,7 @@ namespace BackroomsPvP
 
         private bool RequestCode(NetworkObject target, FixedString32Bytes code, float yaw, float pitch)
         {
-            if (!IsSpawned || !IsOwner || !GameplayAllowed || target == null || !target.IsSpawned) return false;
+            if (!IsSpawned || !IsOwner || !PuzzleInteractionAllowed || target == null || !target.IsSpawned) return false;
             SubmitCodeRpc(new NetworkObjectReference(target), code, yaw, pitch, inputStamp);
             return true;
         }
@@ -48,7 +48,7 @@ namespace BackroomsPvP
         private void SubmitCodeRpc(NetworkObjectReference target, FixedString32Bytes code, float yaw, float pitch, uint stamp,
             RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp)) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptRunInput(stamp)) return;
             var result = CodeSubmitResult.Rejected;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) result = CodeSubmitResult.RateLimited;

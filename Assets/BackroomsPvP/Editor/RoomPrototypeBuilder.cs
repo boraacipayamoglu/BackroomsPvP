@@ -97,6 +97,7 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.BindTerminal();
             PuzzleMappingChecks.Run();
             SymbolMessageChecks.Run();
+            PvpLobbyChecks.Run();
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();

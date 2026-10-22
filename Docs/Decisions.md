@@ -173,6 +173,20 @@ The room protocol becomes SYMBOLS-v10 to require matching messaging capabilities
 
 Sources checked 2026-10-22: [NGO 2.13 CustomMessagingManager](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.CustomMessagingManager.html) and [NetworkDelivery](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkDelivery.html). Installed NGO remains 2.13.3; actual compile/runtime evidence is recorded separately.
 
+## 015 - Optional four-player lobby with random roles
+
+**User decision, 2026-10-23:** in the proposed exact-four/start and disconnect-to-lobby rules, the user chose **"Choose the monster randomly instead"** of host selection. Use one random connected player as monster and the other three as survivors on each host start. Repeats are valid. The user deferred symbol-pad manual acceptance and authorized continuing; it remains pending.
+
+Keep the accepted neutral puzzle test behind Host and add Host PvP as a separate session mode in the same room scene. Clients adopt the host's replicated mode. The server writes one roster/phase/role/round/reason snapshot on the existing RoomTestRun NetworkBehaviour. Four unique ready players are required; readiness comes from completed connection callbacks and a spawned player, not merely an entry in ConnectedClients. The host alone starts/ends a role round, and connection approval rejects both capacity overflow and joins while running. State is current-state replication, so a lobby rejoin receives the roster/reason.
+
+In the lobby, pause movement, puzzle input and normal in-game voice/symbols. During the role fixture, movement belongs to each player's owner; server roles drive voice/symbol recipients and survivor-only panel/code requests. Diagnostic role/life setters cannot override a PvP assignment. All players are Free until capture is implemented, and both retain the prototype flashlight. Clear queued communication on phase/role changes. Existing run stamps reject stale gameplay/symbol requests across stop/start.
+
+A non-host participant disconnect ends the running role fixture without a winner and displays the departed player ID to the remaining lobby. Preserve puzzle state until an explicit new start, which resets the world and generates the new puzzle. Host loss ends the session with the existing connection explanation; no migration. The host-end button is the only deliberate completion for this slice. The existing neutral landing-completion rule remains in technical mode; final PvP victory is deferred.
+
+Use room protocol LOBBY-v11 because RoomTestRun's network layout changed. No new scene, network object, Inspector setup or package is required. Original-arena LIGHT-v4 remains compatible. Validate all four possible monster selections in Editor checks and run four actual local processes, with extra clients for rejection checks. This does not establish human four-player playability or a complete match. Captured/eliminated-player progress and rescue outcomes still require their own implementation.
+
+Sources checked 2026-10-23: [NGO 2.13 NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html) and [NetworkManager connection callbacks](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkManager.html). NGO remains 2.13.3. Existing callback hooks are retained; official documentation recommends OnConnectionEvent for future migration. Installed connection/scene synchronization code and runtime checks informed the readiness gate.
+
 ## Verification boundary
 
 ### Apple Silicon test client (2026-10-19)

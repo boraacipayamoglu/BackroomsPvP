@@ -99,6 +99,7 @@ namespace BackroomsPvP
 
         public void SetTestProfile(ulong id, VoiceRole role, VoiceLifeState life, int room, int area)
         {
+            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled) return;
             if (!manager.IsServer || !profiles.TryGetValue(id, out var profile)) return;
             if ((role != VoiceRole.Survivor && role != VoiceRole.Monster) ||
                 (life != VoiceLifeState.Free && life != VoiceLifeState.Imprisoned && life != VoiceLifeState.Eliminated) ||
@@ -126,7 +127,17 @@ namespace BackroomsPvP
         {
             if (!AutomaticRooms || !manager.IsServer || manager.ShutdownInProgress || messaging == null) return;
             bool changed = false;
-            foreach (var profile in profiles.Values) changed |= AssignSpatialProfile(profile);
+            foreach (var profile in profiles.Values)
+            {
+                changed |= AssignSpatialProfile(profile);
+                var run = RoomTestRun.Active;
+                if (run != null && run.PvpEnabled)
+                {
+                    var role = run.AssignedRole(profile.Id);
+                    changed |= profile.Role != role || profile.Life != VoiceLifeState.Free;
+                    profile.Role = role; profile.Life = VoiceLifeState.Free;
+                }
+            }
             if (changed) BroadcastState(); // Also invalidates queued audio from the previous area.
         }
 
@@ -173,6 +184,7 @@ namespace BackroomsPvP
         private bool Snapshot(ulong id, out VoiceParticipant participant)
         {
             participant = default;
+            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled && !RoomTestRun.Active.PvpRunning) return false;
             if (!profiles.TryGetValue(id, out var p) || !manager.ConnectedClients.TryGetValue(id, out var client) ||
                 client.PlayerObject == null || !client.PlayerObject.IsSpawned) return false;
             participant = new VoiceParticipant(id, p.Role, p.Life, p.Room, p.Area, client.PlayerObject.transform.position);
@@ -234,6 +246,7 @@ namespace BackroomsPvP
 
         private void ReceiveDown(ulong from, FastBufferReader reader)
         {
+            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled && !RoomTestRun.Active.PvpRunning) return;
             if (from != NetworkManager.ServerClientId || reader.Length - reader.Position != DownBytes) return;
             reader.ReadValueSafe(out uint packetRevision); reader.ReadValueSafe(out byte rawChannel);
             reader.ReadValueSafe(out uint sequence); reader.ReadValueSafe(out ulong speaker);
@@ -291,6 +304,13 @@ namespace BackroomsPvP
             muteAll = value;
             ClearStreams();
             ClearSymbolContent();
+        }
+
+        internal void PvpStateChanged()
+        {
+            ClearStreams(); ClearSymbolContent();
+            if (!CanSpeak()) StopCapture();
+            RefreshSpatialProfiles();
         }
 
         private void ClearStreams()

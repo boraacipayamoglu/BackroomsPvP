@@ -9,7 +9,7 @@ The current scene is a technical prototype, not a complete playable PvP match.
 1. Clone this repository.
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
-4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host**. The older **Open LAN Test Scene** remains available for the original diagnostic tests.
+4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host** for the solo technical test, or **Host PvP** for the optional four-player lobby. Clients use **Join**. The older **Open LAN Test Scene** remains available for original diagnostic tests.
 5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. With Esc, the right-hand **Symbol Messages** pad sends manually composed characters through Nearby/Radio without a microphone.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
@@ -29,12 +29,13 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
 | Terminal-controlled exit | User accepted the gate and landing walkthrough |
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
+| Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; manual UI check pending |
 | Four-player match, combat, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
-Role/life controls remain diagnostic inputs, not gameplay role assignment. Room/area values follow server positions in Room Greybox; they remain manual in the original LAN scene. The product scope remains four participants even though initial networking checks use two instances.
+Ordinary Host mode retains diagnostic role/life controls. Host PvP uses the server's assigned roles and disables diagnostic overrides; everyone is Free until capture/life-state gameplay is added. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-SYMBOLS-v10**, with the manual message pad, replicated variable mapping, shared test completion, host restart and accepted host smoothing. Older room builds cannot join. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-LOBBY-v11**, adding optional lobby/role flow to the existing technical test. Older room builds cannot join. Host PvP requires four ready players; the host explicitly ends this role fixture, since attacks and final PvP victory are not implemented. Ordinary Host preserves the accepted puzzle/landing completion and restart. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
 
 ## Build and test
 
@@ -46,11 +47,13 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
+- **Lobby checks:** choose **Run PvP Lobby Checks** for roster, assignment and serialization checks. `Test-Lobby.ps1` exercises four real players and rejected extra connections.
 
 Portable Windows helpers:
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-Lobby.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
@@ -67,6 +70,8 @@ The build helper expects the standard Unity Hub path; pass `-UnityPath` if yours
 
 Use one instance for local controls and visual checks. Use two local instances for appropriate networking checks. Two physical computers are only needed for relevant multiplayer/network/platform validation; Mac builds are made only when the user plans a Mac test.
 
+The lobby suite uses four local player processes and two rejection probes. Voice-based smoke suites can play synthetic test tones through the current audio output; they do not capture the microphone.
+
 ## Project documentation
 
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
@@ -78,6 +83,7 @@ Use one instance for local controls and visual checks. Use two local instances f
 - [Current exit, completion and restart check](Docs/TestRunGuide.md)
 - [Changing puzzle key and code check](Docs/PuzzleMappingTestGuide.md)
 - [Microphone-free symbol message check](Docs/SymbolMessageTestGuide.md)
+- [Four-player lobby and random roles](Docs/PvpLobbyTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

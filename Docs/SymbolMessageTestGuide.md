@@ -1,6 +1,6 @@
 # Symbol messages without a microphone
 
-Current room scene: **SYMBOLS-v10**. This small Stage 3 slice adds a manual symbol/number pad. It does not read a board, translate a clue, fill the code terminal or forward a message automatically.
+Current room scene: **LOBBY-v11**; symbol messages were introduced in SYMBOLS-v10. This guide uses the ordinary **Host** technical mode, which retains diagnostic profiles. Host PvP uses assigned roles instead. The manual pad does not read a board, translate a clue, fill the code terminal or forward a message automatically. The user deferred this manual check on 2026-10-23; automated verification does not replace it.
 
 ## One-instance Editor check
 
@@ -30,7 +30,7 @@ The automated local two-process test covers these routes. A second physical comp
 
 Profiles are still host-only diagnostics, not actual monster assignment or imprisonment gameplay. A player in Room 2 must manually compose and send information onward; there is no automatic radio relay.
 
-If you choose to inspect delivery yourself, use the Editor as Host and a matching **SYMBOLS-v10** Windows room player as Client on **127.0.0.1**, with the same port. Put both players in Room 1 within 8 units and send Nearby; then put one in Room 2 and use Radio. The receiver should see **Player N**, not **You**. Moving that player to Room 3 should block Radio from Room 1. Older PUZZLE-v9 builds cannot join this version.
+If you choose to inspect delivery yourself, use the Editor as Host and a matching **LOBBY-v11** Windows room player as Client on **127.0.0.1**, with the same port. Put both players in Room 1 within 8 units and send Nearby; then put one in Room 2 and use Radio. The receiver should see **Player N**, not **You**. Moving that player to Room 3 should block Radio from Room 1. Older SYMBOLS-v10/PUZZLE-v9 builds cannot join this version.
 
 ## Reproduce automated checks
 

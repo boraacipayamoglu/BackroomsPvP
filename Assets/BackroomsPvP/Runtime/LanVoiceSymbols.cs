@@ -22,7 +22,7 @@ namespace BackroomsPvP
         public string LastSymbolText { get; private set; } = "";
         private uint CurrentSymbolStamp => RoomTestRun.Active != null ? RoomTestRun.Active.Stamp : 0;
         private bool SymbolsRunning => AutomaticRooms && manager.IsConnectedClient &&
-            RoomTestRun.Active != null && RoomTestRun.Active.IsSpawned && !RoomTestRun.Active.IsComplete;
+            RoomTestRun.Active != null && RoomTestRun.Active.IsSpawned && RoomTestRun.Active.GameplayOpen;
 
         private void StartSymbols()
         {

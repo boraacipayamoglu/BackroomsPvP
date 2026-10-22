@@ -1,6 +1,6 @@
 # BackroomsPvP design reference
 
-Updated: 2026-10-22. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
+Updated: 2026-10-23. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
 ## Confirmed scope
 
@@ -8,15 +8,15 @@ Updated: 2026-10-22. Based on the supplied project specification. Labels below d
 - Four total players: **one human-controlled monster and three survivors**. AI monsters and PvE are outside scope.
 - Initial playable map: simple geometry, three fixed puzzle rooms, an exit and an elevator. Shifting walls are a later feature; general procedural map generation is outside the initial scope.
 - Test whether survivors sharing incomplete information under pressure from a human monster creates enjoyable play.
-- The first complete playable version needs lobby, role assignment, match start, victory/defeat, results and restart. Those are future work, not capabilities of the current connection test.
+- The first complete playable version needs lobby, role assignment, match start, victory/defeat, results and restart. The current lobby/role fixture supplies only the first part of that flow; full match outcomes remain future work.
 
 The current two-computer test is a technical milestone for connection, ownership and movement. It does not establish a two-player PvP mode. Later support for three to six total players needs separate validation; three total players would mean two survivors and a two-stage puzzle. A second monster is a separate experiment.
 
 ## Current implementation boundary
 
-The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **No monster/survivor gameplay role assignment, life-state transitions, attacks or complete PvP match loop are implemented.** A three-room symbol/translation/code-entry exercise is the current puzzle foundation; neutral test characters should not be described as a functioning PvP match.
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **LOBBY-v11 adds optional server-owned role assignment; life-state transitions, attacks and a complete PvP match remain unimplemented.** The original Host mode remains the neutral three-room puzzle test.
 
-The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. Host-only diagnostic profiles supply role/life values; the original LAN scene also uses manual room/area values. The new Room Greybox scene derives room/area from server positions. Diagnostic roles/life are not a gameplay assignment system. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md` for that report, `VoiceRouting.md` for the permissions and provisional settings, and `Progress.md` for compilation and automated results.
+The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. The original LAN scene and ordinary Host technical mode retain diagnostic role/life profiles. Host PvP takes roles from the server's round assignment and disables diagnostic overrides; life is currently Free for everyone. Room Greybox derives room/area from server positions. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md`, `VoiceRouting.md` and `Progress.md` for the distinct historical and current evidence.
 
 The flashlight slice adds owner-controlled F toggles and a spotlight following local/replicated aim. Its historical LIGHT-v3 build was Windows-only; the original arena now uses LIGHT-v4 after shared RPC changes. The older Windows/Mac VOICE-v2 builds remain the accepted voice baseline. Every neutral test avatar can use the light. Gameplay role restrictions, batteries and attack effects are not defined by this technical test.
 
@@ -64,7 +64,9 @@ Confirmed invariant: a valid match state must permit progress or rescue, or lead
 
 Before the first complete match, define outcomes for a captured sole room occupant, a dead/disconnected information holder, all survivors imprisoned, an inaccessible rescue route, and an unstaffed switch/terminal. Preserving terminal information or reopening access are possible approaches, not confirmed mechanics.
 
-Proposed simplest initial disconnect policy: abort the round on any player disconnect and return remaining players to the lobby with a reason. This is **not implemented or confirmed gameplay**. The current technical test only ends the session when the host stops and allows clients to rejoin the test. Midmatch joining and seamless host migration are outside the initial requirements.
+Provisional lobby rules approved on 2026-10-23: start only with four fully synchronized players; select the monster randomly on the host each start; assign the other three survivors. A repeat monster is allowed. If a non-host participant disconnects during the role round, end it without a winner, clear roles and return remaining peers to the lobby with a reason. If the host disconnects, the whole session ends and clients return to the connection screen. There is no migration or mid-round joining. Rejoining in the lobby permits a fresh start once four players are ready. Puzzle state is preserved while waiting; only an explicit start resets it. The original neutral technical mode retains its accepted rejoin/progress behavior.
+
+LOBBY-v11 implements those lobby/role rules through an optional Host PvP button. The lobby pauses movement, puzzle input, normal voice and symbol transmission. During the role fixture, survivors can use the puzzle and existing communication routes; the monster can move and hear nearby survivors, but cannot send voice/symbols or operate survivor puzzle controls. Both roles retain the prototype flashlight. The host can deliberately end the role fixture; reaching the exit has no PvP victory effect yet. All avatars remain test capsules and roles are visible in the prototype UI. This is a technical role test, not a playable full match. The deferred symbol-pad check and the new UI walkthrough remain pending.
 
 ## Deferred systems and settings
 

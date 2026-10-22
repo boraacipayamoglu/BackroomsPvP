@@ -1,0 +1,131 @@
+using System.Collections.Generic;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    public sealed partial class RoomTestRun
+    {
+        private readonly NetworkVariable<PvpLobbyState> lobby = new NetworkVariable<PvpLobbyState>(default,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public PvpLobbyState Lobby => lobby.Value;
+        public bool PvpEnabled => IsSpawned && Lobby.Phase != PvpPhase.TechnicalTest;
+        public bool PvpRunning => PvpEnabled && Lobby.Phase == PvpPhase.Running;
+        public bool GameplayOpen => !IsComplete && (!PvpEnabled || PvpRunning);
+        public VoiceRole AssignedRole(ulong clientId) => PvpEnabled ? Lobby.RoleOf(clientId) : VoiceRole.Unknown;
+
+        private void SpawnPvpLobby()
+        {
+            lobby.OnValueChanged += LobbyChanged;
+            if (IsServer)
+            {
+                lobby.Value = Session != null && Session.UsePvpLobby ? PvpLobbyState.Empty : default;
+                NetworkManager.OnClientDisconnectCallback += PvpDisconnected;
+            }
+        }
+
+        private void DespawnPvpLobby()
+        {
+            lobby.OnValueChanged -= LobbyChanged;
+            if (NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= PvpDisconnected;
+        }
+
+        private void LobbyChanged(PvpLobbyState previous, PvpLobbyState current)
+        {
+            if (Session != null) Session.GetComponent<LanVoice>()?.PvpStateChanged();
+        }
+
+        private PvpLobbyState ReadRoster(PvpLobbyState state, ulong excluded = ulong.MaxValue)
+        {
+            var ids = new List<ulong>(4);
+            foreach (var client in NetworkManager.ConnectedClients.Values)
+                if (client.ClientId != excluded && Session.IsPlayerReady(client.ClientId) &&
+                    client.PlayerObject != null && client.PlayerObject.IsSpawned)
+                    ids.Add(client.ClientId);
+            ids.Sort();
+            state.Player0 = ids.Count > 0 ? ids[0] : ulong.MaxValue;
+            state.Player1 = ids.Count > 1 ? ids[1] : ulong.MaxValue;
+            state.Player2 = ids.Count > 2 ? ids[2] : ulong.MaxValue;
+            state.Player3 = ids.Count > 3 ? ids[3] : ulong.MaxValue;
+            return state;
+        }
+
+        private void UpdatePvpLobby()
+        {
+            if (IsServer && PvpEnabled && !PvpRunning && !NetworkManager.ShutdownInProgress)
+            {
+                var current = ReadRoster(Lobby);
+                if (!current.Equals(Lobby)) lobby.Value = current;
+            }
+        }
+
+        public bool TryStartPvpRound()
+        {
+            if (!IsHost || !PvpEnabled || PvpRunning || NetworkManager.ShutdownInProgress ||
+                NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
+            var current = ReadRoster(Lobby);
+            if (!current.TryStart(Random.Range(0, 4), out var started) || !ResetTestWorld()) return false;
+            stamp.Value += 2; // New generation invalidates all previously queued gameplay requests.
+            lobby.Value = started;
+            Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
+            return true;
+        }
+
+        public bool TryEndPvpRound()
+        {
+            if (!IsHost || !PvpRunning || NetworkManager.ShutdownInProgress) return false;
+            EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
+            return true;
+        }
+
+        private void PvpDisconnected(ulong id)
+        {
+            if (IsServer && PvpRunning && !NetworkManager.ShutdownInProgress && Lobby.RoleOf(id) != VoiceRole.Unknown)
+                EndPvpRound(PvpStopReason.PlayerLeft, id);
+        }
+
+        private void EndPvpRound(PvpStopReason reason, ulong departed)
+        {
+            var next = Lobby;
+            next.Phase = PvpPhase.Lobby; next.Reason = reason; next.Departed = departed; next.Monster = ulong.MaxValue;
+            // Keep puzzle state until an explicit new start. No silent regeneration on player loss.
+            stamp.Value += 2;
+            lobby.Value = ReadRoster(next, departed);
+            Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
+        }
+
+        private static Rect RolePanel => new Rect(10, 395, 340, 110);
+        public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
+            RolePanel.Contains(new Vector2(position.x, Screen.height - position.y));
+
+        private void DrawPvpLobby()
+        {
+            if (!PvpEnabled || !IsClient) return;
+            if (PvpRunning)
+            {
+                GUILayout.BeginArea(RolePanel, GUI.skin.box);
+                GUILayout.Label("ROLE TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
+                GUILayout.Label("Attacks and PvP victory come next.");
+                if (IsHost && GUILayout.Button("End role test / return to lobby")) TryEndPvpRound();
+                if (!IsHost) GUILayout.Label("Host can end this role test.");
+                GUILayout.EndArea();
+                return;
+            }
+            int depth = GUI.depth; GUI.depth = -20;
+            GUILayout.BeginArea(new Rect((Screen.width - 420) * 0.5f, (Screen.height - 300) * 0.5f, 420, 300), GUI.skin.box);
+            GUILayout.Label("PVP LOBBY | " + Lobby.Count + "/4 players ready");
+            GUILayout.Label("One random monster and three survivors on start.");
+            if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round ended: Player " + Lobby.Departed + " disconnected.");
+            else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
+            for (int i = 0; i < Lobby.Count; i++)
+                GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
+            GUILayout.Label("Movement, puzzle input and in-game communication pause here.");
+            bool previous = GUI.enabled;
+            GUI.enabled = previous && IsHost && Lobby.Count == 4;
+            if (GUILayout.Button("Start role test")) TryStartPvpRound();
+            GUI.enabled = previous;
+            GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");
+            GUILayout.EndArea(); GUI.depth = depth;
+        }
+    }
+}

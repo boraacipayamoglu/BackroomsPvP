@@ -6,7 +6,7 @@ namespace BackroomsPvP
 {
     // Temporary neutral-avatar test completion, not a PvP victory condition.
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class RoomTestRun : NetworkBehaviour
+    public sealed partial class RoomTestRun : NetworkBehaviour
     {
         public RoomCodeTerminal Terminal;
         public RoomSwitch Panel;
@@ -24,6 +24,7 @@ namespace BackroomsPvP
         {
             Active = this;
             if (IsServer) stamp.Value = 2;
+            SpawnPvpLobby();
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
             isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
@@ -32,11 +33,14 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
+            DespawnPvpLobby();
             if (Active == this) Active = null;
         }
 
         private void Update()
         {
+            UpdatePvpLobby();
+            if (PvpEnabled) return; // The role fixture has no final PvP victory rule yet.
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
                 Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
             foreach (var client in NetworkManager.ConnectedClients.Values)
@@ -54,7 +58,15 @@ namespace BackroomsPvP
 
         public bool TryRestart()
         {
-            if (!IsSpawned || !IsHost || !IsComplete || Session == null || Terminal == null || Panel == null) return false;
+            if (!IsSpawned || !IsHost || PvpEnabled || !IsComplete || !ResetTestWorld()) return false;
+            stamp.Value++;
+            Debug.Log("[BPVP-RUN] Restarted without disconnect; run=" + (Stamp / 2));
+            return true;
+        }
+
+        private bool ResetTestWorld()
+        {
+            if (!IsServer || Session == null || Terminal == null || Panel == null) return false;
             // Teleport everyone away from the aperture before putting its collider back.
             foreach (var client in NetworkManager.ConnectedClients.Values)
             {
@@ -67,13 +79,12 @@ namespace BackroomsPvP
             }
             Terminal.ResetOnServer();
             Panel.ResetOnServer();
-            stamp.Value++;
-            Debug.Log("[BPVP-RUN] Restarted without disconnect; run=" + (Stamp / 2));
             return true;
         }
 
         private void OnGUI()
         {
+            DrawPvpLobby();
             if (!IsSpawned || !IsClient || !IsComplete) return;
             int depth = GUI.depth;
             GUI.depth = -20;

@@ -15,8 +15,11 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-SYMBOLS-v10" : "BackroomsPvP-LAN-LIGHT-v4";
+        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-LOBBY-v11" : "BackroomsPvP-LAN-LIGHT-v4";
+        public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
+        private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
+        internal bool IsPlayerReady(ulong id) => readyClients.Contains(id);
         private NetworkManager manager;
         private UnityTransport transport;
         private string address = "127.0.0.1";
@@ -42,6 +45,7 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<ExitSmokeProbe>() == null) gameObject.AddComponent<ExitSmokeProbe>();
             if (Rooms != null && GetComponent<RunSmokeProbe>() == null) gameObject.AddComponent<RunSmokeProbe>();
             if (Rooms != null && GetComponent<SymbolSmokeProbe>() == null) gameObject.AddComponent<SymbolSmokeProbe>();
+            if (Rooms != null && GetComponent<LobbySmokeProbe>() == null) gameObject.AddComponent<LobbySmokeProbe>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -55,7 +59,7 @@ namespace BackroomsPvP
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-lanPort") portText = args[i + 1];
-            if (Array.IndexOf(args, "-lanHost") >= 0) StartSession(true);
+            if (Array.IndexOf(args, "-lanHost") >= 0) StartSession(true, Array.IndexOf(args, "-pvpLobby") >= 0);
             int join = Array.IndexOf(args, "-lanJoin");
             if (join >= 0 && join + 1 < args.Length)
             {
@@ -96,6 +100,11 @@ namespace BackroomsPvP
                 response.Reason = "Prototype version differs. Use the same build on both computers.";
                 return;
             }
+            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpRunning)
+            {
+                response.Reason = "A role test is running. Join when the host returns to the lobby.";
+                return;
+            }
             if (slots.Count >= PlayerLimit)
             {
                 response.Reason = "Test session is full (four total players, including the host).";
@@ -119,7 +128,7 @@ namespace BackroomsPvP
             return true;
         }
 
-        private void StartSession(bool host)
+        private void StartSession(bool host, bool pvp = false)
         {
             if (manager.IsListening || manager.ShutdownInProgress) return;
             if (!ushort.TryParse(portText, out ushort port) || port == 0)
@@ -134,6 +143,8 @@ namespace BackroomsPvP
                 return;
             }
             slots.Clear();
+            readyClients.Clear();
+            UsePvpLobby = host && pvp && Rooms != null;
             manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol);
             transport.SetConnectionData(host ? "127.0.0.1" : address.Trim(), port, host ? "0.0.0.0" : null);
             status = host ? "Starting host..." : "Connecting...";
@@ -153,6 +164,7 @@ namespace BackroomsPvP
 
         private void Connected(ulong clientId)
         {
+            if (manager.IsServer) readyClients.Add(clientId);
             status = manager.IsHost ? "Host active. Players may join." : "Connected to host.";
             Debug.Log("[BPVP] Connected client=" + clientId + " local=" + manager.LocalClientId);
         }
@@ -160,8 +172,9 @@ namespace BackroomsPvP
         private void Disconnected(ulong clientId)
         {
             slots.Remove(clientId);
+            readyClients.Remove(clientId);
             if (manager.IsServer)
-                status = "A client left. The connection test remains open.";
+                status = UsePvpLobby ? "A player left. Check the lobby for the round status." : "A client left. The connection test remains open.";
             else
                 status = string.IsNullOrEmpty(manager.DisconnectReason)
                     ? "Disconnected: host stopped, connection failed, or connection was lost. You can reconnect."
@@ -170,7 +183,7 @@ namespace BackroomsPvP
         }
 
         private void TransportFailed() { status = "Network transport failed. Stop and retry; check the log."; }
-        private void ServerStopped(bool wasHost) { slots.Clear(); status = "Host stopped. Ready for a new test."; }
+        private void ServerStopped(bool wasHost) { slots.Clear(); readyClients.Clear(); status = "Host stopped. Ready for a new test."; }
 
         private void OnGUI()
         {
@@ -188,6 +201,7 @@ namespace BackroomsPvP
                 GUILayout.EndHorizontal();
                 GUILayout.BeginHorizontal();
                 if (GUILayout.Button("Host")) StartSession(true);
+                if (Rooms != null && GUILayout.Button("Host PvP")) StartSession(true, true);
                 if (GUILayout.Button("Join")) StartSession(false);
                 GUILayout.EndHorizontal();
             }
@@ -208,7 +222,7 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact | SYMBOLS-v10" : ""));
+                (Rooms != null ? " | E: interact | LOBBY-v11" : ""));
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

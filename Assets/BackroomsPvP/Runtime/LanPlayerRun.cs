@@ -9,7 +9,9 @@ namespace BackroomsPvP
         private uint inputStamp;
         public uint InputStamp => inputStamp;
         private uint CurrentRunStamp => RoomTestRun.Active != null ? RoomTestRun.Active.Stamp : 0;
-        private bool GameplayAllowed => RoomTestRun.Active == null || !RoomTestRun.Active.IsComplete;
+        private bool GameplayAllowed => RoomTestRun.Active == null || RoomTestRun.Active.GameplayOpen;
+        private bool PuzzleInteractionAllowed => GameplayAllowed && (RoomTestRun.Active == null ||
+            !RoomTestRun.Active.PvpEnabled || RoomTestRun.Active.AssignedRole(OwnerClientId) == VoiceRole.Survivor);
         private bool AcceptRunInput(uint requestStamp) => GameplayAllowed && requestStamp == CurrentRunStamp;
 
         private void SyncRunStamp()
