@@ -119,8 +119,8 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ATTACK-v12 builds." :
-                    "Host or join first. Use matching LIGHT-v5 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CAPTURE-v13 builds." :
+                    "Host or join first. Use matching LIGHT-v6 builds for this test.");
             else
             {
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");
@@ -138,7 +138,7 @@ namespace BackroomsPvP
                 bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");
                 if (listeningMuted != muteAll) SetListeningMuted(listeningMuted);
                 bool assigned = RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled;
-                GUILayout.Label(assigned ? "Roles come from the lobby. Life states are not gameplay yet." :
+                GUILayout.Label(assigned ? "Roles and life states follow the current PvP round." :
                     manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
                 // Changing profiles sends a new authoritative revision and clears queued audio.
                 foreach (var p in profiles.Values)

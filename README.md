@@ -10,7 +10,7 @@ The intended game is for friends communicating through microphones. The current 
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host** for the solo technical test, or **Host PvP** for the optional four-player lobby. Clients use **Join**. The older **Open LAN Test Scene** remains available for original diagnostic tests.
-5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP role test, the monster can left-click for hit/visibility feedback; this does not cause damage.
+5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP round, left-click attacks can injure, capture or eliminate survivors. Free teammates hold E for two seconds to rescue a prisoner. See `Docs/CaptureTestGuide.md`.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
@@ -30,13 +30,15 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Terminal-controlled exit | User accepted the gate and landing walkthrough |
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
 | Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; user accepted the lobby walkthrough |
-| Monster attack feedback | Server validates aim, reach, walls, roles and cooldown; reports seen/unseen without damage; see `Docs/AttackTestGuide.md` |
-| Complete match, damage, captures, rescue and victory | Planned; not implemented |
+| Monster attack | Server validates aim, reach, walls, roles and cooldown; seen/unseen determines injury/capture |
+| Injury, capture and held rescue | Implemented; actual compile/network results in `Docs/Progress.md`; human acceptance pending |
+| Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
+| Complete match and survivor escape victory | Not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
-Ordinary Host mode retains diagnostic role/life controls. Host PvP uses the server's assigned roles and disables diagnostic overrides; everyone is Free until capture/life-state gameplay is added. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
+Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-ATTACK-v12**, adding attack feedback to the accepted lobby/role flow. Older room builds cannot join. Host PvP requires four ready players; the host explicitly ends this role fixture, since damage/capture and final PvP victory are not implemented. Ordinary Host preserves the accepted puzzle/landing completion and restart. The original arena now uses **LIGHT-v5** because the shared player RPC list changed. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
+The latest room scene uses **BackroomsPvP-LAN-CAPTURE-v13**. Older room builds cannot join. Host PvP requires four ready players and now supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. Survivor escape victory remains separate. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v6** because the shared player state/RPC layout changed. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -48,6 +50,7 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
+- **Capture checks:** choose **Run Capture Checks**; `Test-Capture.ps1` runs four local players through the capture/rescue loop with silent voice packets. See `Docs/CaptureTestGuide.md`.
 - **Attack checks:** choose **Run Attack Geometry Checks**, or run `Test-Attack.ps1` for four real network players plus an ordinary-Host rejection check. See `Docs/AttackTestGuide.md`.
 - **Lobby checks:** choose **Run PvP Lobby Checks** for roster, assignment and serialization checks. `Test-Lobby.ps1` exercises four real players and rejected extra connections.
 
@@ -57,6 +60,7 @@ Portable Windows helpers:
 .\Scripts\Build-Windows.ps1 -Scene Rooms
 .\Scripts\Test-Lobby.ps1
 .\Scripts\Test-Attack.ps1
+.\Scripts\Test-Capture.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit

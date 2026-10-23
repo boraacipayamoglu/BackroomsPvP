@@ -25,6 +25,7 @@ namespace BackroomsPvP
             Active = this;
             if (IsServer) stamp.Value = 2;
             SpawnPvpLobby();
+            CreateHoldingMarkers();
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
             isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
@@ -34,13 +35,14 @@ namespace BackroomsPvP
         public override void OnNetworkDespawn()
         {
             DespawnPvpLobby();
+            if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
         }
 
         private void Update()
         {
             UpdatePvpLobby();
-            if (PvpEnabled) return; // The role fixture has no final PvP victory rule yet.
+            if (PvpEnabled) return; // Survivor escape victory remains a separate slice.
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
                 Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
             foreach (var client in NetworkManager.ConnectedClients.Values)
@@ -75,7 +77,9 @@ namespace BackroomsPvP
             foreach (var client in NetworkManager.ConnectedClients.Values)
             {
                 Session.TryGetSpawnPosition(client.ClientId, out var position);
-                client.PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(position);
+                var player = client.PlayerObject.GetComponent<LanPlayer>();
+                player.ResetLifeOnServer();
+                player.ResetForRunOnServer(position);
             }
             Terminal.ResetOnServer();
             Panel.ResetOnServer();

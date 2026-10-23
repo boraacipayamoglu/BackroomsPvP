@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-ATTACK-v12" : "BackroomsPvP-LAN-LIGHT-v5";
+        private string Protocol => Rooms != null ? "BackroomsPvP-LAN-CAPTURE-v13" : "BackroomsPvP-LAN-LIGHT-v6";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
         private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
@@ -47,6 +47,7 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<SymbolSmokeProbe>() == null) gameObject.AddComponent<SymbolSmokeProbe>();
             if (Rooms != null && GetComponent<LobbySmokeProbe>() == null) gameObject.AddComponent<LobbySmokeProbe>();
             if (Rooms != null && GetComponent<AttackSmokeProbe>() == null) gameObject.AddComponent<AttackSmokeProbe>();
+            if (Rooms != null && GetComponent<CaptureSmokeProbe>() == null) gameObject.AddComponent<CaptureSmokeProbe>();
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -223,7 +224,7 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact | ATTACK-v12" : ""));
+                (Rooms != null ? " | E: interact/rescue | CAPTURE-v13" : ""));
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

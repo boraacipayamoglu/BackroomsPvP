@@ -1,6 +1,6 @@
-# Monster attack feedback
+# Monster attack and visibility
 
-Current room protocol: **ATTACK-v12**. This is a hit-detection and visibility test, with no damage, injury, capture, jumpscare or rescue. It runs only during the existing four-player **Host PvP** role test. Ordinary **Host** remains the solo puzzle/diagnostic mode.
+Current room protocol: **CAPTURE-v13**. Attacks now apply injury/capture using these same visibility rules. Use `CaptureTestGuide.md` for the current human walkthrough. The earlier ATTACK-v12 feedback-only evidence remains historical; physical attack controls/readability have not yet been accepted.
 
 ## Rules approved 2026-10-23
 
@@ -11,7 +11,7 @@ Current room protocol: **ATTACK-v12**. This is a hit-detection and visibility te
 - The monster sees **Miss**, **SEEN** or **UNSEEN**. A hit survivor receives the same seen/unseen result. Other players receive no attack feedback. Messages expire after 3 seconds and clear on round changes.
 - Settings are centralized on the existing player component: Attack Reach, Attack Cooldown, Survivor View Angle. Defaults need no Inspector edits. Change the source prefab consistently before a future tuning test; do not tune only a client's live instance.
 
-The user proposed a future flashlight-only monster type. It is recorded for later; the current character stays visible and the flashlight does not affect attack evaluation. Everyone remains Free after every hit. Repeat attacks do not secretly accumulate damage.
+The user proposed a future flashlight-only monster type. It is recorded for later; the current character stays visible and the flashlight does not affect attack evaluation. Seen hits now injure or capture; unseen hits capture immediately. A captured target must be rescued, or the host must start a new round, before repeating that case.
 
 ## Quick Editor check, alone
 
@@ -21,16 +21,11 @@ The user proposed a future flashlight-only monster type. It is recorded for late
 
 These are UI/configuration checks. Attacking a survivor needs a running four-player role test. No second physical computer or Mac build is required.
 
-## Optional manual attack check on this PC
+## Manual visibility check
 
-1. Exit Play mode and choose **BackroomsPvP > Build Windows Room Test** once to produce a matching local player. No download or Inspector setup is needed. Old LOBBY-v11 players cannot join ATTACK-v12.
-2. Enter Editor Play mode and select **Host PvP**. Open `Builds/Rooms/BackroomsPvP.exe` three times; each client joins **127.0.0.1**, port **7777**. Wait for 4/4 and use **Start role test** on the host. The monster is random; read each window's role.
-3. In a survivor window, stand in an open part of Room 1 facing the monster. In the monster window, move within about 1.5 metres, aim at the survivor's torso, and left-click. Read the bottom-left **SEEN (no damage)** feedback on both involved windows.
-4. Turn the survivor away, then repeat: expect **UNSEEN**. Looking far upward should also change the result. Switching the flashlight on/off should not affect a straight-ahead seen result.
-5. Try from more than 2 metres, aim away, and try through a solid partition: expect **Miss** only on the monster. Rapid clicks should produce at most one evaluation per second, and holding should not repeat. Esc/UI clicks and the first mouse-capture click must not attack.
-6. On the host, press Esc and **End role test / return to lobby**, then start another role test. Old hit feedback must be gone and the first valid attack should work immediately. Everyone can still move and use their existing role's controls after hits.
+Follow the multiplayer setup in `CaptureTestGuide.md`. Check that facing the monster causes injury on the first hit, while facing away causes capture. Attacks through walls, beyond 2 m or aimed away must miss. Holding left-click must not repeat; the first pointer-capture click must not attack. The current monster does not depend on the flashlight. Repeat geometry cases with healthy survivors or a fresh round.
 
-Physical clicking, feedback readability, human turning fairness and Internet latency are separate from scripted network tests. They are not claimed passed until checked.
+Human input, feedback readability, turning fairness and Internet latency remain separate from scripted checks.
 
 ## Reproduce automated verification
 
@@ -49,3 +44,5 @@ Alternatively build/test a separate source copy to keep an existing Editor sessi
 The attack fixture has 19 phases across four real network processes, plus a fifth ordinary-Host rejection check. It covers seen/unseen with lights off/on, 49/51-degree boundaries independent of a 20/140-degree camera FOV, vertical look, reach, walls, misses, a burst during cooldown and a later accepted hit, forbidden roles, malformed aim, lobby/technical-mode rejection, stale requests/feedback, and role/round reset. This fixture does not test human keyboard/mouse events, public-Internet conditions or a full PvP match.
 
 Actual results and limits are recorded in `Progress.md` and `Verification/AttackEvidence.txt`.
+
+The attack fixture now resets life before each geometry phase. Capture persistence, rescue and elimination are tested separately by `Test-Capture.ps1`; this reset exists only in the opt-in development fixture.

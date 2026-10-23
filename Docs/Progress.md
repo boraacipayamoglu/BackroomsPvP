@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-23. Current task: monster attack feedback (ATTACK-v12) and the user's microphone-focused direction.
+Updated 2026-10-23. Current task: injury, capture, two-second rescue hold and monster defeat result (CAPTURE-v13).
 
-**Status: the user has now accepted the lobby walkthrough and separately confirmed that symbols work, in addition to the earlier accepted slices below. They subsequently requested friend-group play through microphones; the symbol pad/feed are hidden in PvP and retained in technical Host mode. ATTACK-v12 implements hit/visibility feedback only. Damage, injury, cells/rescue and final PvP results are not implemented. Physical attack input/readability and latency fairness remain unverified; actual build/network results are recorded at the end. Lighting redesign remains deferred.**
+**Status: the lobby and symbols are user-accepted. The user authorized continuing beyond the attack feedback slice and approved persistent injury, a two-second rescue hold, full-health rescue with three seconds of protection, second-capture elimination and a monster win when no survivor remains free. CAPTURE-v13 implements these rules and connects actual life states to voice. Physical attack/capture controls and readability remain pending, not passed. Build/network evidence appears at the end. Jumpscares, survivor escape victory, the flashlight-only variant and lighting redesign remain deferred.**
 
 ## What was implemented
 
@@ -370,6 +370,33 @@ The first existing lobby regression failed during radio phase 4. Its extra rejec
 
 The rebuilt source also passed the **12-phase Run**, **16-phase Symbols**, and original-arena owned-movement regressions. All **17 final test processes exited 0** (five attack, six lobby/rejection, two Run, two Symbols, two Movement). The movement check covered each player's movement with the other idle, owner camera/controller gates, rejected direct transform requests and host disconnect. These results do not claim physical mouse acceptance, audible microphone quality, a Mac test, Internet latency fairness or a complete four-human match. No download ZIP or Mac build was created.
 
-## Next small step
+## Next step at the attack handoff (superseded below)
 
 Use `AttackTestGuide.md` for the short Editor check and optional local four-window input/readability test. A second physical computer, Mac build or download package is not required. After accepting this feedback slice, define the injury lifetime and first capture/rescue behavior before adding life-state transitions. Keep the flashlight-only monster type for a later slice. Microphone setup and clarity should be a separate follow-up for the friend-group direction; Steam/invites and lighting redesign remain deferred.
+
+## Capture/rescue decisions and implementation - 2026-10-23
+
+The user authorized continuing and then chose persistent injury without auto-healing or a movement penalty, and a **two-second E hold** instead of instant rescue. The other proposed settings were retained: marked Room 1 holding spots, 2.5 m clear line of sight, full-health rescue with three seconds of protection, second-capture elimination and a monster win when nobody remains free. Jumpscare visuals/audio were explicitly deferred. This is permission to proceed; the earlier physical attack control/readability check remains pending.
+
+Implemented `SurvivorState`, `LanPlayerLife`, `LanPlayerRescue` and `RoomCapture` within the existing player/run components. The server owns health condition, capture count, life epoch and protection expiry. Seen hits injure healthy survivors; another hit captures. Unseen hits capture immediately. First capture teleports to one of three Room 1 holding spots; second capture hides/disables the eliminated body and blocks normal input/voice. Prisoners can look, use their flashlight and communicate but cannot move, solve or rescue. Rescue requires continuous valid owner input, role, range and first-hit sight checks for two seconds; individual progress cannot be pooled. Release, invalid aim/range, input timeout or rescuer life change resets it. A new epoch rejects input queued before a life transition. Client query capsules support local rescue aiming while CharacterControllers remain server-only.
+
+Runtime holding markers reuse existing materials and depth-tested labels; no scene, prefab, package or Inspector changes are required. Captures/rescues preserve the current puzzle and world progress. With no free survivors, everyone remains connected and returns to a monster-win lobby. Host restart clears life/captures/protection and resets the world. Disconnects remain no-winner interruptions. Voice now uses actual life states in PvP, while ordinary Host retains its diagnostic profiles. Survivor escape victory and CCTV remain unimplemented.
+
+Room protocol is **CAPTURE-v13**; original arena is **LIGHT-v6** because shared player state/RPC signatures changed. Matching current builds are required. The earlier Windows/Mac human movement and voice acceptances are historical; no fresh physical-platform or microphone result is implied.
+
+## Capture/rescue compilation and automated verification - 2026-10-23
+
+Both Windows x64 Mono development builds succeeded in the isolated `work/attack-validation` project using Unity **6000.6.6f1**. Both Unity processes exited **0**. The **228** source/config/script files were byte-identical to the primary project after validation. No compiler/analyzer warnings, shader errors, managed exceptions or fixture FAIL markers were found in the selected final logs. This turn had no failed compilation or gameplay fixture runs; routine shell output collection corrections did not change gameplay code.
+
+- **25 capture rule/snapshot checks:** seen injury, persistence, unseen capture, capture count, rescue health, exact protection expiry, elimination, reset, malformed time inputs, serialization and holding-spot separation. Existing **39** attack geometry, **720** puzzle variants, **1051** symbol cases, **34** lobby checks, **165** voice-policy and **7** audio checks also passed, along with scene wiring, layout and view checks.
+- **Capture: 24 phases on four real processes.** Both host and client monster paths; a client rescuing the host; injury, first-capture teleport, blocked prisoner movement/puzzle input, monster/range/wall/stale-target rescue denial, release/re-hold reset, successful held rescue, protection, second-capture elimination, stale life/round movement rejection, captured-rescuer interruption, puzzle preservation, monster outcome and fresh-round reset. Silent PCM reached permitted listeners from a prisoner; an eliminated sender/recipient was blocked. The client aiming query hit the prisoner's query collider.
+- **Attack: 19 phases on four peers plus one ordinary-Host rejection process.** The fixture explicitly resets life before each geometry phase to isolate visibility/range/cooldown coverage; capture persistence is covered by the separate capture fixture.
+- **Lobby: 12 phases on four peers plus two rejected-connection probes.** Roles, communication permissions, restart, disconnect/rejoin and host-stop cleanup still passed.
+- **Run: 12 phases on two peers; Symbols: 16 phases on two peers.** Existing neutral puzzle completion, resets, reconnect, stale requests, diagnostic routing and mutes still passed.
+- **Original arena: two movement processes and two flashlight processes.** Ownership, controller/camera gates, replicated movement, rejected direct transforms, flashlight late join/aim/reconnect and rendered light/cleanup passed.
+
+All **23 test player processes** exited **0**. No microphones were activated; capture voice packets were silent. No Mac build, ZIP or two-physical-computer test was performed. Selected evidence is committed in `Verification/CaptureEvidence.txt`; complete logs and built players remain ignored. The validated Windows room and original-arena output is copied to the primary project's usual `Builds/Rooms` and `Builds/Windows` paths for local use, with every copied file hash-checked.
+
+## Next small step
+
+Use `CaptureTestGuide.md` for Editor checks and the optional Editor-plus-three-local-client walkthrough. Human E-hold behavior, marker/HUD readability, real microphone transitions, four-friend balance and latency fairness remain unverified. After that walkthrough, define the survivor escape victory rule for a small follow-up. Do not add the remaining roadmap, jumpscares, Steam or the flashlight-only monster in this slice.

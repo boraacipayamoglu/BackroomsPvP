@@ -99,6 +99,7 @@ namespace BackroomsPvP.Editor
             SymbolMessageChecks.Run();
             PvpLobbyChecks.Run();
             AttackGeometryChecks.Run();
+            CaptureChecks.Run();
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();

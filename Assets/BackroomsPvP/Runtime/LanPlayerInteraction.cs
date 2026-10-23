@@ -14,6 +14,7 @@ namespace BackroomsPvP
         private void UpdateInteraction()
         {
             lookedAtSwitch = null;
+            lookedAtPrisoner = null;
             if (!IsOwner || !PuzzleInteractionAllowed || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
             { UpdateCodeInput(null); return; }
@@ -23,6 +24,7 @@ namespace BackroomsPvP
             {
                 lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
                 terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
+                lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
             }
             UpdateCodeInput(terminal);
             if (lookedAtSwitch != null && lookedAtSwitch.IsSpawned && Keyboard.current != null &&
@@ -33,14 +35,14 @@ namespace BackroomsPvP
         private bool RequestInteraction(NetworkObject target, float yaw, float pitch)
         {
             if (!IsSpawned || !IsOwner || !PuzzleInteractionAllowed || target == null || !target.IsSpawned) return false;
-            InteractRpc(new NetworkObjectReference(target), yaw, pitch, inputStamp);
+            InteractRpc(new NetworkObjectReference(target), yaw, pitch, inputStamp, inputLifeEpoch);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void InteractRpc(NetworkObjectReference target, float yaw, float pitch, uint stamp, RpcParams rpcParams = default)
+        private void InteractRpc(NetworkObjectReference target, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptRunInput(stamp) ||
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptPlayerInput(stamp, epoch) ||
                 !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
@@ -64,10 +66,13 @@ namespace BackroomsPvP
 
         private void OnGUI()
         {
-            if (!IsSpawned || !IsOwner || Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
+            if (!IsSpawned || !IsOwner) return;
+            DrawLifeStatus();
+            if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
             GUI.Label(new Rect(Screen.width * 0.5f - 5, Screen.height * 0.5f - 10, 20, 20), "+");
             DrawCodePrompt();
             DrawAttackFeedback();
+            DrawRescuePrompt();
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;
             GUI.Box(new Rect(Screen.width * 0.5f - 140, Screen.height * 0.5f + 28, 280, 30),
                 "E: turn test panel " + (lookedAtSwitch.IsOn ? "OFF" : "ON"));

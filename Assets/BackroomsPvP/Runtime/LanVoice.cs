@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Roles/life remain diagnostic. The room scene derives location from server positions.
+    // PvP roles/life and location come from server gameplay; ordinary Host retains diagnostic profiles.
     public sealed partial class LanVoice : MonoBehaviour
     {
         private const string Up = "BPVP.Voice.Up.1", Down = "BPVP.Voice.Down.1", State = "BPVP.Voice.State.1";
@@ -140,8 +140,11 @@ namespace BackroomsPvP
                 if (run != null && run.PvpEnabled)
                 {
                     var role = run.AssignedRole(profile.Id);
-                    changed |= profile.Role != role || profile.Life != VoiceLifeState.Free;
-                    profile.Role = role; profile.Life = VoiceLifeState.Free;
+                    var life = VoiceLifeState.Eliminated;
+                    if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) && client.PlayerObject != null)
+                        life = client.PlayerObject.GetComponent<LanPlayer>().Life.VoiceLife;
+                    changed |= profile.Role != role || profile.Life != life;
+                    profile.Role = role; profile.Life = life;
                 }
             }
             if (changed) BroadcastState(); // Also invalidates queued audio from the previous area.

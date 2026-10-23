@@ -5,7 +5,7 @@ namespace BackroomsPvP
 {
     public sealed partial class LanPlayer
     {
-        [Header("Prototype attack test (no damage)")]
+        [Header("Prototype attack")]
         [Min(0.1f)] public float AttackReach = 2f;
         [Min(0.1f)] public float AttackCooldown = 1f;
         [Range(1, 180)] public float SurvivorViewAngle = 100f;
@@ -28,14 +28,14 @@ namespace BackroomsPvP
             if (!IsOwner || !CanAttack || !AttackGeometry.ValidAim(yaw, pitch) ||
                 Time.realtimeSinceStartupAsDouble < nextLocalAttack) return false;
             nextLocalAttack = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, AttackCooldown);
-            AttackRpc(yaw, pitch, inputStamp);
+            AttackRpc(yaw, pitch, inputStamp, inputLifeEpoch);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void AttackRpc(float yaw, float pitch, uint stamp, RpcParams rpcParams = default)
+        private void AttackRpc(float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !CanAttack || !AcceptRunInput(stamp) ||
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !CanAttack || !AcceptPlayerInput(stamp, epoch) ||
                 !AttackGeometry.ValidAim(yaw, pitch) || !AttackGeometry.Finite(AttackReach) || AttackReach <= 0 ||
                 !AttackGeometry.Finite(AttackCooldown) || AttackCooldown < 0.1f ||
                 !AttackGeometry.Finite(SurvivorViewAngle) || SurvivorViewAngle <= 0 || SurvivorViewAngle > 180) return;
@@ -49,7 +49,7 @@ namespace BackroomsPvP
             if (Physics.Raycast(eye, aim, out var hit, AttackReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var candidate = hit.collider.GetComponentInParent<LanPlayer>();
-                if (candidate != null && candidate != this && candidate.IsSpawned &&
+                if (candidate != null && candidate != this && candidate.IsSpawned && candidate.Life.IsFree &&
                     RoomTestRun.Active.AssignedRole(candidate.OwnerClientId) == VoiceRole.Survivor)
                 {
                     Vector3 targetEye = candidate.transform.TransformPoint(candidate.cameraOffset);
@@ -62,7 +62,8 @@ namespace BackroomsPvP
                             Physics.Raycast(targetEye, (eye - targetEye).normalized, out var sight, AttackReach,
                                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
                             sight.collider.GetComponentInParent<LanPlayer>() == this;
-                        result = seen ? AttackTestResult.HitSeen : AttackTestResult.HitUnseen;
+                        result = candidate.IsProtected ? AttackTestResult.Protected : seen ? AttackTestResult.HitSeen : AttackTestResult.HitUnseen;
+                        candidate.ReceiveHitOnServer(seen);
                     }
                 }
             }
@@ -81,14 +82,14 @@ namespace BackroomsPvP
         private void DrawAttackFeedback()
         {
             if (RoomTestRun.Active == null || !RoomTestRun.Active.PvpRunning) return;
-            string text = CanAttack ? "LMB: attack test | " + AttackReach.ToString("0.#") + " m | cooldown " +
-                AttackCooldown.ToString("0.#") + " s" : "Attack test: hits cause no damage yet";
+            string text = CanAttack ? "LMB: attack | " + AttackReach.ToString("0.#") + " m | cooldown " +
+                AttackCooldown.ToString("0.#") + " s" : "Seen hit: injury. Unseen hit: capture.";
             if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
             {
-                string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" :
+                string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :
                     (receivedAttack ? "Player " + attackOther + " hit you" : "Hit Player " + attackOther) +
                     (LastAttackResult == AttackTestResult.HitSeen ? " | SEEN" : " | UNSEEN");
-                text += "\n" + detail + " (no damage)";
+                text += "\n" + detail;
             }
             GUI.Box(new Rect(10, Screen.height - 85, 340, 72), text);
         }
@@ -96,7 +97,7 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
         public bool SendTestAttack(float yaw, float pitch = 0) => Debug.isDebugBuild && RequestAttack(yaw, pitch);
         public void SendTestRawAttack(float yaw, float pitch, uint stamp)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) AttackRpc(yaw, pitch, stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) AttackRpc(yaw, pitch, stamp, Life.Epoch); }
         public void SendTestAttackFeedback(uint stamp)
         { if (Debug.isDebugBuild && IsSpawned && IsServer) AttackFeedbackRpc(AttackTestResult.HitSeen, 12345, true, stamp); }
 #endif

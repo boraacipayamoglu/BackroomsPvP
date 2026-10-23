@@ -1,6 +1,6 @@
 # Symbol messages without a microphone
 
-Current room scene: **ATTACK-v12**; symbol messages were introduced in SYMBOLS-v10. This guide uses the ordinary **Host** technical mode, which retains diagnostic profiles. The pad and feed are hidden in Host PvP: the user now intends normal gameplay for friends using microphones. The manual pad does not read a board, translate a clue, fill the code terminal or forward a message automatically. The user confirmed that symbols work on 2026-10-23. This guide remains available for the retained technical tool, not a required production communication alternative.
+Current room scene: **CAPTURE-v13**; symbol messages were introduced in SYMBOLS-v10. This guide uses the ordinary **Host** technical mode, which retains diagnostic profiles. The pad and feed are hidden in Host PvP: the user now intends normal gameplay for friends using microphones. The manual pad does not read a board, translate a clue, fill the code terminal or forward a message automatically. The user confirmed that symbols work on 2026-10-23. This guide remains available for the retained technical tool, not a required production communication alternative.
 
 ## One-instance Editor check
 
@@ -30,7 +30,7 @@ The automated local two-process test covers these routes. A second physical comp
 
 Profiles are still host-only diagnostics, not actual monster assignment or imprisonment gameplay. A player in Room 2 must manually compose and send information onward; there is no automatic radio relay.
 
-If you choose to inspect delivery yourself, use the Editor as Host and a matching **ATTACK-v12** Windows room player as Client on **127.0.0.1**, with the same port. Put both players in Room 1 within 8 units and send Nearby; then put one in Room 2 and use Radio. The receiver should see **Player N**, not **You**. Moving that player to Room 3 should block Radio from Room 1. Older SYMBOLS-v10/PUZZLE-v9 builds cannot join this version.
+If you choose to inspect delivery yourself, use the Editor as Host and a matching **CAPTURE-v13** Windows room player as Client on **127.0.0.1**, with the same port. Put both players in Room 1 within 8 units and send Nearby; then put one in Room 2 and use Radio. The receiver should see **Player N**, not **You**. Moving that player to Room 3 should block Radio from Room 1. Older SYMBOLS-v10/PUZZLE-v9 builds cannot join this version.
 
 ## Reproduce automated checks
 

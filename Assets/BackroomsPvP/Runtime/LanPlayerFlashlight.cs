@@ -47,15 +47,15 @@ namespace BackroomsPvP
 
         public bool TryToggleFlashlight()
         {
-            if (!IsSpawned || !IsOwner || !GameplayAllowed) return false;
-            ToggleFlashlightRpc(inputStamp);
+            if (!IsSpawned || !IsOwner || !GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) return false;
+            ToggleFlashlightRpc(inputStamp, inputLifeEpoch);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void ToggleFlashlightRpc(uint stamp, RpcParams rpcParams = default)
+        private void ToggleFlashlightRpc(uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp)) return;
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch)) return;
             flashlightOn.Value = !flashlightOn.Value;
         }
 
@@ -80,7 +80,7 @@ namespace BackroomsPvP
         public void SendTestPitch(float pitch)
         {
             if (Debug.isDebugBuild && IsSpawned && IsOwner)
-                SubmitInputRpc(Vector2.zero, lookYaw, pitch, inputStamp);
+                SubmitInputRpc(Vector2.zero, lookYaw, pitch, inputStamp, inputLifeEpoch);
         }
 #endif
     }

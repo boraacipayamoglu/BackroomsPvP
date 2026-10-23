@@ -4,7 +4,7 @@ using Unity.Netcode;
 namespace BackroomsPvP
 {
     public enum PvpPhase : byte { TechnicalTest, Lobby, Running }
-    public enum PvpStopReason : byte { None, PlayerLeft, HostEnded }
+    public enum PvpStopReason : byte { None, PlayerLeft, HostEnded, MonsterWon }
 
     // One server-written snapshot keeps the roster, random assignment and round context together.
     public struct PvpLobbyState : INetworkSerializable, IEquatable<PvpLobbyState>

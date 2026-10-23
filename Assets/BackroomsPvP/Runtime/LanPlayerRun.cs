@@ -10,7 +10,7 @@ namespace BackroomsPvP
         public uint InputStamp => inputStamp;
         private uint CurrentRunStamp => RoomTestRun.Active != null ? RoomTestRun.Active.Stamp : 0;
         private bool GameplayAllowed => RoomTestRun.Active == null || RoomTestRun.Active.GameplayOpen;
-        private bool PuzzleInteractionAllowed => GameplayAllowed && (RoomTestRun.Active == null ||
+        private bool PuzzleInteractionAllowed => GameplayAllowed && Life.IsFree && (RoomTestRun.Active == null ||
             !RoomTestRun.Active.PvpEnabled || RoomTestRun.Active.AssignedRole(OwnerClientId) == VoiceRole.Survivor);
         private bool AcceptRunInput(uint requestStamp) => GameplayAllowed && requestStamp == CurrentRunStamp;
 
@@ -19,11 +19,13 @@ namespace BackroomsPvP
             uint current = CurrentRunStamp;
             if (inputStamp == current) return;
             ClearAttackFeedback();
+            lookedAtPrisoner = null;
             codeDraft = ""; lookedAtTerminal = null; lookedAtSwitch = null;
             codeFeedbackUntil = 0; LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0;
             nextInputSend = 0;
 #if UNITY_EDITOR || DEBUG
             testAxes = Vector2.zero; testInputExpiresAt = 0;
+            testRescueExpires = 0;
 #endif
             if ((current & 1) == 0)
             {
@@ -41,24 +43,25 @@ namespace BackroomsPvP
             serverAxes = Vector2.zero; serverYaw = 90; verticalVelocity = 0;
             lastServerInput = 0; nextInteraction = 0; flashlightPitch.Value = 0;
             nextServerAttack = 0;
+            CancelRescueOnServer();
             controller.enabled = false;
             networkTransform.Teleport(position, Quaternion.Euler(0, 90, 0), transform.localScale);
-            controller.enabled = true;
+            RefreshLifePresentation();
             hostView.Reset(position);
             Physics.SyncTransforms();
         }
 
 #if UNITY_EDITOR || DEBUG
         public void SendTestStaleMovement(uint stamp, Vector2 axes, float yaw)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitInputRpc(axes, yaw, 0, stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitInputRpc(axes, yaw, 0, stamp, Life.Epoch); }
         public void SendTestStaleInteraction(uint stamp, NetworkObject target, float yaw)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) InteractRpc(new NetworkObjectReference(target), yaw, 0, stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) InteractRpc(new NetworkObjectReference(target), yaw, 0, stamp, Life.Epoch); }
         public void SendTestStaleCode(uint stamp, NetworkObject target, string code, float yaw)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitCodeRpc(new NetworkObjectReference(target), new FixedString32Bytes(code), yaw, 0, stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitCodeRpc(new NetworkObjectReference(target), new FixedString32Bytes(code), yaw, 0, stamp, Life.Epoch); }
         public void SendTestStaleFlashlight(uint stamp)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) ToggleFlashlightRpc(stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) ToggleFlashlightRpc(stamp, Life.Epoch); }
         public void SendTestStaleCodeFeedback(uint stamp)
-        { if (Debug.isDebugBuild && IsSpawned && IsServer) CodeResultRpc(CodeSubmitResult.Wrong, stamp); }
+        { if (Debug.isDebugBuild && IsSpawned && IsServer) CodeResultRpc(CodeSubmitResult.Wrong, stamp, Life.Epoch); }
 #endif
     }
 }

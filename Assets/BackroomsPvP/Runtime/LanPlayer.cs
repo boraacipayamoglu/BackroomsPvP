@@ -50,6 +50,7 @@ namespace BackroomsPvP
             if (BodyRenderer != null) bodyShadows = BodyRenderer.shadowCastingMode;
             SetLocalView(false);
             CreateFlashlight();
+            CreateLifePresentation();
         }
 
         public override void OnNetworkSpawn()
@@ -69,11 +70,15 @@ namespace BackroomsPvP
             }
             SetLocalView(IsOwner);
             SpawnFlashlight();
+            SpawnLife();
         }
 
         public override void OnNetworkDespawn()
         {
             bool wasLocal = localViewActive;
+            life.OnValueChanged -= LifeChanged;
+            remoteHitCollider.enabled = false;
+            CancelRescueOnServer();
             ClearAttackFeedback(); nextServerAttack = 0;
             codeDraft = ""; lookedAtTerminal = null;
             SetLocalView(false);
@@ -90,7 +95,8 @@ namespace BackroomsPvP
         {
             if (!IsSpawned || !IsOwner) return;
             SyncRunStamp();
-            if (!GameplayAllowed) { SetCursorLocked(false); return; }
+            SyncLifeInput();
+            if (!GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) { SetCursorLocked(false); return; }
             Vector2 axes = Vector2.zero;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
@@ -130,30 +136,35 @@ namespace BackroomsPvP
             if (Time.realtimeSinceStartupAsDouble >= nextInputSend)
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
-                SubmitInputRpc(axes, lookYaw, lookPitch, inputStamp);
+                ReadRescueInput(out ulong rescue, out uint rescueEpoch);
+                SubmitInputRpc(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch);
             }
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, RpcParams rpcParams = default)
+        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptRunInput(stamp) ||
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
             axes.x = Mathf.Clamp(axes.x, -1f, 1f);
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
-            serverAxes = Vector2.ClampMagnitude(axes, 1f);
+            serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
+            SetRescueInput(rescue, rescueEpoch);
         }
 
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
-            if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; return; }
+            if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; CancelRescueOnServer(); return; }
+            UpdateRescueOnServer();
             Vector3 before = transform.position;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
+            if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * WalkSpeed;
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             verticalVelocity += -20f * Time.fixedDeltaTime;

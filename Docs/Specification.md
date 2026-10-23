@@ -24,6 +24,8 @@ Design updates confirmed 2026-10-23: the user accepted the lobby and symbol cont
 
 # 1. CONFIRMED PRODUCT DIRECTION
 
+Capture prototype decisions confirmed 2026-10-23: persistent injury with no automatic healing or speed penalty; first capture to a marked Room 1 holding spot; a free teammate aims within 2.5 m with clear line of sight and holds E for two seconds to rescue; rescue restores full health, preserves the capture count and grants three seconds of protection; second capture eliminates for the round. No free survivors remaining produces a monster win and return to the lobby. Jumpscare visuals/audio are deferred for this mechanical slice. These provisional choices resolve the corresponding open questions below; survivor escape victory and later balance remain separate steps.
+
 - Engine: Unity 3D, C#.
 - Initial rendering setup: Universal 3D/URP.
 - Target platform: PC/Steam.

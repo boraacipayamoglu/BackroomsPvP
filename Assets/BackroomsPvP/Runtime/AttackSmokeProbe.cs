@@ -115,7 +115,10 @@ namespace BackroomsPvP
                 if (client.ClientId == Target) position = new Vector3(phase == 7 ? -8.9f : phase == 16 ? -9.02f : -9.5f, 0.1f, 0);
                 if (phase == 8 && (client.ClientId == Monster || client.ClientId == Target))
                     position = new Vector3(client.ClientId == Monster ? -5.75f : -4.25f, 0.1f, 3);
-                client.PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(position);
+                // This fixture isolates hit geometry. Capture persistence has its own multi-process fixture.
+                var player = client.PlayerObject.GetComponent<LanPlayer>();
+                player.ResetLifeOnServer();
+                player.ResetForRunOnServer(position);
             }
         }
 

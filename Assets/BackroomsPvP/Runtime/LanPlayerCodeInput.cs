@@ -40,15 +40,15 @@ namespace BackroomsPvP
         private bool RequestCode(NetworkObject target, FixedString32Bytes code, float yaw, float pitch)
         {
             if (!IsSpawned || !IsOwner || !PuzzleInteractionAllowed || target == null || !target.IsSpawned) return false;
-            SubmitCodeRpc(new NetworkObjectReference(target), code, yaw, pitch, inputStamp);
+            SubmitCodeRpc(new NetworkObjectReference(target), code, yaw, pitch, inputStamp, inputLifeEpoch);
             return true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void SubmitCodeRpc(NetworkObjectReference target, FixedString32Bytes code, float yaw, float pitch, uint stamp,
+        private void SubmitCodeRpc(NetworkObjectReference target, FixedString32Bytes code, float yaw, float pitch, uint stamp, uint epoch,
             RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptRunInput(stamp)) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptPlayerInput(stamp, epoch)) return;
             var result = CodeSubmitResult.Rejected;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) result = CodeSubmitResult.RateLimited;
@@ -59,13 +59,13 @@ namespace BackroomsPvP
                     hitObject.TryGetComponent<RoomCodeTerminal>(out var terminal))
                     result = terminal.SubmitOnServer(code);
             }
-            CodeResultRpc(result, stamp);
+            CodeResultRpc(result, stamp, epoch);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
-        private void CodeResultRpc(CodeSubmitResult result, uint stamp)
+        private void CodeResultRpc(CodeSubmitResult result, uint stamp, uint epoch)
         {
-            if (!IsOwner || stamp != CurrentRunStamp || !GameplayAllowed) return;
+            if (!IsOwner || !AcceptPlayerInput(stamp, epoch) || !PuzzleInteractionAllowed) return;
             LastCodeResult = result;
             CodeReplyCount++;
             codeFeedbackUntil = Time.realtimeSinceStartupAsDouble + 3;
