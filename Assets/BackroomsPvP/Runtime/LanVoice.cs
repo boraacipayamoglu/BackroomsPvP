@@ -318,7 +318,7 @@ namespace BackroomsPvP
         internal void PvpStateChanged()
         {
             ClearStreams(); ClearSymbolContent();
-            if (!CanSpeak()) StopCapture();
+            if (!CanCapture()) StopCapture();
             RefreshSpatialProfiles();
         }
 

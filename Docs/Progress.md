@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-24. Current task: survivor-team escape and loss of a teammate en route (ESCAPE-v14).
+Updated 2026-10-24. Current task: prisoner-safe escape clarification, microphone setup and the approved electrical-defense follow-up.
 
-**Status: basic survivor-team escape is implemented; current verification is recorded at the end. The user reported attack/puzzle play and a monster finish in CAPTURE-v13, then chose an all-remaining-free-survivors escape rule, including loss of a teammate en route. Human escape acceptance and the unconfirmed rescue/protection/readability/microphone details remain pending. Jumpscares, the enhanced finale, the flashlight-only variant and lighting redesign remain deferred.**
+**Status: the user generally accepted escape and explicitly confirmed that prisoners may stay behind. The exact prisoner case already passes in the four-player regression. Local mic setup is implemented and verified with synthetic input; hardware checks remain pending. The user approved the next electrical-defense rules and authorized advancing through small checked items without stopping for every checklist. Jumpscares, the enhanced finale, next-floor revival, the flashlight-only variant and lighting redesign remain deferred.**
 
 ## What was implemented
 
@@ -427,6 +427,18 @@ All **16 test player processes exited 0**. The escape fixture uses server placem
 
 The matching tested room player is now in the primary project's `Builds/Rooms/BackroomsPvP.exe`: **312 files copied and SHA-256 verified** against the validated output. No download, new local build or second computer is needed for the supplied Editor-plus-three-client check. Generated binaries/logs remain outside Git.
 
-### Next small step
+### Next small step at the escape handoff (superseded below)
 
 Use `EscapeTestGuide.md` to repeat the reported two-survivor exit scenario, the en-route elimination case and a connected restart. Human acceptance remains pending. The earlier report does not separately accept rescue/protection timing, microphone transitions or all controls/readability. After that check, choose the next small gameplay or microphone-clarity slice; no additional roadmap systems are included here.
+
+## Escape acceptance and local microphone setup - 2026-10-24
+
+The user reports that the escape test works and explicitly requires victory with one imprisoned survivor when the others reach the exit. No outcome-code change was needed: escape phase 10 already creates exactly that case, checks that the teammate remains imprisoned and verifies `SurvivorsWon` on all peers. The runtime instruction now explicitly says prisoners do not block victory. Possible next-floor revival remains a future idea; no next floor or revival was implemented.
+
+The user also authorized continuing through checked checklist items without a pause after every manual check. Record acceptance precisely and continue within resolved rules. The next small completed item is local microphone setup: explicit enabling works in the PvP lobby, the local input meter updates without push-to-talk, refresh/input controls help select a device, and text distinguishes lobby-paused, idle and role-forbidden transmission. Lobby setup never transmits. Running monsters/eliminated players cannot capture; survivors/prisoners retain push-to-talk. No new network data, protocol version, package, prefab or Inspector setup was needed. Focus loss, disconnect and device change still stop capture.
+
+Unity 6000.6.6f1 compiled the Windows room development build with exit **0** and the existing rule/wiring checks passed. All **235 source/config/script files** matched the isolated validation project. **20 synthetic-input checks** passed in real lobby/capture states, including a nonzero local meter with no voice send, a prisoner allowed to check input, and an eliminated player blocked. The **12-phase lobby** with two rejection probes, **24-phase capture** and **26-phase escape** suites passed; all **14 player processes exited 0**. Selected logs contain no compiler/analyzer warnings/errors, shader errors, managed exceptions or fixture FAIL markers. No microphone device was opened, and the fixtures were silent. The original arena was not rebuilt; ESCAPE-v14/LIGHT-v6 remain compatible. Evidence: `Verification/MicrophoneSetupEvidence.txt`.
+
+Physical device selection, OS permission, live meter/UI readability and actual microphone transitions remain pending; use one Editor instance and `MicrophoneSetupGuide.md` for the local checks. No second computer is needed for that setup. This does not mark every earlier rescue/protection/latency criterion passed.
+
+The user approved the next electrical-defense slice: a Room 1 switch activates a marked Room 3 terminal zone that halves monster movement speed for eight seconds, with a twenty-second cooldown. The monster can hit a Room 2 fuse to disable it; a survivor holds E for two seconds to repair. Implementation follows after this checked microphone step. `Checklist.md` summarizes current state.

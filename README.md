@@ -33,7 +33,7 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Monster attack | Server validates aim, reach, walls, roles and cooldown; seen/unseen determines injury/capture |
 | Injury, capture and held rescue | Implemented; actual compile/network results in `Docs/Progress.md`; human acceptance pending |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
-| Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. Human walkthrough pending |
+| Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. User generally accepted the escape walkthrough; prisoner case also automated |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
@@ -96,6 +96,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Four-player lobby and random roles](Docs/PvpLobbyTestGuide.md)
 - [Monster attack feedback](Docs/AttackTestGuide.md), [capture and rescue](Docs/CaptureTestGuide.md)
 - [Survivor-team escape check](Docs/EscapeTestGuide.md)
+- [Current checklist](Docs/Checklist.md), [local microphone setup](Docs/MicrophoneSetupGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

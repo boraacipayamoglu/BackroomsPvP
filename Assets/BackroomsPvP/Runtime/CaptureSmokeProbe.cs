@@ -21,6 +21,7 @@ namespace BackroomsPvP
         private uint oldEpoch, oldStamp;
         private readonly ulong[] ids = new ulong[4];
         private readonly byte[] silence = new byte[VoiceAudioBuffer.FrameBytes];
+        private readonly float[] inputCheck = new float[VoiceAudioBuffer.FrameSamples];
         private RoomTestRun Run => RoomTestRun.Active;
         private int MonsterSlot => phase < 14 || phase >= 20 ? 0 : 1;
         private int TargetSlot => MonsterSlot == 0 ? 1 : 0;
@@ -36,6 +37,7 @@ namespace BackroomsPvP
             if (!Debug.isDebugBuild || i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out slot))
             { enabled = false; return; }
             manager = GetComponent<NetworkManager>(); voice = GetComponent<LanVoice>();
+            Array.Fill(inputCheck, 0.25f);
             Application.targetFrameRate = 30;
         }
 
@@ -149,6 +151,17 @@ namespace BackroomsPvP
                 phase >= 3 && phase <= 7 || phase == 15 || phase == 21 || phase == 22 ? SurvivorCondition.Imprisoned :
                 phase >= 10 && phase <= 13 || phase == 18 || phase == 19 ? SurvivorCondition.Eliminated : SurvivorCondition.Healthy;
             if (phase != 23 && target.Life.Condition != expected) { Fail("target=" + target.Life.Condition + " expected=" + expected); return; }
+            if (phase == 3 || phase == 10)
+            {
+                bool canSetup = Run.AssignedRole(manager.LocalClientId) == VoiceRole.Survivor &&
+                    local.Life.Condition != SurvivorCondition.Eliminated;
+                long sent = voice.SentPackets;
+                voice.ProcessTestMicrophoneFrame(inputCheck, VoiceChannel.Unknown);
+                if (voice.TestCanSetupMicrophone() != canSetup || voice.SentPackets != sent ||
+                    Mathf.Abs(voice.TestMicrophoneLevel - (canSetup ? 0.25f : 0)) > 0.001f)
+                { Fail("life-state microphone setup permission/meter"); return; }
+                Debug.Log("[BPVP-MIC-SETUP] PASS capturePhase=" + phase + " slot=" + slot + " life=" + local.Life.Condition + " canSetup=" + canSetup);
+            }
             if (phase >= 1 && phase <= 13 && (!Run.Terminal.IsSolved || Run.Terminal.PuzzleId != puzzle || !Run.Panel.IsOn))
             { Fail("puzzle progress lost"); return; }
             if ((phase == 0 || phase == 14 || phase == 20) && (local.Life.Captures != 0 || !local.Life.IsFree || local.IsProtected))

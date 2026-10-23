@@ -25,16 +25,28 @@ namespace BackroomsPvP
         private bool CanSpeak()
         {
             var run = RoomTestRun.Active;
-            if (run != null && run.PvpEnabled && run.AssignedRole(manager.LocalClientId) != VoiceRole.Survivor) return false;
+            if (run != null && run.PvpEnabled && (!run.PvpRunning ||
+                run.AssignedRole(manager.LocalClientId) != VoiceRole.Survivor)) return false;
             return manager.IsConnectedClient && profiles.TryGetValue(manager.LocalClientId, out var p) &&
                    p.Role == VoiceRole.Survivor &&
                    (p.Life == VoiceLifeState.Free || p.Life == VoiceLifeState.Imprisoned);
         }
 
+        private bool CanCapture()
+        {
+            if (!manager.IsConnectedClient) return false;
+            var run = RoomTestRun.Active;
+            if (run == null || !run.PvpEnabled) return CanSpeak();
+            if (!run.PvpRunning) return true; // Local preflight only; no lobby transmission.
+            if (run.AssignedRole(manager.LocalClientId) != VoiceRole.Survivor) return false;
+            var player = manager.LocalClient.PlayerObject != null ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+            return player != null && player.Life.Condition != SurvivorCondition.Eliminated;
+        }
+
         private void StartCapture()
         {
             StopCapture();
-            if (!CanSpeak()) { microphoneStatus = "Your current test profile cannot transmit."; return; }
+            if (!CanCapture()) { microphoneStatus = "Microphone unavailable for this role/life state."; return; }
             try
             {
                 devices = Microphone.devices;
@@ -51,7 +63,7 @@ namespace BackroomsPvP
                 readPosition = 0; previousChannel = VoiceChannel.Unknown;
                 captureStarted = Time.realtimeSinceStartupAsDouble;
                 captureHasSamples = false;
-                microphoneStatus = "Mic enabled. Hold V nearby or B radio while the mouse is captured.";
+                microphoneStatus = "Microphone enabled. Input level is local; only push-to-talk sends voice.";
             }
             catch (Exception exception)
             { StopCapture(); microphoneStatus = "Microphone error: " + exception.Message; }
@@ -75,49 +87,78 @@ namespace BackroomsPvP
         private void UpdateCapture()
         {
             if (microphone == null) return;
-            if (!CanSpeak()) { StopCapture(); return; }
+            if (!CanCapture()) { StopCapture(); return; }
             int position = Microphone.GetPosition(device);
             if (position > 0) captureHasSamples = true;
             if (!captureHasSamples && Time.realtimeSinceStartupAsDouble - captureStarted > 10)
             { StopCapture(); microphoneStatus = "No capture samples. Check OS microphone permission, then enable again."; return; }
             var keyboard = Keyboard.current;
             VoiceChannel channel = VoiceChannel.Unknown;
-            if (Application.isFocused && Cursor.lockState == CursorLockMode.Locked && keyboard != null)
+            if (CanSpeak() && Application.isFocused && Cursor.lockState == CursorLockMode.Locked && keyboard != null)
                 channel = keyboard.bKey.isPressed ? VoiceChannel.Radio :
                     keyboard.vKey.isPressed ? VoiceChannel.Proximity : VoiceChannel.Unknown;
             if (position < 0) return;
-            if (channel == VoiceChannel.Unknown || channel != previousChannel)
+            if (channel != previousChannel)
             { readPosition = position; previousChannel = channel; level = 0; return; }
             int available = (position - readPosition + microphone.samples) % microphone.samples;
             if (available > inputFrameSamples * 5)
             { readPosition = position; level = 0; return; } // Drop stale capture after a frame hitch.
-            int channels = microphone.channels;
             for (int frame = 0; available >= inputFrameSamples && frame < 5; frame++)
             {
                 if (!microphone.GetData(inputSamples, readPosition)) return;
-                level = 0;
-                for (int i = 0; i < mono.Length; i++)
-                {
-                    float source = i * (inputFrameSamples / (float)mono.Length);
-                    int a = Math.Min((int)source, inputFrameSamples - 1), b = Math.Min(a + 1, inputFrameSamples - 1);
-                    float value = 0;
-                    for (int c = 0; c < channels; c++)
-                        value += Mathf.Lerp(inputSamples[a * channels + c], inputSamples[b * channels + c], source - a);
-                    mono[i] = value / channels;
-                    level = Mathf.Max(level, Mathf.Abs(mono[i]));
-                }
-                VoiceAudioBuffer.Encode(mono, encoded);
-                SendFrame(channel, encoded);
+                ProcessCaptureFrame(inputSamples, microphone.channels, inputFrameSamples, channel);
                 readPosition = (readPosition + inputFrameSamples) % microphone.samples;
                 available -= inputFrameSamples;
             }
         }
 
+        private void ProcessCaptureFrame(float[] samples, int channels, int frames, VoiceChannel channel)
+        {
+            level = 0;
+            if (!CanCapture()) return;
+            for (int i = 0; i < mono.Length; i++)
+            {
+                float source = i * (frames / (float)mono.Length);
+                int a = Math.Min((int)source, frames - 1), b = Math.Min(a + 1, frames - 1);
+                float value = 0;
+                for (int c = 0; c < channels; c++)
+                    value += Mathf.Lerp(samples[a * channels + c], samples[b * channels + c], source - a);
+                mono[i] = value / channels;
+                level = Mathf.Max(level, Mathf.Abs(mono[i]));
+            }
+            if (CanSpeak() && (channel == VoiceChannel.Proximity || channel == VoiceChannel.Radio))
+            {
+                VoiceAudioBuffer.Encode(mono, encoded);
+                SendFrame(channel, encoded);
+            }
+        }
+
+        private void RefreshInputs()
+        {
+            string selected = devices.Length > 0 ? devices[Mathf.Clamp(deviceIndex, 0, devices.Length - 1)] : null;
+            StopCapture();
+            try
+            {
+                devices = Microphone.devices;
+                deviceIndex = Math.Max(0, Array.IndexOf(devices, selected));
+                microphoneStatus = devices.Length == 0 ? "No microphone found. Check OS access and reconnect your device." :
+                    "Select an input, then enable the microphone.";
+            }
+            catch (Exception exception) { microphoneStatus = "Microphone error: " + exception.Message; }
+        }
+
+#if UNITY_EDITOR || DEBUG
+        public bool TestCanSetupMicrophone() => Debug.isDebugBuild && CanCapture();
+        public float TestMicrophoneLevel => level;
+        public void ProcessTestMicrophoneFrame(float[] samples, VoiceChannel channel)
+        { if (Debug.isDebugBuild) ProcessCaptureFrame(samples, 1, samples.Length, channel); }
+#endif
+
         private void OnGUI()
         {
             GUILayout.BeginArea(Panel, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
-            GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
+            GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
                 GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ESCAPE-v14 builds." :
                     "Host or join first. Use matching LIGHT-v6 builds for this test.");
@@ -130,10 +171,17 @@ namespace BackroomsPvP
                 DrawSymbolPad();
                 if (GUILayout.Button(microphone == null ? "Enable microphone" : "Disable microphone"))
                 { if (microphone == null) StartCapture(); else StopCapture(); }
+                if (GUILayout.Button("Refresh microphone inputs")) RefreshInputs();
                 if (devices.Length > 0 && GUILayout.Button("Input: " + devices[deviceIndex] + " (click to change)"))
                 { StopCapture(); deviceIndex = (deviceIndex + 1) % devices.Length; }
                 GUILayout.Label(microphoneStatus);
-                GUILayout.Label("Mic level (while talking): " + level.ToString("0.00") +
+                var run = RoomTestRun.Active;
+                if (run != null && run.PvpEnabled && !run.PvpRunning)
+                    GUILayout.Label("Lobby: check your local input here. Voice transmission is paused.");
+                else if (!CanCapture()) GUILayout.Label("Listening only: this role/life state cannot use the microphone.");
+                else GUILayout.Label(previousChannel == VoiceChannel.Unknown ? "Push-to-talk idle. Click the world, then hold V or B." :
+                    "Push-to-talk: " + (previousChannel == VoiceChannel.Radio ? "Radio" : "Nearby"));
+                GUILayout.Label("Local input level: " + level.ToString("0.00") +
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
                 bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");
                 if (listeningMuted != muteAll) SetListeningMuted(listeningMuted);

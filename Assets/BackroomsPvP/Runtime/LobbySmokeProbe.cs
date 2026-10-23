@@ -21,6 +21,7 @@ namespace BackroomsPvP
         private int secondPuzzle;
         private double nextAudio;
         private readonly byte[] tone = new byte[VoiceAudioBuffer.FrameBytes];
+        private readonly float[] inputCheck = new float[VoiceAudioBuffer.FrameSamples];
         private RoomTestRun Run => RoomTestRun.Active;
 
         private void Start()
@@ -32,6 +33,7 @@ namespace BackroomsPvP
             int reject = Array.IndexOf(args, "-expectReject");
             rejection = reject >= 0 && reject + 1 < args.Length ? args[reject + 1] : null;
             manager = GetComponent<NetworkManager>(); voice = GetComponent<LanVoice>();
+            Array.Fill(inputCheck, 0.25f);
             Application.targetFrameRate = 30;
         }
 
@@ -162,6 +164,16 @@ namespace BackroomsPvP
         private void Check(LanPlayer local)
         {
             bool lobby = phase == 0 || phase == 7 || phase == 9 || phase == 10;
+            if (phase == 0 || phase == 1 || phase == 7)
+            {
+                bool canSetup = lobby || Run.AssignedRole(manager.LocalClientId) == VoiceRole.Survivor;
+                long sent = voice.SentPackets;
+                if (voice.TestCanSetupMicrophone() != canSetup) { Fail("local microphone setup permission"); return; }
+                voice.ProcessTestMicrophoneFrame(inputCheck, lobby ? VoiceChannel.Proximity : VoiceChannel.Unknown);
+                if (voice.SentPackets != sent || Mathf.Abs(voice.TestMicrophoneLevel - (canSetup ? 0.25f : 0)) > 0.001f)
+                { Fail("local input check transmitted or meter mismatch"); return; }
+                Debug.Log("[BPVP-MIC-SETUP] PASS phase=" + phase + " slot=" + slot + " localOnly=True canSetup=" + canSetup);
+            }
             if (Run.PvpRunning == lobby || !Run.PvpEnabled || Run.Lobby.Count != 4) { Fail("phase/roster mismatch"); return; }
             int monsters = 0, survivors = 0;
             for (int i = 0; i < 4; i++)

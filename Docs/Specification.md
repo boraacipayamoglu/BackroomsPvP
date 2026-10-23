@@ -269,3 +269,11 @@ Treat a second monster as a separate experiment. Do not implement the entire roa
 ## Basic escape amendment - 2026-10-24
 
 The user selected: every remaining free survivor must reach the exit. They clarified that if a survivor dies on the way, the survivors at the exit can still win. For the current prototype, all healthy/injured survivors must be together on the unlocked landing; imprisoned/eliminated teammates do not count. Capture/elimination recalculates the requirement immediately. Another free survivor outside still prevents victory, and zero free survivors is a monster win. The landing grants no individual escape state or immunity. A disconnect remains a no-winner interruption. Both team results return connected players to the lobby for a fresh host start. These rules govern the basic landing prototype; the enhanced elevator/timer finale remains deferred.
+
+## Continuing through the checklist - 2026-10-24
+
+The user accepted the escape behavior generally and explicitly confirmed that one imprisoned survivor must not block the others winning at the exit. This rule was already implemented and covered by the real four-process escape fixture. Possible revival on a later floor is a future idea; no floor transition or revival rules are selected or implemented. The current connected new-round start resets everyone as before.
+
+The user authorized continuing through small checked checklist items without stopping for acceptance after every item. This supersedes the earlier blanket instruction to wait before every subsequent stage: continue within resolved rules, preserve pending human checks as pending, and ask when a consequential gameplay choice is unresolved. Meaningful changes still need appropriate validation, commits and GitHub push.
+
+The user approved the next defense prototype: a separate Room 1 switch activates a marked zone around Room 3's terminal for 8 seconds; it halves monster movement speed inside the zone. Activation has a 20-second cooldown. The monster can hit a Room 2 fuse to disable it; a survivor holds E for 2 seconds to repair it. This is the next small gameplay implementation, not the enhanced escape or next-floor system.
