@@ -1,6 +1,6 @@
 # BackroomsPvP design reference
 
-Updated: 2026-10-23. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
+Updated: 2026-10-24. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
 ## Confirmed scope
 
@@ -8,17 +8,17 @@ Updated: 2026-10-23. Based on the supplied project specification. Labels below d
 - Four total players: **one human-controlled monster and three survivors**. AI monsters and PvE are outside scope.
 - Initial playable map: simple geometry, three fixed puzzle rooms, an exit and an elevator. Shifting walls are a later feature; general procedural map generation is outside the initial scope.
 - Test whether survivors sharing incomplete information under pressure from a human monster creates enjoyable play.
-- The first complete playable version needs lobby, role assignment, match start, victory/defeat, results and restart. The current lobby/role fixture supplies only the first part of that flow; full match outcomes remain future work.
+- The first complete playable version needs lobby, role assignment, match start, victory/defeat, results and restart. The current prototype includes lobby, roles, capture/rescue, both team outcomes and connected restart. A complete four-human playtest and final escape presentation remain pending.
 
 The current two-computer test is a technical milestone for connection, ownership and movement. It does not establish a two-player PvP mode. Later support for three to six total players needs separate validation; three total players would mean two survivors and a two-stage puzzle. A second monster is a separate experiment.
 
 ## Current implementation boundary
 
-The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **ATTACK-v12 adds server-validated hit/visibility feedback to the accepted lobby and role flow. Damage, life-state transitions and a complete PvP match remain unimplemented.** The original Host mode remains the neutral three-room puzzle test.
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **ESCAPE-v14 adds survivor-team escape to the existing attack, injury, capture, held-rescue and monster-win loop. Compilation and local automated results are separate from pending human match acceptance.** The original Host mode remains the neutral three-room puzzle test.
 
-The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. The original LAN scene and ordinary Host technical mode retain diagnostic role/life profiles. Host PvP takes roles from the server's round assignment and disables diagnostic overrides; life is currently Free for everyone. Room Greybox derives room/area from server positions. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md`, `VoiceRouting.md` and `Progress.md` for the distinct historical and current evidence.
+The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. The original LAN scene and ordinary Host technical mode retain diagnostic role/life profiles. Host PvP takes roles from the server's round assignment and disables diagnostic overrides; life follows the server-owned healthy, injured, imprisoned and eliminated states. Room Greybox derives room/area from server positions. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md`, `VoiceRouting.md` and `Progress.md` for the distinct historical and current evidence.
 
-The flashlight slice adds owner-controlled F toggles and a spotlight following local/replicated aim. Its historical LIGHT-v3 build was Windows-only; the original arena now uses LIGHT-v5 after shared RPC changes. The older Windows/Mac VOICE-v2 builds remain the accepted voice baseline. Every neutral test avatar can use the light. Gameplay role restrictions, batteries and attack effects are not defined by this technical test.
+The flashlight slice adds owner-controlled F toggles and a spotlight following local/replicated aim. Its historical LIGHT-v3 build was Windows-only; the original arena now uses LIGHT-v6 after shared player state/RPC changes. The older Windows/Mac VOICE-v2 builds remain the accepted voice baseline. Every neutral test avatar can use the light. Gameplay role restrictions, batteries and attack effects are not defined by this technical test.
 
 The user confirmed F toggling and deferred lighting changes until much later. The ROOMS-v4 baseline scene adds three fixed 10-by-10-unit rooms with open connecting doorways. All test avatars spawn in Room 1. Each room is one provisional acoustic area; the host updates room/area when the player's feet cross a doorway center plane. This blocks proximity between rooms while preserving adjacent-room radio. Out-of-map players have no voice area or valid radio room. That baseline had no ceiling, elevator, exit or puzzles; subsequent slices below add clues, code entry and a basic exit. The user reported functional room acceptance on 2026-10-21; a host smoothness observation remains unmeasured. The repeatable walkthrough remains in `RoomTestGuide.md`.
 
@@ -52,7 +52,7 @@ Every generated puzzle must be solvable and a problematic mapping reproducible. 
 
 ## Prototype life states and combat
 
-CAPTURE-v13 implements healthy/free, injured/free, imprisoned and permanently eliminated survivors. The server owns the state, capture count and rescue protection. No free survivor remaining causes a monster win and return to the connected lobby. Survivor escape victory remains a separate step.
+CAPTURE-v13 implements healthy/free, injured/free, imprisoned and permanently eliminated survivors. The server owns the state, capture count and rescue protection. No free survivor remaining causes a monster win and return to the connected lobby. ESCAPE-v14 adds the survivor-team outcome described below.
 
 Confirmed attack direction: close-range attacks; an unseen successful attack can capture immediately, while a visible attack first injures and a second successful hit captures. Capture confirmation makes its jumpscare unavoidable. Range and cooldown must be configurable. Visibility must use explicit gameplay angle, line of sight and distance, independently of cosmetic camera FOV.
 
@@ -62,11 +62,11 @@ Provisional rules approved 2026-10-23: injury persists until capture/rescue or n
 
 Confirmed invariant: a valid match state must permit progress or rescue, or lead to an explicit defeat. If no free survivor remains and rescue is impossible, the match ends in defeat. The puzzle must not silently regenerate when player availability changes.
 
-Before the first complete match, define outcomes for a captured sole room occupant, a dead/disconnected information holder, all survivors imprisoned, an inaccessible rescue route, and an unstaffed switch/terminal. Preserving terminal information or reopening access are possible approaches, not confirmed mechanics.
+The provisional open-access rule lets another free survivor use any station. Clues and puzzle progress persist through capture/elimination. No free survivors causes defeat; a participant disconnect interrupts the round without a winner. Future barriers or changing geometry must preserve access or define an explicit outcome.
 
 Provisional lobby rules approved on 2026-10-23: start only with four fully synchronized players; select the monster randomly on the host each start; assign the other three survivors. A repeat monster is allowed. If a non-host participant disconnects during the role round, end it without a winner, clear roles and return remaining peers to the lobby with a reason. If the host disconnects, the whole session ends and clients return to the connection screen. There is no migration or mid-round joining. Rejoining in the lobby permits a fresh start once four players are ready. Puzzle state is preserved while waiting; only an explicit start resets it. The original neutral technical mode retains its accepted rejoin/progress behavior.
 
-LOBBY-v11 implements those lobby/role rules through an optional Host PvP button. The lobby pauses movement, puzzle input, normal voice and symbol transmission. During the role fixture, survivors can use the puzzle and existing communication routes; the monster can move and hear nearby survivors, but cannot send voice/symbols or operate survivor puzzle controls. Both roles retain the prototype flashlight. The host can deliberately end the role fixture; reaching the exit has no PvP victory effect yet. All avatars remain test capsules and roles are visible in the prototype UI. This is a technical role test, not a playable full match. The user generally accepted the lobby walkthrough and separately confirmed that symbols work on 2026-10-23. This does not establish a complete match or new physical-platform testing.
+LOBBY-v11 implements those lobby/role rules through an optional Host PvP button. The lobby pauses movement, puzzle input, normal voice and symbol transmission. During the role fixture, survivors can use the puzzle and existing communication routes; the monster can move and hear nearby survivors, but cannot send voice/symbols or operate survivor puzzle controls. Both roles retain the prototype flashlight. The host can deliberately end a round without a winner; the later capture and escape slices also return the team to this lobby with an outcome. All avatars remain test capsules and roles are visible in the prototype UI. Complete four-human match acceptance remains pending. The user generally accepted the lobby walkthrough and separately confirmed that symbols work on 2026-10-23. This does not establish a complete match or new physical-platform testing.
 
 ## Deferred systems and settings
 
@@ -79,6 +79,12 @@ These are design references, not work to perform during this task:
 - **Shifting walls:** later use a few predefined configurations with occupancy handling and access checks. Preserve routes to required terminals, switches, cells and exits.
 - **CCTV:** later eliminated players lose ordinary voice/radio access to the living. Limited warning-light or predefined-sound interactions may use a provisional shared **45-second** team cooldown. Avoid continuous monster tracking and hidden-puzzle disclosure.
 - **Voice deception:** later optional replay of a captured player's recent transmitted speech. Require explicit preference, bounded temporary buffering, retention/deletion rules and respect for mute settings. Persistent voice storage is outside scope; a game sound can be a fallback. Basic hearing should start with in-game action sounds, not assumptions about microphone loudness.
-- **Escape finale:** later the final code triggers alarms, open routes and faster monster movement. A **60-second** timer is only provisional. Imprisoned-player handling, elevator behavior, individual/team victory and simultaneous exit/timer outcomes remain unresolved. Build a basic exit/result before the enhanced finale.
+- **Escape finale:** later the final code triggers alarms, open routes and faster monster movement. A **60-second** timer is only provisional. The current basic team win ignores imprisoned/eliminated teammates. Elevator behavior, timer interactions and any individual escape states remain unresolved; do not infer them from the current landing test.
 
 The remaining fuse, rescue and final-exit questions are deferred to their own implementation steps. Resolve each before implementing its system. The first complete playable match must not ship with unresolved unwinnable states.
+
+## Current survivor-team escape rule
+
+The user selected every remaining free survivor reaching the exit, then clarified that a survivor dying en route must not prevent the others from winning. ESCAPE-v14 requires the puzzle solved, the gate open, and every currently free survivor together on the landing beyond the gate. Healthy and injured both count as free. Imprisoned/eliminated teammates are excluded. If the last traveller is captured or eliminated while all other free survivors wait at the exit, the team wins immediately. If another free survivor remains outside, play continues. With no free survivor anywhere, the monster wins.
+
+Reaching the landing does not bank an individual escape, grant protection or prevent leaving; anyone who walks away must return. The server evaluates current positions and life states. A disconnect remains an interruption without a winner. Both team outcomes preserve connections and show a lobby result; the next host start resets players, life, puzzle and door. This small rule does not add the elevator, timer, alarms, speed changes or spectator systems.

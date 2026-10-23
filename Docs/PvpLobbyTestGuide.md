@@ -1,6 +1,6 @@
 # Four-player lobby and random roles
 
-Current room protocol: **CAPTURE-v13**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor escape victory remains unimplemented. All characters still use the test capsule and movement controller.
+Current room protocol: **ESCAPE-v14**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor-team escape is now available; see `EscapeTestGuide.md`. All characters still use the test capsule and movement controller.
 
 ## Quick Editor check, alone
 
@@ -13,7 +13,7 @@ This checks the new controls and readability without needing three other humans 
 
 ## Optional four-window walkthrough
 
-Use the Editor as Host PvP and three matching Windows room players as clients. All four must use CAPTURE-v13. Older room builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
+Use the Editor as Host PvP and three matching Windows room players as clients. All four must use ESCAPE-v14. Older room builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
 
 1. Join each client. The ready count should reach 4/4 after scene synchronization. Only the host can start. A fifth connection is rejected with a full-session reason.
 2. Click **Start PvP test** on the host. Each window should show its assigned role. Exactly one player is the monster and three are survivors; the host can be either. Selection is random on every start, so the same player may be selected consecutively.
@@ -23,7 +23,7 @@ Use the Editor as Host PvP and three matching Windows room players as clients. A
 6. During a running role test, disconnect one client. The remaining players must return to the lobby and see which player disconnected. No one wins because of this interruption. Rejoin, wait for 4/4, then start again. A player cannot join a running role test; joining is available in the lobby.
 7. Stop the host. The LAN session ends and clients return to their connection screen with a disconnect explanation. There is no host migration.
 
-The host-end button deliberately ends the test without a winner. Capture gameplay can now return everyone to this lobby with a monster win when no survivor remains free. Reaching the exit does not yet award a PvP victory. The original **Host** technical mode keeps its accepted first-player landing completion and restart behavior. Role names are visible in the prototype UI; hidden identity is not part of this slice.
+The host-end button deliberately ends the test without a winner. Capture gameplay can now return everyone to this lobby with a monster win when no survivor remains free. The survivor team wins when every remaining free survivor is on the unlocked landing. Imprisoned/eliminated teammates do not block that win; zero free survivors still means a monster win. The original **Host** technical mode keeps its accepted first-player landing completion and restart behavior. Role names are visible in the prototype UI; hidden identity is not part of this slice.
 
 ## Reproduce automated verification
 

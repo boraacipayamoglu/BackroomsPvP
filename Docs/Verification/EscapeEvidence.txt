@@ -1,0 +1,430 @@
+ESCAPE-v14 verification - completed 2026-10-24
+Unity 6000.6.6f1, NGO 2.13.3, Transport 2.6.0, URP 17.6.0.
+Windows room development build and actual local network processes ran in isolated work/attack-validation.
+Source/config/script files byte-identical: 235
+Combined path/content SHA256: e7ca59258055cf567450025ffc8f1102a65c6811c88111d83c7d1ab6db6fc2b3
+Original arena protocol remains LIGHT-v6; it was not rebuilt in this slice.
+No Mac build, download ZIP, microphone capture or audible PCM fixture.
+Human escape controls/result readability, real microphone transitions, Internet fairness and four-friend balance remain unverified.
+Escape fixture uses server teleports and direct terminal setup to arrange scenarios; owner movement, attack and held rescue use the actual gameplay paths.
+The exact en-route elimination case is phase 14: second capture eliminates the traveller while two free survivors wait at the landing; all four peers report SurvivorsWon.
+Phase 25 checks a client disconnect: three remaining peers see PlayerLeft; the departing client verifies shutdown.
+
+build-windows-Rooms.log
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+
+Escape-0.log
+[BPVP-LOBBY] Started role test round=1 monster=0
+[BPVP-ESCAPE-SMOKE] phase=0 slot=0 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=1 slot=0 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=2 slot=0 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=3 slot=0 result=None round=1
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-ESCAPE-SMOKE] phase=4 slot=0 result=SurvivorsWon round=1
+[BPVP-LOBBY] Started role test round=2 monster=1
+[BPVP-ESCAPE-SMOKE] phase=5 slot=0 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=6 slot=0 result=None round=2
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-ESCAPE-SMOKE] phase=7 slot=0 result=SurvivorsWon round=2
+[BPVP-LOBBY] Started role test round=3 monster=0
+[BPVP-LIFE] Player=1 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=8 slot=0 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=9 slot=0 result=None round=3
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-ESCAPE-SMOKE] phase=10 slot=0 result=SurvivorsWon round=3
+[BPVP-LOBBY] Started role test round=4 monster=0
+[BPVP-LIFE] Player=1 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=11 slot=0 result=None round=4
+[BPVP-LIFE] Rescued player=1 captures=1
+[BPVP-ESCAPE-SMOKE] phase=12 slot=0 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=13 slot=0 result=None round=4
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-LIFE] Player=1 state=Eliminated captures=2
+[BPVP-ESCAPE-SMOKE] phase=14 slot=0 result=SurvivorsWon round=4
+[BPVP-LOBBY] Started role test round=5 monster=0
+[BPVP-LIFE] Player=2 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=15 slot=0 result=None round=5
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-LIFE] Player=3 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=16 slot=0 result=SurvivorsWon round=5
+[BPVP-LOBBY] Started role test round=6 monster=0
+[BPVP-LIFE] Player=1 state=Injured captures=0
+[BPVP-ESCAPE-SMOKE] phase=17 slot=0 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=18 slot=0 result=None round=6
+[BPVP-LOBBY] Returned to lobby: SurvivorsWon; departed=18446744073709551615
+[BPVP-ESCAPE-SMOKE] phase=19 slot=0 result=SurvivorsWon round=6
+[BPVP-LOBBY] Started role test round=7 monster=0
+[BPVP-LIFE] Player=1 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=20 slot=0 result=None round=7
+[BPVP-LIFE] Player=2 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=21 slot=0 result=None round=7
+[BPVP-LOBBY] Returned to lobby: MonsterWon; departed=18446744073709551615
+[BPVP-LIFE] Player=3 state=Imprisoned captures=1
+[BPVP-ESCAPE-SMOKE] phase=22 slot=0 result=MonsterWon round=7
+[BPVP-LOBBY] Started role test round=8 monster=0
+[BPVP-ESCAPE-SMOKE] phase=23 slot=0 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=24 slot=0 result=None round=8
+[BPVP-LOBBY] Returned to lobby: PlayerLeft; departed=3
+[BPVP-ESCAPE-SMOKE] phase=25 slot=0 result=PlayerLeft round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=0 phases=26
+
+Escape-1.log
+[BPVP-ESCAPE-SMOKE] phase=0 slot=1 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=1 slot=1 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=2 slot=1 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=3 slot=1 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=4 slot=1 result=SurvivorsWon round=1
+[BPVP-ESCAPE-SMOKE] phase=5 slot=1 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=6 slot=1 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=7 slot=1 result=SurvivorsWon round=2
+[BPVP-ESCAPE-SMOKE] phase=8 slot=1 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=9 slot=1 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=10 slot=1 result=SurvivorsWon round=3
+[BPVP-ESCAPE-SMOKE] phase=11 slot=1 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=12 slot=1 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=13 slot=1 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=14 slot=1 result=SurvivorsWon round=4
+[BPVP-ESCAPE-SMOKE] phase=15 slot=1 result=None round=5
+[BPVP-ESCAPE-SMOKE] phase=16 slot=1 result=SurvivorsWon round=5
+[BPVP-ESCAPE-SMOKE] phase=17 slot=1 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=18 slot=1 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=19 slot=1 result=SurvivorsWon round=6
+[BPVP-ESCAPE-SMOKE] phase=20 slot=1 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=21 slot=1 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=22 slot=1 result=MonsterWon round=7
+[BPVP-ESCAPE-SMOKE] phase=23 slot=1 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=24 slot=1 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=25 slot=1 result=PlayerLeft round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=1 phases=26
+
+Escape-2.log
+[BPVP-ESCAPE-SMOKE] phase=0 slot=2 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=1 slot=2 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=2 slot=2 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=3 slot=2 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=4 slot=2 result=SurvivorsWon round=1
+[BPVP-ESCAPE-SMOKE] phase=5 slot=2 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=6 slot=2 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=7 slot=2 result=SurvivorsWon round=2
+[BPVP-ESCAPE-SMOKE] phase=8 slot=2 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=9 slot=2 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=10 slot=2 result=SurvivorsWon round=3
+[BPVP-ESCAPE-SMOKE] phase=11 slot=2 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=12 slot=2 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=13 slot=2 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=14 slot=2 result=SurvivorsWon round=4
+[BPVP-ESCAPE-SMOKE] phase=15 slot=2 result=None round=5
+[BPVP-ESCAPE-SMOKE] phase=16 slot=2 result=SurvivorsWon round=5
+[BPVP-ESCAPE-SMOKE] phase=17 slot=2 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=18 slot=2 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=19 slot=2 result=SurvivorsWon round=6
+[BPVP-ESCAPE-SMOKE] phase=20 slot=2 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=21 slot=2 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=22 slot=2 result=MonsterWon round=7
+[BPVP-ESCAPE-SMOKE] phase=23 slot=2 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=24 slot=2 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=25 slot=2 result=PlayerLeft round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=2 phases=26
+
+Escape-3.log
+[BPVP-ESCAPE-SMOKE] phase=0 slot=3 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=1 slot=3 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=2 slot=3 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=3 slot=3 result=None round=1
+[BPVP-ESCAPE-SMOKE] phase=4 slot=3 result=SurvivorsWon round=1
+[BPVP-ESCAPE-SMOKE] phase=5 slot=3 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=6 slot=3 result=None round=2
+[BPVP-ESCAPE-SMOKE] phase=7 slot=3 result=SurvivorsWon round=2
+[BPVP-ESCAPE-SMOKE] phase=8 slot=3 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=9 slot=3 result=None round=3
+[BPVP-ESCAPE-SMOKE] phase=10 slot=3 result=SurvivorsWon round=3
+[BPVP-ESCAPE-SMOKE] phase=11 slot=3 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=12 slot=3 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=13 slot=3 result=None round=4
+[BPVP-ESCAPE-SMOKE] phase=14 slot=3 result=SurvivorsWon round=4
+[BPVP-ESCAPE-SMOKE] phase=15 slot=3 result=None round=5
+[BPVP-ESCAPE-SMOKE] phase=16 slot=3 result=SurvivorsWon round=5
+[BPVP-ESCAPE-SMOKE] phase=17 slot=3 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=18 slot=3 result=None round=6
+[BPVP-ESCAPE-SMOKE] phase=19 slot=3 result=SurvivorsWon round=6
+[BPVP-ESCAPE-SMOKE] phase=20 slot=3 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=21 slot=3 result=None round=7
+[BPVP-ESCAPE-SMOKE] phase=22 slot=3 result=MonsterWon round=7
+[BPVP-ESCAPE-SMOKE] phase=23 slot=3 result=None round=8
+[BPVP-ESCAPE-SMOKE] phase=24 slot=3 result=None round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=3 phases=26
+
+Capture-0.log
+[BPVP-LOBBY] Started role test round=1 monster=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=0 target=Healthy captures=0 heard=0
+[BPVP-LIFE] Player=1 state=Injured captures=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=0 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=0 target=Injured captures=0 heard=0
+[BPVP-LIFE] Player=1 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=3 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=0 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-LIFE] Rescued player=1 captures=1
+[BPVP-CAPTURE-SMOKE] phase=8 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=0 target=Healthy captures=1 heard=0
+[BPVP-LIFE] Player=1 state=Eliminated captures=2
+[BPVP-CAPTURE-SMOKE] phase=10 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=0 target=Eliminated captures=2 heard=10
+[BPVP-LIFE] Player=2 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=12 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-LOBBY] Returned to lobby: MonsterWon; departed=18446744073709551615
+[BPVP-LIFE] Player=3 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=13 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-LOBBY] Started role test round=2 monster=1
+[BPVP-CAPTURE-SMOKE] phase=14 slot=0 target=Healthy captures=0 heard=0
+[BPVP-LIFE] Player=0 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=15 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-LIFE] Rescued player=0 captures=1
+[BPVP-CAPTURE-SMOKE] phase=16 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=0 target=Healthy captures=1 heard=0
+[BPVP-LIFE] Player=0 state=Eliminated captures=2
+[BPVP-CAPTURE-SMOKE] phase=18 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-LOBBY] Returned to lobby: HostEnded; departed=18446744073709551615
+[BPVP-CAPTURE-SMOKE] phase=19 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-LOBBY] Started role test round=3 monster=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=0 target=Healthy captures=0 heard=0
+[BPVP-LIFE] Player=1 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=21 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-LIFE] Player=2 state=Imprisoned captures=1
+[BPVP-CAPTURE-SMOKE] phase=22 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-LOBBY] Returned to lobby: HostEnded; departed=18446744073709551615
+[BPVP-CAPTURE-SMOKE] phase=23 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=0 phases=24
+
+Capture-1.log
+[BPVP-CAPTURE-SMOKE] phase=0 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=5 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=1 phases=24
+
+Capture-2.log
+[BPVP-CAPTURE-SMOKE] phase=0 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=2 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=2 phases=24
+
+Capture-3.log
+[BPVP-CAPTURE-SMOKE] phase=0 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=3 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=3 target=Eliminated captures=2 heard=10
+[BPVP-CAPTURE-SMOKE] phase=12 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=3 phases=24
+
+Lobby-0.log
+[BPVP-LOBBY-SMOKE] READY four players in lobby
+[BPVP-LOBBY-SMOKE] phase=0 slot=0 local=0 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY] Started role test round=1 monster=3
+[BPVP-LOBBY-SMOKE] phase=1 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=2 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=3 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=4 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=5 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=6 slot=0 local=0 round=1 state=Running monster=3
+[BPVP-LOBBY] Returned to lobby: HostEnded; departed=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=7 slot=0 local=0 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY] Started role test round=2 monster=0
+[BPVP-LOBBY-SMOKE] phase=8 slot=0 local=0 round=2 state=Running monster=0
+[BPVP-LOBBY] Returned to lobby: PlayerLeft; departed=3
+[BPVP-LOBBY-SMOKE] phase=9 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY] Started role test round=3 monster=1
+[BPVP-LOBBY-SMOKE] phase=11 slot=0 local=0 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=0 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+
+Lobby-1.log
+[BPVP-LOBBY-SMOKE] phase=0 slot=1 local=1 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=2 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=3 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=4 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=5 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=6 slot=1 local=1 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=7 slot=1 local=1 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=1 local=1 round=2 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=9 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=1 local=1 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=1 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+
+Lobby-2.log
+[BPVP-LOBBY-SMOKE] phase=0 slot=2 local=2 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=2 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=3 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=4 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=5 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=6 slot=2 local=2 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=7 slot=2 local=2 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=2 local=2 round=2 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=9 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=2 local=2 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=2 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+
+Lobby-3.log
+[BPVP-LOBBY-SMOKE] phase=0 slot=3 local=3 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=2 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=3 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=4 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=5 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=6 slot=3 local=3 round=1 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=7 slot=3 local=3 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=3 local=3 round=2 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=9 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=3 local=6 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=3 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+
+Lobby-4.log
+[BPVP-LOBBY-SMOKE] PASS slot=4 rejected: Test session is full (four total players, including the host).
+
+Lobby-5.log
+[BPVP-LOBBY-SMOKE] PASS slot=5 rejected: A role test is running. Join when the host returns to the lobby.
+
+Run-host.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN] Test complete; run=1
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN] Restarted without disconnect; run=2
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN] Test complete; run=2
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=643 clueAnswer=8938
+[BPVP-RUN] Restarted without disconnect; run=3
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=667 clueAnswer=9249
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=667 clueAnswer=9249
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+
+Run-client.log
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=643 clueAnswer=8938
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=667 clueAnswer=9249
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00) puzzleId=667 clueAnswer=9249
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+escape-process-results.txt
+Escape slot=0 exit=0
+Escape slot=1 exit=0
+Escape slot=2 exit=0
+Escape slot=3 exit=0
+
+capture-process-results.txt
+Capture slot=0 exit=0
+Capture slot=1 exit=0
+Capture slot=2 exit=0
+Capture slot=3 exit=0
+
+lobby-process-results.txt
+Lobby slot=0 exit=0
+Lobby slot=1 exit=0
+Lobby slot=2 exit=0
+Lobby slot=3 exit=0
+Lobby slot=4 exit=0
+Lobby slot=5 exit=0
+
+escape-run-results.txt
+Run host exit=0
+Run client exit=0
+
+All 16 test player processes exited 0. Windows room Unity build process exited 0.
+No compiler/analyzer warnings, shader errors, managed exceptions or fixture FAIL markers in the selected final logs.
+Local handoff: 312 tested Rooms build files copied and SHA256-verified.
+Assembly-CSharp.dll SHA256: 74f373e050bf2a7109d8cd6e7bb3305f1d07c3ab34148504723dc3c0d6255b7f

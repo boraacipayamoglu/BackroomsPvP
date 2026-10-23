@@ -19,17 +19,28 @@ namespace BackroomsPvP
             return HoldingSpot(0);
         }
 
-        internal void CheckSurvivorDefeat()
+        internal void CheckPvpOutcome()
         {
-            if (!IsServer || !PvpRunning) return;
-            int survivors = 0;
-            foreach (var client in NetworkManager.ConnectedClients.Values)
+            if (!IsServer || !PvpRunning || NetworkManager.ShutdownInProgress ||
+                NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return;
+            int survivors = 0, free = 0, arrived = 0;
+            // Require the complete original roster. A disconnect is an interruption, not an escape shortcut.
+            for (int i = 0; i < 4; i++)
             {
-                if (AssignedRole(client.ClientId) != VoiceRole.Survivor) continue;
+                ulong id = Lobby.PlayerAt(i);
+                if (!Session.IsPlayerReady(id) || !NetworkManager.ConnectedClients.TryGetValue(id, out var client) ||
+                    client.PlayerObject == null || !client.PlayerObject.IsSpawned) return;
+                if (AssignedRole(id) != VoiceRole.Survivor) continue;
                 survivors++;
-                if (client.PlayerObject == null || client.PlayerObject.GetComponent<LanPlayer>().Life.IsFree) return;
+                var player = client.PlayerObject.GetComponent<LanPlayer>();
+                if (player == null) return;
+                if (!player.Life.IsFree) continue;
+                free++;
+                if (EscapeRules.OnLanding(player.transform.position)) arrived++;
             }
-            if (survivors == 3) EndPvpRound(PvpStopReason.MonsterWon, ulong.MaxValue);
+            bool open = Terminal != null && Terminal.IsSpawned && Terminal.IsSolved && Exit != null && Exit.IsOpen;
+            var outcome = EscapeRules.Outcome(open, survivors, free, arrived);
+            if (outcome != PvpStopReason.None) EndPvpRound(outcome, ulong.MaxValue);
         }
 
         private void CreateHoldingMarkers()

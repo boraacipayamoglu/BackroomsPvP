@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-23. Current task: injury, capture, two-second rescue hold and monster defeat result (CAPTURE-v13).
+Updated 2026-10-24. Current task: survivor-team escape and loss of a teammate en route (ESCAPE-v14).
 
-**Status: the lobby and symbols are user-accepted. The user authorized continuing beyond the attack feedback slice and approved persistent injury, a two-second rescue hold, full-health rescue with three seconds of protection, second-capture elimination and a monster win when no survivor remains free. CAPTURE-v13 implements these rules and connects actual life states to voice. Physical attack/capture controls and readability remain pending, not passed. Build/network evidence appears at the end. Jumpscares, survivor escape victory, the flashlight-only variant and lighting redesign remain deferred.**
+**Status: basic survivor-team escape is implemented; current verification is recorded at the end. The user reported attack/puzzle play and a monster finish in CAPTURE-v13, then chose an all-remaining-free-survivors escape rule, including loss of a teammate en route. Human escape acceptance and the unconfirmed rescue/protection/readability/microphone details remain pending. Jumpscares, the enhanced finale, the flashlight-only variant and lighting redesign remain deferred.**
 
 ## What was implemented
 
@@ -397,7 +397,7 @@ Both Windows x64 Mono development builds succeeded in the isolated `work/attack-
 
 All **23 test player processes** exited **0**. No microphones were activated; capture voice packets were silent. No Mac build, ZIP or two-physical-computer test was performed. Selected evidence is committed in `Verification/CaptureEvidence.txt`; complete logs and built players remain ignored. The validated Windows room and original-arena output is copied to the primary project's usual `Builds/Rooms` and `Builds/Windows` paths for local use, with every copied file hash-checked.
 
-## Next small step
+## Next small step at the capture handoff (superseded below)
 
 Use `CaptureTestGuide.md` for Editor checks and the optional Editor-plus-three-local-client walkthrough. Human E-hold behavior, marker/HUD readability, real microphone transitions, four-friend balance and latency fairness remain unverified. After that walkthrough, define the survivor escape victory rule for a small follow-up. Do not add the remaining roadmap, jumpscares, Steam or the flashlight-only monster in this slice.
 
@@ -406,3 +406,27 @@ Use `CaptureTestGuide.md` for Editor checks and the optional Editor-plus-three-l
 The user reported attacking/killing one player with the monster, then solving the puzzle and taking the two remaining survivors to the exit without the game ending. Attacking/killing those two survivors then ended the game. This confirms the reported attack/puzzle/exit sequence and monster finish in manual play. It does not separately establish rescue-hold behavior, protection timing, exact capture-versus-elimination states, restart, microphone transitions or every earlier attack criterion.
 
 Live source inspection confirms this is the current CAPTURE-v13 boundary: `RoomTestRun.Update` skips landing completion in PvP, while `CheckSurvivorDefeat` ends the round when no survivor is free. Survivor escape victory was deliberately deferred, so the missing exit finish is not a newly introduced regression. The next implementation needs a survivor win rule. Proposed choice: the first free survivor reaching the unlocked landing wins for the team; alternative: every remaining free survivor must reach it. Await the user's choice before changing gameplay. No new compilation or gameplay test is claimed for this report-only update.
+
+## Survivor-team escape - completed 2026-10-24
+
+The user chose **every remaining free survivor must reach the exit**, then clarified that a survivor dying en route must not stop the team from winning. Implemented the current-position rule: after solving the puzzle and opening the gate, all healthy/injured survivors must be together on the landing beyond it. Prisoners and eliminated players do not count. Capture/elimination immediately recalculates the requirement, so a traveller's loss can trigger victory for the remaining free teammates already waiting. Another free survivor outside still prevents victory. No free survivors produces a monster win. Leaving the landing removes that player's arrival; there is no persistent individual escape or landing immunity.
+
+`EscapeRules` centralizes the existing landing bounds and team outcomes. `RoomCapture.CheckPvpOutcome` runs on the host each frame and after capture/elimination, requiring the full original connected/ready roster to avoid a disconnect shortcut. `RoomPvpLobby` displays the replicated survivor result and reuses the existing connected restart flow. The original neutral Host test still completes on first arrival. No network fields, RPC signatures, packages, scenes, prefabs or Inspector settings changed. Room protocol is **ESCAPE-v14** for matching behavior; the original arena remains **LIGHT-v6**.
+
+### Compiled and automated results
+
+Unity **6000.6.6f1** compiled the Windows room development build in the isolated validation project and exited **0**. All **235 source/config/script files** matched the primary project byte for byte. The selected final logs contain no C# or analyzer compiler warnings/errors, shader errors, managed exceptions or fixture FAIL markers. The original arena was not rebuilt for this room-only outcome change. No Mac build or ZIP was made.
+
+- **154 escape rule/boundary checks passed**, plus the room builder's existing puzzle, symbol, lobby, attack, capture, scene, view, voice-policy and audio checks.
+- **Escape: 26 phases on four actual local processes passed.** Locked exit, monster-only arrival, incomplete arrivals, leaving the landing, all-three arrival, host survivor/client monster, prisoners, injury, real held rescue, elimination en route, partial losses with someone still outside, zero-free monster victory, restart, stale input and disconnect interruption. Phase 14 eliminates the travelling survivor on their second capture while two free teammates wait on the landing; all four peers report `SurvivorsWon`.
+- **Capture regression: 24 phases on four processes passed**, including held rescue, protection, elimination and silent-packet life-state voice filtering.
+- **Lobby regression: 12 phases on four processes plus two rejected-join probes passed**, including disconnect/rejoin and restart.
+- **Neutral Run regression: 12 phases on two processes passed**, preserving first-arrival completion, connected resets, stale request rejection and reconnect.
+
+All **16 test player processes exited 0**. The escape fixture uses server placement and direct terminal setup to arrange scenarios; tested movement, attacks and held rescue use the actual owner/server paths. These results do not establish physical controls, UI readability, microphone quality, Internet latency fairness or a complete four-friend match. Filtered evidence is in `Verification/EscapeEvidence.txt`.
+
+The matching tested room player is now in the primary project's `Builds/Rooms/BackroomsPvP.exe`: **312 files copied and SHA-256 verified** against the validated output. No download, new local build or second computer is needed for the supplied Editor-plus-three-client check. Generated binaries/logs remain outside Git.
+
+### Next small step
+
+Use `EscapeTestGuide.md` to repeat the reported two-survivor exit scenario, the en-route elimination case and a connected restart. Human acceptance remains pending. The earlier report does not separately accept rescue/protection timing, microphone transitions or all controls/readability. After that check, choose the next small gameplay or microphone-clarity slice; no additional roadmap systems are included here.

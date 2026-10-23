@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Temporary neutral-avatar test completion, not a PvP victory condition.
+    // Neutral test completion and the optional PvP round lifecycle share this scene component.
     [RequireComponent(typeof(NetworkObject))]
     public sealed partial class RoomTestRun : NetworkBehaviour
     {
@@ -42,14 +42,14 @@ namespace BackroomsPvP
         private void Update()
         {
             UpdatePvpLobby();
-            if (PvpEnabled) return; // Survivor escape victory remains a separate slice.
+            if (PvpEnabled) { CheckPvpOutcome(); return; }
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
                 Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
             foreach (var client in NetworkManager.ConnectedClients.Values)
             {
                 if (client.PlayerObject == null || !client.PlayerObject.IsSpawned) continue;
                 Vector3 feet = client.PlayerObject.transform.position;
-                if (feet.x >= 16.5f && feet.x <= 19.3f && Mathf.Abs(feet.z) <= 1.5f && feet.y >= -0.15f && feet.y <= 0.5f)
+                if (EscapeRules.OnLanding(feet))
                 {
                     stamp.Value++;
                     Debug.Log("[BPVP-RUN] Test complete; run=" + (Stamp / 2));

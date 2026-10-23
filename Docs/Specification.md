@@ -24,7 +24,7 @@ Design updates confirmed 2026-10-23: the user accepted the lobby and symbol cont
 
 # 1. CONFIRMED PRODUCT DIRECTION
 
-Capture prototype decisions confirmed 2026-10-23: persistent injury with no automatic healing or speed penalty; first capture to a marked Room 1 holding spot; a free teammate aims within 2.5 m with clear line of sight and holds E for two seconds to rescue; rescue restores full health, preserves the capture count and grants three seconds of protection; second capture eliminates for the round. No free survivors remaining produces a monster win and return to the lobby. Jumpscare visuals/audio are deferred for this mechanical slice. These provisional choices resolve the corresponding open questions below; survivor escape victory and later balance remain separate steps.
+Capture prototype decisions confirmed 2026-10-23: persistent injury with no automatic healing or speed penalty; first capture to a marked Room 1 holding spot; a free teammate aims within 2.5 m with clear line of sight and holds E for two seconds to rescue; rescue restores full health, preserves the capture count and grants three seconds of protection; second capture eliminates for the round. No free survivors remaining produces a monster win and return to the lobby. Jumpscare visuals/audio are deferred for this mechanical slice. These provisional choices resolve the corresponding open questions below; later balance remains separate work.
 
 - Engine: Unity 3D, C#.
 - Initial rendering setup: Universal 3D/URP.
@@ -265,3 +265,7 @@ Acceptance:
 Every supported player/role configuration has been verified, and known critical issues have been resolved.
 
 Treat a second monster as a separate experiment. Do not implement the entire roadmap in one task.
+
+## Basic escape amendment - 2026-10-24
+
+The user selected: every remaining free survivor must reach the exit. They clarified that if a survivor dies on the way, the survivors at the exit can still win. For the current prototype, all healthy/injured survivors must be together on the unlocked landing; imprisoned/eliminated teammates do not count. Capture/elimination recalculates the requirement immediately. Another free survivor outside still prevents victory, and zero free survivors is a monster win. The landing grants no individual escape state or immunity. A disconnect remains a no-winner interruption. Both team results return connected players to the lobby for a fresh host start. These rules govern the basic landing prototype; the enhanced elevator/timer finale remains deferred.

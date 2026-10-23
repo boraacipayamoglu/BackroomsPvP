@@ -78,7 +78,7 @@ namespace BackroomsPvP
             {
                 ResetForRunOnServer(run.HoldingPosition(OwnerClientId));
                 RefreshLifePresentation();
-                run.CheckSurvivorDefeat();
+                run.CheckPvpOutcome(); // A capture can leave only the teammates already waiting at the exit.
             }
             NetworkManager.GetComponent<LanVoice>()?.PvpStateChanged();
             Debug.Log("[BPVP-LIFE] Player=" + OwnerClientId + " state=" + Life.Condition + " captures=" + Life.Captures);

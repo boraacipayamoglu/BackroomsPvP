@@ -111,7 +111,9 @@ namespace BackroomsPvP
             {
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
                 GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
-                GUILayout.Label("First capture: holding spot. Second: elimination.");
+                GUILayout.Label(Terminal != null && Terminal.IsSolved ?
+                    "Exit open: gather every free survivor on the landing beyond the gate." :
+                    "Solve the puzzle, then gather all free survivors at the exit.");
                 if (IsHost && GUILayout.Button("End test / return to lobby")) TryEndPvpRound();
                 if (!IsHost) GUILayout.Label("Host can end this test.");
                 GUILayout.EndArea();
@@ -124,6 +126,7 @@ namespace BackroomsPvP
             if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round ended: Player " + Lobby.Departed + " disconnected.");
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
             else if (Lobby.Reason == PvpStopReason.MonsterWon) GUILayout.Label("MONSTER WINS: no survivors remain free to rescue.");
+            else if (Lobby.Reason == PvpStopReason.SurvivorsWon) GUILayout.Label("SURVIVORS WIN: every remaining free survivor reached the exit.");
             for (int i = 0; i < Lobby.Count; i++)
                 GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
             GUILayout.Label("Movement, puzzle input and in-game communication pause here.");

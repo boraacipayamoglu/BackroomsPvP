@@ -1,6 +1,6 @@
 # Changing puzzle mappings
 
-Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **CAPTURE-v13**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
+Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **ESCAPE-v14**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
 
 Use one Unity Editor instance. No download, microphone, Mac build or second computer is needed.
 
@@ -32,4 +32,4 @@ The host Console/log records `[BPVP-PUZZLE] Started puzzle id=N`. To reproduce t
 & ./Builds/Rooms/BackroomsPvP.exe -lanHost -puzzleId 0
 ```
 
-Replace 0 with the reported ID (0–719). This debug option affects initial hosting, not in-session restart; a restart still changes the mapping. Invalid options are ignored. Normal Editor Play uses random selection. The ID identifies the mapping, not a whole gameplay replay.
+Replace 0 with the reported ID (0â€“719). This debug option affects initial hosting, not in-session restart; a restart still changes the mapping. Invalid options are ignored. Normal Editor Play uses random selection. The ID identifies the mapping, not a whole gameplay replay.
