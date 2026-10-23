@@ -149,7 +149,7 @@ namespace BackroomsPvP
 
         private void DrawSymbolPad()
         {
-            if (!AutomaticRooms) return;
+            if (!SymbolUiAvailable) return;
             GUILayout.Space(5);
             GUILayout.Label("SYMBOL MESSAGES | Esc to use the buttons");
             GUILayout.Label("Compose: " + symbolDraft.PadRight(4, '_'));
@@ -177,12 +177,14 @@ namespace BackroomsPvP
 
         private void DrawSymbolHistory()
         {
-            if (!AutomaticRooms || symbolHistory.Count == 0) return;
+            if (!SymbolUiAvailable || symbolHistory.Count == 0) return;
             GUILayout.BeginArea(new Rect(10, 250, 340, 132), GUI.skin.box);
             GUILayout.Label("RECENT SYMBOL MESSAGES");
             foreach (var entry in symbolHistory) GUILayout.Label(entry.Text);
             GUILayout.EndArea();
         }
+
+        public bool SymbolUiAvailable => AutomaticRooms && (RoomTestRun.Active == null || !RoomTestRun.Active.PvpEnabled);
 
 #if UNITY_EDITOR || DEBUG
         public void SendTestSymbols(string text, VoiceChannel channel, uint stamp, uint stateRevision,

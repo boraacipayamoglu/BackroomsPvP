@@ -119,8 +119,8 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE TEST | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching LOBBY-v11 builds." :
-                    "Host or join first. Use matching LIGHT-v4 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ATTACK-v12 builds." :
+                    "Host or join first. Use matching LIGHT-v5 builds for this test.");
             else
             {
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");

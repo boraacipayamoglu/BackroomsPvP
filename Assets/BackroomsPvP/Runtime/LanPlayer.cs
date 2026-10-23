@@ -59,6 +59,7 @@ namespace BackroomsPvP
             hostView.Reset(transform.position);
             controller.enabled = IsServer;
             nextInteraction = 0;
+            nextServerAttack = 0; ClearAttackFeedback();
             codeDraft = ""; lookedAtTerminal = null;
             LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0; codeFeedbackUntil = 0;
             if (IsServer)
@@ -73,6 +74,7 @@ namespace BackroomsPvP
         public override void OnNetworkDespawn()
         {
             bool wasLocal = localViewActive;
+            ClearAttackFeedback(); nextServerAttack = 0;
             codeDraft = ""; lookedAtTerminal = null;
             SetLocalView(false);
             controller.enabled = false;
@@ -97,6 +99,7 @@ namespace BackroomsPvP
                 HostViewSmoothing = !HostViewSmoothing;
 #endif
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
+            bool alreadyLocked = Cursor.lockState == CursorLockMode.Locked;
             if (mouse != null && mouse.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked)
             {
                 Vector2 position = mouse.position.ReadValue();
@@ -117,6 +120,8 @@ namespace BackroomsPvP
                     Vector2 delta = mouse.delta.ReadValue() * MouseSensitivity;
                     lookYaw = (lookYaw + delta.x) % 360f;
                     lookPitch = Mathf.Clamp(lookPitch - delta.y, -85f, 85f);
+                    // A click that only captures the mouse must not also swing.
+                    if (alreadyLocked && mouse.leftButton.wasPressedThisFrame) RequestAttack(lookYaw, lookPitch);
                 }
             }
 #if UNITY_EDITOR || DEBUG

@@ -2,9 +2,11 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
-- `PvpLobbyEvidence.txt`: LOBBY-v11 and original-arena compilation, 34 roster/serialization checks, a 12-phase four-player role/lobby run, two extra rejected-join probes, plus Run, Symbols, Movement and Voice regressions. All 14 processes exited 0. Human lobby UI and the earlier deferred symbol-pad check remain pending. No ZIP or Mac build was created.
+- `AttackEvidence.txt`: ATTACK-v12/LIGHT-v5 compilation in an isolated source copy while the user's Editor stayed open, 39 attack geometry checks, 19-phase four-peer attack test plus an ordinary-Host rejection check, full lobby/rejection regression, and Run/Symbols/Movement regressions. All 17 final processes exited 0. Includes the rejected-connection voice-state fix and source equivalence. Manual attack input/readability and latency fairness remain unverified. No Mac build or ZIP.
 
-- `SymbolMessageEvidence.txt`: SYMBOLS-v10 room and original-arena compilation, 1,051 bounded message cases, 16-phase symbol routing/validation/mute/reconnect/restart check, plus 12-phase Run, 10-phase Rooms and 12-phase Voice regressions. All eight processes exited 0. Human pad/button/readability/expiry acceptance remains pending. No ZIP or Mac build was created.
+- `PvpLobbyEvidence.txt`: LOBBY-v11 and original-arena compilation, 34 roster/serialization checks, a 12-phase four-player role/lobby run, two extra rejected-join probes, plus Run, Symbols, Movement and Voice regressions. All 14 processes exited 0. Human lobby/symbol acceptance was pending at that handoff and subsequently confirmed on 2026-10-23; the snapshot is unchanged. No ZIP or Mac build was created.
+
+- `SymbolMessageEvidence.txt`: SYMBOLS-v10 room and original-arena compilation, 1,051 bounded message cases, 16-phase symbol routing/validation/mute/reconnect/restart check, plus 12-phase Run, 10-phase Rooms and 12-phase Voice regressions. All eight processes exited 0. The user subsequently confirmed symbols work on 2026-10-23, then requested microphone-focused play; the pad is now technical-mode only. No ZIP or Mac build was created.
 
 - `PuzzleMappingEvidence.txt`: PUZZLE-v9 room compilation, exhaustive checks for 720 mappings including 72 leading-zero answers, 12-phase mapping/restart checks, 14-phase terminal validation and 8-phase exit collision regression. All six processes exited 0. Human variable-key acceptance was pending at that handoff and was subsequently confirmed on 2026-10-22; the snapshot is unchanged. No ZIP or Mac build was created.
 

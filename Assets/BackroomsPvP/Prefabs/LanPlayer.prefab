@@ -334,6 +334,9 @@ MonoBehaviour:
   BodyRenderer: {fileID: 1661473840498136733}
   WalkSpeed: 4
   MouseSensitivity: 0.12
+  AttackReach: 2
+  AttackCooldown: 1
+  SurvivorViewAngle: 100
   FlashlightRange: 18
   FlashlightIntensity: 60
   FlashlightAngle: 50

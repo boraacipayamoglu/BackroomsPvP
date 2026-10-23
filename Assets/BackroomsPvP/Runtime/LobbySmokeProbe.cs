@@ -130,6 +130,9 @@ namespace BackroomsPvP
             if (phase == 7) { if (!Run.TryEndPvpRound()) Fail("host could not end"); return; }
             if (phase == 3 || phase == 4)
             {
+                uint beforeRejectedDisconnect = voice.Revision;
+                voice.SimulateTestRejectedDisconnect();
+                if (voice.Revision != beforeRejectedDisconnect) { Fail("rejected connection invalidated voice state"); return; }
                 int survivor = 0;
                 for (int i = 0; i < 4; i++)
                 {
@@ -181,7 +184,8 @@ namespace BackroomsPvP
                 int expected = phase == 3 ? monster ? 3 : 2 : monster ? 0 : manager.LocalClientId == FirstSurvivor() ? 2 : 1;
                 if (voice.SymbolsReceived - baselineSymbols != expected || voice.SymbolEchoes - baselineEchoes != (monster ? 0 : 1) ||
                     (expected == 0 ? voice.ReceivedPackets != baselineAudio : voice.ReceivedPackets - baselineAudio < expected * 5))
-                { Fail("assigned-role delivery: symbols=" + (voice.SymbolsReceived - baselineSymbols) + " expected=" + expected); return; }
+                { Fail("assigned-role delivery: symbols=" + (voice.SymbolsReceived - baselineSymbols) + " expected=" + expected +
+                    " echoes=" + (voice.SymbolEchoes - baselineEchoes) + " audio=" + (voice.ReceivedPackets - baselineAudio)); return; }
             }
             var terminal = FindAnyObjectByType<RoomCodeTerminal>();
             if ((phase == 5 || phase == 8) && terminal.IsSolved) { Fail("monster solved or restart retained solution"); return; }

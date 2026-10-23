@@ -1,6 +1,6 @@
 # Changing puzzle mappings
 
-Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **LOBBY-v11**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
+Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **ATTACK-v12**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
 
 Use one Unity Editor instance. No download, microphone, Mac build or second computer is needed.
 

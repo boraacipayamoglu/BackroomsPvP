@@ -91,11 +91,17 @@ namespace BackroomsPvP
         private void Disconnected(ulong id)
         {
             if (!manager.IsServer) return;
-            profiles.Remove(id);
+            bool removed = profiles.Remove(id);
             rates.Remove(id);
             symbolRates.Remove(id);
-            if (!manager.ShutdownInProgress) BroadcastState();
+            // Approval rejection also raises disconnect: no member changed, so queued speech stays valid.
+            if (removed && !manager.ShutdownInProgress) BroadcastState();
         }
+
+#if UNITY_EDITOR || DEBUG
+        public void SimulateTestRejectedDisconnect()
+        { if (Debug.isDebugBuild && manager.IsServer) Disconnected(ulong.MaxValue); }
+#endif
 
         public void SetTestProfile(ulong id, VoiceRole role, VoiceLifeState life, int room, int area)
         {

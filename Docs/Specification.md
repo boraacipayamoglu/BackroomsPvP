@@ -20,6 +20,8 @@ Version-control preference confirmed 2026-10-20: commit meaningful project chang
 
 GitHub follow-up 2026-10-21: the user expects these commits to be visible in the existing GitHub repository. Publish checked project changes to its existing main branch and verify the remote; distinguish local commit status from successful push status.
 
+Design updates confirmed 2026-10-23: the user accepted the lobby and symbol controls, then clarified that the intended game is for friends using microphones, referencing Big Walk as inspiration. The symbol pad is retained only as a technical test tool and hidden in PvP. This supersedes the original requirement for a microphone-free gameplay alternative. Microphone availability is an intended play requirement, not yet a lobby admission check. A future monster type may require flashlight illumination to be seen; the current attack test does not.
+
 # 1. CONFIRMED PRODUCT DIRECTION
 
 - Engine: Unity 3D, C#.
@@ -80,7 +82,7 @@ For the initial communication test, radios connect adjacent rooms: 1 ↔ 2 ↔ 3
 
 Symbols, mappings, or codes may change between rounds. Generated puzzles must be solvable, and a problematic round must be reproducible for debugging.
 
-Provide a symbol/message interface for players who cannot use a microphone. It must follow the same room and information restrictions without automatically revealing the complete solution.
+Current user direction (2026-10-23): design normal friend-group play around microphones. Do not expose the symbol/message pad in PvP. Keep the existing pad in technical Host mode for testing; its implementation is not a commitment to a production non-microphone mode.
 
 Do not treat randomized codes as proof of replayability. Test whether repeated rounds still create meaningful communication and decisions.
 
@@ -220,7 +222,7 @@ Separate computers can connect, players control only their own characters, and v
 
 ## Stage 3 — Communication Puzzle in Fixed Rooms
 
-Implement three rooms, variable symbol mappings, the radio chain, and the microphone alternative.
+Implement three rooms, variable symbol mappings and the radio chain. The earlier microphone alternative was tested and then retained only in technical mode following the 2026-10-23 direction change.
 
 Acceptance:
 The puzzle can be completed, and player loss produces a defined continuation or match-ending outcome.

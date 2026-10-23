@@ -61,10 +61,15 @@ namespace BackroomsPvP
 
         public bool TryStartPvpRound()
         {
+            return StartPvpRound(Random.Range(0, 4));
+        }
+
+        private bool StartPvpRound(int monsterIndex)
+        {
             if (!IsHost || !PvpEnabled || PvpRunning || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
-            if (!current.TryStart(Random.Range(0, 4), out var started) || !ResetTestWorld()) return false;
+            if (!current.TryStart(monsterIndex, out var started) || !ResetTestWorld()) return false;
             stamp.Value += 2; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
             Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
@@ -105,7 +110,7 @@ namespace BackroomsPvP
             {
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
                 GUILayout.Label("ROLE TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
-                GUILayout.Label("Attacks and PvP victory come next.");
+                GUILayout.Label("Attack test only. Damage/capture come next.");
                 if (IsHost && GUILayout.Button("End role test / return to lobby")) TryEndPvpRound();
                 if (!IsHost) GUILayout.Label("Host can end this role test.");
                 GUILayout.EndArea();
@@ -127,5 +132,9 @@ namespace BackroomsPvP
             GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");
             GUILayout.EndArea(); GUI.depth = depth;
         }
+
+#if UNITY_EDITOR || DEBUG
+        public bool StartTestPvpRound(int monsterIndex) => Debug.isDebugBuild && StartPvpRound(monsterIndex);
+#endif
     }
 }

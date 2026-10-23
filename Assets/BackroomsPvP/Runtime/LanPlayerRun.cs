@@ -18,6 +18,7 @@ namespace BackroomsPvP
         {
             uint current = CurrentRunStamp;
             if (inputStamp == current) return;
+            ClearAttackFeedback();
             codeDraft = ""; lookedAtTerminal = null; lookedAtSwitch = null;
             codeFeedbackUntil = 0; LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0;
             nextInputSend = 0;
@@ -39,6 +40,7 @@ namespace BackroomsPvP
             if (!IsSpawned || !IsServer) return;
             serverAxes = Vector2.zero; serverYaw = 90; verticalVelocity = 0;
             lastServerInput = 0; nextInteraction = 0; flashlightPitch.Value = 0;
+            nextServerAttack = 0;
             controller.enabled = false;
             networkTransform.Teleport(position, Quaternion.Euler(0, 90, 0), transform.localScale);
             controller.enabled = true;

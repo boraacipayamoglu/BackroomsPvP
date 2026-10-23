@@ -2,7 +2,7 @@
 
 Unity/URP prototype for a four-player asymmetric horror-puzzle game: **one human-controlled monster and three survivors**. AI monsters and PvE are outside the current scope.
 
-The current scene is a technical prototype, not a complete playable PvP match.
+The intended game is for friends communicating through microphones. The current scene is a technical prototype, not a complete playable PvP match.
 
 ## Open the project
 
@@ -10,7 +10,7 @@ The current scene is a technical prototype, not a complete playable PvP match.
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host** for the solo technical test, or **Host PvP** for the optional four-player lobby. Clients use **Join**. The older **Open LAN Test Scene** remains available for original diagnostic tests.
-5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. With Esc, the right-hand **Symbol Messages** pad sends manually composed characters through Nearby/Radio without a microphone.
+5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP role test, the monster can left-click for hit/visibility feedback; this does not cause damage.
 
 Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
@@ -25,17 +25,18 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
 | E-operated test panel | Server-validated interaction and replicated indicator; see `Docs/InteractionTestGuide.md` and `Docs/Progress.md` for results and manual acceptance |
 | Fixed symbol board and changing translation key | User accepted changing mappings and restart flow; 720 mappings with leading-zero support |
-| Microphone-free symbol messages | Manual pad using voice recipient rules; current check and verification boundaries in `Docs/SymbolMessageTestGuide.md` and `Docs/Progress.md` |
+| Technical symbol messages | User confirmed they work; pad/feed retained in ordinary Host and hidden in PvP following the microphone-focused direction |
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
 | Terminal-controlled exit | User accepted the gate and landing walkthrough |
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
-| Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; manual UI check pending |
-| Four-player match, combat, captures, rescue and victory | Planned; not implemented |
+| Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; user accepted the lobby walkthrough |
+| Monster attack feedback | Server validates aim, reach, walls, roles and cooldown; reports seen/unseen without damage; see `Docs/AttackTestGuide.md` |
+| Complete match, damage, captures, rescue and victory | Planned; not implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses the server's assigned roles and disables diagnostic overrides; everyone is Free until capture/life-state gameplay is added. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses protocol **BackroomsPvP-LAN-LOBBY-v11**, adding optional lobby/role flow to the existing technical test. Older room builds cannot join. Host PvP requires four ready players; the host explicitly ends this role fixture, since attacks and final PvP victory are not implemented. Ordinary Host preserves the accepted puzzle/landing completion and restart. The original arena remains **LIGHT-v4**. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
+The latest room scene uses protocol **BackroomsPvP-LAN-ATTACK-v12**, adding attack feedback to the accepted lobby/role flow. Older room builds cannot join. Host PvP requires four ready players; the host explicitly ends this role fixture, since damage/capture and final PvP victory are not implemented. Ordinary Host preserves the accepted puzzle/landing completion and restart. The original arena now uses **LIGHT-v5** because the shared player RPC list changed. The physically accepted voice builds use VOICE-v2 and remain historical evidence. Use matching scene/protocol versions for multiplayer comparisons.
 
 ## Build and test
 
@@ -47,6 +48,7 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
+- **Attack checks:** choose **Run Attack Geometry Checks**, or run `Test-Attack.ps1` for four real network players plus an ordinary-Host rejection check. See `Docs/AttackTestGuide.md`.
 - **Lobby checks:** choose **Run PvP Lobby Checks** for roster, assignment and serialization checks. `Test-Lobby.ps1` exercises four real players and rejected extra connections.
 
 Portable Windows helpers:
@@ -54,6 +56,7 @@ Portable Windows helpers:
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
 .\Scripts\Test-Lobby.ps1
+.\Scripts\Test-Attack.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
@@ -84,6 +87,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Changing puzzle key and code check](Docs/PuzzleMappingTestGuide.md)
 - [Microphone-free symbol message check](Docs/SymbolMessageTestGuide.md)
 - [Four-player lobby and random roles](Docs/PvpLobbyTestGuide.md)
+- [Monster attack feedback](Docs/AttackTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

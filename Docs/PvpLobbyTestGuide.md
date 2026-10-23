@@ -1,24 +1,24 @@
 # Four-player lobby and random roles
 
-Current room protocol: **LOBBY-v11**. This is the lobby/role foundation for PvP. Attacks, capture, rescue and PvP victory are not implemented yet. All characters still use the test capsule and movement controller.
+Current room protocol: **ATTACK-v12**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack hit/visibility feedback is now available; see `AttackTestGuide.md`. Damage, capture, rescue and PvP victory are not implemented yet. All characters still use the test capsule and movement controller.
 
 ## Quick Editor check, alone
 
 1. Open the project in Unity 6000.6.6f1, wait for compilation, then choose **BackroomsPvP > Open Room Greybox** and enter Play mode. No scene or Inspector edits are needed.
 2. Click **Host PvP**. The centered panel should show **PVP LOBBY | 1/4 players ready**, with your player listed. **Start role test** must be disabled. Movement, puzzle input and normal in-game voice/symbol messages are paused in the lobby.
 3. Click **Disconnect / Stop host**, then **Host PvP** again. It should return to a fresh 1/4 lobby, without a previous role or round result.
-4. Stop hosting and click the original **Host** button. This opens the existing solo technical mode: movement, puzzles, completion/restart and the pending symbol-pad checklist remain available there. Exit Play mode when finished.
+4. Stop hosting and click the original **Host** button. This opens the existing solo technical mode: movement, puzzles, completion/restart and the accepted technical symbol-pad checklist remain available there. Exit Play mode when finished.
 
-This checks the new controls and readability without needing three other humans or another computer. The actual four-player behavior is covered by the automated local test below. Manual UI acceptance remains separate from those results.
+This checks the new controls and readability without needing three other humans or another computer. The actual four-player behavior is covered by the automated local test below. The subsequent user UI acceptance is recorded separately from those automated results.
 
 ## Optional four-window walkthrough
 
-Use the Editor as Host PvP and three matching Windows room players as clients. All four must use LOBBY-v11. Existing SYMBOLS-v10 builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
+Use the Editor as Host PvP and three matching Windows room players as clients. All four must use ATTACK-v12. Older room builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
 
 1. Join each client. The ready count should reach 4/4 after scene synchronization. Only the host can start. A fifth connection is rejected with a full-session reason.
 2. Click **Start role test** on the host. Each window should show its assigned role. Exactly one player is the monster and three are survivors; the host can be either. Selection is random on every start, so the same player may be selected consecutively.
-3. Click the world to move. Survivors can operate the existing panel/terminal. The monster cannot submit codes or toggle that survivor panel. Both roles retain the current flashlight behavior. This step does not add attacks, different movement speeds or monster art.
-4. In the right-hand panel, roles follow the round and cannot be changed with diagnostic profile buttons. Survivors use the existing Nearby/Radio rules for voice and symbols. The monster only receives nearby survivor communication and cannot transmit or use radio. Life states are still Free; capture mechanics come later.
+3. Click the world to move. Survivors can operate the existing panel/terminal. The monster cannot submit codes or toggle that survivor panel. Both roles retain the current flashlight behavior. The follow-up adds attack feedback only; no damage, different movement speeds or monster art.
+4. In the right-hand panel, roles follow the round and cannot be changed with diagnostic profile buttons. Survivors use the existing Nearby/Radio rules for microphone voice. The symbol pad and feed are now hidden in PvP, following the user's friend-group microphone direction. The monster only receives nearby survivor communication and cannot transmit or use radio. Life states are still Free; capture mechanics come later.
 5. Press Esc on the host and click **End role test / return to lobby**. Movement and communication pause, roles clear, and the explanation is visible. Puzzle state stays until the host explicitly starts the next round; a new start resets players/panel/puzzle/door and selects a new random monster. The chosen monster is allowed to repeat.
 6. During a running role test, disconnect one client. The remaining players must return to the lobby and see which player disconnected. No one wins because of this interruption. Rejoin, wait for 4/4, then start again. A player cannot join a running role test; joining is available in the lobby.
 7. Stop the host. The LAN session ends and clients return to their connection screen with a disconnect explanation. There is no host migration.

@@ -161,7 +161,7 @@ Sources checked 2026-10-22: [NGO 2.13 NetworkVariable](https://docs.unity3d.com/
 
 ## 014 - Manual symbol messages using the existing voice permissions
 
-**Status: implemented; manual pad acceptance pending.** The user accepted the variable-puzzle check and authorized continuing. Stage 3 already requires a microphone-free alternative. Add a button pad for one to four characters from `0123456789+X=?`, with a Nearby/Radio choice. The player must read, translate and enter information themselves. No board lookup, automatic answer assembly, terminal fill or room-to-room relay is included.
+**Status: implemented; user confirmed it works on 2026-10-23. Later retained only as a technical tool; see decision 017.** The user accepted the variable-puzzle check and authorized continuing. Stage 3 already requires a microphone-free alternative. Add a button pad for one to four characters from `0123456789+X=?`, with a Nearby/Radio choice. The player must read, translate and enter information themselves. No board lookup, automatic answer assembly, terminal fill or room-to-room relay is included.
 
 Reuse the approved voice policy and host-authoritative positions/profiles: Nearby within 8 units in the same acoustic area; Radio between adjacent rooms only; free/imprisoned survivors transmit; monsters only receive nearby survivors; eliminated/outside-map players have no access. Existing local mutes also suppress received symbols. Profiles remain diagnostics. This does not define real capture or role assignment.
 
@@ -198,3 +198,21 @@ Unity documents building macOS players on Windows. Unity 6.6's Mac architecture 
 Sources: [Unity macOS build workflow](https://docs.unity3d.com/6000.6/Documentation/Manual/macos-building.html), [Unity 6.6 architecture API](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityeditor/osxstandalone/userbuildsettings/architecture), [Unity CLI reference](https://docs.unity.com/en-us/unity-cli/unity-cli-reference).
 
 Package metadata and documentation checks are separate from compilation and runtime testing. See `Progress.md`, `TestGuide.md`, `VoiceTestGuide.md` and `VoiceAcceptance.md` for evidence. The user confirmed physical Windows-Mac movement acceptance on 2026-10-19 and basic voice routing, mute and repeat acceptance on 2026-10-20. These user-performed results are distinct from local synthetic checks. Steam, four-player gameplay, Internet latency and security acceptance have not passed by implication.
+
+## 016 - Validate attack outcomes before adding damage or capture
+
+**User-approved provisional rules, 2026-10-23:** left click, 2 m reach, 1-second cooldown; a fixed 100-degree survivor viewing cone plus clear line of sight at server processing time, no hold time and no flashlight requirement. The user accepted an outcome-only slice before injury/cells/rescue. They also proposed a future monster visible only with a flashlight. Record that variant without implementing it or changing the current type.
+
+Extend the existing LanPlayer partial class with an owner-permitted attack request. The client supplies yaw/pitch and run stamp only. Server role, ownership, active-round, finite-value, reach, first-hit collider and cooldown validation determine the target. Measure reach eye to eye so capsule radius does not extend the promised 2 m. Misses consume cooldown. A straight ray selects the first collider; there is no aim assist or sweep. Survivor visibility uses latest server-accepted yaw/pitch and an eye-to-eye ray, with a 50-degree half-angle independent of camera FOV. No duration threshold, client visibility claim, rewind or latency compensation is introduced.
+
+Only the attacking owner and hit survivor receive temporary feedback; a miss is private to the attacker. Feedback and requests carry the run stamp, and local feedback/cooldowns reset on new rounds. A mouse-capture click cannot also swing; held buttons do not repeat. No replicated health/life state is added, and hits do not alter movement, puzzle or voice permissions. The host still ends the role test; damage/capture/rescue and final win rules remain later slices.
+
+Use ATTACK-v12 in the room scene and LIGHT-v5 in the original arena because the shared player RPC list changed. No new scene component or package is needed. Serialize the three approved attack defaults on the existing player prefab; no manual Inspector action is required. Development-only fixture controls select host and remote monster paths reproducibly; the regular lobby still randomly selects exactly one of four ready players. Validate geometry boundaries and actual multi-process routing separately from human clicking/readability and latency fairness.
+
+Sources checked 2026-10-23: [Unity 6.6 Physics.Raycast](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Physics.Raycast.html) and [NGO 2.13 RpcAttribute](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.RpcAttribute.html). Physics and network integration results, not these references alone, establish the tested behavior.
+
+## 017 - Friends using microphones; symbol pad retained only for technical testing
+
+**User direction, 2026-10-23:** after confirming that symbols work, the user said they want every player to use a microphone and the game to be played with friends, referencing Big Walk. This supersedes the original production requirement for a microphone-free message interface. Do not claim that inspiration establishes any specific Big Walk mechanic.
+
+Hide both the symbol pad and its recent-message feed throughout Host PvP, including its waiting lobby. Retain the tested tool in ordinary Host for diagnostic use. Existing internal routing/test hooks remain; normal PvP exposes no symbol-message interface. Keep the V nearby/B radio microphone flow. This is a UI/design-direction change, not microphone hardware enforcement, voice activation or a new Steam/friend-invitation feature. Microphone setup/availability and clarity need their own small follow-up; no silent microphone capture is introduced.
