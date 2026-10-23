@@ -52,3 +52,5 @@ The capture fixture runs four actual processes through host/client monster paths
 ## Verification status
 
 Implemented and compiled in both Windows scenes. All 25 capture checks and all 24 capture phases on four actual processes passed, along with the existing regressions; all 23 test processes exited 0. See `Progress.md` and `Verification/CaptureEvidence.txt`. Human control/readability acceptance remains pending, including the earlier attack walkthrough. These automated results do not claim physical microphone or Mac testing.
+
+User report, 2026-10-23: attacking one player, solving the puzzle and reaching the exit with two survivors did not finish PvP; attacking the remaining survivors did finish it. The monster outcome was observed in manual play. The PvP survivor-exit outcome is still missing by the current implementation scope. Rescue hold, protection, restart and readability were not separately confirmed by this report.

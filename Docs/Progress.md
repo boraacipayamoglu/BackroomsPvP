@@ -400,3 +400,9 @@ All **23 test player processes** exited **0**. No microphones were activated; ca
 ## Next small step
 
 Use `CaptureTestGuide.md` for Editor checks and the optional Editor-plus-three-local-client walkthrough. Human E-hold behavior, marker/HUD readability, real microphone transitions, four-friend balance and latency fairness remain unverified. After that walkthrough, define the survivor escape victory rule for a small follow-up. Do not add the remaining roadmap, jumpscares, Steam or the flashlight-only monster in this slice.
+
+## User gameplay report - 2026-10-23
+
+The user reported attacking/killing one player with the monster, then solving the puzzle and taking the two remaining survivors to the exit without the game ending. Attacking/killing those two survivors then ended the game. This confirms the reported attack/puzzle/exit sequence and monster finish in manual play. It does not separately establish rescue-hold behavior, protection timing, exact capture-versus-elimination states, restart, microphone transitions or every earlier attack criterion.
+
+Live source inspection confirms this is the current CAPTURE-v13 boundary: `RoomTestRun.Update` skips landing completion in PvP, while `CheckSurvivorDefeat` ends the round when no survivor is free. Survivor escape victory was deliberately deferred, so the missing exit finish is not a newly introduced regression. The next implementation needs a survivor win rule. Proposed choice: the first free survivor reaching the unlocked landing wins for the team; alternative: every remaining free survivor must reach it. Await the user's choice before changing gameplay. No new compilation or gameplay test is claimed for this report-only update.
