@@ -46,6 +46,8 @@ The latest room scene uses **BackroomsPvP-LAN-DEFENSE-v15**. Older room builds c
 
 Start local gameplay checks in Editor Play mode; no download or standalone build is needed. No custom Inspector setup is required. The scene and prefab are included. Build only for standalone performance, packaging, platform or appropriate multiplayer validation.
 
+For four-player checks, enter Play mode, click **Host PvP**, then choose **BackroomsPvP > Local PvP > Launch 3 Local Clients** at 1/4. The clients automatically join this Editor host. A build receipt prevents launching an outdated local client; rebuild only when it reports a saved runtime/asset change. See [local Editor PvP setup](Docs/LocalPvpTestGuide.md).
+
 - **Windows room scene:** exit Play mode and choose **BackroomsPvP > Build Windows Room Test**.
 - **Original Windows arena:** use **Build Windows LAN Test** for its diagnostic/regression scene.
 - **Mac only when a Mac test is planned:** the existing **Build Apple Silicon LAN Test** builds the original arena, not Room Greybox. A matching Mac room build is deferred.
@@ -101,6 +103,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Survivor-team escape check](Docs/EscapeTestGuide.md)
 - [Electrical-defense test](Docs/DefenseTestGuide.md)
 - [Current checklist](Docs/Checklist.md), [local microphone setup](Docs/MicrophoneSetupGuide.md)
+- [Editor local-client launcher](Docs/LocalPvpTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)
 

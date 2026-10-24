@@ -14,8 +14,9 @@ Updated 2026-10-24. Checked items are implemented; the evidence column preserves
 | Done | No-free-survivors monster win and connected restart | Automated; user reported monster outcome; precise latest restart check not separately reported |
 | Done | Local lobby mic setup and live input meter | Build, 20 synthetic-input checks and 14 process regressions pass; hardware/UI check pending |
 | Implemented | Electrical defense | 29 rule checks and 26 phases on four real peers passed; full regression evidence in Progress.md. Human placement/readability/camping check pending |
+| Implemented | Editor local-client launcher | Ten receipt cases, four real-player lobby passes and scoped cleanup passed; clicking the menu with Editor hosting remains a manual UI check |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
-| Later | Capture jumpscare and further attack/defense tuning | Separate small slice |
+| Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Enhanced escape, shifting walls, CCTV, Steam | Rules/implementation/validation still needed |
 | Later | Next floor and possible revival of prisoners | Idea recorded; no floor transition or revival rule implemented |
 

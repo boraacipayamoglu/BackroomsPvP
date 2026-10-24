@@ -1,0 +1,151 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using Unity.Netcode;
+using Unity.Netcode.Transports.UTP;
+using UnityEditor;
+using UnityEngine;
+using Debug = UnityEngine.Debug;
+
+namespace BackroomsPvP.Editor
+{
+    [InitializeOnLoad]
+    public static class LocalPvpClients
+    {
+        [Serializable]
+        internal sealed class Receipt
+        {
+            public int schema = 2;
+            public string protocol, unity, sources, runtime;
+            public string[] inputs;
+        }
+        private static readonly List<Process> clients = new List<Process>();
+        internal static string Root => Path.GetFullPath(Path.Combine(Application.dataPath, "..")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        internal static string PlayerPath => Path.Combine(Root, "Builds/Rooms/BackroomsPvP.exe");
+        internal static string ReceiptPath(string player) => Path.ChangeExtension(player, ".build.json");
+        private static string RuntimePath(string player) => Path.Combine(Path.GetDirectoryName(player),
+            Path.GetFileNameWithoutExtension(player) + "_Data/Managed/Assembly-CSharp.dll");
+
+        static LocalPvpClients()
+        {
+            AssemblyReloadEvents.beforeAssemblyReload += StopClients;
+            EditorApplication.quitting += StopClients;
+            EditorApplication.playModeStateChanged += state => { if (state == PlayModeStateChange.ExitingPlayMode) StopClients(); };
+        }
+        private static string HashFile(string path)
+        {
+            using var sha = SHA256.Create();
+            using var file = File.OpenRead(path);
+            return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
+        }
+        internal static string[] SourceInputs()
+        {
+            var files = Directory.GetFiles(Path.Combine(Root, "Assets"), "*", SearchOption.AllDirectories)
+                .Select(path => path.Substring(Root.Length + 1).Replace('\\', '/'))
+                .Where(path => !path.Contains("/Editor/") && !path.EndsWith("/Editor.meta", StringComparison.Ordinal))
+                .Concat(new[] { "Packages/manifest.json", "Packages/packages-lock.json", "ProjectSettings/ProjectVersion.txt",
+                    "ProjectSettings/ProjectSettings.asset", "ProjectSettings/GraphicsSettings.asset", "ProjectSettings/QualitySettings.asset",
+                    "ProjectSettings/DynamicsManager.asset", "ProjectSettings/TimeManager.asset", "ProjectSettings/InputManager.asset", "ProjectSettings/TagManager.asset" })
+                .Where(path => File.Exists(Path.Combine(Root, path))).OrderBy(path => path, StringComparer.Ordinal);
+            string[] inputs = files.Select(path => path + "|" + HashFile(Path.Combine(Root, path))).ToArray();
+            if (!inputs.Any(input => input.StartsWith("Assets/BackroomsPvP/Runtime/LanSession.cs|", StringComparison.Ordinal)))
+                throw new InvalidOperationException("Runtime source is missing from the build fingerprint.");
+            return inputs;
+        }
+        private static string SourceFingerprint(string[] inputs)
+        {
+            using var sha = SHA256.Create();
+            return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(string.Join("\n", inputs)))).Replace("-", "");
+        }
+        internal static void WriteReceipt(string player, string[] inputs)
+        {
+            var receipt = new Receipt { protocol = LanSession.RoomProtocol, unity = Application.unityVersion,
+                sources = SourceFingerprint(inputs), inputs = inputs, runtime = HashFile(RuntimePath(player)) };
+            File.WriteAllText(ReceiptPath(player), JsonUtility.ToJson(receipt, true));
+        }
+        internal static string BuildProblem(string player, string json = null)
+        {
+            if (!File.Exists(player) || !File.Exists(RuntimePath(player))) return "Build Windows Room Test first.";
+            try
+            {
+                if (json == null)
+                {
+                    if (!File.Exists(ReceiptPath(player))) return "This client has no build receipt. Build Windows Room Test once.";
+                    json = File.ReadAllText(ReceiptPath(player));
+                }
+                var receipt = JsonUtility.FromJson<Receipt>(json);
+                if (receipt == null || receipt.schema != 2 || receipt.inputs == null || receipt.protocol != LanSession.RoomProtocol || receipt.unity != Application.unityVersion)
+                    return "The room client version differs from this Editor. Rebuild it outside Play mode.";
+                string[] current = SourceInputs();
+                if (receipt.sources != SourceFingerprint(current))
+                {
+                    string changed = current.FirstOrDefault(input => !receipt.inputs.Contains(input));
+                    return "Saved runtime/assets changed since this client was built (" + (changed?.Split('|')[0] ?? "removed asset") + "). Rebuild outside Play mode.";
+                }
+                if (receipt.runtime != HashFile(RuntimePath(player))) return "Client files differ from their build receipt. Rebuild the room client.";
+                return null;
+            }
+            catch (Exception e) { return "Cannot validate this client: " + e.Message; }
+        }
+
+        [MenuItem("BackroomsPvP/Local PvP/Launch 3 Local Clients")]
+        public static void Launch()
+        {
+            if (Application.platform != RuntimePlatform.WindowsEditor) { Debug.LogError("This local launcher uses the Windows room client."); return; }
+            var run = RoomTestRun.Active;
+            var manager = run != null ? run.GetComponent<NetworkManager>() : null;
+            // The scene run and NetworkManager can live on different objects.
+            if (manager == null && run != null && run.Session != null) manager = run.Session.GetComponent<NetworkManager>();
+            if (!EditorApplication.isPlaying || run == null || !run.PvpEnabled || run.PvpRunning || manager == null || !manager.IsHost || run.Lobby.Count != 1)
+            { Debug.LogError("Enter Play mode, click Host PvP and wait for the lobby to show 1/4. Then launch the three local clients."); return; }
+            if (clients.Any(p => !p.HasExited)) { Debug.LogError("This launcher already has clients open. Use Stop Launched Clients before repeating."); return; }
+            string problem = BuildProblem(PlayerPath);
+            if (problem != null) { Debug.LogError(problem); return; }
+            ushort port = manager.GetComponent<UnityTransport>().ConnectionData.Port;
+            try
+            {
+                StopClients();
+                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i);
+                Debug.Log("[BPVP-LOCAL-PVP] Opened three clients for 127.0.0.1:" + port + ". Start the round in the Editor at 4/4.");
+            }
+            catch (Exception e) { StopClients(); Debug.LogException(e); }
+        }
+        internal static Process StartClient(string player, ushort port, string logName, params string[] extra)
+        {
+            var args = new List<string> { "-lanJoin", "127.0.0.1", "-lanPort", port.ToString() };
+            args.AddRange(extra);
+            Process process = StartProcess(player, logName, extra.Contains("-batchmode"), args.ToArray());
+            clients.Add(process); return process;
+        }
+        internal static Process StartProcess(string player, string logName, bool hidden, params string[] args)
+        {
+            string folder = Path.Combine(Root, "TestResults/EditorClients"); Directory.CreateDirectory(folder);
+            var all = args.Concat(new[] { "-screen-fullscreen", "0", "-screen-width", "960", "-screen-height", "600", "-logFile", Path.Combine(folder, logName + ".log") });
+            // Native executable arguments; no command shell or string evaluation is involved.
+            var start = new ProcessStartInfo(player) { WorkingDirectory = Path.GetDirectoryName(player), UseShellExecute = false,
+                CreateNoWindow = hidden, WindowStyle = hidden ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal,
+                Arguments = string.Join(" ", all.Select(arg => "\"" + arg.Replace("\"", "\\\"") + "\"")) };
+            return Process.Start(start);
+        }
+        [MenuItem("BackroomsPvP/Local PvP/Stop Launched Clients")]
+        public static void StopClients()
+        {
+            foreach (var process in clients)
+            {
+                try
+                {
+                    if (!process.HasExited && (!process.CloseMainWindow() || !process.WaitForExit(500)))
+                    { process.Kill(); process.WaitForExit(2000); }
+                    process.Dispose();
+                }
+                catch (InvalidOperationException) { }
+                catch (System.ComponentModel.Win32Exception e) { Debug.LogWarning("Could not close a launched client: " + e.Message); }
+            }
+            clients.Clear();
+        }
+    }
+}

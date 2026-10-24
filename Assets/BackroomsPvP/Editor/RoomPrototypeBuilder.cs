@@ -116,12 +116,17 @@ namespace BackroomsPvP.Editor
             int index = Array.IndexOf(args, "-lanBuildOutput");
             string output = index >= 0 && index + 1 < args.Length ? args[index + 1] : Path.GetFullPath("Builds/Rooms/BackroomsPvP.exe");
             Directory.CreateDirectory(Path.GetDirectoryName(output));
+            // Input System temporarily changes preloadedAssets during BuildPlayer and restores it later.
+            // Fingerprint the saved authoring inputs before those build callbacks run.
+            string[] sourceInputs = LocalPvpClients.SourceInputs();
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath }, locationPathName = output,
                 target = BuildTarget.StandaloneWindows64, options = BuildOptions.Development
             });
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Room build failed: " + report.summary.result);
+            LocalPvpClients.WriteReceipt(output, sourceInputs);
+            Debug.Log("[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.");
             Debug.Log("[BPVP-ROOM] BUILD SUCCEEDED: " + output);
         }
     }

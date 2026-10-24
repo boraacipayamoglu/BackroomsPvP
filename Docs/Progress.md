@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-24. Current task: prisoner-safe escape clarification, microphone setup and the approved electrical-defense follow-up.
+Updated 2026-10-24. Current task: repeatable local Editor PvP testing; microphone/defense human checks and jumpscares explicitly deferred.
 
-**Status: the user generally accepted escape and explicitly confirmed that prisoners may stay behind. The exact prisoner case passes in the four-player regression. Local mic setup is implemented and verified with synthetic input; hardware checks remain pending. The approved electrical defense is implemented, compiled and network tested; human controls/readability and camping/balance remain pending. The user authorized advancing through small checked items without stopping for every checklist. Jumpscares, the enhanced finale, next-floor revival, the flashlight-only variant and lighting redesign remain deferred.**
+**Status: escape, microphone setup and electrical defense retain their recorded implementation/test status. The user deferred the mic/defense human checks and asked for a reminder after this step, then explicitly left jumpscares for later. The Editor local-client launcher is implemented, compiled and tested through its shared process path; its Play-mode menu click remains a human UI check. No new gameplay rule, next-floor revival or capture effect was added.**
 
 ## What was implemented
 
@@ -465,3 +465,29 @@ All **25 player processes exited 0**. No microphone device was opened; the fixtu
 ### Remaining checks and next small step
 
 Use `DefenseTestGuide.md` for the numbered Editor-plus-three-local-clients check; use `MicrophoneSetupGuide.md` for the single-Editor local mic check. Human controls, label/zone readability, hardware permission/device choice and camping/usefulness remain unverified. The next practical step is a short defense playtest around the terminal, fuse, switch and holding spots, then tune the provisional values from observations. Possible next-floor prisoner revival remains recorded only as a future idea. The current host new-round start still restores everyone; no floor transition is included.
+
+## Editor local-client launcher - 2026-10-24
+
+The user deferred the microphone and electrical-defense human checks, authorized continuing and requested a completion reminder. They chose **Leave jumpscares for later** when asked about the next capture-feedback slice. Preserve those choices and improve repeatability of the pending tests.
+
+Implemented **BackroomsPvP > Local PvP > Launch 3 Local Clients**. With the Editor hosting PvP at 1/4, it checks the local room client then launches three real Windows processes. They join localhost using the host's current transport port, leaving the host to start the round normally at 4/4. Duplicate batches, nonempty/running lobbies, other platforms and stale/missing builds are rejected with a Console explanation. The Stop command, Play-mode exit, script reload and Editor exit close only the processes this helper launched. Manually opened games and the Editor are not part of its cleanup list.
+
+The room builder writes a receipt alongside the executable containing Unity/protocol, canonical relative source inputs and the finished runtime assembly hash. The checks cover saved runtime/assets, pinned packages and relevant settings, excluding Editor-only scripts. This detects ordinary stale clients, not unsaved live Inspector changes or adversarial modifications. Room protocol remains **DEFENSE-v15** and original arena **LIGHT-v6**; the only runtime-source change exposes the existing protocol string as a constant. No gameplay, RPC, replicated field, package or scene changes were made.
+
+### Verification and issue resolved
+
+Initial separate-session checks rejected a newly built receipt before any clients started. Per-file diagnostics identified `ProjectSettings.asset`: Input System temporarily inserted the input-actions asset into `preloadedAssets` during build, then restored it. Three preflight checks exited 1 while diagnosing this; no gameplay process had failed. The fix records the authoring input fingerprint **before BuildPlayer** and the finished assembly hash afterward, preserving full settings checks. The pinned package's build helper confirms the temporary add/remove behavior. A subsequent fresh-session check passed; final tests also include an actual temporary filesystem change to verify the guard detects changes and returns to matching after removal.
+
+The final Windows room build and the final fresh-session Unity Editor check both exited **0** under Unity **6000.6.6f1**. All **253 source/config/script files** match the isolated validation project. Editor-only cleanup/check refinements after the player build were compiled and executed in that final fresh-session check; runtime/assets were unchanged. No compiler/analyzer warnings/errors, shader errors, managed exceptions or fixture FAIL markers appear in the selected final logs.
+
+- **Ten receipt cases passed:** current binary/settings, incompatible schema/protocol/Unity version, changed source fingerprint/runtime hash, damaged receipt, missing executable, actual file change and restored matching state.
+- **Four actual player processes passed** the existing twelve-phase lobby fixture and exited **0**, using the same process/argument launcher as the menu: roles, owned movement, communication permissions, puzzle access, restart, reconnect and host-stop cleanup.
+- **Scoped cleanup passed:** two additional fixture-owned game processes verified that Stop removes the tracked client and leaves an untracked sentinel alive. The fixture then closed its sentinel. These deliberate cleanup terminations are not reported as normal exit-code-zero gameplay runs.
+
+The tested client and receipt are copied to the primary `Builds/Rooms`: **313 files SHA-256 verified**. All **178 receipt inputs** were additionally checked against the primary project's saved files, establishing that the copied receipt matches this workspace. No Mac build, download ZIP, microphone capture or AI was used. Earlier gameplay evidence remains historical; the previous twenty-five-process defense suite was not rerun for this Editor-tool change.
+
+Clicking the menu with the Editor itself hosting, visible window behavior, real microphone hardware, defense controls/labels and camping/balance remain manual checks. The automated host was a standalone player; do not describe it as a human Editor-host playtest. See `Verification/LocalPvpLauncherEvidence.txt` and `LocalPvpTestGuide.md`.
+
+### Completion reminder and next step
+
+A single completion follow-up is configured in this chat to remind the user about **MicrophoneSetupGuide.md** and **DefenseTestGuide.md**, using the new **LocalPvpTestGuide.md** launcher instructions. It stays quiet while work is ongoing and is instructed to pause after one reminder. These human tests remain pending. Jumpscares, next-floor revival and the other later systems remain deferred. The next practical step is the requested local mic/defense walkthrough; no new balance result is inferred from automation.

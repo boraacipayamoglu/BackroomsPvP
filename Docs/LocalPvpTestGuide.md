@@ -1,0 +1,36 @@
+# Run local PvP tests from the Editor
+
+The local launcher opens the three Windows clients needed to join your Editor host. You choose **Start PvP test** normally at 4/4; roles remain random.
+
+1. Open **Room Greybox**, enter Play mode and click **Host PvP**. Wait for the lobby to show **1/4**.
+2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. The clients open and automatically join **127.0.0.1** using your host's current UDP port. You do not need to enter the address in each window.
+3. Once the Editor shows **4/4**, click **Start PvP test**. Use Alt+Tab and Esc to switch between players. The first world click captures the pointer; a separate click attacks.
+4. Choose **Local PvP > Stop Launched Clients** to close these three clients. They also close when Play mode ends, scripts reload or the Editor exits. The launcher does not close the Editor or game windows it did not launch.
+
+No new Inspector setup, download or Mac build is needed. The matching local Windows client and build receipt are supplied for this handoff. The launcher requires Windows Editor and an otherwise empty PvP lobby; it will refuse a second batch if clients are already present or still starting. Manually opened clients can still join normally.
+
+## When a client needs rebuilding
+
+The room build writes `Builds/Rooms/BackroomsPvP.build.json`. The launcher checks the Unity version, room protocol, a fingerprint of saved runtime/assets/settings, and the built `Assembly-CSharp.dll`. A missing or stale receipt produces an actionable Console message instead of launching an old client.
+
+If that happens, stop Play mode, save your source/assets and choose **BackroomsPvP > Build Windows Room Test** once. Then return to step 1. You do not rebuild for every Play session. Editor-only script edits do not invalidate the client; saved gameplay/asset changes can. Unsaved live Inspector changes are not covered by the disk fingerprint and should not be used as a replacement for consistently saved test settings. Keep the receipt alongside the client when copying a local build.
+
+Launch logs go to ignored `TestResults/EditorClients`. Only the processes started by this launcher are tracked for cleanup. The helper intentionally uses three real clients rather than AI or virtual players.
+
+## Automated validation
+
+```powershell
+.\Scripts\Build-Windows.ps1 -Scene Rooms
+.\Scripts\Test-EditorClients.ps1
+```
+
+These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs ten cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
+
+Compilation, receipt checks and shared-process launch are separate from clicking the menu with an Editor host, which remains a manual UI check. The main development session uses an isolated copy and does not close your Editor. Results are recorded in `Progress.md` and `Verification/LocalPvpLauncherEvidence.txt`.
+
+## Deferred tests to remember
+
+- **Microphone setup:** use one Editor instance and `MicrophoneSetupGuide.md` for the local input meter, device choice, permission and focus-loss check.
+- **Electrical defense:** use the launcher and `DefenseTestGuide.md` for the switch, zone, fuse break/repair, restart and camping/usefulness check.
+
+The user deferred these human checks and asked for a reminder after this implementation step. They remain pending; jumpscares are explicitly deferred too.
