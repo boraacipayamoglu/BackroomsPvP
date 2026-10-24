@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    public enum AttackTestResult : byte { None, Miss, HitSeen, HitUnseen, Protected }
+    public enum AttackTestResult : byte { None, Miss, HitSeen, HitUnseen, Protected, FuseDisabled }
 
     public static class AttackGeometry
     {

@@ -160,7 +160,7 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ESCAPE-v14 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching DEFENSE-v15 builds." :
                     "Host or join first. Use matching LIGHT-v6 builds for this test.");
             else
             {

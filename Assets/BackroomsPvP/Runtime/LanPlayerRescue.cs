@@ -25,6 +25,13 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             if (Time.realtimeSinceStartupAsDouble < testRescueExpires) prisoner = testRescueTarget;
 #endif
+            bool repair = held && lookedAtDefense != null && lookedAtDefense.Kind == DefenseTargetKind.Fuse;
+#if UNITY_EDITOR || DEBUG
+            repair |= Time.realtimeSinceStartupAsDouble < testRepairExpires;
+#endif
+            var run = RoomTestRun.Active;
+            if (PuzzleInteractionAllowed && repair && run != null && run.PvpRunning && run.Defense.Broken)
+            { target = run.NetworkObjectId; epoch = run.Defense.Epoch; return; }
             if (!PuzzleInteractionAllowed || prisoner == null || !prisoner.IsSpawned ||
                 prisoner.Life.Condition != SurvivorCondition.Imprisoned) return;
             target = prisoner.NetworkObjectId; epoch = prisoner.Life.Epoch;
@@ -57,13 +64,16 @@ namespace BackroomsPvP
         {
             if (!IsServer || !IsSpawned) return;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout ||
-                !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(rescueTarget, out var obj) ||
-                !CanRescue(obj.GetComponent<LanPlayer>()))
+                !NetworkManager.SpawnManager.SpawnedObjects.TryGetValue(rescueTarget, out var obj))
+            { CancelRescueOnServer(); return; }
+            bool repair = obj.TryGetComponent<RoomTestRun>(out var defenseRun);
+            if (repair ? !CanRepairDefense(defenseRun) : !CanRescue(obj.GetComponent<LanPlayer>()))
             { CancelRescueOnServer(); return; }
             double now = NetworkManager.ServerTime.Time;
             if (rescueBegan.Value < 0) rescueBegan.Value = now;
             if (now - rescueBegan.Value < RescueHoldSeconds) return;
-            obj.GetComponent<LanPlayer>().RescueOnServer();
+            if (repair) defenseRun.RepairDefenseOnServer(rescueTargetEpoch);
+            else obj.GetComponent<LanPlayer>().RescueOnServer();
             CancelRescueOnServer();
         }
 

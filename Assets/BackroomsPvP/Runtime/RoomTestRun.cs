@@ -26,6 +26,7 @@ namespace BackroomsPvP
             if (IsServer) stamp.Value = 2;
             SpawnPvpLobby();
             CreateHoldingMarkers();
+            CreateDefense();
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
             isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
@@ -35,6 +36,7 @@ namespace BackroomsPvP
         public override void OnNetworkDespawn()
         {
             DespawnPvpLobby();
+            DestroyDefense();
             if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
         }
@@ -42,6 +44,7 @@ namespace BackroomsPvP
         private void Update()
         {
             UpdatePvpLobby();
+            UpdateDefenseView();
             if (PvpEnabled) { CheckPvpOutcome(); return; }
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
                 Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
@@ -83,6 +86,7 @@ namespace BackroomsPvP
             }
             Terminal.ResetOnServer();
             Panel.ResetOnServer();
+            defense.Value = Defense.Reset();
             return true;
         }
 

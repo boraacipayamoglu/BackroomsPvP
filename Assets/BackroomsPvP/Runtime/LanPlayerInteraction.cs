@@ -15,18 +15,26 @@ namespace BackroomsPvP
         {
             lookedAtSwitch = null;
             lookedAtPrisoner = null;
-            if (!IsOwner || !PuzzleInteractionAllowed || LocalCamera == null || !LocalCamera.enabled ||
+            lookedAtDefense = null;
+            if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
             { UpdateCodeInput(null); return; }
             RoomCodeTerminal terminal = null;
             if (Physics.Raycast(LocalCamera.transform.position, LocalCamera.transform.forward, out var hit,
                 InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
-                lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
-                terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
-                lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
+                lookedAtDefense = hit.collider.GetComponent<DefenseTarget>();
+                if (PuzzleInteractionAllowed)
+                {
+                    lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
+                    terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
+                    lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
+                }
             }
             UpdateCodeInput(terminal);
+            if (PuzzleInteractionAllowed && lookedAtDefense != null && lookedAtDefense.Kind == DefenseTargetKind.Switch &&
+                Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                RequestInteraction(lookedAtDefense.Run.NetworkObject, lookYaw, lookPitch);
             if (lookedAtSwitch != null && lookedAtSwitch.IsSpawned && Keyboard.current != null &&
                 Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(lookedAtSwitch.NetworkObject, lookYaw, lookPitch);
@@ -47,8 +55,10 @@ namespace BackroomsPvP
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
             nextInteraction = now + InteractionInterval;
-            if (CanReachInteraction(target, yaw, pitch, out var networkObject) &&
-                networkObject.TryGetComponent<RoomSwitch>(out var panel)) panel.ToggleOnServer();
+            if (!CanReachInteraction(target, yaw, pitch, out var networkObject)) return;
+            if (networkObject.TryGetComponent<RoomSwitch>(out var panel)) panel.ToggleOnServer();
+            else if (networkObject == RoomTestRun.Active?.NetworkObject && CanReachDefense(DefenseTargetKind.Switch, yaw, pitch))
+                RoomTestRun.Active.ActivateDefenseOnServer();
         }
 
         private bool CanReachInteraction(NetworkObjectReference target, float yaw, float pitch, out NetworkObject networkObject)
@@ -73,6 +83,7 @@ namespace BackroomsPvP
             DrawCodePrompt();
             DrawAttackFeedback();
             DrawRescuePrompt();
+            DrawDefensePrompt();
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;
             GUI.Box(new Rect(Screen.width * 0.5f - 140, Screen.height * 0.5f + 28, 280, 30),
                 "E: turn test panel " + (lookedAtSwitch.IsOn ? "OFF" : "ON"));

@@ -2,7 +2,7 @@
 
 Updated 2026-10-24. Current task: prisoner-safe escape clarification, microphone setup and the approved electrical-defense follow-up.
 
-**Status: the user generally accepted escape and explicitly confirmed that prisoners may stay behind. The exact prisoner case already passes in the four-player regression. Local mic setup is implemented and verified with synthetic input; hardware checks remain pending. The user approved the next electrical-defense rules and authorized advancing through small checked items without stopping for every checklist. Jumpscares, the enhanced finale, next-floor revival, the flashlight-only variant and lighting redesign remain deferred.**
+**Status: the user generally accepted escape and explicitly confirmed that prisoners may stay behind. The exact prisoner case passes in the four-player regression. Local mic setup is implemented and verified with synthetic input; hardware checks remain pending. The approved electrical defense is implemented, compiled and network tested; human controls/readability and camping/balance remain pending. The user authorized advancing through small checked items without stopping for every checklist. Jumpscares, the enhanced finale, next-floor revival, the flashlight-only variant and lighting redesign remain deferred.**
 
 ## What was implemented
 
@@ -442,3 +442,26 @@ Unity 6000.6.6f1 compiled the Windows room development build with exit **0** and
 Physical device selection, OS permission, live meter/UI readability and actual microphone transitions remain pending; use one Editor instance and `MicrophoneSetupGuide.md` for the local checks. No second computer is needed for that setup. This does not mark every earlier rescue/protection/latency criterion passed.
 
 The user approved the next electrical-defense slice: a Room 1 switch activates a marked Room 3 terminal zone that halves monster movement speed for eight seconds, with a twenty-second cooldown. The monster can hit a Room 2 fuse to disable it; a survivor holds E for two seconds to repair. Implementation follows after this checked microphone step. `Checklist.md` summarizes current state.
+
+## Electrical defense implementation and verification - 2026-10-24
+
+Implemented `DefenseState`, `RoomDefense`, `DefenseTarget` and `LanPlayerDefense` plus small extensions to existing movement, interaction, attacks and held rescue. A separate Room 1 south-wall switch activates a marked area in front of Room 3's terminal for eight seconds. Only the monster's horizontal walking speed inside it is halved. Twenty seconds from activation must pass before reuse. The monster's existing validated attack can break the Room 2 south-wall fuse, immediately ending the effect and blocking activation. A free survivor can repair it with a continuous two-second E hold at 2.5 m with unobstructed sight. Repair does not auto-activate or clear cooldown.
+
+The server writes one atomic fuse/timer/epoch snapshot on the existing run component and derives movement from role, position and server time. Existing owner requests carry round/life/fuse generations; a first-hit physics ray validates the actual switch or fuse. Held repair reuses the owner-only progress and input-timeout path while preserving rescue. Capture/life transitions cancel it. Multiple holders cannot pool time. A new round resets the fuse/timers; puzzle progress survives breaks, repairs and captures. Ended rounds have no slow effect. Runtime geometry reuses materials and labels; no scene, prefab, package or Inspector changes were required.
+
+Room protocol is now **DEFENSE-v15** because the run's replicated layout changed. The original arena remains **LIGHT-v6**: no shared player network fields or RPC signatures changed, and that scene has no run component. It was not rebuilt. The current local room client must match the Editor; the older ESCAPE-v14 room client cannot join.
+
+### Actual verification
+
+The final Windows room development build compiled under Unity **6000.6.6f1** and exited **0**. All **248 source/config/script files** were byte-identical to the isolated validation project. Selected final logs contain no compiler/analyzer warnings/errors, shader errors, managed exceptions or fixture FAIL markers. Both build attempts in this slice succeeded; the fixture was tightened before the final build/test run, without a failed gameplay run.
+
+- **29 defense rule/snapshot checks passed:** exact eight-second expiry and twenty-second readiness, fuse break/repair and stale epochs, cooldown preservation, reset, finite inputs, floor-zone boundaries and serialization. All existing room-builder rule/wiring checks also passed.
+- **Defense: 26 phases on four actual peers passed.** Actual owner switch requests, measured monster-only slowdown, normal survivor/outside/expired movement, breaking while active, twenty-second cooldown, release/retry of held repair, range/wall/role denial, capture interrupting repair, a prisoner unable to repair, another survivor taking over, puzzle preservation, stale round/fuse input rejection, restart, client monster, host repairer and disconnect cancelling a live effect. The test uses actual 8/20-second server timing. Teleports and direct terminal setup arrange the scenarios; actions use the gameplay input paths.
+- **Capture: 24 phases on four peers; Escape: 26 phases on four peers passed.** Existing injury/rescue/protection/elimination, life-state communication and team outcomes remain correct. Escape phase 10 again leaves one teammate imprisoned while the other two reach the landing and all peers receive `SurvivorsWon`.
+- **Lobby: 12 phases on four peers plus two rejection probes; Attack: 19 phases on four peers plus ordinary-Host rejection; neutral Run: 12 phases on two peers passed.** Existing roles, permissions, reconnect, attack reach/visibility/cooldown, panel/code use, completion and reset remain intact. The synthetic local-mic checks also remain in the lobby/capture fixtures.
+
+All **25 player processes exited 0**. No microphone device was opened; the fixtures used synthetic/silent inputs. No Mac build, download ZIP, Internet or complete four-human test was performed. Filtered evidence is retained in `Verification/DefenseEvidence.txt`. The current tested client is copied to the primary `Builds/Rooms/BackroomsPvP.exe`, with all **312 build files SHA-256 verified** against the validated output.
+
+### Remaining checks and next small step
+
+Use `DefenseTestGuide.md` for the numbered Editor-plus-three-local-clients check; use `MicrophoneSetupGuide.md` for the single-Editor local mic check. Human controls, label/zone readability, hardware permission/device choice and camping/usefulness remain unverified. The next practical step is a short defense playtest around the terminal, fuse, switch and holding spots, then tune the provisional values from observations. Possible next-floor prisoner revival remains recorded only as a future idea. The current host new-round start still restores everyone; no floor transition is included.

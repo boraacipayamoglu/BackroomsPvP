@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **ESCAPE-v14**. Original arena: **LIGHT-v6**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **DEFENSE-v15**. Original arena: **LIGHT-v6**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 
@@ -25,7 +25,7 @@ Jumpscare visuals/audio, advanced spectator behavior, healing, balance, latency 
 
 Use the Editor plus three matching local Windows clients, or four local clients. Two physical computers are unnecessary. This test is multiplayer-related, so separate clients are useful even on one PC.
 
-1. The validated ESCAPE-v14 player has been placed at `Builds/Rooms/BackroomsPvP.exe` locally; no download or new build is needed for this handoff. Enter Play mode, select **Host PvP**, open that executable three times, and join **127.0.0.1:7777** from each client. Start at 4/4. Read the random roles. After future source changes, use **BackroomsPvP > Build Windows Room Test** outside Play mode when a matching client is needed.
+1. The validated DEFENSE-v15 player has been placed at `Builds/Rooms/BackroomsPvP.exe` locally; no download or new build is needed for this handoff. Enter Play mode, select **Host PvP**, open that executable three times, and join **127.0.0.1:7777** from each client. Start at 4/4. Read the random roles. After future source changes, use **BackroomsPvP > Build Windows Room Test** outside Play mode when a matching client is needed.
 2. Stand a survivor facing the monster in clear space. Move the monster to about 1.5 m, aim at the survivor's upper body and click once. Expect **Injured**, normal walking speed and no healing while waiting. Click again after a second: expect **Imprisoned**, capture count **1/2**, and teleport to a HOLD spot. First clicking into an unfocused game only captures the pointer; click again to attack.
 3. Try walking and operating the puzzle as the prisoner: these must be blocked. Look around and use V/B voice with microphones explicitly enabled, if you are testing voice with friends. Microphones stop on focus loss; re-enable when returning. Voice is optional for this mechanical walkthrough and already has separate automated routing coverage.
 4. As a free teammate, aim at the prisoner from within 2.5 m. Hold E briefly, release, then hold again: the progress must restart. Repeat while looking away or stepping out of range. A solid wall must block rescue. The monster cannot rescue.
@@ -53,4 +53,4 @@ The capture fixture runs four actual processes through host/client monster paths
 
 The original CAPTURE-v13 slice was implemented and compiled in both Windows scenes. All 25 capture checks and all 24 capture phases on four actual processes passed, along with the existing regressions; all 23 test processes exited 0. See `Progress.md` and `Verification/CaptureEvidence.txt`. Human control/readability acceptance remains pending, including the earlier attack walkthrough. These automated results do not claim physical microphone or Mac testing.
 
-User report, 2026-10-23: attacking one player, solving the puzzle and reaching the exit with two survivors did not finish PvP; attacking the remaining survivors did finish it. The monster outcome was observed in manual play. That report was against CAPTURE-v13, which had no survivor-exit outcome. ESCAPE-v14 now adds the agreed team escape rule; see `EscapeTestGuide.md`. Rescue hold, protection, restart and readability were not separately confirmed by this report.
+User report, 2026-10-23: attacking one player, solving the puzzle and reaching the exit with two survivors did not finish PvP; attacking the remaining survivors did finish it. The monster outcome was observed in manual play. That report was against CAPTURE-v13, which had no survivor-exit outcome. DEFENSE-v15 now adds the agreed team escape rule; see `EscapeTestGuide.md`. Rescue hold, protection, restart and readability were not separately confirmed by this report.

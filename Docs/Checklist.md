@@ -13,7 +13,7 @@ Updated 2026-10-24. Checked items are implemented; the evidence column preserves
 | Done | Survivor-team escape, including an imprisoned teammate | User generally accepted escape; exact one-prisoner/two-at-exit regression passes |
 | Done | No-free-survivors monster win and connected restart | Automated; user reported monster outcome; precise latest restart check not separately reported |
 | Done | Local lobby mic setup and live input meter | Build, 20 synthetic-input checks and 14 process regressions pass; hardware/UI check pending |
-| In progress | Electrical defense | User approved Room 1 switch, Room 3 half-speed zone for 8 s, 20 s cooldown, attackable Room 2 fuse and 2 s survivor repair |
+| Implemented | Electrical defense | 29 rule checks and 26 phases on four real peers passed; full regression evidence in Progress.md. Human placement/readability/camping check pending |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | Separate small slice |
 | Later | Enhanced escape, shifting walls, CCTV, Steam | Rules/implementation/validation still needed |

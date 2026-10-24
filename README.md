@@ -34,12 +34,13 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Injury, capture and held rescue | Implemented; actual compile/network results in `Docs/Progress.md`; human acceptance pending |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
 | Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. User generally accepted the escape walkthrough; prisoner case also automated |
+| Electrical defense | Implemented: Room 1 activation, 8 s monster-only slow zone, 20 s cooldown, Room 2 fuse and 2 s held repair; human balance/readability pending |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-ESCAPE-v14**. Older room builds cannot join. Host PvP requires four ready players and now supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. See `Docs/EscapeTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v6** because the shared player state/RPC layout changed. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-DEFENSE-v15**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena remains **LIGHT-v6**. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -51,6 +52,7 @@ Start local gameplay checks in Editor Play mode; no download or standalone build
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
+- **Defense checks:** choose **Run Defense Checks** for 29 rule/serialization cases; `Test-Defense.ps1` runs four actual local players. See `Docs/DefenseTestGuide.md`.
 - **Escape checks:** choose **Run Escape Checks** for 154 rule/boundary cases; `Test-Escape.ps1` runs 26 phases on four actual local players. See `Docs/EscapeTestGuide.md`.
 - **Capture checks:** choose **Run Capture Checks**; `Test-Capture.ps1` runs four local players through the capture/rescue loop with silent voice packets. See `Docs/CaptureTestGuide.md`.
 - **Attack checks:** choose **Run Attack Geometry Checks**, or run `Test-Attack.ps1` for four real network players plus an ordinary-Host rejection check. See `Docs/AttackTestGuide.md`.
@@ -64,6 +66,7 @@ Portable Windows helpers:
 .\Scripts\Test-Attack.ps1
 .\Scripts\Test-Capture.ps1
 .\Scripts\Test-Escape.ps1
+.\Scripts\Test-Defense.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
@@ -96,6 +99,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Four-player lobby and random roles](Docs/PvpLobbyTestGuide.md)
 - [Monster attack feedback](Docs/AttackTestGuide.md), [capture and rescue](Docs/CaptureTestGuide.md)
 - [Survivor-team escape check](Docs/EscapeTestGuide.md)
+- [Electrical-defense test](Docs/DefenseTestGuide.md)
 - [Current checklist](Docs/Checklist.md), [local microphone setup](Docs/MicrophoneSetupGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)
 - [Filtered test evidence](Docs/Verification/README.md)

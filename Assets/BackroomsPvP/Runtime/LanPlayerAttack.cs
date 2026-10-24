@@ -48,6 +48,10 @@ namespace BackroomsPvP
             Vector3 aim = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
             if (Physics.Raycast(eye, aim, out var hit, AttackReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
+                var fuse = hit.collider.GetComponent<DefenseTarget>();
+                if (fuse != null && fuse.Kind == DefenseTargetKind.Fuse && fuse.Run == RoomTestRun.Active &&
+                    AttackGeometry.InReach(fuse.transform.position - eye, AttackReach) && fuse.Run.BreakDefenseOnServer())
+                    result = AttackTestResult.FuseDisabled;
                 var candidate = hit.collider.GetComponentInParent<LanPlayer>();
                 if (candidate != null && candidate != this && candidate.IsSpawned && candidate.Life.IsFree &&
                     RoomTestRun.Active.AssignedRole(candidate.OwnerClientId) == VoiceRole.Survivor)
@@ -86,7 +90,7 @@ namespace BackroomsPvP
                 AttackCooldown.ToString("0.#") + " s" : "Seen hit: injury. Unseen hit: capture.";
             if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
             {
-                string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :
+                string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.FuseDisabled ? "Defense fuse disabled" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :
                     (receivedAttack ? "Player " + attackOther + " hit you" : "Hit Player " + attackOther) +
                     (LastAttackResult == AttackTestResult.HitSeen ? " | SEEN" : " | UNSEEN");
                 text += "\n" + detail;

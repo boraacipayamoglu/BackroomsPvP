@@ -166,6 +166,7 @@ namespace BackroomsPvP
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
             if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * WalkSpeed;
+            if (RoomTestRun.Active != null) velocity *= RoomTestRun.Active.DefenseSpeed(this);
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             verticalVelocity += -20f * Time.fixedDeltaTime;
             velocity.y = verticalVelocity;
