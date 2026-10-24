@@ -1,6 +1,6 @@
-# View-only CCTV prototype
+# CCTV prototype
 
-Current room protocol: **CCTV-v16**. Use the updated local client and receipt. Older room clients cannot join. The original arena remains LIGHT-v6. No Mac build, download ZIP, scene regeneration or manual Inspector setup is required.
+Current room protocol: **WARNING-v17**. Use the updated local client and receipt. Older room clients cannot join. The original arena remains LIGHT-v7. No Mac build, download ZIP, scene regeneration or manual Inspector setup is required.
 
 ## Current rules
 
@@ -8,7 +8,7 @@ Current room protocol: **CCTV-v16**. Use the updated local client and receipt. O
 - Three **fixed doorway cameras** are selected with **1–3** or the camera buttons in the left PvP panel. They do not pan, zoom or follow players. Each uses a 50-degree vertical view and a 12 m far plane. The player's networked body stays at its authoritative position.
 - Both clue boards and the code terminal's display/body/status are excluded from the feeds. The voice panel also hides its diagnostic room/area readouts while viewing CCTV. There are no tracking markers or map overview.
 - Normal microphone, radio and game audio are unavailable while viewing. The previous local audio volume and normal camera settings return when the round ends, a new round starts or the player despawns.
-- This step is **view only**. Warning lights, sound interactions, team cooldowns and final spectator art are later work. Jumpscares and next-floor revival remain deferred.
+- The first warning interaction is now implemented: **R** or the warning button flashes the selected room lamp for three seconds, with one shared 45-second cooldown. See `CctvWarningTestGuide.md`. Sound interactions and final spectator art remain later work; jumpscares and next-floor revival remain deferred.
 
 ## Numbered Editor/local-client check
 

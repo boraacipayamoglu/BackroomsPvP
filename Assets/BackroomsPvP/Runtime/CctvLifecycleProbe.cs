@@ -9,7 +9,7 @@ namespace BackroomsPvP
 {
     // Opt-in development fixture. File barriers coordinate four real processes even while disconnected.
     // Life transitions use owner attack/rescue input, never direct life-state assignment or microphones.
-    public sealed class CctvLifecycleProbe : MonoBehaviour
+    public sealed partial class CctvLifecycleProbe : MonoBehaviour
     {
 #if UNITY_EDITOR || DEBUG
         private NetworkManager manager;
@@ -21,6 +21,7 @@ namespace BackroomsPvP
         private double began, nextRead;
         private float volume, originalVolume, fov, near, far;
         private int mask;
+        private int expectedCamera = 2;
         private ulong previousId;
         private readonly ulong[] ids = new ulong[4];
         private readonly Dictionary<string, (int layer, ShadowCastingMode shadows)> surfaces =
@@ -78,6 +79,7 @@ namespace BackroomsPvP
         {
             var local = Local;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
+            if (StepWarningCommand()) return;
             switch (command)
             {
                 case "ready":
@@ -103,6 +105,11 @@ namespace BackroomsPvP
                     if (Run == null || !Run.PvpRunning || Elapsed < 0.5) return;
                     Require(local.Life.Captures == 0 && local.Life.IsFree, "fresh round retained life");
                     View(false); Ack(); break;
+                case "target-client3": targetSlot = 3; Ack(); break;
+                case "end-round":
+                    if (!acted && slot == 0) { acted = true; Require(Run.TryEndPvpRound(), "host end"); }
+                    if (Run.PvpRunning || Elapsed < 0.5) return;
+                    View(false); CheckWarningLamps(false); Ack(); break;
                 case "place-attack": case "place-rescue":
                     if (!acted && slot == 0)
                     {
@@ -130,13 +137,13 @@ namespace BackroomsPvP
                     var expected = command == "capture" ? SurvivorCondition.Imprisoned : SurvivorCondition.Eliminated;
                     if (Player(targetSlot).Life.Condition != expected || Elapsed < 1.2) return;
                     if (command == "eliminate" && slot == targetSlot && !selected)
-                    { selected = true; Require(local.SelectCctvCamera(2), "camera selection before disconnect"); return; }
-                    View(command == "eliminate" && slot == targetSlot); Ack(); break;
+                    { selected = true; expectedCamera = 2; Require(local.SelectCctvCamera(2), "camera selection before disconnect"); return; }
+                    View(local.Life.Condition == SurvivorCondition.Eliminated); Ack(); break;
                 case "rescue":
                     if (slot == 2 && Elapsed >= 0.4) local.HoldTestRescue(Player(targetSlot));
                     if (!Player(targetSlot).Life.IsFree || Elapsed < 2.6) return;
                     Require(Player(targetSlot).Life.Captures == 1, "rescue capture count");
-                    View(false); Ack(); break;
+                    View(local.Life.Condition == SurvivorCondition.Eliminated); Ack(); break;
                 case "protection-expired":
                     if (Elapsed >= 3.4 && !Player(targetSlot).IsProtected) Ack(); break;
                 case "leave-client":
@@ -197,7 +204,7 @@ namespace BackroomsPvP
                 camera.fieldOfView == (cctv ? CctvRules.FieldOfView : fov) &&
                 camera.nearClipPlane == (cctv ? CctvRules.NearClip : near) &&
                 camera.farClipPlane == (cctv ? CctvRules.FarClip : far), "camera settings not restored");
-            if (cctv) Require(local.CctvCameraIndex == 2 && local.Life.Captures == 2 && Run.PvpRunning, "CCTV setup");
+            if (cctv) Require(local.CctvCameraIndex == expectedCamera && local.Life.Captures == 2 && Run.PvpRunning, "CCTV setup");
             OneView();
         }
         private bool Offline()
@@ -207,6 +214,7 @@ namespace BackroomsPvP
             Require(Mathf.Abs(AudioListener.volume - volume) < 0.001f && !voice.CctvUiRestricted &&
                 voice.Profiles.Count == 0 && voice.SymbolHistoryCount == 0, "offline audio/voice state");
             Require(session.OverviewCamera.isActiveAndEnabled, "overview camera missing"); OneView();
+            Require(GameObject.Find("CCTV warning lamps") == null, "warning objects survived shutdown");
             var sceneRun = FindAnyObjectByType<RoomTestRun>();
             Require(sceneRun != null && !sceneRun.CctvReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
             CctvPrivacy.Gather(sceneRun, out var found);

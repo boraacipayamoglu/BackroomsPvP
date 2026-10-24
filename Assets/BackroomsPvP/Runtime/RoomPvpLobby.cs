@@ -100,7 +100,16 @@ namespace BackroomsPvP
             Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
         }
 
-        private static Rect RolePanel => new Rect(10, 395, 340, 110);
+        private static Rect RolePanel
+        {
+            get
+            {
+                var manager = Active != null ? Active.NetworkManager : null;
+                var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
+                    ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, 175) : new Rect(10, 395, 340, 110);
+            }
+        }
         public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
             RolePanel.Contains(new Vector2(position.x, Screen.height - position.y));
 

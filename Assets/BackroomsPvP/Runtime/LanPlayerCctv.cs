@@ -37,6 +37,7 @@ namespace BackroomsPvP
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectCctvCamera(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) SelectCctvCamera(1);
                 if (keyboard.digit3Key.wasPressedThisFrame) SelectCctvCamera(2);
+                if (keyboard.rKey.wasPressedThisFrame) TryTriggerCctvWarning();
             }
             CctvRules.TryPose(cctvCamera, out var position, out var rotation);
             LocalCamera.cullingMask = CctvRules.Mask(savedCctvMask);
@@ -63,6 +64,12 @@ namespace BackroomsPvP
             for (int i = 0; i < CctvRules.CameraCount; i++) if (GUILayout.Button("Camera " + (i + 1))) SelectCctvCamera(i);
             GUILayout.EndHorizontal();
             GUILayout.Label("1–3: fixed views | Normal audio unavailable");
+            bool previous = GUI.enabled;
+            GUI.enabled = previous && RoomTestRun.Active.WarningReady;
+            if (GUILayout.Button("R: Warn Room " + (cctvCamera + 1) + " (3 s)")) TryTriggerCctvWarning();
+            GUI.enabled = previous;
+            double remaining = RoomTestRun.Active.Warning.ReadyAt - NetworkManager.ServerTime.Time;
+            GUILayout.Label(remaining > 0 ? "Team warning ready in " + Mathf.CeilToInt((float)remaining) + " s" : "Team warning ready | Shared 45 s cooldown");
         }
         public override void OnDestroy()
         {

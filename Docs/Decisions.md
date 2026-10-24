@@ -286,3 +286,16 @@ Preserve the prior master volume and camera settings before entering CCTV, mute 
 Validate the owner/life matrix and camera bounds, then use actual capture/rescue/elimination on client and host peers. Controlled render comparisons must prove each private display disappears as completely as disabling its renderers, while normal live rendering retains it. Menu readability, viewing feel, actual audible restoration and active-CCTV shutdown remain human checks.
 
 Official Unity 6.6 references checked 2026-10-24: [Camera.cullingMask](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Camera-cullingMask.html) for selective layer rendering, and [AudioListener](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/AudioListener.html) for the single-listener model and global volume. Actual compiler, network and rendered results are recorded separately.
+
+
+## 024 - A manually triggered CCTV warning with a shared server cooldown
+
+**User approved 2026-10-24:** eliminated survivors press R or a button to flash a yellow lamp in the selected camera's room for three seconds. Anyone, including the monster, can see it. Use one shared 45-second cooldown, reset each round, with no sound or automatic tracking. Two flashes per second and fixed doorway bulbs are presentation defaults for this prototype.
+
+Reuse the owning LanPlayer for an owner-permitted RPC carrying camera index, round stamp and life epoch. The server validates sender ID, current generations, running round, survivor/eliminated life state, feed privacy readiness and camera bounds. One server-written CctvWarningState on the existing run owns destination, effect expiry, ready time and activation count. Server time decides both timers; local selection, repeat requests and other teammates cannot reset or extend them. Render from the shared snapshot, suppressing the effect outside running rounds. New-round/world reset clears it; despawn destroys the local lamps/material.
+
+Three non-colliding emissive bulbs with yellow local point lights sit beside the corresponding room doorways. They add no AudioSource and do not relax normal CCTV microphone, radio, audio or puzzle-redaction restrictions. The CCTV panel offers a ready/remaining-time indication and a warning button. There is no recipient-specific monster notification, tracking marker, warning sound, fuse dependency or new win condition.
+
+Bump the room protocol to WARNING-v17 for the new run layout and RPC. The player RPC also exists in the original arena assembly, so bump its compatibility to LIGHT-v7 and compile/check that Windows client too. No package, prefab or saved-scene change is needed. Verify malformed/stale requests while ready, duplicate triggers, two actual eliminated teammates, full cooldown waits, all three room lamps and connected/new-session reset. Preserve human controls/readability/usefulness as pending.
+
+Official references checked 2026-10-24: [NGO 2.13.3 RpcAttribute](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.RpcAttribute.html) for invocation permissions and [Unity 6.6 Light](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Light.html) for local light presentation. Compilation and real network/render checks are separate evidence.

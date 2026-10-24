@@ -1,6 +1,6 @@
 # Four-player lobby and random roles
 
-Current room protocol: **CCTV-v16**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor-team escape is now available; see `EscapeTestGuide.md`. All characters still use the test capsule and movement controller.
+Current room protocol: **WARNING-v17**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor-team escape is now available; see `EscapeTestGuide.md`. All characters still use the test capsule and movement controller.
 
 ## Quick Editor check, alone
 
@@ -13,7 +13,7 @@ This checks the new controls and readability without needing three other humans 
 
 ## Optional four-window walkthrough
 
-Use the Editor as Host PvP and three matching Windows room players as clients. All four must use CCTV-v16. Older room builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
+Use the Editor as Host PvP and three matching Windows room players as clients. All four must use WARNING-v17. Older room builds cannot connect. On this PC, clients join **127.0.0.1** with the same UDP port (default 7777). A new Mac build is not needed for this check.
 
 1. Join each client. The ready count should reach 4/4 after scene synchronization. Only the host can start. A fifth connection is rejected with a full-session reason.
 2. Click **Start PvP test** on the host. Each window should show its assigned role. Exactly one player is the monster and three are survivors; the host can be either. Selection is random on every start, so the same player may be selected consecutively.

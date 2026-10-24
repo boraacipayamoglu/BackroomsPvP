@@ -1,6 +1,6 @@
 # Electrical-defense prototype
 
-Current room protocol: **CCTV-v16**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v6. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
+Current room protocol: **WARNING-v17**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v7. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
 
 ## Approved rules
 
