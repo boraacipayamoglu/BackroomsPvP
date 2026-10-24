@@ -1,0 +1,92 @@
+param(
+    [string]$PlayerPath,
+    [ValidateRange(1024,65534)][int]$Port = 7970
+)
+$ErrorActionPreference = 'Stop'
+$projectRoot = Split-Path -Parent $PSScriptRoot
+if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\BackroomsPvP.exe' }
+$PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
+# Each run has its own barriers; stale files cannot make a later run pass.
+$resultFolder = Join-Path $projectRoot ('TestResults\CctvLifecycle\' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
+$players = @()
+$results = @()
+$hostKilled = $false
+function Assert-Players([bool]$AllowCompleted = $false) {
+    foreach ($entry in $players) {
+        if ((Test-Path -LiteralPath $entry.Log) -and
+            (Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-CCTV-LIFECYCLE\] FAIL|\w+Exception:' -Quiet)) {
+            throw "Lifecycle slot $($entry.Slot) failed. See $($entry.Log)"
+        }
+        $entry.Process.Refresh()
+        if ($entry.Process.HasExited -and !($hostKilled -and $entry.Slot -eq 0) -and !$AllowCompleted) {
+            throw "Lifecycle slot $($entry.Slot) exited before completion. See $($entry.Log)"
+        }
+    }
+}
+try {
+    foreach ($slot in 0..3) {
+        $log = Join-Path $resultFolder "peer-$slot.log"
+        $launchArgs = @('-batchmode','-screen-fullscreen','0','-screen-width','960','-screen-height','600',
+            '-cctvLifecycleSlot',[string]$slot,'-cctvLifecycleFolder',('"' + $resultFolder + '"'),
+            '-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
+        if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
+        else { $launchArgs += @('-lanJoin','127.0.0.1') }
+        $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
+        $players += @{Process=$process;Log=$log;Slot=$slot}
+        Start-Sleep -Seconds 1
+    }
+    $capture = @('place-attack','capture','place-rescue','rescue','protection-expired','place-attack','eliminate')
+    $commands = @('ready','start-client') + $capture + @('leave-client','rejoin-client','ready','start-host') +
+        $capture + @('stop-host','rehost','join-all','ready','start-client') + $capture + @('await-host-loss','finish')
+    for ($step = 0; $step -lt $commands.Count; $step++) {
+        $command = $commands[$step]
+        $temporary = Join-Path $resultFolder 'command.tmp'
+        [IO.File]::WriteAllText($temporary, "$step|$command")
+        Move-Item -LiteralPath $temporary -Destination (Join-Path $resultFolder 'command.txt') -Force
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        do {
+            Assert-Players ($command -eq 'finish')
+            if ($command -eq 'await-host-loss' -and !$hostKilled -and
+                (Test-Path -LiteralPath (Join-Path $resultFolder "$step-0.ok"))) {
+                # Intentional crash simulation, scoped to this runner's own host Process object.
+                $players[0].Process.Kill()
+                if (!$players[0].Process.WaitForExit(5000)) { throw 'Fixture host did not terminate' }
+                $hostKilled = $true
+            }
+            $waiting = @($players | Where-Object {
+                !($hostKilled -and $_.Slot -eq 0) -and
+                !(Test-Path -LiteralPath (Join-Path $resultFolder "$step-$($_.Slot).ok"))
+            })
+            if ($waiting.Count -eq 0) { break }
+            if ([DateTime]::UtcNow -gt $deadline) { throw "Lifecycle command $step ($command) timed out. See $resultFolder" }
+            Start-Sleep -Milliseconds 100
+        } while ($true)
+        Write-Output "CCTV lifecycle step=$step $command passed"
+    }
+    foreach ($entry in $players) {
+        if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
+        $entry.Process.Refresh()
+        if ($entry.Slot -eq 0) {
+            if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
+            $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
+        } else {
+            if ($entry.Process.ExitCode -ne 0 -or
+                !(Select-String -LiteralPath $entry.Log -SimpleMatch '[BPVP-CCTV-LIFECYCLE] PASS' -Quiet)) {
+                throw "Slot $($entry.Slot) failed. See $($entry.Log)"
+            }
+            $results += "slot=$($entry.Slot) exit=0"
+        }
+    }
+    Assert-Players $true
+    $results += "PASS commands=$($commands.Count) cases=client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss"
+    $results | Write-Output
+    Write-Output "Evidence folder: $resultFolder"
+}
+finally {
+    foreach ($entry in $players) {
+        if (!$entry.Process.HasExited) { $entry.Process.Kill(); $entry.Process.WaitForExit(5000) | Out-Null }
+        $entry.Process.Dispose()
+    }
+    $results | Set-Content -LiteralPath (Join-Path $resultFolder 'results.txt') -Encoding UTF8
+}

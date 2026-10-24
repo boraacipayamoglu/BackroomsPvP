@@ -29,6 +29,7 @@ Updated 2026-10-24. Reference: `Specification.md`; concise current design: `Desi
 25. **Current implemented gameplay slice; verification in Progress.md:** Room 1 switch, eight-second Room 3 monster slow zone, twenty-second cooldown, attackable Room 2 fuse and two-second survivor repair. Next-floor revival remains deferred.
 26. **Current technical follow-up:** Editor command to launch three matching local Windows clients, automatic localhost/port entry, scoped cleanup and a saved-source/binary receipt. Human mic/defense tests remain deferred; jumpscares explicitly remain later. See `LocalPvpTestGuide.md`.
 27. **Current gameplay slice:** user-approved view-only CCTV for eliminated survivors: three fixed doorway views, 1–3/button selection, private clue/terminal redaction and no normal voice/audio. Warning interactions and jumpscares remain later. See `CctvTestGuide.md`.
+28. **Technical follow-up:** cover active-CCTV disconnect/rejoin, an eliminated host stopping/rehosting and abrupt host loss with a repeatable four-process fixture. Restore/check audio, cameras, privacy layers and disconnected state without adding gameplay rules. Human checks remain deferred at the user's request. See `CctvTestGuide.md` and `Verification/CctvLifecycleEvidence.txt`.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 

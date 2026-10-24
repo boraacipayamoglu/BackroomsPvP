@@ -52,6 +52,9 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<EscapeSmokeProbe>() == null) gameObject.AddComponent<EscapeSmokeProbe>();
             if (Rooms != null && GetComponent<DefenseSmokeProbe>() == null) gameObject.AddComponent<DefenseSmokeProbe>();
             if (Rooms != null && GetComponent<CctvSmokeProbe>() == null) gameObject.AddComponent<CctvSmokeProbe>();
+#if UNITY_EDITOR || DEBUG
+            if (Rooms != null && GetComponent<CctvLifecycleProbe>() == null) gameObject.AddComponent<CctvLifecycleProbe>();
+#endif
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
             manager.OnClientConnectedCallback += Connected;
@@ -167,6 +170,16 @@ namespace BackroomsPvP
                 manager.Shutdown();
             }
         }
+
+#if UNITY_EDITOR || DEBUG
+        // Exercise the same start/join path as the UI, including session bookkeeping after shutdown.
+        public bool StartTestSession(bool host)
+        {
+            if (!Debug.isDebugBuild) return false;
+            StartSession(host, host);
+            return manager.IsListening;
+        }
+#endif
 
         private void Connected(ulong clientId)
         {

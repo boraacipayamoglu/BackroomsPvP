@@ -55,7 +55,7 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
-- **CCTV checks:** choose **Run CCTV Checks** for 109 policy/pose/layer cases; `Test-Cctv.ps1` combines four-player capture with view, audio and render checks. See `Docs/CctvTestGuide.md`.
+- **CCTV checks:** choose **Run CCTV Checks** for 109 policy/pose/layer cases; `Test-Cctv.ps1` checks capture, views and rendered redaction; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
 - **Defense checks:** choose **Run Defense Checks** for 29 rule/serialization cases; `Test-Defense.ps1` runs four actual local players. See `Docs/DefenseTestGuide.md`.
 - **Escape checks:** choose **Run Escape Checks** for 154 rule/boundary cases; `Test-Escape.ps1` runs 26 phases on four actual local players. See `Docs/EscapeTestGuide.md`.
 - **Capture checks:** choose **Run Capture Checks**; `Test-Capture.ps1` runs four local players through the capture/rescue loop with silent voice packets. See `Docs/CaptureTestGuide.md`.
@@ -72,6 +72,7 @@ Portable Windows helpers:
 .\Scripts\Test-Escape.ps1
 .\Scripts\Test-Defense.ps1
 .\Scripts\Test-Cctv.ps1
+.\Scripts\Test-CctvLifecycle.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
