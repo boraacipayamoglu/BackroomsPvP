@@ -17,7 +17,7 @@ namespace BackroomsPvP
         private LanVoice voice;
         private string folder, command;
         private int slot, sequence = -1, targetSlot, monsterSlot, completed;
-        private bool acted, acknowledged, done, selected;
+        private bool acted, acknowledged, done, selected, sampled;
         private double began, nextRead;
         private float volume, originalVolume, fov, near, far;
         private int mask;
@@ -63,7 +63,7 @@ namespace BackroomsPvP
                         {
                             if (sequence >= 0 && !acknowledged) throw new InvalidOperationException("advanced before acknowledgment");
                             sequence = next; command = parts[1]; began = Time.realtimeSinceStartupAsDouble;
-                            acted = acknowledged = selected = false;
+                            acted = acknowledged = selected = sampled = false;
                         }
                     }
                 }
@@ -79,7 +79,7 @@ namespace BackroomsPvP
         {
             var local = Local;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
-            if (StepWarningCommand()) return;
+            if (StepStationCommand()) return;
             switch (command)
             {
                 case "ready":
@@ -137,13 +137,17 @@ namespace BackroomsPvP
                     var expected = command == "capture" ? SurvivorCondition.Imprisoned : SurvivorCondition.Eliminated;
                     if (Player(targetSlot).Life.Condition != expected || Elapsed < 1.2) return;
                     if (command == "eliminate" && slot == targetSlot && !selected)
-                    { selected = true; expectedCamera = 2; Require(local.SelectCctvCamera(2), "camera selection before disconnect"); return; }
-                    View(local.Life.Condition == SurvivorCondition.Eliminated); Ack(); break;
+                    {
+                        selected = true;
+                        Require(!local.SelectCctvCamera(2) && !local.TryTriggerCctvWarning(), "eliminated station control");
+                        Require(local.SelectSpectatorTarget(ids[monsterSlot]), "monster spectating"); return;
+                    }
+                    View(false); Ack(); break;
                 case "rescue":
                     if (slot == 2 && Elapsed >= 0.4) local.HoldTestRescue(Player(targetSlot));
                     if (!Player(targetSlot).Life.IsFree || Elapsed < 2.6) return;
                     Require(Player(targetSlot).Life.Captures == 1, "rescue capture count");
-                    View(local.Life.Condition == SurvivorCondition.Eliminated); Ack(); break;
+                    View(false); Ack(); break;
                 case "protection-expired":
                     if (Elapsed >= 3.4 && !Player(targetSlot).IsProtected) Ack(); break;
                 case "leave-client":
@@ -197,14 +201,28 @@ namespace BackroomsPvP
         }
         private void View(bool cctv)
         {
-            var local = Local; Require(local != null && local.CctvAllowed == cctv && voice.CctvUiRestricted == cctv, "view permission");
-            Require(Mathf.Abs(AudioListener.volume - (cctv ? 0 : volume)) < 0.001f, "audio volume not restored");
+            var local = Local;
+            bool spectating = local != null && Run != null && Run.PvpRunning &&
+                Run.AssignedRole(manager.LocalClientId) == VoiceRole.Survivor && local.Life.Condition == SurvivorCondition.Eliminated;
+            Require(local != null && local.CctvAllowed == cctv && local.SpectatingAllowed == spectating &&
+                voice.CctvUiRestricted == (cctv || spectating), "view permission");
+            Require(Mathf.Abs(AudioListener.volume - (spectating ? 0 : volume)) < 0.001f, "audio volume not restored");
             var camera = local.LocalCamera;
-            Require(camera.cullingMask == (cctv ? CctvRules.Mask(mask) : mask) &&
+            Require(camera.cullingMask == (cctv || spectating ? CctvRules.Mask(mask) : mask) &&
                 camera.fieldOfView == (cctv ? CctvRules.FieldOfView : fov) &&
                 camera.nearClipPlane == (cctv ? CctvRules.NearClip : near) &&
                 camera.farClipPlane == (cctv ? CctvRules.FarClip : far), "camera settings not restored");
-            if (cctv) Require(local.CctvCameraIndex == expectedCamera && local.Life.Captures == 2 && Run.PvpRunning, "CCTV setup");
+            if (cctv) Require(local.CctvCameraIndex == expectedCamera && local.Life.IsFree && Run.PvpRunning, "CCTV setup");
+            if (spectating)
+            {
+                LanPlayer target = null;
+                foreach (var p in FindObjectsByType<LanPlayer>()) if (p.OwnerClientId == local.SpectatorTargetId) target = p;
+                Require(target != null && target != local && target.BodyRenderer.forceRenderingOff &&
+                    Vector3.Distance(camera.transform.position, target.transform.position + Vector3.up * 1.65f) < 0.1f, "first-person spectator pose/body");
+            }
+            if (cctv) foreach (var listener in FindObjectsByType<AudioListener>()) if (listener.isActiveAndEnabled)
+                Require(Vector3.Distance(listener.transform.position, local.transform.position + Vector3.up * 1.65f) < 0.01f,
+                    "station listener followed the remote feed");
             OneView();
         }
         private bool Offline()
@@ -215,6 +233,7 @@ namespace BackroomsPvP
                 voice.Profiles.Count == 0 && voice.SymbolHistoryCount == 0, "offline audio/voice state");
             Require(session.OverviewCamera.isActiveAndEnabled, "overview camera missing"); OneView();
             Require(GameObject.Find("CCTV warning lamps") == null, "warning objects survived shutdown");
+            Require(GameObject.Find("Survivor CCTV station") == null, "station objects survived shutdown");
             var sceneRun = FindAnyObjectByType<RoomTestRun>();
             Require(sceneRun != null && !sceneRun.CctvReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
             CctvPrivacy.Gather(sceneRun, out var found);

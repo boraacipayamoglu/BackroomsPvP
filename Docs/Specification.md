@@ -284,3 +284,6 @@ CCTV decision, 2026-10-24: the user selected the first view-only CCTV step for e
 
 
 CCTV warning amendment, 2026-10-24: the user approved R/button activation of a three-second yellow warning lamp in the selected camera's room, visible to everyone including the monster. Use one shared 45-second team cooldown, reset each round. There is no sound or automatic monster tracking. This supersedes the earlier view-only boundary only for this limited warning interaction; other CCTV interactions, jumpscares and next floors remain deferred.
+
+
+CCTV station/spectating amendment, 2026-10-24: Bora accepted electrical defense, the Editor local-client launcher, local microphone setup, CCTV and the lamp. They replaced eliminated-player CCTV with a world station usable by free survivors. Eliminated players may instead spectate survivors and the monster, selecting first-person views when asked. Their normal voice/game audio restrictions and hidden puzzle displays remain in place. Station voice/hearing follows the living user's physical position. Security cards granting door/trap permissions are deferred; implement only the basic station now. Maintain `DeferredFeatures.md` for requests left for later.

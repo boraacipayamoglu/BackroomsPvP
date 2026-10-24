@@ -18,8 +18,9 @@ namespace BackroomsPvP
         private double captureStarted;
         private bool captureHasSamples;
         private Vector2 scroll;
-        public bool CctvUiRestricted => manager.IsConnectedClient && manager.LocalClient.PlayerObject != null &&
-            manager.LocalClient.PlayerObject.GetComponent<LanPlayer>().CctvAllowed;
+        private LanPlayer LocalVoicePlayer => manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
+            ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+        public bool CctvUiRestricted => LocalVoicePlayer != null && (LocalVoicePlayer.CctvAllowed || LocalVoicePlayer.SpectatingAllowed);
         private static Rect Panel => new Rect(Mathf.Max(365, Screen.width - 445), 10, 435, Mathf.Min(650, Screen.height - 20));
         public static bool IsOverPanel(Vector2 position)
         { return Panel.Contains(new Vector2(position.x, Screen.height - position.y)); }
@@ -96,7 +97,8 @@ namespace BackroomsPvP
             { StopCapture(); microphoneStatus = "No capture samples. Check OS microphone permission, then enable again."; return; }
             var keyboard = Keyboard.current;
             VoiceChannel channel = VoiceChannel.Unknown;
-            if (CanSpeak() && Application.isFocused && Cursor.lockState == CursorLockMode.Locked && keyboard != null)
+            if (CanSpeak() && Application.isFocused && keyboard != null &&
+                (Cursor.lockState == CursorLockMode.Locked || LocalVoicePlayer != null && LocalVoicePlayer.CctvAllowed))
                 channel = keyboard.bKey.isPressed ? VoiceChannel.Radio :
                     keyboard.vKey.isPressed ? VoiceChannel.Proximity : VoiceChannel.Unknown;
             if (position < 0) return;
@@ -162,20 +164,21 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CCTV-v16 builds." :
-                    "Host or join first. Use matching LIGHT-v6 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching STATION-v18 builds." :
+                    "Host or join first. Use matching LIGHT-v8 builds for this test.");
             else
             {
-                if (CctvUiRestricted)
+                if (LocalVoicePlayer != null && LocalVoicePlayer.SpectatingAllowed)
                 {
-                    GUILayout.Label("CCTV: normal microphone and radio are unavailable.\nGame audio is muted.");
-                    GUILayout.Label("Use 1–3 or the camera buttons. No player location readout in CCTV.");
+                    GUILayout.Label("Spectating: normal microphone, radio and game audio are unavailable.");
+                    GUILayout.Label("Left/right: switch players. Puzzle displays and location diagnostics stay hidden.");
                     GUILayout.EndScrollView(); GUILayout.EndArea(); return;
                 }
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");
-                if (profiles.TryGetValue(manager.LocalClientId, out var local))
+                if (!CctvUiRestricted && profiles.TryGetValue(manager.LocalClientId, out var local))
                     GUILayout.Label(local.Role + " / " + local.Life + " | Room " + local.Room + " | Area " + local.Area);
-                if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
+                if (CctvUiRestricted) GUILayout.Label("Station voice/hearing uses your physical position. Hold V nearby or B radio.");
+                else if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
                 DrawSymbolPad();
                 if (GUILayout.Button(microphone == null ? "Enable microphone" : "Disable microphone"))
                 { if (microphone == null) StartCapture(); else StopCapture(); }
@@ -187,7 +190,8 @@ namespace BackroomsPvP
                 if (run != null && run.PvpEnabled && !run.PvpRunning)
                     GUILayout.Label("Lobby: check your local input here. Voice transmission is paused.");
                 else if (!CanCapture()) GUILayout.Label("Listening only: this role/life state cannot use the microphone.");
-                else GUILayout.Label(previousChannel == VoiceChannel.Unknown ? "Push-to-talk idle. Click the world, then hold V or B." :
+                else GUILayout.Label(previousChannel == VoiceChannel.Unknown ?
+                    (CctvUiRestricted ? "Push-to-talk idle. Hold V or B at the station." : "Push-to-talk idle. Click the world, then hold V or B.") :
                     "Push-to-talk: " + (previousChannel == VoiceChannel.Radio ? "Radio" : "Nearby"));
                 GUILayout.Label("Local input level: " + level.ToString("0.00") +
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
@@ -201,7 +205,7 @@ namespace BackroomsPvP
                 {
                     GUILayout.Space(5);
                     GUILayout.Label("Player " + p.Id + (p.Id == manager.LocalClientId ? " (you)" : "") +
-                        ": " + p.Role + " / " + p.Life + " / Room " + p.Room + " / Area " + p.Area);
+                        ": " + p.Role + " / " + p.Life + (CctvUiRestricted ? "" : " / Room " + p.Room + " / Area " + p.Area));
                     if (manager.IsServer && !assigned)
                     {
                         GUILayout.BeginHorizontal();

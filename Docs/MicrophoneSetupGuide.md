@@ -1,5 +1,6 @@
 # Local microphone setup
 
+Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
 1. Open Room Greybox in the Editor, enter Play mode and select **Host PvP**. One instance is enough for this setup check; you can stay at 1/4 in the lobby.
 2. In the right-hand **VOICE SETUP** panel, click **Refresh microphone inputs**. Click the input name to cycle devices, then click **Enable microphone**. Device changes/refresh stop capture, so enable it again afterwards.
 3. Speak normally without holding V or B. **Local input level** should react. This is only a device signal check; it does not play your voice back or send voice in the lobby. A nonzero meter does not prove another player can hear you.

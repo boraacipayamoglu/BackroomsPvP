@@ -34,15 +34,16 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Injury, capture and held rescue | Implemented; actual compile/network results in `Docs/Progress.md`; human acceptance pending |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
 | Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. User generally accepted the escape walkthrough; prisoner case also automated |
-| Electrical defense | Implemented: Room 1 activation, 8 s monster-only slow zone, 20 s cooldown, Room 2 fuse and 2 s held repair; human balance/readability pending |
-| Fixed CCTV views | Eliminated survivors select three fixed doorway views; puzzle displays and diagnostic locations are hidden, normal audio muted; manual viewing check pending |
-| CCTV warning lamps | Eliminated survivors use R/button for a three-second room warning, with a shared 45-second cooldown; human readability/usefulness pending |
+| Electrical defense | User accepted functionality on 2026-10-24; Room 1 switch, Room 3 slow zone and Room 2 fuse/repair; group balance remains separate |
+| Survivor CCTV station | Free survivors use the Room 1 console with E; one operator, physical-location voice, fixed private-filtered feeds; new manual check pending |
+| CCTV warning lamps | The station operator uses R/button for a three-second room signal with a shared 45-second cooldown; previous lamp behavior accepted |
+| Eliminated-player spectating | First-person survivor/monster views with arrows/buttons; normal voice/audio off, no station control; new manual check pending |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-WARNING-v17**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena remains **LIGHT-v7**. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-STATION-v18**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena remains **LIGHT-v8**. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -56,8 +57,8 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
-- **CCTV checks:** choose **Run CCTV Checks** for 109 policy/pose/layer cases; `Test-Cctv.ps1` checks capture, views and rendered redaction; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
-- **CCTV warning checks:** choose **Run CCTV Warning Checks**, or run `Test-CctvLifecycle.ps1 -Warnings` for four real peers and shared-cooldown/reset checks. See `Docs/CctvWarningTestGuide.md`.
+- **CCTV checks:** choose **Run CCTV Checks** for 305 station/spectator policy, lease, pose and layer checks; `Test-Cctv.ps1` checks capture and spectator cleanup; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
+- **CCTV warning checks:** choose **Run CCTV Warning Checks**, or run `Test-CctvStation.ps1` for real station access, audio, warning, first-person spectator and reset checks. See `Docs/CctvWarningTestGuide.md`.
 - **Defense checks:** choose **Run Defense Checks** for 29 rule/serialization cases; `Test-Defense.ps1` runs four actual local players. See `Docs/DefenseTestGuide.md`.
 - **Escape checks:** choose **Run Escape Checks** for 154 rule/boundary cases; `Test-Escape.ps1` runs 26 phases on four actual local players. See `Docs/EscapeTestGuide.md`.
 - **Capture checks:** choose **Run Capture Checks**; `Test-Capture.ps1` runs four local players through the capture/rescue loop with silent voice packets. See `Docs/CaptureTestGuide.md`.
@@ -75,7 +76,7 @@ Portable Windows helpers:
 .\Scripts\Test-Defense.ps1
 .\Scripts\Test-Cctv.ps1
 .\Scripts\Test-CctvLifecycle.ps1
-.\Scripts\Test-CctvLifecycle.ps1 -Warnings
+.\Scripts\Test-CctvStation.ps1
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
@@ -96,6 +97,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 
 ## Project documentation
 
+- [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
 - [Progress and verification boundaries](Docs/Progress.md)
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
@@ -108,7 +110,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Four-player lobby and random roles](Docs/PvpLobbyTestGuide.md)
 - [Monster attack feedback](Docs/AttackTestGuide.md), [capture and rescue](Docs/CaptureTestGuide.md)
 - [Survivor-team escape check](Docs/EscapeTestGuide.md)
-- [Electrical-defense test](Docs/DefenseTestGuide.md), [CCTV views](Docs/CctvTestGuide.md), [CCTV warning lights](Docs/CctvWarningTestGuide.md)
+- [Electrical-defense test](Docs/DefenseTestGuide.md), [CCTV station and spectating](Docs/CctvStationTestGuide.md), [CCTV warning lights](Docs/CctvWarningTestGuide.md)
 - [Current checklist](Docs/Checklist.md), [local microphone setup](Docs/MicrophoneSetupGuide.md)
 - [Editor local-client launcher](Docs/LocalPvpTestGuide.md)
 - [LAN test](Docs/TestGuide.md), [voice test](Docs/VoiceTestGuide.md), [Mac test](Docs/MacTestGuide.md)

@@ -31,7 +31,9 @@ Updated 2026-10-24. Reference: `Specification.md`; concise current design: `Desi
 27. **Implemented gameplay slice:** user-approved view-only CCTV for eliminated survivors: three fixed doorway views, 1–3/button selection, private clue/terminal redaction and no normal voice/audio. Warning interactions and jumpscares remain later. See `CctvTestGuide.md`.
 28. **Technical follow-up:** cover active-CCTV disconnect/rejoin, an eliminated host stopping/rehosting and abrupt host loss with a repeatable four-process fixture. Restore/check audio, cameras, privacy layers and disconnected state without adding gameplay rules. Human checks remain deferred at the user's request. See `CctvTestGuide.md` and `Verification/CctvLifecycleEvidence.txt`.
 
-29. **Current gameplay slice:** approved CCTV warning lamps: eliminated survivors use R/button to flash the selected room for three seconds, with one shared 45-second cooldown. Visible to nearby survivors and monster, no sound/tracking, reset each round. See `CctvWarningTestGuide.md`.
+29. **Implemented gameplay slice:** approved CCTV warning lamps: eliminated survivors use R/button to flash the selected room for three seconds, with one shared 45-second cooldown. Visible to nearby survivors and monster, no sound/tracking, reset each round. See `CctvWarningTestGuide.md`.
+
+30. **Current user-requested revision:** CCTV belongs to a world station for free survivors; eliminated players instead spectate survivors and the monster in first person. Keep station body vulnerable and its normal voice/hearing at the physical console. Security-card permissions, doors and traps are later. Record the newly accepted mic/launcher/defense/CCTV/lamp checks; new station/spectator acceptance stays pending. See `CctvStationTestGuide.md` and `DeferredFeatures.md`.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 
@@ -43,3 +45,5 @@ Jumpscares, combat/rescue balance, shifting walls, enhanced escape, further CCTV
 The user authorizes advancing through small resolved checklist items without stopping for every manual check; preserve actual verification status and ask about unresolved gameplay rules.
 
 Use `DefenseTestGuide.md` for the local four-player defense check. Keep physical microphone and unreported rescue/protection details pending. After functional checks, evaluate camping and whether the provisional defense gives survivors a useful opportunity; do not infer balance from synthetic tests.
+
+When a new request is explicitly left for later, add it to `DeferredFeatures.md`; do not infer approval to implement it.

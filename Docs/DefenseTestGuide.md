@@ -1,6 +1,7 @@
 # Electrical-defense prototype
 
-Current room protocol: **WARNING-v17**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v7. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
+Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
+Current room protocol: **STATION-v18**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v8. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
 
 ## Approved rules
 

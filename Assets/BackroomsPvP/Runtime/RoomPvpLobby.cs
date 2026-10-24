@@ -97,6 +97,7 @@ namespace BackroomsPvP
             // Keep puzzle state until an explicit new start. No silent regeneration on player loss.
             stamp.Value += 2;
             lobby.Value = ReadRoster(next, departed);
+            station.Value = Station.Change(ulong.MaxValue);
             Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
         }
 
@@ -107,7 +108,8 @@ namespace BackroomsPvP
                 var manager = Active != null ? Active.NetworkManager : null;
                 var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                     ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
-                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, 175) : new Rect(10, 395, 340, 110);
+                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, 200) :
+                    player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 145) : new Rect(10, 395, 340, 110);
             }
         }
         public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
@@ -122,6 +124,7 @@ namespace BackroomsPvP
                 GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
                 var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
+                else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
                 else GUILayout.Label(Terminal != null && Terminal.IsSolved ?
                     "Exit open: gather all free survivors on the landing.\nPrisoners do not block a survivor victory." :
                     "Solve the puzzle, then gather at the exit.\nPrisoners do not block a survivor victory.");

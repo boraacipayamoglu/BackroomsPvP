@@ -1,15 +1,15 @@
 param(
     [string]$PlayerPath,
     [ValidateRange(1024,65534)][int]$Port = 7970,
-    [switch]$Warnings
+    [Alias('Warnings')][switch]$Station
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\BackroomsPvP.exe' }
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 # Each run has its own barriers; stale files cannot make a later run pass.
-if ($Warnings -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
-$kind = if ($Warnings) { 'CctvWarnings' } else { 'CctvLifecycle' }
+if ($Station -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
+$kind = if ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -42,12 +42,17 @@ try {
     $capture = @('place-attack','capture','place-rescue','rescue','protection-expired','place-attack','eliminate')
     $commands = @('ready','start-client') + $capture + @('leave-client','rejoin-client','ready','start-host') +
         $capture + @('stop-host','rehost','join-all','ready','start-client') + $capture + @('await-host-loss','finish')
-    if ($Warnings) {
-        $commands = @('ready','warning-denied','start-host','warning-reset','warning-denied','place-attack','capture','warning-denied',
-            'place-rescue','rescue','protection-expired','place-attack','eliminate','warning-invalid','warning-host-room1','warning-expire',
-            'target-client3') + $capture + @('warning-shared-block','warning-wait-ready','warning-invalid','warning-client-room3','warning-expire',
-            'warning-wait-ready','warning-host-room2','warning-expire','end-round','warning-denied','start-host','warning-reset',
-            'stop-host','rehost','join-all','ready','start-host','warning-reset','stop-host','finish')
+    if ($Station) {
+        $commands = @('ready','station-denied','start-client','station-reset','station-place','station-denied',
+            'station-far','station-wall','station-place','station-enter1','station-blocked',
+            'station-camera1','station-camera2','station-camera3','station-warning1','station-exit1',
+            'station-enter2','station-shared-block','station-wait-ready','station-warning2','station-exit2',
+            'station-enter1','station-injury','station-place','station-enter1','station-capture','station-denied',
+            'place-rescue','rescue','protection-expired','place-attack','eliminate',
+            'station-spectate-survivor','station-spectate-monster','station-place-peer2','station-enter2',
+            'station-spectate-operator','station-chat','station-exit2','end-round','start-client','station-reset',
+            'station-place','station-enter1','station-exit1','station-enter1','station-stale-self',
+            'stop-host','rehost','join-all','ready','start-client','station-reset','stop-host','finish')
     }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
@@ -77,7 +82,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Warnings) {
+        if ($entry.Slot -eq 0 -and !$Station) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -89,7 +94,7 @@ try {
         }
     }
     Assert-Players $true
-    $cases = if ($Warnings) { 'permissions,three-rooms,shared-cooldown,duplicate-and-stale-requests,round-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    $cases = if ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     $results | Write-Output
     Write-Output "Evidence folder: $resultFolder"

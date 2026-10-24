@@ -26,11 +26,10 @@ Launch logs go to ignored `TestResults/EditorClients`. Only the processes starte
 
 These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs ten cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
 
-Compilation, receipt checks and shared-process launch are separate from clicking the menu with an Editor host, which remains a manual UI check. The main development session uses an isolated copy and does not close your Editor. Results are recorded in `Progress.md` and `Verification/LocalPvpLauncherEvidence.txt`.
+Bora accepted the Launch 3 Local Clients button with the Editor host on 2026-10-24. That reported UI result is separate from the automated compilation, receipt and process-cleanup checks. The main development session uses an isolated copy and does not close your Editor. Results are recorded in `Progress.md` and `Verification/LocalPvpLauncherEvidence.txt`.
 
-## Deferred tests to remember
+## Reported checks and current follow-up
 
-- **Microphone setup:** use one Editor instance and `MicrophoneSetupGuide.md` for the local input meter, device choice, permission and focus-loss check.
-- **Electrical defense:** use the launcher and `DefenseTestGuide.md` for the switch, zone, fuse break/repair, restart and camping/usefulness check.
+Bora reported the local microphone setup, electrical defense and the three-client launcher working on 2026-10-24. The earlier one-time reminder was already delivered; these functional checks are no longer pending. Group camping/balance and exact unreported lifecycle details remain separate from that acceptance.
 
-The user deferred these human checks and asked for a reminder after this implementation step. They remain pending; jumpscares are explicitly deferred too.
+Use `CctvStationTestGuide.md` for the new survivor station and first-person spectating checks. Jumpscares remain deferred. Later ideas are collected in `DeferredFeatures.md`.

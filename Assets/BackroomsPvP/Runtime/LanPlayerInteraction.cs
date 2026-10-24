@@ -16,6 +16,7 @@ namespace BackroomsPvP
             lookedAtSwitch = null;
             lookedAtPrisoner = null;
             lookedAtDefense = null;
+            lookedAtStation = null;
             if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
             { UpdateCodeInput(null); return; }
@@ -29,9 +30,12 @@ namespace BackroomsPvP
                     lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
                     terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
                     lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
+                    lookedAtStation = hit.collider.GetComponent<CctvStationTarget>();
                 }
             }
             UpdateCodeInput(terminal);
+            if (lookedAtStation != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                RequestInteraction(lookedAtStation.Run.NetworkObject, lookYaw, lookPitch);
             if (PuzzleInteractionAllowed && lookedAtDefense != null && lookedAtDefense.Kind == DefenseTargetKind.Switch &&
                 Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(lookedAtDefense.Run.NetworkObject, lookYaw, lookPitch);
@@ -57,6 +61,15 @@ namespace BackroomsPvP
             nextInteraction = now + InteractionInterval;
             if (!CanReachInteraction(target, yaw, pitch, out var networkObject)) return;
             if (networkObject.TryGetComponent<RoomSwitch>(out var panel)) panel.ToggleOnServer();
+            else if (networkObject == RoomTestRun.Active?.NetworkObject && CanReachCctvStation(yaw, pitch))
+            {
+                if (RoomTestRun.Active.TakeCctvStationOnServer(this))
+                {
+                    serverYaw = yaw % 360; flashlightPitch.Value = pitch;
+                    transform.rotation = Quaternion.Euler(0, serverYaw, 0);
+                    serverAxes = Vector2.zero; CancelRescueOnServer();
+                }
+            }
             else if (networkObject == RoomTestRun.Active?.NetworkObject && CanReachDefense(DefenseTargetKind.Switch, yaw, pitch))
                 RoomTestRun.Active.ActivateDefenseOnServer();
         }
@@ -84,6 +97,7 @@ namespace BackroomsPvP
             DrawAttackFeedback();
             DrawRescuePrompt();
             DrawDefensePrompt();
+            DrawCctvStationPrompt();
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;
             GUI.Box(new Rect(Screen.width * 0.5f - 140, Screen.height * 0.5f + 28, 280, 30),
                 "E: turn test panel " + (lookedAtSwitch.IsOn ? "OFF" : "ON"));

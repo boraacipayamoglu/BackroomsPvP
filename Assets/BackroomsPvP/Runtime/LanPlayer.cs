@@ -97,6 +97,14 @@ namespace BackroomsPvP
             if (!IsSpawned || !IsOwner) return;
             SyncRunStamp();
             SyncLifeInput();
+            if (CctvAllowed)
+            {
+                SetCursorLocked(false);
+                var stationKeyboard = Keyboard.current;
+                if (Application.isFocused && stationKeyboard != null &&
+                    (stationKeyboard.eKey.wasPressedThisFrame || stationKeyboard.escapeKey.wasPressedThisFrame)) TryLeaveCctvStation();
+                return;
+            }
             if (!GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) { SetCursorLocked(false); return; }
             Vector2 axes = Vector2.zero;
             Keyboard keyboard = Keyboard.current;
@@ -147,7 +155,7 @@ namespace BackroomsPvP
             ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
-                !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
+                UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
             axes.x = Mathf.Clamp(axes.x, -1f, 1f);
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
@@ -161,6 +169,7 @@ namespace BackroomsPvP
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
             if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; CancelRescueOnServer(); return; }
+            if (UsingCctvStation) { serverAxes = Vector2.zero; verticalVelocity = 0; CancelRescueOnServer(); return; }
             UpdateRescueOnServer();
             Vector3 before = transform.position;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
@@ -203,6 +212,7 @@ namespace BackroomsPvP
             localViewActive = active;
             if (LocalCamera != null) LocalCamera.enabled = active;
             if (localListener != null) localListener.enabled = active;
+            if (stationListener != null) stationListener.enabled = false;
             if (BodyRenderer != null) BodyRenderer.shadowCastingMode = active ? ShadowCastingMode.ShadowsOnly : bodyShadows;
         }
 

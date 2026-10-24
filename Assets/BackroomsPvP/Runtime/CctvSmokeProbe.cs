@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -48,7 +49,7 @@ namespace BackroomsPvP
                 phase = current; selected = checkedPhase = false;
             }
             double within = manager.ServerTime.Time - 12 - phase * 3.5;
-            bool expected = phase >= 10 && phase <= 12 && slot == 1 || phase == 18 && slot == 0;
+            bool expected = false; // The capture fixture never enters the survivor station.
             int camera = phase == 11 ? 1 : phase == 12 || phase == 18 ? 2 : 0;
             if (!selected && within >= 1.4)
             {
@@ -71,7 +72,9 @@ namespace BackroomsPvP
         private void Check(LanPlayer local, bool expected, int index)
         {
             if (!Run.CctvReady || Run.CctvPrivateRenderers.Count < 7) throw new InvalidOperationException("private surfaces not prepared");
-            if (local.CctvAllowed != expected || manager.GetComponent<LanVoice>().CctvUiRestricted != expected)
+            bool spectating = local.Life.Condition == SurvivorCondition.Eliminated && Run.PvpRunning;
+            if (local.CctvAllowed != expected || local.SpectatingAllowed != spectating ||
+                manager.GetComponent<LanVoice>().CctvUiRestricted != (expected || spectating))
                 throw new InvalidOperationException("eligibility/location UI mismatch");
             if (Vector3.Distance(bodyBefore, local.transform.position) > 0.1f && expected)
                 throw new InvalidOperationException("camera moved the player body");
@@ -101,9 +104,17 @@ namespace BackroomsPvP
                     CheckRedaction(cam, index);
                 }
             }
-            else if (local.LocalCamera.cullingMask != normalMask || local.LocalCamera.fieldOfView != normalFov ||
-                local.LocalCamera.nearClipPlane != normalNear || local.LocalCamera.farClipPlane != normalFar || Mathf.Abs(AudioListener.volume - 0.37f) > 0.001f)
-                throw new InvalidOperationException("normal camera/audio not restored");
+            else if (local.LocalCamera.cullingMask != (spectating ? CctvRules.Mask(normalMask) : normalMask) || local.LocalCamera.fieldOfView != normalFov ||
+                local.LocalCamera.nearClipPlane != normalNear || local.LocalCamera.farClipPlane != normalFar ||
+                Mathf.Abs(AudioListener.volume - (spectating ? 0 : 0.37f)) > 0.001f)
+                throw new InvalidOperationException("normal/spectator camera/audio not restored");
+        }
+        public void CaptureStationEvidence(LanPlayer local, int index, string output)
+        {
+            renderFolder = output; normalMask = local.LocalCamera.cullingMask | CctvRules.HiddenBit;
+            Directory.CreateDirectory(Folder);
+            Render(local.LocalCamera, Path.Combine(Folder, "feed-" + (index + 1) + ".png"));
+            CheckRedaction(local.LocalCamera, index);
         }
         private Color32[] Render(Camera camera, string path)
         {
@@ -128,6 +139,15 @@ namespace BackroomsPvP
             var position = cam.transform.position; var rotation = cam.transform.rotation; int mask = cam.cullingMask;
             bool[] enabled = new bool[Run.CctvPrivateRenderers.Count];
             for (int i = 0; i < enabled.Length; i++) enabled[i] = Run.CctvPrivateRenderers[i].enabled;
+            // This synthetic close-up compares the private display, not incidental actor/console occlusion or AO.
+            // The real feed image above retains the full scene. Restore all incidental flags before returning.
+            var incidental = new Dictionary<Renderer, bool>();
+            foreach (var player in FindObjectsByType<LanPlayer>())
+                if (player.BodyRenderer != null) incidental[player.BodyRenderer] = player.BodyRenderer.enabled;
+            var station = GameObject.Find("Survivor CCTV station");
+            if (station != null) foreach (var renderer in station.GetComponentsInChildren<Renderer>(true))
+                incidental[renderer] = renderer.enabled;
+            foreach (var item in incidental) item.Key.enabled = false;
             try
             {
                 cam.transform.SetPositionAndRotation(label.transform.position + Vector3.forward * 2.5f, Quaternion.Euler(0, 180, 0));
@@ -151,6 +171,7 @@ namespace BackroomsPvP
             finally
             {
                 for (int i = 0; i < enabled.Length; i++) Run.CctvPrivateRenderers[i].enabled = enabled[i];
+                foreach (var item in incidental) if (item.Key != null) item.Key.enabled = item.Value;
                 cam.cullingMask = mask; cam.transform.SetPositionAndRotation(position, rotation);
             }
         }

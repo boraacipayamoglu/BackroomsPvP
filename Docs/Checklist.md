@@ -12,14 +12,17 @@ Updated 2026-10-24. Checked items are implemented; the evidence column preserves
 | Done | Attacks, injury, capture, held rescue and elimination | Compiled/network tested; user reported attacks and monster finish; exact rescue/protection/readability details still pending |
 | Done | Survivor-team escape, including an imprisoned teammate | User generally accepted escape; exact one-prisoner/two-at-exit regression passes |
 | Done | No-free-survivors monster win and connected restart | Automated; user reported monster outcome; precise latest restart check not separately reported |
-| Done | Local lobby mic setup and live input meter | Build, 20 synthetic-input checks and 14 process regressions pass; hardware/UI check pending |
-| Implemented | Electrical defense | 29 rule checks and 26 phases on four real peers passed; full regression evidence in Progress.md. Human placement/readability/camping check pending |
-| Implemented | Editor local-client launcher | Ten receipt cases, four real-player lobby passes and scoped cleanup passed; clicking the menu with Editor hosting remains a manual UI check |
-| Implemented | Fixed CCTV views | 109 policy/pose/layer checks, capture/CCTV and rendered redaction passed; 34-step disconnect/rejoin, eliminated-host restart and abrupt host-loss cleanup passed. Human controls/framing/audio check pending |
-| Implemented | CCTV warning lamps | 23 rule/geometry checks, 44 steps on four peers and three on/off image pairs passed; human R/button readability/usefulness pending |
+| Done | Local lobby mic setup and live input meter | User accepted the local microphone test on 2026-10-24; station voice is a new follow-up check |
+| Done | Electrical defense | User reports it works on 2026-10-24; group camping/balance is still a separate playtest |
+| Done | Editor local-client launcher | User accepted the Launch 3 Local Clients button in the Editor on 2026-10-24 |
+| Done | Fixed CCTV views and warning lamps | User accepted CCTV and lamp behavior on 2026-10-24; eliminated-player CCTV access is superseded below |
+| Implemented | Survivor CCTV station | 305 policy/lease/pose/layer checks and 55 steps on four peers passed; E/one operator/physical voice/hit release tested; new manual controls/PTT check pending |
+| Implemented | First-person eliminated-player spectating | Survivor/monster/operator views, three images, capture and disconnect/host-loss regressions passed; no station or warning control; new manual check pending |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Enhanced escape, shifting walls, further CCTV interactions, Steam | Rules/implementation/validation still needed |
 | Later | Next floor and possible revival of prisoners | Idea recorded; no floor transition or revival rule implemented |
 
 The user authorizes continuing through small resolved items without pausing after every manual checklist. Pending human checks stay visible; consequential unresolved gameplay rules still require a question. See `Plan.md` for history and `Progress.md` for evidence.
+
+Deferred requests and optional later ideas are collected in [DeferredFeatures.md](DeferredFeatures.md). Keep that file updated when Bora leaves something for later.
