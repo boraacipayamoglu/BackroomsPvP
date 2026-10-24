@@ -33,3 +33,5 @@ Bora accepted the Launch 3 Local Clients button with the Editor host on 2026-10-
 Bora reported the local microphone setup, electrical defense and the three-client launcher working on 2026-10-24. The earlier one-time reminder was already delivered; these functional checks are no longer pending. Group camping/balance and exact unreported lifecycle details remain separate from that acceptance.
 
 Use `CctvStationTestGuide.md` for the new survivor station and first-person spectating checks. Jumpscares remain deferred. Later ideas are collected in `DeferredFeatures.md`.
+
+The current SPECTATE-v19 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.

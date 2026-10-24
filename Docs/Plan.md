@@ -1,6 +1,6 @@
 # Current development plan
 
-Updated 2026-10-24. Reference: `Specification.md`; concise current design: `Design.md`.
+Updated 2026-10-25. Reference: `Specification.md`; concise current design: `Design.md`.
 
 1. **Completed:** inspect the existing URP project, pin networking dependencies, create the LAN scene and owned first-person movement, and compile Windows x64 and Apple Silicon clients. Local transport smoke checks passed.
 2. **Accepted 2026-10-19:** the user confirmed Windows-Mac joining, independent controls, visible movement and disconnect/rejoin/rehost all work. See `Progress.md` for the evidence and remaining supplemental checks.
@@ -33,7 +33,9 @@ Updated 2026-10-24. Reference: `Specification.md`; concise current design: `Desi
 
 29. **Implemented gameplay slice:** approved CCTV warning lamps: eliminated survivors use R/button to flash the selected room for three seconds, with one shared 45-second cooldown. Visible to nearby survivors and monster, no sound/tracking, reset each round. See `CctvWarningTestGuide.md`.
 
-30. **Current user-requested revision:** CCTV belongs to a world station for free survivors; eliminated players instead spectate survivors and the monster in first person. Keep station body vulnerable and its normal voice/hearing at the physical console. Security-card permissions, doors and traps are later. Record the newly accepted mic/launcher/defense/CCTV/lamp checks; new station/spectator acceptance stays pending. See `CctvStationTestGuide.md` and `DeferredFeatures.md`.
+30. **Current user-requested revision:** CCTV belongs to a world station for free survivors; eliminated players instead spectate survivors and the monster in first person. Keep station body vulnerable and its normal voice/hearing at the physical console. Security-card permissions, doors and traps are later. Record the newly accepted mic/launcher/defense/CCTV/lamp checks; station/spectator functionality was generally accepted on 2026-10-25, followed by the stutter/layout report below. See `CctvStationTestGuide.md` and `DeferredFeatures.md`.
+
+31. **Current requested follow-up:** smooth first-person spectator movement/look, add SCP:SL-style mouse cycling and a selectable player list, and move the CCTV station off the symbol board to Room 1's west wall. Preserve ownership, audio/privacy and life rules. See `SpectatorViewTestGuide.md` and `Verification/SpectatorViewEvidence.txt`; new subjective feel remains pending. Resolve the first shifting-wall rules before implementing that roadmap item.
 
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 

@@ -30,6 +30,8 @@ namespace BackroomsPvP
         private LanPlayer Local => manager.IsConnectedClient && manager.LocalClient?.PlayerObject != null
             ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
         private double Elapsed => Time.realtimeSinceStartupAsDouble - began;
+        public string TestCommand => command;
+        public double PerformanceStart { get; private set; }
 
         private void Awake()
         {
@@ -78,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepSpectatorPerformance()) return;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
             if (StepStationCommand()) return;
             switch (command)

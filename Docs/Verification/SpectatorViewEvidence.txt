@@ -1,0 +1,583 @@
+Spectator smoothing and station relocation verification - 2026-10-25
+Unity 6000.6.6f1; NGO 2.13.3; Transport 2.6.0; URP 17.6.0.
+Room SPECTATE-v19; original arena LIGHT-v8.
+Source/config/script files byte-identical to isolated validation copy: 297
+Combined path/content SHA256: b85c0eefccdcac124b5acb629112ac7ae2b0aba502cac25677e62b2ac0c9cb85
+User generally accepted prior station/spectator functionality, then reported stutter and the console covering the symbols.
+New smoothing feel, mouse/list usability, relocated-console readability and full four-friend performance remain manual checks.
+No Mac build, ZIP, live microphone capture, AI, cards/doors/traps, jumpscares or shifting-wall gameplay added.
+
+build-windows-Rooms.log
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-DEFENSE-CHECKS] PASS checks=29; effect/cooldown, fuse epoch, repair, reset, zone bounds and snapshot.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+
+build-windows-Lan.log
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+spectator-receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=10; current binary/source receipt and stale/malformed rejection.
+
+Rendered performance methodology
+Baseline: previous 04f51ba gameplay with the development-only rendered measurement fixture added.
+Final: current compiled gameplay plus the same input phases. Two spectators (host slot 0/client slot 3); survivor slot 2 and monster slot 1.
+Four real ordinary rendered Windows development processes. Spectators capped at 144 FPS, input actors at 30 FPS; VSync off.
+Six 5.8-second phases after actual capture/rescue/elimination; samples at 0.8..5.5 seconds, excluding known walk reversals.
+The initial Quaternion.Angle metric rounded small rotations to zero. The final probe uses stable quaternion atan2 angular distance.
+To compare the recorded baseline fairly, rotation repetition below is recomputed from consecutive saved Euler rows on BOTH runs (yaw/pitch only, no gimbal crossing).
+The first angular row is excluded because its preceding pose is not in the CSV. Walk repetition uses the original measured distance; non-consecutive walk rows are not compared.
+Original raw probe lines are retained below. Repetition ratio measures identical presentation samples, not frame render speed or network latency.
+Baseline monster-walk contained a 215-220 ms whole-frame hitch; an intermediate fixed run contained a roughly 525 ms shared hitch.
+The final run was 143.61-143.97 FPS with worst measured frame <=10.81 ms. No claim is made that unrelated CPU/GPU/OS stalls or internet lag are eliminated.
+
+Common CSV repetition metric: phase | slot | baseline ratio | final ratio | final samples
+perf-client-pitch-0 | 0.8748 | 0.0000 | 674
+perf-client-pitch-3 | 0.8519 | 0.0000 | 674
+perf-client-walk-0 | 0.6591 | 0.0000 | 439
+perf-client-walk-3 | 0.0000 | 0.0000 | 436
+perf-client-yaw-0 | 0.8739 | 0.0000 | 675
+perf-client-yaw-3 | 0.0000 | 0.0000 | 675
+perf-monster-pitch-0 | 0.8783 | 0.0000 | 673
+perf-monster-pitch-3 | 0.8546 | 0.0000 | 672
+perf-monster-walk-0 | 0.6516 | 0.0000 | 438
+perf-monster-walk-3 | 0.0214 | 0.0000 | 439
+perf-monster-yaw-0 | 0.8767 | 0.0000 | 674
+perf-monster-yaw-3 | 0.0000 | 0.0000 | 674
+
+Baseline rendered camera run: 3304471c4f224ca694bb876e10540bcd
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=25 cases=rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-pitch samples=672 fps=143.27 zeroRatio=0.8795 worstFrameMs=11.31 largestStep=3.659408 rendered=874
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-pitch samples=676 fps=143.97 zeroRatio=0.8802 worstFrameMs=7.22 largestStep=3.659408 rendered=885
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-walk samples=440 fps=143.90 zeroRatio=0.6591 worstFrameMs=7.39 largestStep=0.080000 rendered=878
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-walk samples=437 fps=144.00 zeroRatio=0.0000 worstFrameMs=6.97 largestStep=0.030611 rendered=886
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-yaw samples=675 fps=143.85 zeroRatio=0.8741 worstFrameMs=8.14 largestStep=3.999956 rendered=878
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-yaw samples=675 fps=143.98 zeroRatio=0.0000 worstFrameMs=7.02 largestStep=0.459700 rendered=885
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-pitch samples=675 fps=143.85 zeroRatio=0.8844 worstFrameMs=8.18 largestStep=3.694959 rendered=878
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-pitch samples=675 fps=143.98 zeroRatio=0.8830 worstFrameMs=7.14 largestStep=3.694959 rendered=886
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-walk samples=376 fps=131.66 zeroRatio=0.6516 worstFrameMs=219.91 largestStep=0.880000 rendered=774
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-walk samples=373 fps=129.37 zeroRatio=0.0214 worstFrameMs=215.86 largestStep=0.379487 rendered=774
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-yaw samples=674 fps=143.63 zeroRatio=0.8754 worstFrameMs=8.96 largestStep=4.002695 rendered=877
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-yaw samples=677 fps=143.99 zeroRatio=0.0000 worstFrameMs=7.01 largestStep=0.555317 rendered=886
+perf-client-pitch-0.csv SHA256: 7eb3aaa4619ffcfe3a2f0c8cf690dae43689da691730ef67f63444891ebcbec2
+perf-client-pitch-3.csv SHA256: 4ae72e5da14f283c68a1facf4a1e2e90dc83d494c6841e8b792f0e56e98a9f2d
+perf-client-walk-0.csv SHA256: d2a08246ce9c6b8d9302fcb3fd29abf6663dbd8ac193fb3cdf8f27261d30de7a
+perf-client-walk-3.csv SHA256: 614622969476a076ba6d20397ec036e42b56cf5cde79a20588d3086f38a231a8
+perf-client-yaw-0.csv SHA256: f34006a583aea25673341b8dad2098caf5623eeab1f0ca2e468ee85237302072
+perf-client-yaw-3.csv SHA256: 8c316187c14b434b9dc76157110e9358de22fdddeacaea9fba710c5b6d293701
+perf-monster-pitch-0.csv SHA256: 62f26077634d15d264c7d81511bc997d8d28b11382d3913c683c673be756e37b
+perf-monster-pitch-3.csv SHA256: 9b4a4501d66f6126c1fa7ef941854d19cde94928c0e45656645b5358e5dead03
+perf-monster-walk-0.csv SHA256: 74375c2a938f133ad807d0e1ae29bcf1daf0fda68e58ff9dab7dc7582188f912
+perf-monster-walk-3.csv SHA256: 2ac4dff108ec7fd0f2f3749a9c8c7e722471db6bfb13ddce7ef8ac5b28150494
+perf-monster-yaw-0.csv SHA256: 695397c1d9b7bc87f3229cffaaf4d980a1047e0dd784754ee1389ee1503f937e
+perf-monster-yaw-3.csv SHA256: fe6655259a6f29135a04b64b996cb8761800b96bb4380ff25e400af9f0584b1c
+
+Final rendered camera run: 49d25b13dfa34103872e2d0fba990d3b
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=25 cases=rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-pitch samples=675 fps=143.93 zeroRatio=0.0000 worstFrameMs=7.34 largestStep=0.699751 rendered=878 cameraAllocMean=0.00 cameraMaxUs=178.20
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-pitch samples=675 fps=143.94 zeroRatio=0.0000 worstFrameMs=7.47 largestStep=0.689436 rendered=886 cameraAllocMean=0.00 cameraMaxUs=56.40
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-walk samples=439 fps=143.90 zeroRatio=0.0000 worstFrameMs=7.47 largestStep=0.029863 rendered=878 cameraAllocMean=0.00 cameraMaxUs=62.90
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-walk samples=436 fps=143.97 zeroRatio=0.0000 worstFrameMs=7.06 largestStep=0.030899 rendered=885 cameraAllocMean=0.00 cameraMaxUs=130.80
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-client-yaw samples=676 fps=143.92 zeroRatio=0.0000 worstFrameMs=7.63 largestStep=0.820617 rendered=877 cameraAllocMean=0.00 cameraMaxUs=506.40
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-client-yaw samples=676 fps=143.91 zeroRatio=0.0000 worstFrameMs=7.58 largestStep=0.535702 rendered=884 cameraAllocMean=0.00 cameraMaxUs=71.00
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-pitch samples=674 fps=143.62 zeroRatio=0.0000 worstFrameMs=10.04 largestStep=0.745244 rendered=877 cameraAllocMean=0.00 cameraMaxUs=122.10
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-pitch samples=673 fps=143.61 zeroRatio=0.0000 worstFrameMs=10.81 largestStep=0.715283 rendered=884 cameraAllocMean=0.00 cameraMaxUs=545.00
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-walk samples=438 fps=143.84 zeroRatio=0.0000 worstFrameMs=7.57 largestStep=0.030281 rendered=878 cameraAllocMean=0.00 cameraMaxUs=100.70
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-walk samples=439 fps=143.85 zeroRatio=0.0000 worstFrameMs=7.33 largestStep=0.030894 rendered=885 cameraAllocMean=0.00 cameraMaxUs=131.10
+[BPVP-SPECTATOR-PERF] PASS slot=0 phase=perf-monster-yaw samples=675 fps=143.83 zeroRatio=0.0000 worstFrameMs=7.51 largestStep=0.818969 rendered=877 cameraAllocMean=0.00 cameraMaxUs=202.00
+[BPVP-SPECTATOR-PERF] PASS slot=3 phase=perf-monster-yaw samples=675 fps=143.85 zeroRatio=0.0000 worstFrameMs=8.41 largestStep=0.578789 rendered=885 cameraAllocMean=0.00 cameraMaxUs=35.90
+perf-client-pitch-0.csv SHA256: 06274ad606731ebc44e90f0e5d858441ac6477651e0bf323ad3763f5de520f46
+perf-client-pitch-3.csv SHA256: baaa7e87fa4c809098963f175f02aca65ae968e7c5d9a71ce11e6bcca7439b76
+perf-client-walk-0.csv SHA256: 04fb0c6947bf05118f1bd121b8d2d216542ed7075ac6c4a7812bf8534c6edd66
+perf-client-walk-3.csv SHA256: 20fc06d28230f45f39c2293427e8b496f18ce08f347e7a2b11ef814afecaf52d
+perf-client-yaw-0.csv SHA256: 04aa28c13573f3a56373d1b201e1c02f62d8db097592fe25294417be2ad2bb1a
+perf-client-yaw-3.csv SHA256: 1588b094afe4d30074749d0bee38667d3cbb393b67151df3dd68aab57994c080
+perf-monster-pitch-0.csv SHA256: d37dcf996ba236496947086861d4e2d76736cb0c4eb8210895dc53ed0f790f71
+perf-monster-pitch-3.csv SHA256: 10ef0ae701a3702bd4a8e061af022913f607566aea73333101f3c33d37f612ae
+perf-monster-walk-0.csv SHA256: d685ec965bc5bcde14c3e969d2d85e16a32cb9cb4e5edd1f2d4121d390692a48
+perf-monster-walk-3.csv SHA256: 1467abea6e9c2ade796544bf1d6a71b84b6f455246ed28b64e1bbcea0e899454
+perf-monster-yaw-0.csv SHA256: a3d72412ae6b735ed64e05d7c9c6fbf370e7fd5117e739335602331cc47405f7
+perf-monster-yaw-3.csv SHA256: 82c8232981ee7919244d08aacb3ab4d11d31cca6e7793808b6f0f9902250bd22
+
+West-wall station run: fb3521bc974c4c948629e4601b4056d7
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=56 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 station-layout volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 station-far volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 station-wall volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 station-blocked volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 station-camera1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 station-camera2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 station-camera3 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 station-warning1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 station-exit1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 station-enter2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 station-shared-block volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 station-wait-ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 station-warning2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 station-exit2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 station-injury volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 station-capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=33 slot=0 station-spectate-survivor volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=34 slot=0 station-spectate-monster volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=35 slot=0 station-place-peer2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=36 slot=0 station-enter2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=37 slot=0 station-spectate-operator volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=38 slot=0 station-chat volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=39 slot=0 station-exit2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=40 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=41 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=42 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=43 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=44 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=45 slot=0 station-exit1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=46 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=47 slot=0 station-stale-self volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=48 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=49 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=50 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=51 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=52 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=53 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=54 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=55 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=56
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 station-layout volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 station-far volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 station-wall volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 station-blocked volume=0.47
+[BPVP-CCTV-RENDER] PASS display=0 removedPixels=63998 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\fb3521bc974c4c948629e4601b4056d7\CCTV
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 station-camera1 volume=0.47
+[BPVP-CCTV-RENDER] PASS display=1 removedPixels=63995 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\fb3521bc974c4c948629e4601b4056d7\CCTV
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 station-camera2 volume=0.47
+[BPVP-CCTV-RENDER] PASS display=2 removedPixels=50031 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\fb3521bc974c4c948629e4601b4056d7\CCTV
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 station-camera3 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 station-warning1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 station-exit1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 station-enter2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 station-shared-block volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 station-wait-ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 station-warning2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 station-exit2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 station-injury volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 station-capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 station-spectate-survivor volume=0
+[BPVP-CCTV-LIFECYCLE] step=34 slot=1 station-spectate-monster volume=0
+[BPVP-CCTV-LIFECYCLE] step=35 slot=1 station-place-peer2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=36 slot=1 station-enter2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=37 slot=1 station-spectate-operator volume=0
+[BPVP-CCTV-LIFECYCLE] step=38 slot=1 station-chat volume=0
+[BPVP-CCTV-LIFECYCLE] step=39 slot=1 station-exit2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=40 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=41 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=42 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=43 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=44 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=45 slot=1 station-exit1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=46 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=47 slot=1 station-stale-self volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=48 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=49 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=50 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=51 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=52 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=53 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=54 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=55 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=56
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 station-layout volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 station-far volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 station-wall volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 station-blocked volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 station-camera1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 station-camera2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 station-camera3 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 station-warning1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 station-exit1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 station-enter2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 station-shared-block volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 station-wait-ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 station-warning2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 station-exit2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 station-injury volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 station-capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 station-spectate-survivor volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=34 slot=2 station-spectate-monster volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=35 slot=2 station-place-peer2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=36 slot=2 station-enter2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=37 slot=2 station-spectate-operator volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=38 slot=2 station-chat volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=39 slot=2 station-exit2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=40 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=41 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=42 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=43 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=44 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=45 slot=2 station-exit1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=46 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=47 slot=2 station-stale-self volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=48 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=49 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=50 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=51 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=52 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=53 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=54 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=55 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=56
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 station-layout volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 station-far volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 station-wall volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 station-blocked volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 station-camera1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 station-camera2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 station-camera3 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 station-warning1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 station-exit1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 station-enter2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 station-shared-block volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 station-wait-ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 station-warning2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 station-exit2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 station-injury volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 station-capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 eliminate volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 station-spectate-survivor volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=34 slot=3 station-spectate-monster volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=35 slot=3 station-place-peer2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=36 slot=3 station-enter2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=37 slot=3 station-spectate-operator volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=38 slot=3 station-chat volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=39 slot=3 station-exit2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=40 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=41 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=42 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=43 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=44 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=45 slot=3 station-exit1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=46 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=47 slot=3 station-stale-self volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=48 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=49 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=50 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=51 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=52 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=53 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=54 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=55 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=56
+
+Spectator lifecycle run: 739cd7b3b9894853ae166ed60a8439b0
+slot=0 expected fixture host termination exit=-1
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=34 cases=client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 leave-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 rejoin-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 start-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 await-host-loss volume=0.37
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 leave-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 rejoin-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 start-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 eliminate volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 await-host-loss volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=34
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 leave-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 rejoin-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 start-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 await-host-loss volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=34
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 eliminate volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 leave-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 rejoin-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 start-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 eliminate volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 eliminate volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 await-host-loss volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=34
+
+cctv-process-results.txt
+CCTV slot=0 exit=0
+CCTV slot=1 exit=0
+CCTV slot=2 exit=0
+CCTV slot=3 exit=0
+[BPVP-MIC-SETUP] PASS capturePhase=3 slot=0 life=Healthy canSetup=False
+[BPVP-MIC-SETUP] PASS capturePhase=10 slot=0 life=Healthy canSetup=False
+[BPVP-CCTV-SMOKE] PASS slot=0 phases=24
+[BPVP-CAPTURE-SMOKE] PASS slot=0 phases=24
+[BPVP-MIC-SETUP] PASS capturePhase=3 slot=1 life=Imprisoned canSetup=True
+[BPVP-MIC-SETUP] PASS capturePhase=10 slot=1 life=Eliminated canSetup=False
+[BPVP-CCTV-SMOKE] PASS slot=1 phases=24
+[BPVP-CAPTURE-SMOKE] PASS slot=1 phases=24
+[BPVP-MIC-SETUP] PASS capturePhase=3 slot=2 life=Healthy canSetup=True
+[BPVP-MIC-SETUP] PASS capturePhase=10 slot=2 life=Healthy canSetup=True
+[BPVP-CCTV-SMOKE] PASS slot=2 phases=24
+[BPVP-CAPTURE-SMOKE] PASS slot=2 phases=24
+[BPVP-MIC-SETUP] PASS capturePhase=3 slot=3 life=Healthy canSetup=True
+[BPVP-MIC-SETUP] PASS capturePhase=10 slot=3 life=Healthy canSetup=True
+[BPVP-CCTV-SMOKE] PASS slot=3 phases=24
+[BPVP-CAPTURE-SMOKE] PASS slot=3 phases=24
+
+spectator-movement-results.txt
+Movement host exit=0
+Movement client exit=0
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+spectator-flashlight-results.txt
+Flashlight host exit=0
+Flashlight client exit=0
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+[BPVP-LIGHT-SMOKE] PASS phases=6; late join, ownership, aim, reconnect and cleanup.
+
+CCTV/feed-1.png SHA256: 95172984c477a169921bf8ed39c7c7c2df7251bd392d6326a3c3f0454b405978
+CCTV/feed-2.png SHA256: 98df569cfe547453aeb503dbfc6b4d0595071e6595f488daa9a7538e7ac08110
+CCTV/feed-3.png SHA256: 14bacb271ce43db02d4157ad6a3ee22e583ff4e4f7814978b979319bc319fdeb
+CCTV/private-0-hidden.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+CCTV/private-0-live.png SHA256: ff85b124ac8840cbed7c1954d3fec9282d0598dcebdfd01f636ecc11b409d111
+CCTV/private-0-reference.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+CCTV/private-1-hidden.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+CCTV/private-1-live.png SHA256: e49d3630f42dbb11fa53d28ede93d6c43513cbc071a5802ac49a9891c1a36ad6
+CCTV/private-1-reference.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+CCTV/private-2-hidden.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+CCTV/private-2-live.png SHA256: d4254feee6c2eec62411996f71aa4109d29d43355ff006522a16a0904efc5b59
+CCTV/private-2-reference.png SHA256: 93cd40fe8af5e7d840a0d7f839c1275b1b7ca3d33795d22130a8ea259c2fdc31
+room1-symbol-clear.png SHA256: e526259d973b03f3b6dba738728d70148a0995cfbb7c9461afcd1e1f5708cace
+station-spectate-monster.png SHA256: f0ddf8f94ea234c88a6262a4b70381dbe26cef3a47040d34bb6af8e5a0cfd270
+station-spectate-operator.png SHA256: 0937e62923c8a46c64f04d250cf679c818d22c36ddb0c998aa5c7c816dd578a6
+station-spectate-survivor.png SHA256: 5defeb3366173ed9e2e6df8c503589667579385948898da7af9504cf43775ae5
+Normal-camera room1-symbol-clear.png visually inspected: full symbol sequence and reading instructions visible, no station obstruction.
+Station operator and survivor/monster spectator renders visually inspected; watched capsule does not obstruct the view.
+
+Rooms handoff: 313 files copied/hash verified; protocol BackroomsPvP-LAN-SPECTATE-v19.
+Rooms Assembly-CSharp.dll SHA256: 8eacd3ece712a2b40d18037d38452406b89b9c2f83cab82b9df3958bd152b251
+Windows handoff: 312 files copied/hash verified; protocol BackroomsPvP-LAN-LIGHT-v8.
+Windows Assembly-CSharp.dll SHA256: 8eacd3ece712a2b40d18037d38452406b89b9c2f83cab82b9df3958bd152b251
+Primary room receipt inputs verified: 212
+Final selected suites: 19 normal player exits 0 plus one deliberate fixture-host termination. Baseline four exits 0 separately.
+Compiled and automated-verified; subjective smoothness, local mouse/list experience and four-human hardware/network performance not yet verified.

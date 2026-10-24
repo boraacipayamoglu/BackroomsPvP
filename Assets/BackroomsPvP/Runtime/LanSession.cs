@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-STATION-v18";
+        public const string RoomProtocol = "BackroomsPvP-LAN-SPECTATE-v19";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v8";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -54,6 +54,7 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<CctvSmokeProbe>() == null) gameObject.AddComponent<CctvSmokeProbe>();
 #if UNITY_EDITOR || DEBUG
             if (Rooms != null && GetComponent<CctvLifecycleProbe>() == null) gameObject.AddComponent<CctvLifecycleProbe>();
+            if (Rooms != null && GetComponent<SpectatorPerformanceProbe>() == null) gameObject.AddComponent<SpectatorPerformanceProbe>();
 #endif
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
@@ -241,7 +242,7 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact/rescue/station | STATION-v18" : ""));
+                (Rooms != null ? " | E: interact/rescue/station | SPECTATE-v19" : ""));
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

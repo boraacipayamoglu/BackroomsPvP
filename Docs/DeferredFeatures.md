@@ -1,6 +1,6 @@
 # Deferred features and ideas
 
-Updated 2026-10-24. This is our shared list of features left for later. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-25. This is our shared list of features left for later. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 ## Ideas explicitly left for later by Bora
 
@@ -31,4 +31,4 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The current requested slice is a world CCTV station for free survivors and first-person spectating for eliminated survivors. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The current follow-up improves first-person spectator smoothness/selection and moves the survivor CCTV station off the symbols. The next shifting-wall slice still needs its trigger, occupancy and access rules selected. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.

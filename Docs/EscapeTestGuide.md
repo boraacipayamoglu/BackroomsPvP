@@ -1,6 +1,6 @@
 # Survivor-team escape check
 
-Current room protocol: **STATION-v18**. Use the Editor and matching local Windows clients. Original arena protocol remains **LIGHT-v8**. No Mac build or download ZIP is required.
+Current room protocol: **SPECTATE-v19**. Use the Editor and matching local Windows clients. Original arena protocol remains **LIGHT-v8**. No Mac build or download ZIP is required.
 
 ## Rule being tested
 
@@ -23,7 +23,7 @@ Current room protocol: **STATION-v18**. Use the Editor and matching local Window
 
 Use Esc to release the pointer when switching windows. The first click back into a window captures the pointer; a separate click attacks. Ordinary **Host** retains the accepted solo puzzle and first-arrival **TEST COMPLETE** flow. This PvP result check needs four participants, but they can all run on this PC; a second physical computer is unnecessary.
 
-The current local player is supplied for this handoff. After future source changes, build matching clients through **BackroomsPvP > Build Windows Room Test** outside Play mode. Never mix older room builds with STATION-v18.
+The current local player is supplied for this handoff. After future source changes, build matching clients through **BackroomsPvP > Build Windows Room Test** outside Play mode. Never mix older room builds with SPECTATE-v19.
 
 ## Repeatable automated check
 

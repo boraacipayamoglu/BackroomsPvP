@@ -1,6 +1,6 @@
 # BackroomsPvP design reference
 
-Updated: 2026-10-24. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
+Updated: 2026-10-25. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
 ## Confirmed scope
 
@@ -14,7 +14,7 @@ The current two-computer test is a technical milestone for connection, ownership
 
 ## Current implementation boundary
 
-The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **STATION-v18 now includes the attack/capture/rescue and team-outcome loop, timed electrical defense and a survivor CCTV station, warning lamps and first-person eliminated-player spectating. Compilation and local automated results are separate from pending human match acceptance.** The original Host mode remains the neutral three-room puzzle test.
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **SPECTATE-v19 now includes the attack/capture/rescue and team-outcome loop, timed electrical defense and a survivor CCTV station, warning lamps and first-person eliminated-player spectating. Compilation and local automated results are separate from pending human match acceptance.** The original Host mode remains the neutral three-room puzzle test.
 
 The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. The original LAN scene and ordinary Host technical mode retain diagnostic role/life profiles. Host PvP takes roles from the server's round assignment and disables diagnostic overrides; life follows the server-owned healthy, injured, imprisoned and eliminated states. Room Greybox derives room/area from server positions. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md`, `VoiceRouting.md` and `Progress.md` for the distinct historical and current evidence.
 
@@ -121,8 +121,16 @@ The owner submits camera index and round/life generation. The server validates s
 
 Bora accepted electrical defense, the Editor launcher, local microphone setup, the CCTV views and warning lamp. They moved CCTV to a world station for free survivors and explicitly removed eliminated-player access. They then requested survivor/monster spectating for eliminated players, selecting first-person views. Security-card door/trap permissions are recorded in `DeferredFeatures.md` for later; there is no card gate in the basic station.
 
-Use one Room 1 south-wall console. A healthy/injured survivor aims within 2.5 m and presses E. The host validates role/life, first-hit reach/sight and exclusive occupancy. A server-owned operator/epoch snapshot grants use; E/Esc/button leaves. The body stays at the station and can be attacked. Movement, puzzle, flashlight and rescue input are unavailable while viewing. Any successful hit releases use under existing injury/capture rules. Round/life/lease generations reject stale leave/warning requests. New rounds, loss of range, disconnect and round end clear occupancy. Warning cooldown remains shared across operators until a new round.
+Use one Room 1 console (relocated to the west wall on 2026-10-25). A healthy/injured survivor aims within 2.5 m and presses E. The host validates role/life, first-hit reach/sight and exclusive occupancy. A server-owned operator/epoch snapshot grants use; E/Esc/button leaves. The body stays at the station and can be attacked. Movement, puzzle, flashlight and rescue input are unavailable while viewing. Any successful hit releases use under existing injury/capture rules. Round/life/lease generations reject stale leave/warning requests. New rounds, loss of range, disconnect and round end clear occupancy. Warning cooldown remains shared across operators until a new round.
 
 A living station operator keeps normal voice/radio at their physical position. An owner-only listener anchor stays at their body while the camera shows a remote feed; exactly one listener is active. Station PTT accepts V/B with the GUI pointer released. No mic starts automatically. Eliminated players instead use left/right/buttons to follow a survivor's or monster's physical eyes/replicated aim. Imprisoned survivors remain selectable; eliminated/disconnected targets do not. The watched capsule is locally suppressed and restored on switch/exit. Spectating provides no station/warning control, normal voice or game audio. Both modes retain puzzle redaction and suppress location diagnostics. Camera/volume/renderer/listener state restores at exit/reset/despawn.
 
-These additions use STATION-v18 for the room run layout and LIGHT-v8 for shared player RPC compatibility. Runtime geometry uses current scene templates; no package, saved scene or prefab edit is required. Human station controls/voice and spectator usability remain new pending checks.
+The current room uses SPECTATE-v19 after the presentation/layout follow-up below; the original station revision was STATION-v18. The original arena stays LIGHT-v8. Runtime geometry uses current scene templates; no package, saved scene or prefab edit is required. General functionality was accepted on 2026-10-25; exact station PTT details and the new spectator smoothness remain separate checks.
+
+## Spectator presentation and station placement - 2026-10-25
+
+Bora generally accepted the station/spectating functionality, reported stutter, and requested SCP:SL-like spectating. Use first-person views, left/right mouse cycling and a selectable list of current survivor/monster targets. Keep arrows/buttons. No spectator voice/game audio, inventory disclosure, station/warning access or puzzle disclosure is added.
+
+On the host, interpolate the watched body's 50 Hz physics positions using the existing fixed-step presentation buffer. Smooth replicated host yaw and spectator pitch at render rate with an exponential response (24/s). Clients retain NGO's existing position/yaw interpolation and smooth only pitch. Cut immediately on selection/life changes, teleports or long frame gaps. These are local camera changes; authoritative body/aim and attack/voice rules stay the same. Cache target lists/labels instead of allocating and sorting each render frame.
+
+Move the runtime CCTV console from the south-wall clue board to the west wall at (-14.7, 1.45, -1.5), facing east. Its normal approach is from inside Room 1 facing west. Verify readable clue sightlines and ordinary range/LOS entry. See `SpectatorViewTestGuide.md` and `Verification/SpectatorViewEvidence.txt`. New subjective smoothness and final four-friend performance remain pending; measured camera pacing is distinct from total FPS.

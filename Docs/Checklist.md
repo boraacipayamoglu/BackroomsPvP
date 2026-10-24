@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-10-24. Checked items are implemented; the evidence column preserves what was actually accepted or tested.
+Updated 2026-10-25. Checked items are implemented; the evidence column preserves what was actually accepted or tested.
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
@@ -16,8 +16,8 @@ Updated 2026-10-24. Checked items are implemented; the evidence column preserves
 | Done | Electrical defense | User reports it works on 2026-10-24; group camping/balance is still a separate playtest |
 | Done | Editor local-client launcher | User accepted the Launch 3 Local Clients button in the Editor on 2026-10-24 |
 | Done | Fixed CCTV views and warning lamps | User accepted CCTV and lamp behavior on 2026-10-24; eliminated-player CCTV access is superseded below |
-| Implemented | Survivor CCTV station | 305 policy/lease/pose/layer checks and 55 steps on four peers passed; E/one operator/physical voice/hit release tested; new manual controls/PTT check pending |
-| Implemented | First-person eliminated-player spectating | Survivor/monster/operator views, three images, capture and disconnect/host-loss regressions passed; no station or warning control; new manual check pending |
+| Done | Survivor CCTV station | User generally accepted functionality on 2026-10-25; now on Room 1 west wall; layout and 56-step station regression tested. Exact PTT details remain unreported |
+| Implemented | Smooth first-person eliminated-player spectating | Original functionality generally accepted; host movement/look smoothing, mouse switching and player list added after lag report. Rendered four-process measurements and regressions in SpectatorViewEvidence.txt; new feel/readability check pending |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Enhanced escape, shifting walls, further CCTV interactions, Steam | Rules/implementation/validation still needed |

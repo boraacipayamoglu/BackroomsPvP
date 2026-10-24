@@ -1,6 +1,6 @@
 # CCTV station and eliminated-player spectating
 
-Current protocols: **STATION-v18** for rooms and **LIGHT-v8** for the original arena.
+Current protocols: **SPECTATE-v19** for rooms and **LIGHT-v8** for the original arena.
 
 The earlier fixed CCTV views and yellow warning lamp were accepted by Bora on 2026-10-24. Access has changed: **free survivors use the physical Room 1 station**; eliminated players have **first-person spectating of survivors and the monster**, with no CCTV/station/warning control.
 
@@ -8,4 +8,4 @@ Use [CctvStationTestGuide.md](CctvStationTestGuide.md) for numbered Editor/local
 
 The three fixed doorway views retain their 50-degree vertical field of view and 12 m far plane. Spectating follows a target's physical eyes and replicated look with the spectator's normal camera settings, temporarily hiding that target's capsule on that local viewer. Layer 30, CCTVHidden, excludes the private clue/terminal renderers and their shadows from remote views. Missing privacy setup shows no scene. This is normal-client render/UI filtering, not secrecy from a modified client.
 
-Historical evidence remains in `Verification/CctvEvidence.txt`, `CctvLifecycleEvidence.txt` and `CctvWarningEvidence.txt`. Current revision evidence is in `Verification/CctvStationEvidence.txt`. New station/spectator manual acceptance remains pending; the earlier microphone, launcher and electrical-defense tests were reported passed.
+Historical evidence remains in `Verification/CctvEvidence.txt`, `CctvLifecycleEvidence.txt` and `CctvWarningEvidence.txt`. Current revision evidence is in `Verification/CctvStationEvidence.txt`. Bora generally accepted station/spectator functionality on 2026-10-25. The requested smoothing and console relocation are new follow-ups: see [SpectatorViewTestGuide.md](SpectatorViewTestGuide.md) and `Verification/SpectatorViewEvidence.txt`. Earlier microphone, launcher and electrical-defense acceptance stands.

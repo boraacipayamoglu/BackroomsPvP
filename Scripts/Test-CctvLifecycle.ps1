@@ -1,7 +1,9 @@
 param(
     [string]$PlayerPath,
     [ValidateRange(1024,65534)][int]$Port = 7970,
-    [Alias('Warnings')][switch]$Station
+    [Alias('Warnings')][switch]$Station,
+    [switch]$SpectatorPerformance,
+    [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -9,7 +11,7 @@ if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\Backrooms
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 # Each run has its own barriers; stale files cannot make a later run pass.
 if ($Station -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
-$kind = if ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
+$kind = if ($SpectatorPerformance) { if ($Baseline) { 'SpectatorBaseline' } else { 'SpectatorPerformance' } } elseif ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -30,9 +32,10 @@ function Assert-Players([bool]$AllowCompleted = $false) {
 try {
     foreach ($slot in 0..3) {
         $log = Join-Path $resultFolder "peer-$slot.log"
-        $launchArgs = @('-batchmode','-screen-fullscreen','0','-screen-width','960','-screen-height','600',
+        $launchArgs = @('-screen-fullscreen','0','-screen-width','960','-screen-height','600',
             '-cctvLifecycleSlot',[string]$slot,'-cctvLifecycleFolder',('"' + $resultFolder + '"'),
             '-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
+        if ($SpectatorPerformance) { $launchArgs += '-spectatorPerformance' } else { $launchArgs += '-batchmode' }
         if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
         else { $launchArgs += @('-lanJoin','127.0.0.1') }
         $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
@@ -43,7 +46,7 @@ try {
     $commands = @('ready','start-client') + $capture + @('leave-client','rejoin-client','ready','start-host') +
         $capture + @('stop-host','rehost','join-all','ready','start-client') + $capture + @('await-host-loss','finish')
     if ($Station) {
-        $commands = @('ready','station-denied','start-client','station-reset','station-place','station-denied',
+        $commands = @('ready','station-denied','start-client','station-reset','station-place','station-layout','station-denied',
             'station-far','station-wall','station-place','station-enter1','station-blocked',
             'station-camera1','station-camera2','station-camera3','station-warning1','station-exit1',
             'station-enter2','station-shared-block','station-wait-ready','station-warning2','station-exit2',
@@ -53,6 +56,10 @@ try {
             'station-spectate-operator','station-chat','station-exit2','end-round','start-client','station-reset',
             'station-place','station-enter1','station-exit1','station-enter1','station-stale-self',
             'stop-host','rehost','join-all','ready','start-client','station-reset','stop-host','finish')
+    }
+    if ($SpectatorPerformance) {
+        $commands = @('ready','start-host') + $capture + @('target-client3') + $capture +
+            @('perf-client-walk','perf-client-pitch','perf-client-yaw','perf-monster-walk','perf-monster-pitch','perf-monster-yaw','stop-host','finish')
     }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
@@ -82,7 +89,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -94,7 +101,7 @@ try {
         }
     }
     Assert-Players $true
-    $cases = if ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    $cases = if ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     $results | Write-Output
     Write-Output "Evidence folder: $resultFolder"

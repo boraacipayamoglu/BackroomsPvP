@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `SpectatorViewEvidence.txt`: SPECTATE-v19/LIGHT-v8 builds, before/after rendered camera measurements, 248 spectator presentation checks, west-wall console/clue render, station/capture/disconnect/host-loss/original-movement regressions and fresh receipt validation. Subjective feel and group performance remain pending.
+
 - `CctvStationEvidence.txt`: STATION-v18/LIGHT-v8 builds, 305 station/spectator policy/lease/pose/layer checks, real survivor station access and physical-location audio, warning sharing and hit release, first-person survivor/monster spectating with eliminated-player station denial, controlled clue redaction, disconnect/rehost/host-loss and gameplay regressions. Earlier mic/launcher/defense/CCTV/lamp functional acceptance is reported by the user; new station/spectator manual checks stay pending. Deferred ideas are in `DeferredFeatures.md`.
 
 - `CctvWarningEvidence.txt`: WARNING-v17 room and LIGHT-v7 arena compilation, 23 warning timing/geometry/snapshot checks, 44 warning steps on four real peers, all three lamps and two eliminated teammates sharing actual cooldown waits, six rendered feed images, fresh Editor receipt checks and capture/CCTV/escape/defense/original-movement regressions. Final normal gameplay process exits are recorded explicitly. Includes the corrected test-only timestamp tolerance and unavailable batch HUD screenshot attempt. Human controls/readability/usefulness and earlier mic/defense acceptance remain pending.

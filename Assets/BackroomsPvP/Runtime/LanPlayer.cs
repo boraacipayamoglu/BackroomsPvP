@@ -168,20 +168,20 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
-            if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; CancelRescueOnServer(); return; }
-            if (UsingCctvStation) { serverAxes = Vector2.zero; verticalVelocity = 0; CancelRescueOnServer(); return; }
+            if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
+            if (UsingCctvStation) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
             UpdateRescueOnServer();
             Vector3 before = transform.position;
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
-            if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; return; }
+            if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * WalkSpeed;
             if (RoomTestRun.Active != null) velocity *= RoomTestRun.Active.DefenseSpeed(this);
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             verticalVelocity += -20f * Time.fixedDeltaTime;
             velocity.y = verticalVelocity;
             controller.Move(velocity * Time.fixedDeltaTime);
-            if (IsOwner) hostView.RecordStep(before, transform.position);
+            hostView.RecordStep(before, transform.position); // Host spectators also follow authoritative remote players.
         }
 
         private void LateUpdate()

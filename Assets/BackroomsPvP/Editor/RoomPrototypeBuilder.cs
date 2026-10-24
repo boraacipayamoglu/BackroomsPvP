@@ -113,6 +113,7 @@ namespace BackroomsPvP.Editor
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
             ViewPositionChecks.Run();
+            SpectatorViewChecks.Run();
             VoiceAudioChecks.Run();
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-lanBuildOutput");
