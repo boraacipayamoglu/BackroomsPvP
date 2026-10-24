@@ -112,6 +112,7 @@ namespace BackroomsPvP.Editor
             CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
+            ShiftingWallChecks.Run();
             ViewPositionChecks.Run();
             SpectatorViewChecks.Run();
             VoiceAudioChecks.Run();

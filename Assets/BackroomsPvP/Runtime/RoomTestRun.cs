@@ -33,6 +33,7 @@ namespace BackroomsPvP
             CctvReady = cctvPrivacy.Prepare(this);
             CreateCctvWarning();
             CreateCctvStation();
+            CreateShiftingWall();
             if (!CctvReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; CCTV will show no scene.");
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
@@ -46,6 +47,7 @@ namespace BackroomsPvP
             DestroyDefense();
             DestroyCctvWarning();
             DestroyCctvStation();
+            DestroyShiftingWall();
             CctvReady = false; cctvPrivacy.Release();
             if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
@@ -101,6 +103,7 @@ namespace BackroomsPvP
             defense.Value = Defense.Reset();
             warning.Value = default;
             station.Value = Station.Change(ulong.MaxValue);
+            shiftingWall.Value = Wall.Reset();
             return true;
         }
 

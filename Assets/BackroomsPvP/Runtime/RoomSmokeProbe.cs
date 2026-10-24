@@ -121,7 +121,8 @@ namespace BackroomsPvP
             if (phase == 1 || phase == 2) { a.x = -6; b.x = -4; }
             if (phase == 3) b.x = 10;
             if (phase == 4) { a.x = 4; b.x = 6; }
-            if (phase == 5) a.x = -12;
+            if (phase == 0 && !RoomTestRun.Active.TryShiftWall()) { Fail("neutral Host wall shift rejected"); return; }
+            if (phase == 5) { a.x = -12; b.z = ShiftingWallState.PassageCenter(RoomTestRun.Active.Wall.Layout); }
             if (phase == 6) { a.z = b.z = 3; }
             if (phase == 7) b = new Vector3(10, 0.1f, 6);
             if (phase == 9) { a.x = -2; b.x = 2; }

@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `ShiftingWallEvidence.txt`: WALL-v20 room build, 57 state/serialization/occupancy/body-clearance checks, actual walks/collision in both presets, host-only pending controls, round/disconnect cancellation, retained rejoin state, reset/rehost cleanup, neutral rooms/run and escape/station regressions. Manual Editor feel remains pending.
+
 - `SpectatorViewEvidence.txt`: SPECTATE-v19/LIGHT-v8 builds, before/after rendered camera measurements, 248 spectator presentation checks, west-wall console/clue render, station/capture/disconnect/host-loss/original-movement regressions and fresh receipt validation. Subjective feel and group performance remain pending.
 
 - `CctvStationEvidence.txt`: STATION-v18/LIGHT-v8 builds, 305 station/spectator policy/lease/pose/layer checks, real survivor station access and physical-location audio, warning sharing and hit release, first-person survivor/monster spectating with eliminated-player station denial, controlled clue redaction, disconnect/rehost/host-loss and gameplay regressions. Earlier mic/launcher/defense/CCTV/lamp functional acceptance is reported by the user; new station/spectator manual checks stay pending. Deferred ideas are in `DeferredFeatures.md`.

@@ -1,0 +1,473 @@
+First controlled shifting wall - 2026-10-25
+Unity 6000.6.6f1; NGO 2.13.3; Transport 2.6.0; URP 17.6.0. Room WALL-v20.
+Approved: one host-button wall, two presets, minimum 1.5 m passage, occupied sweep waits, reset each round.
+Implemented: A south half blocked/north gap; B north half blocked/south gap; instant solid panel change after authoritative body clearance.
+Swept bounds include both full wall poses and a 0.1 m margin. Full enabled non-eliminated character bodies count, including monster/host.
+Pending changes cancel on round end/disconnect; applied layout is retained for lobby rejoin, A resets on explicit new start/rehost.
+Ordinary neutral Host also allows the button without four-player admission. UI usability/feel and four-human balance remain unverified.
+Automatic triggers, animation, more layouts and enhanced escape are not implemented. No AI, Mac build, ZIP or live microphone capture.
+Only the Windows room client was rebuilt. Original arena LIGHT-v8 is unchanged and was not rebuilt/tested in this slice.
+Source/config/script files identical to validation copy: 306
+Combined path/content SHA256: 5ee1db8df6840f384ade0429800200c91e667e111200e9812075feb1d4c7a4e6
+
+build-windows-Rooms.log
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-DEFENSE-CHECKS] PASS checks=29; effect/cooldown, fuse epoch, repair, reset, zone bounds and snapshot.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=34; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-WALL-CHECKS] PASS checks=57; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+
+wall-receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=10; current binary/source receipt and stale/malformed rejection.
+
+Wall network fixture: 1142324f40774578a607cb5d11ea3363
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=34 cases=host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 wall-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 wall-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 wall-walk-a volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 wall-block-a volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 wall-occupy volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 wall-queue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 wall-clear volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 wall-walk-b volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 wall-block-b volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 wall-return volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 wall-host-occupy volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 wall-queue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 wall-cancelled volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 wall-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 wall-apply volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 wall-occupy volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 wall-queue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 leave-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 rejoin-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 wall-snapshot-b volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 start-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 wall-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 wall-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=33 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=34
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 wall-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 wall-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 wall-walk-a volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 wall-block-a volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 wall-occupy volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 wall-queue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 wall-clear volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 wall-walk-b volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 wall-block-b volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 wall-return volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 wall-host-occupy volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 wall-queue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 wall-cancelled volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 wall-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 wall-apply volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 wall-occupy volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 wall-queue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 leave-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 rejoin-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 wall-snapshot-b volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 start-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 wall-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 wall-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=34
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 wall-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 wall-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 wall-walk-a volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 wall-block-a volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 wall-occupy volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 wall-queue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 wall-clear volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 wall-walk-b volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 wall-block-b volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 wall-return volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 wall-host-occupy volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 wall-queue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 wall-cancelled volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 wall-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 wall-apply volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 wall-occupy volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 wall-queue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 leave-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 rejoin-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 wall-snapshot-b volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 start-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 wall-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 wall-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=34
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 wall-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 wall-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 wall-walk-a volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 wall-block-a volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 wall-occupy volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 wall-queue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 wall-clear volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 wall-walk-b volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 wall-block-b volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 wall-return volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 wall-host-occupy volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 wall-queue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 wall-cancelled volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 wall-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 wall-apply volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 wall-occupy volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 wall-queue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 leave-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 rejoin-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 wall-snapshot-b volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 start-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 wall-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 wall-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=34
+
+Station/capture/spectator regression: 29b02aaf7c2045ac857b8551c9b633e3
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=56 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 station-layout volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 station-far volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 station-wall volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 station-blocked volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 station-camera1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 station-camera2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 station-camera3 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 station-warning1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 station-exit1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 station-enter2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 station-shared-block volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 station-wait-ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 station-warning2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 station-exit2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 station-injury volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 station-capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 station-denied volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=33 slot=0 station-spectate-survivor volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=34 slot=0 station-spectate-monster volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=35 slot=0 station-place-peer2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=36 slot=0 station-enter2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=37 slot=0 station-spectate-operator volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=38 slot=0 station-chat volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=39 slot=0 station-exit2 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=40 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=41 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=42 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=43 slot=0 station-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=44 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=45 slot=0 station-exit1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=46 slot=0 station-enter1 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=47 slot=0 station-stale-self volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=48 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=49 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=50 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=51 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=52 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=53 slot=0 station-reset volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=54 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=55 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=56
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 station-layout volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 station-far volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 station-wall volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 station-blocked volume=0.47
+[BPVP-CCTV-RENDER] PASS display=0 removedPixels=63997 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\29b02aaf7c2045ac857b8551c9b633e3\CCTV
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 station-camera1 volume=0.47
+[BPVP-CCTV-RENDER] PASS display=1 removedPixels=63989 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\29b02aaf7c2045ac857b8551c9b633e3\CCTV
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 station-camera2 volume=0.47
+[BPVP-CCTV-RENDER] PASS display=2 removedPixels=49829 hiddenReferenceMismatches=0 folder=C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\29b02aaf7c2045ac857b8551c9b633e3\CCTV
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 station-camera3 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 station-warning1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 station-exit1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 station-enter2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 station-shared-block volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 station-wait-ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 station-warning2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 station-exit2 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 station-injury volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 station-capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 station-denied volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 station-spectate-survivor volume=0
+[BPVP-CCTV-LIFECYCLE] step=34 slot=1 station-spectate-monster volume=0
+[BPVP-CCTV-LIFECYCLE] step=35 slot=1 station-place-peer2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=36 slot=1 station-enter2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=37 slot=1 station-spectate-operator volume=0
+[BPVP-CCTV-LIFECYCLE] step=38 slot=1 station-chat volume=0
+[BPVP-CCTV-LIFECYCLE] step=39 slot=1 station-exit2 volume=0
+[BPVP-CCTV-LIFECYCLE] step=40 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=41 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=42 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=43 slot=1 station-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=44 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=45 slot=1 station-exit1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=46 slot=1 station-enter1 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=47 slot=1 station-stale-self volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=48 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=49 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=50 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=51 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=52 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=53 slot=1 station-reset volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=54 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=55 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=56
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 station-layout volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 station-far volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 station-wall volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 station-blocked volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 station-camera1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 station-camera2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 station-camera3 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 station-warning1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 station-exit1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 station-enter2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 station-shared-block volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 station-wait-ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 station-warning2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 station-exit2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 station-injury volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 station-capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 station-denied volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 station-spectate-survivor volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=34 slot=2 station-spectate-monster volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=35 slot=2 station-place-peer2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=36 slot=2 station-enter2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=37 slot=2 station-spectate-operator volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=38 slot=2 station-chat volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=39 slot=2 station-exit2 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=40 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=41 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=42 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=43 slot=2 station-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=44 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=45 slot=2 station-exit1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=46 slot=2 station-enter1 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=47 slot=2 station-stale-self volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=48 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=49 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=50 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=51 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=52 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=53 slot=2 station-reset volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=54 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=55 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=56
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 station-layout volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 station-far volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 station-wall volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 station-blocked volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 station-camera1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 station-camera2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 station-camera3 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 station-warning1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 station-exit1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 station-enter2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 station-shared-block volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 station-wait-ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 station-warning2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 station-exit2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 station-injury volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 station-capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 station-denied volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 eliminate volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 station-spectate-survivor volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=34 slot=3 station-spectate-monster volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=35 slot=3 station-place-peer2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=36 slot=3 station-enter2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=37 slot=3 station-spectate-operator volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=38 slot=3 station-chat volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=39 slot=3 station-exit2 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=40 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=41 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=42 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=43 slot=3 station-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=44 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=45 slot=3 station-exit1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=46 slot=3 station-enter1 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=47 slot=3 station-stale-self volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=48 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=49 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=50 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=51 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=52 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=53 slot=3 station-reset volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=54 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=55 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=56
+
+wall-rooms-results.txt
+Rooms host exit=0
+Rooms client exit=0
+Rooms-host.log
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+Rooms-client.log
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+wall-run-results.txt
+Run host exit=0
+Run client exit=0
+Run-host.log
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run-client.log
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+escape-process-results.txt
+Escape slot=0 exit=0
+Escape slot=1 exit=0
+Escape slot=2 exit=0
+Escape slot=3 exit=0
+Escape-0.log
+[BPVP-ESCAPE-SMOKE] PASS slot=0 phases=26
+Escape-1.log
+[BPVP-ESCAPE-SMOKE] PASS slot=1 phases=26
+Escape-2.log
+[BPVP-ESCAPE-SMOKE] PASS slot=2 phases=26
+Escape-3.log
+[BPVP-ESCAPE-SMOKE] PASS slot=3 phases=26
+
+rooms-renders/rooms-overview.png SHA256: ff9af63e091fc2c0f3e3ae5479d8fb1e98c89f6a3c44f6d0f162edf9596ef813
+rooms-renders/rooms-player.png SHA256: 9b285ce5eb426a17b547901e99b011c8db0698cd7bcdaa8fd19579c595357441
+rooms-player.png visually inspected: orange B panel occupies half the first doorway, opposite half visibly open; a test peer is in the foreground.
+The 57 Editor checks test capsule clearance in both full routes against the real fixed partition/lintel; network fixture walks and collides in A and B.
+No new claim about numerical FPS, spectator feel, live station PTT or complete four-human match acceptance.
+
+Rooms handoff: 313 files copied/hash verified.
+Room runtime Assembly-CSharp.dll SHA256: 71c75366928127d83dd14a1a9b328e47dd849a40a93704fd1652c0f252630188
+Primary room receipt inputs verified: 218
+Final selected player processes: 16, all normal exits 0.

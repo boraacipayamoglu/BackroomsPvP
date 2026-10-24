@@ -1,0 +1,76 @@
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    public sealed partial class RoomTestRun
+    {
+        private readonly NetworkVariable<ShiftingWallState> shiftingWall = new NetworkVariable<ShiftingWallState>(default,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        public ShiftingWallState Wall => shiftingWall.Value;
+        private GameObject wallRoot;
+        private BoxCollider wallCollider;
+        private void CreateShiftingWall()
+        {
+            shiftingWall.OnValueChanged += WallChanged;
+            if (IsServer) shiftingWall.Value = Wall.Reset();
+            wallRoot = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            wallRoot.name = "Shifting wall Room 1-2";
+            wallRoot.transform.SetParent(transform, false);
+            wallRoot.transform.localScale = ShiftingWallState.Size;
+            wallCollider = wallRoot.GetComponent<BoxCollider>();
+            if (Panel != null && Panel.Indicator != null)
+                wallRoot.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
+            var color = new MaterialPropertyBlock(); color.SetColor("_BaseColor", new Color(0.85f, 0.43f, 0.12f));
+            wallRoot.GetComponent<Renderer>().SetPropertyBlock(color);
+            ApplyWallPose();
+        }
+        private void WallChanged(ShiftingWallState before, ShiftingWallState after) => ApplyWallPose();
+        private void ApplyWallPose()
+        {
+            if (wallRoot == null) return;
+            wallRoot.transform.position = ShiftingWallState.Position(Wall.Layout);
+            Physics.SyncTransforms();
+        }
+        public bool TryShiftWall()
+        {
+            if (!IsSpawned || !IsHost || !GameplayOpen || NetworkManager.ShutdownInProgress ||
+                wallCollider == null || !Wall.TryQueue(out var queued)) return false;
+            shiftingWall.Value = queued; return true;
+        }
+        private void FixedUpdate()
+        {
+            if (!IsSpawned || !IsServer || !Wall.Pending) return;
+            if (!GameplayOpen) { shiftingWall.Value = Wall.Cancel(); return; }
+            // Evaluate authoritative, enabled bodies immediately before changing solid geometry.
+            Physics.SyncTransforms();
+            bool occupied = false;
+            foreach (var client in NetworkManager.ConnectedClients.Values)
+            {
+                if (client.PlayerObject == null || !client.PlayerObject.IsSpawned ||
+                    !client.PlayerObject.TryGetComponent<LanPlayer>(out var player) ||
+                    player.Life.Condition == SurvivorCondition.Eliminated) continue;
+                var body = player.GetComponent<CharacterController>();
+                if (body == null || !body.enabled || ShiftingWallState.SweptBounds.Intersects(body.bounds))
+                { occupied = true; break; }
+            }
+            if (Wall.TryApply(occupied, out var applied)) shiftingWall.Value = applied;
+        }
+        internal void DrawShiftingWallControls()
+        {
+            if (!IsSpawned) return;
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("Wall " + (Wall.Layout == 0 ? "A: north gap" : "B: south gap") + (Wall.Pending ? " | WAIT" : ""));
+            bool previous = GUI.enabled;
+            GUI.enabled = previous && IsHost && GameplayOpen && !Wall.Pending;
+            if (GUILayout.Button("Shift wall")) TryShiftWall();
+            GUI.enabled = previous; GUILayout.EndHorizontal();
+        }
+        private void DestroyShiftingWall()
+        {
+            shiftingWall.OnValueChanged -= WallChanged;
+            if (wallRoot != null) { wallRoot.SetActive(false); Destroy(wallRoot); }
+            wallCollider = null;
+        }
+    }
+}

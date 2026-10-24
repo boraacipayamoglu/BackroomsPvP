@@ -21,7 +21,7 @@ These come from the design reference, rather than a new request to implement the
 
 | Item | Boundary before starting |
 | --- | --- |
-| Shifting walls | Begin with one predefined configuration and explicit occupancy/access rules. Keep required routes usable. |
+| Further shifting-wall work | The first two-layout host-button wall is implemented with occupied-area waiting and a 1.5 m route. Automatic triggers were explicitly left for later; more layouts, visual sliding and larger map changes need a separate slice and access checks. |
 | Enhanced escape/elevator finale | Select alarms, any speed change, timer and failure/arrival rules. The old 60-second suggestion is provisional. |
 | Further CCTV signals | Additional sounds or interactions need their own rules. The current yellow lamp uses a shared 45-second cooldown and three-second duration. |
 | Voice replay/deception | Optional design idea, not approved speech buffering. Requires explicit preferences and bounded capture, deletion and mute behavior. |
@@ -31,4 +31,4 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The current follow-up improves first-person spectator smoothness/selection and moves the survivor CCTV station off the symbols. The next shifting-wall slice still needs its trigger, occupancy and access rules selected. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The spectator smoothness and west-wall CCTV console fixes are implemented. The current slice adds one host-controlled shifting wall with two safe doorway layouts and round reset, following the approved prototype rules. Automatic wall triggers and additional layouts remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
