@@ -19,6 +19,9 @@ namespace BackroomsPvP
         public uint Stamp => stamp.Value;
         public bool IsComplete => IsSpawned && (Stamp & 1) != 0;
         private bool isolateExitFixture;
+        private readonly CctvPrivacy cctvPrivacy = new CctvPrivacy();
+        public bool CctvReady { get; private set; }
+        public System.Collections.Generic.IReadOnlyList<Renderer> CctvPrivateRenderers => cctvPrivacy.Renderers;
 
         public override void OnNetworkSpawn()
         {
@@ -27,6 +30,8 @@ namespace BackroomsPvP
             SpawnPvpLobby();
             CreateHoldingMarkers();
             CreateDefense();
+            CctvReady = cctvPrivacy.Prepare(this);
+            if (!CctvReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; CCTV will show no scene.");
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
             isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
@@ -37,6 +42,7 @@ namespace BackroomsPvP
         {
             DespawnPvpLobby();
             DestroyDefense();
+            CctvReady = false; cctvPrivacy.Release();
             if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
         }

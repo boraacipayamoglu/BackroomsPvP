@@ -106,6 +106,7 @@ namespace BackroomsPvP.Editor
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
             TestRunAssets.CheckRun();
+            CctvChecks.Run(); CctvChecks.CheckWiring();
             ExitDoorAssets.CheckExit();
             CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();

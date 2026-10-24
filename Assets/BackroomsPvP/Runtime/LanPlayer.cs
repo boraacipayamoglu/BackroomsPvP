@@ -75,6 +75,7 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
+            RestoreCctvView();
             bool wasLocal = localViewActive;
             life.OnValueChanged -= LifeChanged;
             remoteHitCollider.enabled = false;
@@ -177,7 +178,7 @@ namespace BackroomsPvP
         private void LateUpdate()
         {
             if (!IsSpawned) return;
-            if (IsOwner && LocalCamera != null)
+            if (IsOwner && LocalCamera != null && !UpdateCctvView())
             {
                 // Host presentation interpolates one physics step behind. Client NGO already interpolates.
                 // Local look remains immediate. Neither path predicts or changes authoritative movement.

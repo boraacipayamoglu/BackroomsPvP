@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-24. Current task: repeatable local Editor PvP testing; microphone/defense human checks and jumpscares explicitly deferred.
+Updated 2026-10-24. Current task: user-approved view-only CCTV; earlier human mic/defense checks and jumpscares remain deferred.
 
-**Status: escape, microphone setup and electrical defense retain their recorded implementation/test status. The user deferred the mic/defense human checks and asked for a reminder after this step, then explicitly left jumpscares for later. The Editor local-client launcher is implemented, compiled and tested through its shared process path; its Play-mode menu click remains a human UI check. No new gameplay rule, next-floor revival or capture effect was added.**
+**Status: view-only CCTV is implemented, compiled and tested on actual networked players with rendered privacy comparisons. The user approved three fixed doorway views for eliminated survivors, with hidden puzzle displays and no normal voice/audio. Earlier mic/defense human checks, the Editor-menu walkthrough and the new CCTV human checks remain pending. Jumpscares, CCTV warning interactions and next-floor revival remain deferred.**
 
 ## What was implemented
 
@@ -491,3 +491,32 @@ Clicking the menu with the Editor itself hosting, visible window behavior, real 
 ### Completion reminder and next step
 
 A single completion follow-up is configured in this chat to remind the user about **MicrophoneSetupGuide.md** and **DefenseTestGuide.md**, using the new **LocalPvpTestGuide.md** launcher instructions. It stays quiet while work is ongoing and is instructed to pause after one reminder. These human tests remain pending. Jumpscares, next-floor revival and the other later systems remain deferred. The next practical step is the requested local mic/defense walkthrough; no new balance result is inferred from automation.
+
+## First view-only CCTV - 2026-10-24
+
+The user authorized continuing while deferring the manual checks, then approved **three fixed doorway views selected with 1–3, normal voice/audio unavailable, and puzzle/terminal information hidden**. Warning lights and other interactions remain later. The previous one-time mic/defense reminder was delivered and deleted; it is not an ongoing repeated reminder or evidence that the user tested those features.
+
+Implemented `CctvRules`, `CctvPrivacy` and the `LanPlayerCctv` partial. Eligibility uses the existing authoritative round/role/life state and local ownership. Only an eliminated survivor in a running round can select indices 0–2. Reuse the existing owner camera with fixed poses, 50-degree vertical field of view and 12 m far plane. The player's networked transform remains unchanged. The left panel supplies camera buttons and the 1–3 keyboard controls; the voice panel suppresses diagnostic locations. Normal gameplay input/voice permissions remain unchanged.
+
+Reserved previously empty project layer **30, CCTVHidden**, in `ProjectSettings/TagManager.asset`. Seven existing clue/terminal renderers are assigned to it at session spawn, with private shadows disabled; their previous layer/shadow settings return on despawn. Live cameras retain the layer and CCTV excludes it. Physics ray masks still include it. A missing privacy setup fails closed to no scene. This is normal-client render/UI redaction, not network secrecy. No scene/prefab geometry or package change was needed; there is no manual Inspector setup.
+
+Local game audio volume is zero while viewing CCTV. The actual prior value, camera culling mask, field of view and clipping settings are restored when leaving the state, resetting the round or despawning/destroying the player. The existing owner listener remains enabled, so there is still exactly one active camera/listener. No extra camera or render texture is used for ordinary gameplay; test-only render requests create the evidence images.
+
+### Compiled, networked and rendered verification
+
+Both Windows room and original-arena development builds compiled under Unity **6000.6.6f1** and exited **0**. All **264 source/config/script files** were byte-identical to the isolated validation project. The final selected logs contain no C# or analyzer compiler warnings/errors, shader errors, managed exceptions or fixture FAIL markers. This slice had no failed compilation or gameplay run.
+
+- **109 CCTV checks passed**, covering owner/round/role/life combinations, fixed poses, bounds, camera mask and physics/layer separation; the scene wiring check covers all **seven private renderers**. Existing room-builder puzzle, symbol, capture, escape, defense, voice/audio and geometry checks also passed.
+- **Four-player CCTV plus capture: 24 phases on each peer passed.** Actual owner attacks/rescue create client and host elimination. Checks cover healthy/injured/prisoner/monster denial, local and remote selection guards, all three camera indices, fixed transforms, stationary networked body, one active camera/listener, zero local volume during viewing, restored 0.37 prior volume, hidden location UI and camera settings after round end/reset. Existing capture/rescue/protection/voice tests run alongside these observations.
+- **Three render comparisons passed:** the Room 1 symbols, Room 2 translation and code terminal changed **63,989**, **63,995** and **49,976** pixels respectively between live and filtered frames. Each filtered image matched its renderer-disabled reference with **zero mismatched pixels**. Three actual feed images and nine comparison images were generated. The three feed images and a live/hidden translation comparison were also visually inspected; they show doorway views and successful clue redaction.
+- **Defense: four peers / 26 phases; Escape: four peers / 26 phases; neutral Run: two peers / 12 phases passed.** Existing interaction, physics, outcomes, prisoner exclusion, connected reset and ordinary live views remain intact.
+- **Editor launcher: ten receipt cases and four real lobby peers passed**, including roles, movement, communication, reconnect and reset. Its two additional fixture-owned cleanup probes passed expected scoped termination.
+- **Original arena: two movement peers passed**, including owner camera/listener gates, visible movement, rejected direct transform requests and host disconnect. Its protocol remains LIGHT-v6.
+
+All **20 normal game processes exited 0**, plus the two deliberate cleanup probes. Both build processes and the fresh-session launcher Editor check exited **0**. No microphone device was opened; the test voice frames were synthetic/silent. No Mac build, ZIP, Internet or full four-human playtest was performed. Evidence is in `Verification/CctvEvidence.txt`; images are in ignored `TestResults/CCTV`.
+
+The current room protocol is **CCTV-v16**, requiring matching room capabilities. The original arena remains **LIGHT-v6** because no player network field or RPC signature changed. The tested local room and arena builds were copied back with all files hash verified, including the room build receipt, which was also checked against this workspace. The normal Editor launcher can use these current local clients without a download or rebuild for this handoff.
+
+### Remaining human checks and next small step
+
+Use `CctvTestGuide.md` later for 1–3/button usability, framing, audible restoration and active-CCTV shutdown/rehost. Earlier mic hardware, defense controls and camping/balance checks remain deferred. The automated CCTV run checks round-end/reset restoration; the specific active-CCTV disconnect/shutdown case remains a manual check. This step adds no warning interaction, camera tracking, jumpscare or next floor. Continue in small resolved slices without claiming pending human checks passed.

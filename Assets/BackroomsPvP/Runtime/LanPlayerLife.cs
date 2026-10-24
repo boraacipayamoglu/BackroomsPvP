@@ -102,7 +102,7 @@ namespace BackroomsPvP
             string text = Life.Condition + " | Captures " + Life.Captures + "/2";
             if (Life.Condition == SurvivorCondition.Injured) text += "\nAnother hit captures you. Injury does not heal yet.";
             if (Life.Condition == SurvivorCondition.Imprisoned) text += "\nCall a teammate. They must aim at you and hold E for 2 s.";
-            if (Life.Condition == SurvivorCondition.Eliminated) text += "\nOut for this round. Normal voice is unavailable.";
+            if (Life.Condition == SurvivorCondition.Eliminated) text += "\nOut for this round. CCTV: 1–3.\nNormal voice/audio unavailable.";
             if (IsProtected) text += "\nRescue protection: " + (Life.ProtectedUntil - NetworkManager.ServerTime.Time).ToString("0.0") + " s";
             GUI.Box(new Rect(10, Screen.height - 170, 380, 78), text);
         }

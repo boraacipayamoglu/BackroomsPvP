@@ -23,6 +23,7 @@ namespace BackroomsPvP
         private readonly byte[] silence = new byte[VoiceAudioBuffer.FrameBytes];
         private readonly float[] inputCheck = new float[VoiceAudioBuffer.FrameSamples];
         private RoomTestRun Run => RoomTestRun.Active;
+        public int TestPhase => phase;
         private int MonsterSlot => phase < 14 || phase >= 20 ? 0 : 1;
         private int TargetSlot => MonsterSlot == 0 ? 1 : 0;
         private LanPlayer Player(int index)

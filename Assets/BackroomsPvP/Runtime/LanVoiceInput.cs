@@ -18,6 +18,8 @@ namespace BackroomsPvP
         private double captureStarted;
         private bool captureHasSamples;
         private Vector2 scroll;
+        public bool CctvUiRestricted => manager.IsConnectedClient && manager.LocalClient.PlayerObject != null &&
+            manager.LocalClient.PlayerObject.GetComponent<LanPlayer>().CctvAllowed;
         private static Rect Panel => new Rect(Mathf.Max(365, Screen.width - 445), 10, 435, Mathf.Min(650, Screen.height - 20));
         public static bool IsOverPanel(Vector2 position)
         { return Panel.Contains(new Vector2(position.x, Screen.height - position.y)); }
@@ -160,10 +162,16 @@ namespace BackroomsPvP
             scroll = GUILayout.BeginScrollView(scroll);
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching DEFENSE-v15 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CCTV-v16 builds." :
                     "Host or join first. Use matching LIGHT-v6 builds for this test.");
             else
             {
+                if (CctvUiRestricted)
+                {
+                    GUILayout.Label("CCTV: normal microphone and radio are unavailable.\nGame audio is muted.");
+                    GUILayout.Label("Use 1–3 or the camera buttons. No player location readout in CCTV.");
+                    GUILayout.EndScrollView(); GUILayout.EndArea(); return;
+                }
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");
                 if (profiles.TryGetValue(manager.LocalClientId, out var local))
                     GUILayout.Label(local.Role + " / " + local.Life + " | Room " + local.Room + " | Area " + local.Area);

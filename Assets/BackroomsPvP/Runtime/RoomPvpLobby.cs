@@ -111,7 +111,9 @@ namespace BackroomsPvP
             {
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
                 GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
-                GUILayout.Label(Terminal != null && Terminal.IsSolved ?
+                var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+                if (local != null && local.CctvAllowed) local.DrawCctvControls();
+                else GUILayout.Label(Terminal != null && Terminal.IsSolved ?
                     "Exit open: gather all free survivors on the landing.\nPrisoners do not block a survivor victory." :
                     "Solve the puzzle, then gather at the exit.\nPrisoners do not block a survivor victory.");
                 if (IsHost && GUILayout.Button("End test / return to lobby")) TryEndPvpRound();
