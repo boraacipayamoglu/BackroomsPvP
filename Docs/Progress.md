@@ -622,3 +622,11 @@ The rendered normal room view was inspected: the orange B panel occupies half th
 All **306 source/config/script files** match the isolated validation copy. The tested local room client was copied back: **313 files hash verified**, with all **218 receipt inputs** matching this workspace. The Editor launcher can use these clients. Original arena LIGHT-v8 was unchanged and not rebuilt or retested for this room-only slice. No Mac build, ZIP, AI, automatic wall trigger, additional layout or enhanced finale was produced.
 
 See `ShiftingWallTestGuide.md` for numbered solo Editor and optional local multiplayer steps, decision 027 for the approved boundary/references, and `Verification/ShiftingWallEvidence.txt` for filtered results and hashes. Keep earlier spectator feel and exact live station PTT checks pending. The next gameplay item is defining a small enhanced-escape slice; its alarms/timer/speed/elevator rules are still unresolved and must be selected before implementation.
+
+## User acceptance of current tests - 2026-10-25
+
+After commit 5c72e0b, Bora reports: "tested everything, also walls and spectator smoothness everything is pretty good" and authorizes proceeding. Record general functional acceptance of the supplied current checks, explicitly including the controlled wall and spectator smoothness. Update the current checklist, plan, README and repeat-test guides accordingly; keep original build/test evidence snapshots historical.
+
+This report resolves the pending wall and spectator feel checks. It does not provide new numerical FPS/latency data, new physical microphone/platform measurements, or a four-human camping/balance result. Earlier accepted mic setup, launcher, electrical defense and warning lamps remain accepted and need no repeated reminder. Broad supplied-test acceptance is distinct from separately enumerating every hardware or edge-case observation.
+
+The next roadmap item is enhanced escape. Asked for the provisional timer/speed/deadline rules, offering a visual-warning-only alternative. No new gameplay behavior is implemented while that required choice is pending. This update changes documentation only; no new Unity compilation, build or runtime test is required or claimed.

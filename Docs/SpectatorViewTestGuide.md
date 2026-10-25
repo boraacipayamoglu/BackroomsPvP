@@ -9,7 +9,7 @@ Current room protocol: **WALL-v20**. Matching local Windows clients are supplied
 5. If practical, also eliminate a survivor hosted by the Editor and repeat step 4 there: the host previously showed raw physics steps. A client already uses NGO movement interpolation. No second physical computer is needed for this check.
 6. End/restart and stop/rehost once. Normal camera/audio and capsule rendering should restore. Free survivors still enter the west-wall console with **E** within 2.5 m while facing its screen, and leave with E/Esc. Eliminated players retain no station/warning controls or normal voice/game audio; puzzle displays stay hidden from remote views.
 
-Only the latest feel, mouse/list usability and relocated station readability need new human confirmation. Earlier accepted mic setup, launcher, defense and lamps do not need repeating. Exact live station PTT and four-friend performance/balance remain separate checks.
+Bora reported all supplied tests passed on 2026-10-25 and explicitly said spectator smoothness is good. This walkthrough is retained for repetition, not a request to repeat accepted checks. No new numerical FPS, physical audio quality or four-friend performance/balance measurement is implied.
 
 ## Automated measurements
 

@@ -9,16 +9,16 @@ Updated 2026-10-25. Checked items are implemented; the evidence column preserves
 | Done | Flashlight, fixed rooms, host smoothing, E panel | User accepted the supplied checks; lighting redesign later |
 | Done | Changing symbol key, code terminal, gate and landing | User accepted puzzle/exit flow |
 | Done | Four-player lobby and random monster | User accepted; local role/disconnect/rejoin tests pass |
-| Done | Attacks, injury, capture, held rescue and elimination | Compiled/network tested; user reported attacks and monster finish; exact rescue/protection/readability details still pending |
+| Done | Attacks, injury, capture, held rescue and elimination | Compiled/network tested; user reports all supplied tests working on 2026-10-25. This is general functional acceptance; group balance remains separate |
 | Done | Survivor-team escape, including an imprisoned teammate | User generally accepted escape; exact one-prisoner/two-at-exit regression passes |
-| Done | No-free-survivors monster win and connected restart | Automated; user reported monster outcome; precise latest restart check not separately reported |
-| Done | Local lobby mic setup and live input meter | User accepted the local microphone test on 2026-10-24; station voice is a new follow-up check |
+| Done | No-free-survivors monster win and connected restart | Automated; user reported monster outcome and all supplied tests working on 2026-10-25; no four-human balance measurement implied |
+| Done | Local lobby mic setup and live input meter | User accepted local mic setup on 2026-10-24 and generally accepted current supplied tests on 2026-10-25; no new hardware/quality measurements supplied |
 | Done | Electrical defense | User reports it works on 2026-10-24; group camping/balance is still a separate playtest |
 | Done | Editor local-client launcher | User accepted the Launch 3 Local Clients button in the Editor on 2026-10-24 |
 | Done | Fixed CCTV views and warning lamps | User accepted CCTV and lamp behavior on 2026-10-24; eliminated-player CCTV access is superseded below |
-| Done | Survivor CCTV station | User generally accepted functionality on 2026-10-25; now on Room 1 west wall; layout and 56-step station regression tested. Exact PTT details remain unreported |
-| Implemented | Smooth first-person eliminated-player spectating | Original functionality generally accepted; host movement/look smoothing, mouse switching and player list added after lag report. Rendered four-process measurements and regressions in SpectatorViewEvidence.txt; new feel/readability check pending |
-| Implemented | One controlled shifting wall | Two presets, 1.5 m passage, host-only queued changes, occupancy wait and reset. Compilation/network results in ShiftingWallEvidence.txt; manual Editor feel pending |
+| Done | Survivor CCTV station | User reports all supplied tests working on 2026-10-25; west-wall console/layout and 56-step regression are recorded. Physical audio quality and group play remain separate |
+| Done | Smooth first-person eliminated-player spectating | User explicitly accepted smoothness on 2026-10-25 after reporting all supplied tests passed; earlier rendered measurements and regressions remain in SpectatorViewEvidence.txt |
+| Done | One controlled shifting wall | User explicitly accepted walls on 2026-10-25 after reporting all supplied tests passed. Two presets, 1.5 m passage, occupancy wait and reset; automated evidence in ShiftingWallEvidence.txt |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Enhanced escape, automatic/additional wall changes, further CCTV interactions, Steam | Rules/implementation/validation still needed |

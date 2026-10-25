@@ -21,7 +21,7 @@ The basic console requires no card. Security-card access, remote doors and traps
 4. The eliminated player cannot use CCTV cameras, enter/leave the station, trigger warning lamps, move or use normal voice/radio. Normal game audio is muted and puzzle displays/location diagnostics stay hidden. Following a station operator shows their physical viewpoint; station controls remain with that operator.
 5. End/restart the round and stop/rehost once. Normal camera/audio and healthy life states return; the console is available again. A target becoming unavailable selects another valid target automatically.
 
-Use one PC with local clients. Bora already accepted the earlier microphone setup, launcher, electrical defense, fixed CCTV views and lamp behavior. Bora generally accepted station/spectator functionality on 2026-10-25, then reported spectator stutter and the console blocking the symbols. Use [SpectatorViewTestGuide.md](SpectatorViewTestGuide.md) for the new smoothing/layout check; exact station microphone details remain separate from that general acceptance.
+Use one PC with local clients. Bora already accepted the earlier microphone setup, launcher, electrical defense, fixed CCTV views and lamp behavior. Bora generally accepted station/spectator functionality on 2026-10-25, then reported spectator stutter and the console blocking the symbols. Bora subsequently reported all supplied tests passed, explicitly accepting walls and spectator smoothness. See [SpectatorViewTestGuide.md](SpectatorViewTestGuide.md) for repeat steps. This general functional acceptance is not a quantitative physical audio or four-human balance measurement.
 
 ## Automated validation
 

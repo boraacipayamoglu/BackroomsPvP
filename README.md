@@ -31,14 +31,14 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
 | Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; user accepted the lobby walkthrough |
 | Monster attack | Server validates aim, reach, walls, roles and cooldown; seen/unseen determines injury/capture |
-| Injury, capture and held rescue | Implemented; actual compile/network results in `Docs/Progress.md`; human acceptance pending |
+| Injury, capture and held rescue | User reports all supplied tests working on 2026-10-25; compile/network evidence in `Docs/Progress.md`; balance remains separate |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
 | Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. User generally accepted the escape walkthrough; prisoner case also automated |
 | Electrical defense | User accepted functionality on 2026-10-24; Room 1 switch, Room 3 slow zone and Room 2 fuse/repair; group balance remains separate |
 | Survivor CCTV station | Free survivors use the Room 1 console with E; one operator, physical-location voice, fixed private-filtered feeds; generally accepted; west-wall relocation checked |
 | CCTV warning lamps | The station operator uses R/button for a three-second room signal with a shared 45-second cooldown; previous lamp behavior accepted |
-| Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off; new smoothness feel check pending |
-| Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; new manual Editor check pending |
+| Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off; smoothness accepted by the user on 2026-10-25 |
+| Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; accepted by the user on 2026-10-25 |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 

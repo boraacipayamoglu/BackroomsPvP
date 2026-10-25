@@ -32,3 +32,5 @@ These come from the design reference, rather than a new request to implement the
 ## Current boundary
 
 The spectator smoothness and west-wall CCTV console fixes are implemented. The current slice adds one host-controlled shifting wall with two safe doorway layouts and round reset, following the approved prototype rules. Automatic wall triggers and additional layouts remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+
+Current acceptance update, 2026-10-25: Bora reports all supplied current tests passed, explicitly including walls and spectator smoothness. The next proposed enhanced-escape slice is awaiting a gameplay-rule choice. Automatic wall triggers, additional layouts, security-card permissions, remote doors/traps, jumpscares and next-floor work remain outside the current implemented scope.
