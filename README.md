@@ -12,7 +12,7 @@ The intended game is for friends communicating through microphones. The current 
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host** for the solo technical test, or **Host PvP** for the optional four-player lobby. Clients use **Join**. The older **Open LAN Test Scene** remains available for original diagnostic tests.
 5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP round, left-click attacks can injure, capture or eliminate survivors. Free teammates hold E for two seconds to rescue a prisoner. See `Docs/CaptureTestGuide.md`.
 
-Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **2.6.0**. The manifest and lockfile are committed. Unity-generated caches and built players are not.
+Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **6.6.0** (built in). The manifest requests Transport **2.6.0**, but the lockfile and installed package resolve **6.6.0**; older prose used the requested version. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
 ## Implemented and verified
 
@@ -106,6 +106,9 @@ Use one instance for local controls and visual checks. Use two local instances f
 The lobby suite uses four local player processes and two rejection probes. Voice-based smoke suites can play synthetic test tones through the current audio output; they do not capture the microphone.
 
 ## Project documentation
+
+- [Current game rules](Docs/CurrentRules.md) — consolidated accepted prototype rules and selected future direction; read this before chronological design notes.
+- [Foundation review and plan](Docs/FoundationPlan.md) — source-backed architecture findings, proposed boundaries, migration steps and unresolved decisions; no refactor claimed.
 
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)

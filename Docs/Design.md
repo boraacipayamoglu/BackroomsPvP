@@ -1,5 +1,7 @@
 # BackroomsPvP design reference
 
+Current-reference note, 2026-10-26: the implementation descriptions below retain milestone history. Use [CurrentRules.md](CurrentRules.md) for the consolidated current game and [FoundationPlan.md](FoundationPlan.md) for the proposed architecture. Bora selected separate multi-floor journeys, the same monster throughout each journey, some simultaneous station puzzles with a slower solo fallback, next-floor prisoner return and special rescue of some eliminated survivors on selected floors. An optional survival reward is tentative. These are future design choices; the current runtime remains the one-floor prototype.
+
 Updated: 2026-10-25. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
 Local controls now offer a saved 0.25x–3.00x mouse sensitivity multiplier and vertical inversion through the right-hand panel. Defaults preserve the current look. This is a local preference; it changes neither camera FOV nor the fixed attack visibility rule. See `MouseControlsGuide.md` and decision 030.

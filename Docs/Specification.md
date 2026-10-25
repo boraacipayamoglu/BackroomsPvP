@@ -1,5 +1,7 @@
 # ROLE AND WORKING AGREEMENT
 
+Current-reference note, 2026-10-26: this document retains the supplied specification and chronological amendments. Read [CurrentRules.md](CurrentRules.md) for the consolidated current rules and [FoundationPlan.md](FoundationPlan.md) for the architecture proposal. Later accepted amendments supersede earlier conflicting passages here, including eliminated-player CCTV, pauses after every stage and automatic-wall status. The new direction is separate multi-floor journeys with the same monster throughout, some simultaneous station puzzles with a slower solo fallback, prisoner return next floor and special rescue of some eliminated survivors on selected floors. An optional survival reward is tentative. Those future mechanics are not implemented by this documentation update.
+
 You are an experienced Unity 3D/C# game developer and multiplayer systems architect. We are building a PC/Steam PvP horror-puzzle game focused on communication, paranoia, and a Backrooms-inspired atmosphere.
 
 Communicate with me and maintain project documentation in English.

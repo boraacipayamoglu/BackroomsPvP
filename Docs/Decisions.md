@@ -1,5 +1,7 @@
 # Technical decisions
 
+For the consolidated current rules, read [CurrentRules.md](CurrentRules.md). Entries below preserve decisions at their recorded time; later accepted decisions supersede earlier conflicting proposals. Decision 032 records the foundation review and latest journey direction.
+
 Updated: 2026-10-20. Networking/Steam sources were checked during the 2026-10-18/19 implementation; flashlight API and installed-package checks are recorded under decision 006.
 
 ## 001 - First connection and movement slice
@@ -392,3 +394,19 @@ The existing Shift wall button remains a host diagnostic override and can bypass
 The historical manual wall fixture now uses a monster as its walking peer when isolating manual geometry/collision, so automatic survivor crossings do not invalidate its chosen layout. The new automatic fixture uses actual owner movement and explicit reset placements, with a slow analogue approach for stopping inside the narrow occupied band. Do not disable the production trigger or shorten the cooldown for tests.
 
 Official sources checked 2026-10-25: [Unity FixedUpdate](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/MonoBehaviour.FixedUpdate.html), [NGO NetworkVariable](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/api/Unity.Netcode.NetworkVariable-1.html). The previous Physics.SyncTransforms and Bounds.Intersects references under 027 still apply. Actual movement/replication tests provide separate evidence.
+
+## 032 - Journey structure and incremental foundation
+
+**Product direction selected by Bora; technical migration recommended, not implemented. Recorded 2026-10-26.**
+
+Bora requested a thorough structure review before building further. They selected separate journeys containing several floors, with the same monster for the whole journey. Some puzzles require simultaneous actions at different stations; when too few survivors remain free, provide a slower solo fallback route. Prisoners return on the next floor. Certain floors will provide a way to rescue some eliminated survivors. These choices do not define floor count, final completion, floor-failure scope, exact restored health/capture count, special-rescue eligibility/limits or fallback timing.
+
+Bora initially described a team loss when prisoners return, then suggested an optional prize when everyone survives, canceled if even one teammate is imprisoned. Treat this as a **tentative reward idea**, not approval for item removal, a global timer or a particular reward. Its eligibility moment and value remain open. Do not automatically revive every eliminated player or assume elimination is permanent for the whole journey.
+
+The current one-floor prototype remains the behavior baseline. Separate connected-session, journey and floor lifetimes; preserve role assignment and participant records across floors when those transitions are eventually implemented. Distinguish FloorCleared from JourneyWon. Use explicit recovery policies and one committed transition/result so scene-load retries cannot duplicate recovery/rewards. Some simultaneous puzzles need distinct server-validated participants and cancellation/fallback behavior; the current code terminal does not already implement that capability.
+
+The recommendation is to retain Unity/URP, NGO and friend-hosted authority, then extract authored level bindings, lifecycle ownership, local input/presentation, voice and development tools in small verified slices. Alternatives considered: continuing to expand shared partial classes, a wholesale rewrite/framework replacement, or introducing a large generic inventory/ability/procedural framework. Incremental extraction preserves existing tests and limits migration risk; reconsider a framework only after measured responsiveness or platform requirements demonstrate a blocker. No package or runtime architecture was changed in this review.
+
+The source review identified unsequenced movement input, broad voice-buffer invalidation, hardcoded level coordinates, shared lifecycle responsibilities, fragile puzzle-renderer discovery and player-visible room diagnostics as focused follow-up risks. These are source findings, not newly reproduced runtime failures. The first recommended code slice is deterministic old/duplicate-input coverage and sequence protection, preserving authority and run/life guards. See [FoundationPlan.md](FoundationPlan.md) for source evidence, alternatives, official references and verification gates.
+
+Package correction: the manifest requests Unity Transport 2.6.0, while the tracked lockfile and installed package resolve 6.6.0 (`builtin`). The package inventory already reports 6.6.0. Earlier prose often used the request as the installed version. Correct the current description and future receipts without rewriting old test outputs or changing dependencies.

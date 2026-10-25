@@ -1,0 +1,221 @@
+# Game foundation review and migration plan
+
+Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
+
+## Recommendation
+
+Keep Unity/URP, NGO and the player-hosted authoritative model. Preserve the working greybox and its tests. Grow a small modular Unity game through behavior-preserving steps: explicit session/run/floor ownership, authored level bindings, focused gameplay components, separate local presentation, and independent voice/platform adapters. Do not attempt a wholesale rewrite or implement deferred features to justify abstractions.
+
+The goal is a mic-centered game for four friends in which sharing incomplete information, rescuing teammates and escaping under a human monster's pressure creates meaningful decisions. A successful network test does not establish that this loop is fun. Four-friend playtests must guide pacing and balance alongside technical work.
+
+## Verified baseline and important correction
+
+| Item | Observed value / boundary |
+| --- | --- |
+| Unity | 6000.6.6f1, revision d20c9ac777da |
+| NGO | 2.13.3 |
+| Unity Transport | Manifest requests 2.6.0; `Packages/packages-lock.json` resolves **6.6.0**, source `builtin`; installed PackageCache metadata also reports **6.6.0** |
+| URP / Input System | 17.6.0 / 1.20.0 |
+| Network shape | One player hosts, authoritative CharacterController movement and gameplay; four participants |
+| Input / simulation | Input sent at up to 30 Hz; configured 50 Hz physics; local look and rendered smoothing, no full owner prediction/reconciliation |
+| Content | One fixed three-room greybox with gameplay coordinates spread through rule/feature files |
+| Code boundaries | 13 `LanPlayer` partial files, 1,335 lines; eight `RoomTestRun` partial files, 780 lines; no project asmdefs/asmrefs found under Assets |
+| Verification | Custom Editor rule checks, opt-in development probes, actual local multiprocess suites, simulation and matching-build receipts |
+| Steam / Internet | No installed Steam integration or verified Steam/WAN play path |
+
+Earlier prose often called Transport 2.6.0 installed; that is the requested version, not the resolved package in this checkout. Preserve historical logs, correct current descriptions, and record resolved packages in future receipts. Do not upgrade/downgrade packages during a structure change. A clean-clone build remains a future reproducibility check.
+
+## Product direction and remaining decisions
+
+Bora selected the following direction:
+
+1. **Separate journeys with several floors**, referencing SCP. Treat a journey as one match/run and a floor as one encounter within it. An escape from a nonfinal floor must be distinguishable from overall survivor victory. **Keep the same monster throughout a journey.** Exact number of floors and final-ending condition are not selected.
+2. **Some puzzles require simultaneous actions at different stations**, with a **slower solo fallback route** when too few survivors remain free. Retain free movement and takeover unless a later rule changes them. This selects a new puzzle capability, not permanently assigned rooms or simultaneous requirements for every puzzle.
+3. **Prisoners return on the next floor.** Bora first described a team loss, then tentatively suggested a bonus when everyone survives, canceled if anyone is imprisoned. Record this as a possible missed reward rather than inventing item loss or a journey timer. No concrete penalty/reward policy is approved yet.
+4. **Certain floors offer a way to rescue some eliminated survivors.** This rules out assuming elimination is always permanent until a new journey. It does not revive every eliminated player automatically. Eligibility, number, cost and mechanics remain future design work.
+
+The essential ownership direction is now clear. Before implementing transitions/recovery, resolve returning health/capture-count values, failure scope, final journey completion and intermission communication. Before implementing the possible reward, resolve whether it is wanted, which moment evaluates it and what it grants. Current PvP lobby voice is paused; local mic preflight does not establish party voice. No further product answer is required merely to start the first behavior-preserving foundation slice.
+
+Preserve the current one-floor prototype while extracting the architecture. Cross-session saves, item carryover, permanent progression and unspecified SCP rules must not be inferred. The unresolved details do not block input-ordering protection or extracting current level bindings.
+
+Before performance acceptance, agree a reference PC, resolution and target frame time; a 60 FPS/16.7 ms target at 1080p would be a proposal, not an existing requirement. Windows remains the daily test target; shipping Mac support is a separate commitment from the earlier LAN acceptance.
+
+## Findings and risks, in practical priority order
+
+These are code/document findings and change risks. They are not claims of newly reproduced runtime failures.
+
+| Priority / trigger | Evidence | Consequence and action |
+| --- | --- | --- |
+| Before more structural work | `Specification.md` and `Design.md` mix old eliminated-CCTV, future-only wall and wait-at-every-stage text with later amendments | Use [CurrentRules.md](CurrentRules.md) as the consolidated baseline. Keep chronological decisions/progress for history. |
+| Early network correctness check | `LanPlayer.cs:153` sends unreliable input; its validation has run/life epochs but no within-epoch packet sequence | A delayed older packet can overwrite more recent axes/aim. Reproduce reversed/duplicate delivery and add a bounded sequence/freshness policy before implementing prediction. Do not make movement reliable merely to enforce order. |
+| Before a larger or second map | `RoomLayout.cs:11`, `EscapeRules.cs:8`, `RoomCapture.cs:8`, `DefenseState.cs:36`, `CctvRules.cs:17`, `WallCrossingTracker.cs:8` encode locations/room counts | A moved visual room could retain old voice, capture or outcome bounds. Extract validated scene bindings, starting with one spatial rule. |
+| Before floors/results | `RoomTestRun.cs:89` resets all feature and life state; `RoomPvpLobby.cs:93` returns directly to lobby and clears monster identity | Separate connection lifetime, a run's roster/roles/result, and floor-local objectives. Do not use the live lobby roster as a completed result record. |
+| Before coordinator extraction | `LanPlayerLife.cs:84` checks outcomes immediately after capture; `RoomTestRun.cs:64` checks after finale update; decision 019 preserves server processing order | Characterize close capture/rescue/arrival/timeout cases before centralizing transitions. Preserve equality-at-deadline behavior and current priority unless a gameplay change is approved. |
+| Before voice expansion | `LanVoice.cs:132–190` changes one global revision and clears all streams when a player's profile changes | Movement between rooms can interrupt unrelated speech. Measure this with moving/talking players. Scope invalidation to affected streams without allowing stale forbidden audio. Do not simply remove the current safety flush. |
+| Before latency-sensitive content | `LanPlayer.cs:172–202` simulates only on server and smooths rendered pose | Smoothness does not remove input latency. Measure remote-owner movement and attack feel under delay before selecting prediction/rewind work or reconsidering the framework. |
+| Before new devices/UI | `LanPlayerInteraction.cs:14–75` switches on concrete device types; `LanPlayer.cs:95–145` owns UI rectangles, keys, camera/input and RPC dispatch | Extract local action input and interaction dispatch while retaining server checks; avoid adding every new device to the player class. |
+| Before art replacement | `CctvPrivacy.cs:16–22` requires a named object and exact renderer/text counts; device views are built as runtime primitives | Use explicit private-display markers and prefab/scene references, preserving fail-closed feeds. Separate rule transitions from visuals, including terminal solve notification currently issued through `Show`. |
+| Before an information-hiding playtest | `LanVoiceInput.cs:206–210` shows participant role/life and, outside restricted camera UI, room/area diagnostics during PvP | This gives information the intended communication game should control. Separate debug information from player-facing UI before judging paranoia, search and communication value. Do not change the approved voice permission rules to hide a debug display. |
+| Before tuning / distribution | Settings are split across constants and prefab fields; diagnostics compile alongside runtime types | Introduce validated rules definitions and explicit diagnostic bootstrapping. Verify development and nondevelopment builds when isolating tests. Current guards are not evidence of an active release cheat path. |
+
+## Proposed ownership and dependencies
+
+These are responsibility boundaries, not a mandate to create an interface or assembly for each box immediately.
+
+```mermaid
+flowchart TD
+    Platform[LAN or Steam session adapter] --> Session[Session and participant roster]
+    Input[Local input and UI] --> Requests[NGO action validation]
+    Session --> Coordinator[Authoritative run and floor coordinator]
+    Requests --> Coordinator
+    Requests --> Player[Player movement and life]
+    Requests --> World[Puzzle and world devices]
+    Coordinator --> Player
+    Coordinator --> World
+    Content[Authored level bindings and rules] --> Coordinator
+    Content --> World
+    Content --> Voice[Server voice routing]
+    Player --> Voice
+    Coordinator --> Voice
+    Player --> State[Replicated current state]
+    World --> State
+    Coordinator --> State
+    State --> Views[Local camera, models, UI and sound]
+    Voice --> Playback[Permitted voice playback]
+```
+
+| Owner | Owns | Must not own |
+| --- | --- | --- |
+| Session | Connection lifecycle, ready roster, participant identity, admission/version check, host loss | Puzzle progress, camera or per-floor victory |
+| Run/match coordinator | Run ID, original participants, role assignment, active phase, terminal result | Scene-specific coordinates, meshes, raw microphone capture |
+| Floor encounter | Current content identity, puzzle instance, objectives, devices, timer, reset/cleanup | Steam account identity or saved player preferences |
+| Player gameplay | Authoritative body/aim, life/captures/protection, validated action context | HUD layout, global device creation or connection transport choice |
+| Local presentation | Input focus/cursor, own camera, spectator/station camera, HUD, sound, local settings | Permission to deal damage, rescue, unlock or finish a run |
+| Voice | Explicit capture/codec, server recipient policy, bounded transport/playback | Gameplay role authority, saved speech by default, permissions derived from a remote camera |
+| Content/configuration | Stable content IDs, reusable rules and scene references | Mutable live round state stored in shared project assets |
+
+Prefer serialized scene references and explicit composition at a level root to broad singleton lookups. Small typed calls/events are sufficient; no universal event bus or dependency-injection framework is required. Keep existing NetworkBehaviours as adapters while helpers are extracted. Partial files cannot be split across assemblies as if they were separate components.
+
+## Lifecycle and state contract
+
+The current supported flow remains Lobby → Running → Lobby with a result. The selected destination is a journey containing floor encounters. Proposed progression:
+
+```mermaid
+flowchart LR
+    Lobby --> PrepareJourney
+    PrepareJourney --> LoadFloor
+    LoadFloor --> Playing
+    Playing --> Escape
+    Escape --> FloorCleared
+    FloorCleared --> Decide{Journey complete?}
+    Decide -->|No| Transition
+    Transition --> LoadFloor
+    Decide -->|Yes| JourneyResults
+    JourneyResults --> Lobby
+```
+
+This diagram is a target, not current behavior. Failure/disconnect exits must be defined alongside it: current disconnect interrupts without a winner; current one-floor timeout defeats everyone. Whether failure ends a multi-floor journey and the exact recovery/reward rules are still pending. Preserve the monster assignment across a floor transition. Do not turn every FloorCleared into a final match victory or apply the current full-reset method between floors by default.
+
+- A connection ID identifies a network connection, not a permanent Steam player or saved-run participant. Keep platform identity mapped at the session boundary. Persistent account identity is not needed for the current LAN refactor.
+- Each action carries the necessary run/floor/life generation. Derive the sender from the validated connection/NGO RPC receive context and a server-owned participant mapping, never trust a player identity claimed in a client payload. Continuous inputs also need monotonic ordering; one-shot actions need duplicate/rate handling appropriate to their effect. Reject old actions rather than applying them to a new floor or rescued body.
+- One authority accepts an irreversible outcome once and captures an immutable result snapshot: participant IDs, assigned roles, outcome, reason, run/floor ID and relevant content/rules version. Results must survive later lobby roster changes. This is not a statistics database.
+- A floor-clear snapshot records which survivors were free, imprisoned and eliminated at the accepted transition. Prisoner return is a distinct transition policy; a possible reward policy can later inspect the agreed snapshot/time without rewriting the transition itself. Apply any future reward/cost once on the server, never once per client or load retry. A failed load/retry must not duplicate rewards, apply a cost twice or silently heal everyone. Do not implement a currency/inventory to fill an undecided reward.
+- Keep participant/life records across floors even when their physical avatar is absent or spectating. An eliminated survivor may return only through an explicitly authorized recovery mechanism on an eligible floor. That transition advances life generation, cancels stale requests and rebinds camera/body/voice permissions. Capture-count/protection restoration needs a selected policy. Do not make the ordinary prisoner transition silently revive eliminated players; do not assume every eliminated survivor is eligible for a special rescue.
+- Reset preflights required references/spawns, closes gameplay input, invalidates old requests, cancels held interactions and leases, moves players safely, resets feature state, validates readiness and then reopens gameplay. Explicitly stop on missing required state; do not partially continue with a silent success. Preserve current order until characterization tests justify an equivalent extraction.
+- Feature cleanup is idempotent on end, disconnect, unload and rehost. Timers and delayed callbacks must carry their generation. Every listener/stream/camera registration has an owner and a matching teardown path.
+- Feature snapshots carry enough run/floor/version context that a client cannot combine a new-floor life state with an old-floor device or camera state. Atomicity inside one NetworkVariable does not make several independent snapshots atomic together; presentation/input readiness must account for their arrival order.
+- Use authoritative time for gameplay deadlines and a local monotonic clock for local presentation/device work. A paused frame or time-scale change must not silently rewrite a game rule. Consolidating existing clocks is a separate tested step.
+- Terminal result precedence remains the approved rules: complete roster required; disconnect interrupts; strictly expired finale defeats everyone; otherwise evaluate no-free/all-free-at-exit under current server processing order. Do not introduce a new same-tick attacker/defender advantage during cleanup.
+- Preserve stock neutral Host as a separate diagnostic mode. Do not let diagnostic role overrides or a solo rule leak into PvP.
+
+For future scene changes, use NGO's integrated `NetworkSceneManager`, track the full expected roster through scene completion and player readiness, and handle timeout/failure explicitly. Server scene-loaded alone is not proof every client is ready. Keep a persistent session root and one active gameplay floor initially; additive streaming of many floors is unnecessary. Loading choices do not implement floor revival or progress carryover. See [official scene management](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/basics/scenemanagement/using-networkscenemanager.html).
+
+## Content and gameplay extensibility
+
+Author a level in Unity using a root binding component: room/acoustic volumes, radio links, spawn/holding transforms, exit volume, clue displays, cameras, devices and wall presets. Keep scene Transforms/colliders in those bindings. Use ScriptableObject assets for reusable rules/content definitions; copy validated values into runtime state, rather than mutating an asset during a round. Unity documents ScriptableObjects as data assets: [manual](https://docs.unity3d.com/6000.6/Documentation/Manual/class-ScriptableObject.html).
+
+Room identity, acoustic area and radio adjacency are distinct concepts. The existing room chain is the first authored graph, with current exact boundary behavior preserved. It must remain possible to add an acoustic partition without renumbering every room. Unknown/out-of-map areas continue to deny voice.
+
+Validation checks unique IDs, required references, expected player spawns, access to clues/cells/exit and every approved wall layout. Graph connectivity is only one check; actual body clearance, collider motion and doorway traversal must also pass. An unoccupied sweep must still be required immediately before a wall changes. Do not relocate authored scene objects unexpectedly from a builder; preserve the current builders' existing-asset behavior.
+
+Keep the communication puzzle specific at first: a seeded/configured puzzle instance owns its answer and preserved progress; each board presents the information intended for that station. Record the server-selected puzzle variant and content/rules version for reproduction; do not rely on every client consuming Unity's global random stream identically. Add a second puzzle type before introducing a general puzzle framework.
+
+For the selected simultaneous capability, propose distinct server-validated station participants and a shared completion condition. One survivor must not count twice by rapidly switching stations or replaying requests. The server evaluates overlapping valid participation, not client wall clocks. Releasing E, leaving reach, capture, elimination, disconnect or a floor change cancels the affected participation; old holds cannot complete a new puzzle. Exact hold duration and grace interval are not yet approved. A completed puzzle remains completed; losing a player must not silently regenerate its answer. Validate each puzzle's required participant count against the supported roster and selected recovery rule before starting it.
+
+The approved slower solo route must be an authored alternative with its own actions/progress, not a silent instant completion or newly generated easier answer. Its activation conditions and duration are still design work. Preserve information already learned when switching routes. Test capture/rescue while a station is held, loss of the second operator, a remaining survivor using the fallback, and restoration of a teammate without duplicate progress. Playtest whether groups deliberately abandon teammates because the fallback or recovery/reward rules make that optimal; adjust through an explicit balance decision. Future special rescue opportunities do not automatically cancel the current no-free-survivor defeat rule.
+
+Interaction should identify actor, target/device, action and current generation, then validate phase, role/life, distance, line of sight, cooldown and access policy on the server. This provides a narrow future place for a security-card permission without implementing inventory, doors or traps now. Holding an interaction needs explicit start/continue/cancel behavior; capture, leaving reach, releasing E or changing floor cancels it.
+
+A future flashlight-visible monster should extend a defined visibility/attack policy, separate from visual effects. Seeing a model, being audible, and satisfying attack defense are different rules. Do not infer them from camera render results or silently modify the accepted fixed viewing cone.
+
+## Networking, voice and trust
+
+Retain NGO for the current foundation. Changing frameworks before measuring a concrete blocker discards verified integration and introduces migration risk. Keep the network-facing boundary narrow enough to evaluate a different movement/transport solution if the measurements require it.
+
+Keep immediate local look and current host/spectator smoothing. Investigate owner movement prediction/reconciliation only against an explicit latency target and actual collision/door/wall behavior. Client anticipation alone must not be described as full rollback/replay prediction; [Unity distinguishes the two](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/advanced-topics/client-anticipation.html). Preserve server-authoritative capture/rescue/outcomes; attack rewind would require a separate fairness decision and bounded historical state, not an unreviewed timestamp supplied by a client.
+
+Voice currently sends 16 kHz mono PCM16 in 320-sample frames at up to 50 frames/s. That is **32,000 bytes/s (256 kbit/s) per continuously speaking source before overhead**, per network copy. Host fan-out adds copies according to permitted recipients; a four-player limit does not eliminate the need to measure traffic and audio quality. This is arithmetic from `VoiceAudioBuffer`, not a bandwidth benchmark.
+
+Keep capture, codec, recipient policy and delivery separable. Preserve sequence/size/rate checks, bounded buffers, explicit microphone enable and mute. Test route changes without muting unaffected conversations. Before Internet voice adoption, compare a maintained codec solution and Steam Voice on actual audio quality, latency, platform support and integration effort. Steam Voice compresses/decompresses audio but does not deliver it: [Valve documentation](https://partner.steamgames.com/doc/features/voice). Recording/replay remains deferred.
+
+Steam identity/lobby/invites, NGO replication and the Steam transport are distinct responsibilities. Keep direct LAN as a diagnostic adapter. Before adopting an adapter, pin a tested revision and prove connection, host loss, matching content, voice and scene lifecycle using two Steam accounts. No Steam App ID or SDK dependency is needed for this document/refactor stage. [Valve networking documentation](https://partner.steamgames.com/doc/features/multiplayer/networking) describes transport options; it does not certify our package combination.
+
+The current protocol string is compatibility checking, not authentication. A future Steam adapter must validate the mapping between platform identity, lobby admission and transport peer. Do not put credentials in the present approval payload: [NGO documents that approval data is not inherently encrypted/authenticated](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/basics/connection-approval.html). Private friend sessions remain the planning context; public browsing/matchmaking would require a separate product decision.
+
+This is initially a trusted friend-host model. Server validation restricts ordinary clients but cannot make a malicious host impartial. Do not promise anti-cheat secrecy from camera masks or a client-side puzzle mapping. Public matchmaking, competitive integrity, dedicated hosting, moderation and stronger information minimization would need their own threat model and scope decision.
+
+## Practical project organization
+
+Use a few boundaries first: Rules, Runtime, Editor and optional development diagnostics/tests. Runtime can use feature folders for Session, Players, World, Voice and Presentation without immediately creating an assembly for every feature. Extract pure rules from NGO serialization only when doing so gives meaningful independent tests; retain network structs/adapters until wire migration is deliberate.
+
+Assembly definitions can enforce dependencies once they are acyclic. Preserve `.meta` GUIDs, scene/prefab links, NetworkBehaviour ordering, generated RPC/serialization compatibility and the launcher receipt. Moving a network type between assemblies may require a protocol bump and matching clients even when gameplay is unchanged. Do not combine that with a rules change. [Unity assembly guidance](https://docs.unity3d.com/6000.6/Documentation/Manual/assembly-definition-files.html).
+
+The existing custom checks remain valuable. Add standard machine-readable test reporting and small conventional test assemblies incrementally; do not replace the whole suite to change its framework. A future CI build requires a suitable Unity runner/license and secured credentials, not an assumed free service. Record Unity/resolved packages, content/rules identity and source revision with each build.
+
+Separate production UI from debug controls. Use Input System actions and one local mode owner for gameplay, menu, terminal, station and spectating; maintain current keys initially. Keep local sensitivity/mute settings outside server state. Add remapping, audio controls and accessibility presentation in explicit later slices without overriding gameplay information restrictions.
+
+## Validation gates
+
+| Scenario | Required evidence before calling the relevant change complete |
+| --- | --- |
+| Existing game survives refactor | Relevant current Editor checks and real local-process suites pass; manual checks still pending remain pending; original arena checked when shared code changes |
+| Out-of-order/duplicate input | A newer stop/aim command cannot be replaced by an older packet; wraparound, rehost, capture/rescue and input timeout cases covered |
+| Reset / result lifecycle | Repeated start/end/rehost, disconnect, capture during rescue/station use, stale commands and exact timeout equality produce one valid result with no surviving lease/callback |
+| Simultaneous participation | Distinct eligible survivors occupy required stations concurrently on the server; duplicate/stale holds and one-player multi-station attempts fail; interrupted participation cancels; approved reduced-team fallback prevents a stalled floor |
+| Future floor recovery | Only approved prisoners/special-rescue targets return, monster identity persists, old life/floor input is rejected, camera/voice permissions are rebound, and retries cannot duplicate recovery or a future reward |
+| New content binding | Relocate the same test content and prove spawn, voice area, interaction, wall, capture and exit follow it; required routes physically traversable |
+| Voice route transition | Affected forbidden speech is rejected/flushed; unaffected conversation continues; mute and camera/body separation preserved; synthetic routing and actual mic quality tested separately |
+| Editor iteration | Enter/exit Play repeatedly with domain reload on and off; no duplicate callbacks, devices, camera/audio listener or stale static state |
+| Assembly / diagnostics isolation | Development fixture remains runnable, nondevelopment build excludes functional test hooks, references/receipts and protocol mismatch rejection work |
+| Network feel | Measure remote-owner action-to-visible-movement, correction behavior, attack feedback and speech under documented RTT/jitter/loss; report frame-time versus network delay separately |
+| Performance | Profile representative standalone host and client separately on agreed hardware; record CPU/GPU frame time, percentiles, GC allocations and memory over repeated rounds. Four windows on one PC are a functional fixture, not four-machine FPS evidence |
+| Gameplay value | Four friends complete repeated rounds; record whether communication mattered, solo solving, prisoner/eliminated waiting, role enjoyment, camping and fairness. Do not invent balance thresholds before the playtest |
+
+Domain-reload-off needs deliberate static/event cleanup; this is particularly relevant to our Editor-first workflow. [Unity lifecycle documentation](https://docs.unity3d.com/6000.6/Documentation/Manual/domain-reloading.html).
+
+## Small implementation sequence
+
+Each row is a separate reviewable slice with its own checks and commit. These are proposed work items, not completed implementation.
+
+1. **Record the contract:** consolidate current rules, correct resolved-version reporting and record multi-floor journeys with one monster throughout, some simultaneous puzzles with a slower solo route, prisoner return and special eliminated-player rescue on selected floors. Keep the optional survival reward tentative and preserve unsettled recovery/failure details. This review supplies the documentation portion only.
+2. **Close the input-ordering gap:** first demonstrate reverse/duplicate arrival, then add sequence/freshness protection while preserving speed, collision, RPC authority and life/run fences. Update protocol/clients if the payload changes. This is the recommended first code slice and does not depend on floor choices.
+3. **Extract one authored spatial binding:** start with room/acoustic lookup or exit bounds; the same greybox must behave identically. Prove relocation before moving the next spatial subsystem. Do not implement all level authoring at once.
+4. **Make lifecycle ownership explicit:** characterize current races/reset order, extract coordinator helpers and an immutable result snapshot, retaining existing network adapters and one-floor behavior. Implement the selected journey design only after its recovery/failure rules are resolved in a separate floor slice.
+5. **Separate one feature's state and presentation:** move its references into a prefab/binding and keep cleanup explicit. Extend the pattern to interaction dispatch, rules settings and local input/camera only after the first feature passes.
+6. **Validate voice continuity and Internet feel early:** investigate scoped routing invalidation and run measured latency/voice checks before committing to large content production. Decide prediction/codec/Steam spikes from evidence; they may run before further component extraction when playtests identify a blocker.
+7. **Enforce ready boundaries:** isolate diagnostics, introduce minimal asmdefs/test reporting and check release builds/receipts. Add a second small authored test layout to prove reuse, not a full new floor progression system.
+
+Do not begin cards/traps, new monster types, jumpscares, permanent progression or general map generation as part of this foundation work. Their approved future seams are described above; their gameplay remains in [DeferredFeatures.md](DeferredFeatures.md).
+
+## Alternatives and revisit conditions
+
+| Choice | Recommendation now | Revisit when |
+| --- | --- | --- |
+| Keep growing partial classes vs incremental extraction vs rewrite | Incremental extraction preserves the verified game and exposes ownership | A specific extracted boundary demonstrably cannot support selected content |
+| NGO vs a different framework | Retain installed NGO; measure input latency and prediction effort | A measured target cannot be met at acceptable complexity; compare alternatives in an isolated spike first |
+| Player-hosted vs dedicated server | Retain friend-hosted authority; no migration | Public/competitive play, host reliability or moderation requirements justify operational cost |
+| Authored floors vs procedural generation | Authored bindings and verified wall layouts | Playtests establish sufficient content/replay needs and a solvability-validation approach |
+| Full inventory/ability platform vs narrow extensions | Only explicit interaction/access and visibility policy boundaries | A real second item/monster/mechanic requires shared behavior |
+| Broad rewrite vs risk-first stabilization | Input ordering, map bindings and lifecycle characterization first | Evidence shows a cheaper verified path; do not use a line count alone to justify replacement |
+
+The design remains reviewable, not certified mistake-free. The protection against mistakes is explicit ownership, recorded decisions, small changes, adversarial boundary checks and honest playtest evidence.

@@ -2,6 +2,8 @@
 
 Read from Packages/manifest.json and Packages/packages-lock.json on 2026-10-19 after Unity resolved the networking additions. Unity 6000.6.6f1 (d20c9ac777da).
 
+Foundation review correction, 2026-10-26: the Transport row below already correctly lists **6.6.0**, source `builtin`. The manifest requests **2.6.0**, while the current lockfile and installed PackageCache metadata report **6.6.0**. Older prose elsewhere used the requested version as if it were installed. No package was changed for this correction; use resolved versions when recording future build evidence.
+
 | Package | Resolved version | Direct manifest dependency | Source |
 | --- | --- | --- | --- |
 | com.unity.burst | 2.0.0 | no | builtin |

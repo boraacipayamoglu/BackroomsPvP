@@ -1,5 +1,7 @@
 # Current development plan
 
+Foundation priority, 2026-10-26: before adding more gameplay, follow the small migration sequence in [FoundationPlan.md](FoundationPlan.md), starting with a focused movement-input ordering check/fix. Use [CurrentRules.md](CurrentRules.md) for the consolidated baseline. The selected long-term structure is a multi-floor journey with the same monster throughout, some simultaneous puzzles with a slower solo route, next-floor prisoner return and special rescue of eliminated teammates on selected floors. These directions do not make the corresponding features implemented; exact recovery/failure rules and the tentative survival reward remain later decisions. The numbered entries below retain milestone history.
+
 Updated 2026-10-25. Reference: `Specification.md`; concise current design: `Design.md`.
 
 1. **Completed:** inspect the existing URP project, pin networking dependencies, create the LAN scene and owned first-person movement, and compile Windows x64 and Apple Silicon clients. Local transport smoke checks passed.

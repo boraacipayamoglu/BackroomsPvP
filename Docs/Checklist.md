@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-10-25. Checked items are implemented; the evidence column preserves what was actually accepted or tested.
+Updated 2026-10-26. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
@@ -26,7 +26,9 @@ Updated 2026-10-25. Checked items are implemented; the evidence column preserves
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
-| Later | Next floor and possible revival of prisoners | Idea recorded; no floor transition or revival rule implemented |
+| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Future direction selected; same monster throughout. Exact recovery/failure rules remain open; no floor transition implemented |
+| Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
+| Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 
 The user authorizes continuing through small resolved items without pausing after every manual checklist. Pending human checks stay visible; consequential unresolved gameplay rules still require a question. See `Plan.md` for history and `Progress.md` for evidence.
 

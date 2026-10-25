@@ -1,0 +1,58 @@
+# Current game rules
+
+Reviewed 2026-10-26 against the current source at `2216de9` and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+
+## Intended experience
+
+- A Backrooms-inspired horror/puzzle game for friends using microphones, with a human monster creating pressure on survivor exploration, communication and rescue.
+- Current supported gameplay: four participants, one random human monster and three survivors. No AI/PvE. Different player counts and a second monster need separate design and validation.
+- PC/Steam is the intended destination. LAN is implemented; Steam is not installed or verified. Windows is the regular development target. Mac builds are made when a Mac test is planned; earlier Windows–Mac LAN/voice acceptance is not proof that every current feature has a matching Mac build.
+- Three fixed puzzle rooms form the current test map. Authored layouts and controlled wall presets are the starting point; general procedural generation is outside current scope.
+- Bora selected **separate journeys, each containing several floors**, referencing SCP as inspiration. A new journey is distinct from advancing a floor within one journey. **The same player remains the monster throughout a journey.** Exact floor count, ending and failure scope still need rules; do not import unspecified SCP mechanics.
+- Bora selected **simultaneous actions at different stations for some puzzles**, with a **slower solo fallback route** if too few survivors remain free. This does not assign permanent rooms, replace every puzzle or implement simultaneous puzzles yet. Exact fallback interaction/timing remains to be designed.
+- **Imprisoned teammates return on the next floor.** Bora initially requested a team loss, then suggested an optional reward when everyone survives, canceled if even one teammate is imprisoned. The reward is tentative; no item deduction, time penalty or concrete reward is selected. Its evaluation timing/eligibility, value and returning health/capture count remain unresolved.
+- **Some floors will offer a way to rescue some eliminated survivors.** This is a selected future capability, not automatic revival on every floor or permanent elimination for the whole journey. Exact eligible players, limits, mechanism and restored state remain to be designed.
+- Floor progression, prisoner return and new puzzle mechanics remain unimplemented. The present one-floor prototype keeps its accepted behavior during foundation refactoring.
+
+## Implemented provisional rules
+
+These rules are the baseline to preserve during refactoring. Numerical values are approved prototype settings, not final balance.
+
+| System | Current behavior |
+| --- | --- |
+| Session / lobby | A player hosts. Exactly four ready participants are required to start PvP. The host starts a fresh round and one participant is randomly assigned monster. Mid-round joins are rejected. |
+| Disconnect | Any participant leaving an active PvP round interrupts it without a winner; remaining connected players return to the lobby. Host loss ends the connection. No seamless host migration or active-round reconnect recovery. |
+| Movement / actions | Clients request actions; the server validates and owns movement, damage/life, interactions and outcomes. Camera smoothing is presentation, not movement prediction. |
+| Puzzle | Room 1 symbols, Room 2 translation mapping, Room 3 code input. Open access, no assigned rooms; another free survivor may take over. Clues/progress persist after capture/elimination. Solo completion is possible. |
+| Puzzle variation | A fresh round changes the mapping; reconnect does not regenerate the active puzzle. Wrong codes do not reset progress. The technical symbol-message UI is hidden in PvP. |
+| Attack | Left click, 2 m reach, 1 s cooldown. Server evaluates the survivor's fixed 100-degree viewing cone and clear line of sight at processing time. No visibility hold or flashlight requirement. Camera FOV does not change this rule. |
+| Injury / capture | A seen hit injures a healthy survivor; a further hit captures. An unseen hit captures immediately. Injury persists without automatic healing or a speed penalty. First capture imprisons; second capture eliminates for the round. |
+| Rescue | A free teammate holds E for 2 s, within 2.5 m and with clear line of sight. Rescue restores full health, preserves capture count and grants 3 s protection. |
+| Escape | Correct code opens the exit and starts a 60 s PvP countdown with flashing warnings. Every currently free survivor must be on the landing. Prisoners/eliminated teammates do not block victory. Capture/elimination recalculates that count. The landing grants no individual escape state or immunity. |
+| Outcomes | Before expiry, no free survivors means monster victory. All remaining free survivors on the unlocked landing at or before the deadline means survivor victory. Strictly after the deadline everyone is defeated, with no winner. There is no monster speed boost. Disconnect is an interruption, not an escape shortcut. |
+| Restart | Current results return to the lobby. A new host-started round resets puzzle/world/life/captures and chooses roles again. This does not define future between-floor persistence. |
+| Electrical defense | Room 1 switch activates Room 3's zone for 8 s, halving monster speed inside. Activation cooldown is 20 s. Monster can hit Room 2's fuse; a survivor holds E for 2 s to repair it. |
+| CCTV | A free survivor uses a physical station; one operator at a time. Three fixed views hide puzzle information. Operator voice/hearing follows their body, not the viewed room. No security card is currently required. |
+| Warning lamps | Station operator uses R/button to flash the selected room's yellow lamp for 3 s. Everyone can see it. Shared 45 s team cooldown, reset each round. No sound or automatic monster tracking. |
+| Eliminated spectating | Eliminated survivors spectate survivors and the monster in first person. No normal voice/game audio, visible puzzle displays, CCTV-station access or warning control. |
+| Wall | One wall at Room 1–2 has two layouts, each retaining a 1.5 m passage. A free survivor crossing either way queues the other layout. It waits for all bodies to clear the swept area, then applies and starts a shared 5 s cooldown. Busy/cooldown crossings are ignored; monsters do not trigger it. Reset to A each round. Host diagnostic button can bypass automatic cooldown but not occupancy checks. |
+| Local presentation | F toggles the flashlight. Owning-host and spectator smoothing are enabled. Saved local sensitivity is 0.25x–3x; vertical inversion is optional. Final lighting, models, UI and sound remain later. |
+
+## Voice and information boundaries
+
+- Free/injured and imprisoned survivors transmit and hear proximity speech in the same acoustic area and within the provisional 8-unit range.
+- Survivor radio connects adjacent rooms bidirectionally: 1 ↔ 2 ↔ 3. Same-room radio and direct 1 ↔ 3 radio are excluded. A Room 2 player relays information by speaking; packets are not automatically relayed onward.
+- The monster hears nearby survivor proximity speech, but cannot transmit or use radio. Eliminated survivors neither send nor receive normal voice.
+- Explicit microphone enable, push-to-talk and local mute are present. Microphone use is the intended social experience; a hard microphone admission gate is not implemented or newly approved.
+- The current PvP lobby/results pause transmitted voice; the lobby microphone check is local preflight. Party/intermission voice is not yet selected or implemented.
+- Camera position cannot grant voice or interaction permissions. Server-filtered voice must not be broadcast to forbidden recipients and merely muted at playback.
+- CCTV/spectator clue hiding is a normal-client presentation rule, not protection against modified clients or a trusted host inspecting data. External friend-group voice chat cannot be prevented by these rules.
+- Voice recording/replay/deception is not implemented or approved for capture. It needs its own preference, retention and mute decisions.
+
+## Status and working agreement
+
+The earlier accepted tests remain accepted. Timed-escape UI, optional simulation-menu UI, Editor mouse feel/persistence, automatic-wall feel and four-friend full-round balance remain pending as listed in [Checklist.md](Checklist.md). Encouragement or permission to continue does not mark those checks as passed.
+
+Use small runnable changes, preserve behavior during foundation refactors, report written/compiled/automated/manual evidence separately, and commit/push checked important changes. Continue through resolved work without pausing after every checklist; ask about consequential unresolved gameplay. Use Editor/local Windows checks where suitable and build Mac only for a planned Mac test.
+
+[DeferredFeatures.md](DeferredFeatures.md) retains later requests, including cards, remote doors/traps, flashlight redesign/monster variant, jumpscares, floors/revival, further wall layouts, elevator/siren and Steam. [FoundationPlan.md](FoundationPlan.md) is the architecture recommendation, not an implemented redesign. Historical reasoning remains in [Decisions.md](Decisions.md) and [Progress.md](Progress.md).

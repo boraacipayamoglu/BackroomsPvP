@@ -1,8 +1,18 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-25. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-26. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
+
+## Foundation review and selected direction
+
+- [x] Inspect the current structure and record the foundation proposal: [FoundationPlan.md](FoundationPlan.md). This is a completed design review, not an implemented refactor.
+- [x] Consolidate existing rules and later decisions in [CurrentRules.md](CurrentRules.md).
+- [ ] Protect movement input against old/duplicate packet arrival; recommended first code slice.
+- [ ] Extract authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
+- [ ] Separate gameplay state, local presentation and diagnostics; investigate voice continuity before larger content work.
+
+Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, prisoners returning next floor, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Exact recovery state, reward eligibility/timing/value and journey failure/completion rules remain open; see decision 032.
 
 ## Completed and functionally accepted
 
@@ -46,8 +56,11 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 | Flashlight redesign | Change how the light works much later | Deferred after the accepted F-toggle prototype. Appearance, beam behavior and any batteries/visibility rules need a separate decision. |
 | Flashlight-visible monster type | One monster type can only be seen using the flashlight | Later variant idea. Define illumination/visibility rules, feedback and type selection before implementation. It does not change the current monster. |
 | Capture jumpscares | Final capture visuals/audio; even a placeholder close-up was explicitly deferred | Later. Define presentation and settings separately from the already implemented capture/rescue timing. |
-| Next floors | Continue to another floor after the survivors reach the exit | Later. Floor transition, persistence and difficulty rules are unresolved. The current host start is a fresh round. |
-| Possible revival of imprisoned teammates on the next floor | Prisoners may return with the team on a later floor | Idea only, not a selected revival rule. Imprisoned teammates already do not block the current survivor-team exit victory. |
+| Multi-floor journeys | Separate journeys, each with several floors and the same monster throughout | Direction selected 2026-10-26; not implemented. Floor count, ending, failure scope and exact persistence still need rules. The current host start is a fresh one-floor round. |
+| Return of imprisoned teammates | Prisoners return on the next floor | Direction selected 2026-10-26; not implemented. Health/capture-count restoration needs a rule. Prisoners already do not block current exit victory. |
+| Rescue of eliminated teammates | Some floors provide a way to rescue some eliminated survivors | Direction selected 2026-10-26; not implemented. Eligible players, mechanism, limits and restored state remain open; no automatic revival on every floor. |
+| Optional team survival reward | Bora suggested a prize if everyone survives, canceled even if one teammate is imprisoned | Tentative idea. Decide whether to use it, when to evaluate it, exact eligibility and reward. No item deduction or time penalty selected. |
+| Simultaneous station puzzles | Some puzzles need simultaneous actions at different stations, with a slower solo fallback when too few survivors remain free | Direction selected 2026-10-26; not implemented. Actions, duration, fallback entry conditions and balance need a small design/test slice. |
 
 ## Other existing roadmap entries
 
@@ -67,4 +80,4 @@ These come from the design reference, rather than a new request to implement the
 
 The current slice adds the approved automatic crossing trigger to the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
-Current acceptance update, 2026-10-25: Bora accepted the earlier manual wall and spectator tests. The later timed escape, network menu and mouse checks retain their pending manual status. The first automatic crossing rules were separately approved, which brings only this trigger forward from the deferred list. Additional layouts, security-card permissions, remote doors/traps, jumpscares and next-floor work remain outside the current implemented scope.
+Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.
