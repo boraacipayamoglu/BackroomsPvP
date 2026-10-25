@@ -40,6 +40,7 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | CCTV warning lamps | The station operator uses R/button for a three-second room signal with a shared 45-second cooldown; previous lamp behavior accepted |
 | Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off; smoothness accepted by the user on 2026-10-25 |
 | Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; accepted by the user on 2026-10-25 |
+| Optional development network simulation | Editor toggle and CLI preset: 100 ms send delay, +/-20 ms jitter, 1% configured send loss; measured RTT and local regression fixtures; off by default |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
@@ -60,6 +61,7 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
 - **CCTV checks:** choose **Run CCTV Checks** for 305 station/spectator policy, lease, pose and layer checks; `Test-Cctv.ps1` checks capture and spectator cleanup; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
+- **Network-condition tests:** see [the optional Editor preset](Docs/NetworkConditionsTestGuide.md). `Scripts/Test-NetworkConditions.ps1` repeats movement, life/rehost and timed escape under native transport simulation on one PC.
 - **Timed escape:** use [the Editor/local-client guide](Docs/EscapeFinaleTestGuide.md). `Run Escape Finale Checks` tests deadline boundaries; `Scripts/Test-EscapeFinale.ps1` waits a real full 60-second timeout.
 - **Shifting wall:** ordinary Host supports a solo Editor check. Press Esc and use **Shift wall** in the connection panel. See [the wall test guide](Docs/ShiftingWallTestGuide.md).
 - **Spectator view:** see [the short Editor check](Docs/SpectatorViewTestGuide.md). `Run Spectator View Checks` verifies smoothing/reset; `Scripts/Test-SpectatorView.ps1` records rendered host/client camera movement.

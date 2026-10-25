@@ -36,6 +36,7 @@ namespace BackroomsPvP
             lastFrameTime = Time.realtimeSinceStartupAsDouble;
             manager = GetComponent<NetworkManager>();
             transport = GetComponent<UnityTransport>();
+            LanNetworkConditions.ConfigureFromCommandLine();
             if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
             if (GetComponent<VoiceSmokeProbe>() == null) gameObject.AddComponent<VoiceSmokeProbe>();
             if (GetComponent<FlashlightSmokeProbe>() == null) gameObject.AddComponent<FlashlightSmokeProbe>();
@@ -55,6 +56,7 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             if (Rooms != null && GetComponent<CctvLifecycleProbe>() == null) gameObject.AddComponent<CctvLifecycleProbe>();
             if (Rooms != null && GetComponent<SpectatorPerformanceProbe>() == null) gameObject.AddComponent<SpectatorPerformanceProbe>();
+            if (Rooms != null && GetComponent<NetworkConditionProbe>() == null) gameObject.AddComponent<NetworkConditionProbe>();
 #endif
             manager.NetworkConfig.ConnectionApproval = true;
             manager.ConnectionApprovalCallback = Approve;
@@ -248,7 +250,8 @@ namespace BackroomsPvP
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);
-            GUILayout.Label(Application.isFocused ? "Focused window | 0.5-second sample" : "Background window | 0.5-second sample");
+            GUILayout.Label(LanNetworkConditions.Enabled ? LanNetworkConditions.Description :
+                Application.isFocused ? "Focused window | 0.5-second sample" : "Background window | 0.5-second sample");
             GUILayout.Label(localPlayer == null ? "VIEW-v1 | Host or join to compare" : manager.IsHost
                 ? "F8: host smoothing " + (localPlayer.HostViewSmoothing ? "ON" : "OFF") + " | VIEW-v1"
                 : "Client movement uses network smoothing | VIEW-v1");

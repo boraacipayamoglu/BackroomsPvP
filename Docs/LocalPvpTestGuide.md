@@ -35,3 +35,7 @@ Bora reported the local microphone setup, electrical defense and the three-clien
 Use `CctvStationTestGuide.md` for the new survivor station and first-person spectating checks. Jumpscares remain deferred. Later ideas are collected in `DeferredFeatures.md`.
 
 The current FINALE-v21 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.
+
+## Optional network simulation
+
+Before hosting, **Local PvP > Simulate Network (100 ms, 20 jitter, 1% loss)** enables the development preset. The normal Launch 3 Local Clients button gives those clients the matching flag. Toggling is blocked while a transport is listening/shutting down; exiting Play mode returns it to off. A NET SIM label replaces the focus line in the FPS panel while enabled. Use `NetworkConditionsTestGuide.md` for the exact sequence and limitations. This tool does not mark the pending timed-escape manual check as passed.

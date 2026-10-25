@@ -15,6 +15,7 @@ namespace BackroomsPvP
         private Vector3 hostStart, clientStart, hostAfter, clientAfter;
         private bool isHost, baseline, hostChecked, clientChecked, teleportAttempted, completed;
         private double finishTime = -1;
+        private double simulatedLossWait;
 
         private void Start()
         {
@@ -26,12 +27,14 @@ namespace BackroomsPvP
             manager = GetComponent<NetworkManager>();
             isHost = Array.IndexOf(Environment.GetCommandLineArgs(), "-lanHost") >= 0;
             Application.targetFrameRate = 60;
+            simulatedLossWait = GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().DisconnectTimeoutMS / 1000.0 + 10;
         }
 
         private void Update()
         {
             if (completed) return;
-            if (Time.realtimeSinceStartupAsDouble > 50) { Fail("Timed out"); return; }
+            double limit = LanNetworkConditions.Enabled && finishTime >= 0 ? finishTime + simulatedLossWait : 50;
+            if (Time.realtimeSinceStartupAsDouble > limit) { Fail("Timed out"); return; }
             if (finishTime >= 0)
             {
                 double elapsed = Time.realtimeSinceStartupAsDouble - finishTime;

@@ -1,6 +1,7 @@
 param(
     [ValidateSet('Symbols','Run','Exit','Code','Interaction','Rooms','Flashlight','Movement','Voice','All')][string]$Suite = 'Flashlight',
     [string]$PlayerPath,
+    [switch]$NetworkConditions,
     [ValidateRange(1024,65532)][int]$BasePort = 7790
 )
 $ErrorActionPreference = 'Stop'
@@ -31,8 +32,9 @@ $suites = if ($Suite -eq 'Symbols') {
 foreach ($test in $suites) {
     if ($Suite -ne 'All' -and $Suite -ne $test.Name) { continue }
     $port = [string]($BasePort + $test.Offset)
-    $hostLog = Join-Path $resultFolder ($test.Name + '-host.log')
-    $clientLog = Join-Path $resultFolder ($test.Name + '-client.log')
+    $logName = $(if ($NetworkConditions) { 'Network-' } else { '' }) + $test.Name
+    $hostLog = Join-Path $resultFolder ($logName + '-host.log')
+    $clientLog = Join-Path $resultFolder ($logName + '-client.log')
     $hostArgs = @('-batchmode','-screen-fullscreen','0','-lanHost',$test.Flag,'-lanPort',$port,
         '-logFile',('"' + $hostLog + '"'))
     if ($test.Name -eq 'Flashlight') {
@@ -47,12 +49,13 @@ foreach ($test in $suites) {
     }
     $clientArgs = @('-batchmode','-screen-fullscreen','0','-lanJoin','127.0.0.1',$test.Flag,
         '-lanPort',$port,'-logFile',('"' + $clientLog + '"'))
+    if ($NetworkConditions) { $hostArgs += '-lanSim'; $clientArgs += '-lanSim' }
     $hostProcess = Start-Process -FilePath $PlayerPath -ArgumentList $hostArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
     $clientProcess = $null
     try {
         Start-Sleep -Seconds $test.Delay
         $clientProcess = Start-Process -FilePath $PlayerPath -ArgumentList $clientArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
-        if (!$clientProcess.WaitForExit(60000)) { throw "$($test.Name) client timeout" }
+        if (!$clientProcess.WaitForExit($(if ($NetworkConditions) { 100000 } else { 60000 }))) { throw "$($test.Name) client timeout" }
         if (!$hostProcess.WaitForExit(15000)) { throw "$($test.Name) host timeout" }
         foreach ($entry in @(@{Process=$hostProcess;Log=$hostLog;Role='host'},@{Process=$clientProcess;Log=$clientLog;Role='client'})) {
             $entry.Process.Refresh()
@@ -61,6 +64,9 @@ foreach ($test in $suites) {
             Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(SYMBOL-SMOKE|RUN-SMOKE|EXIT-SMOKE|CODE-SMOKE|INTERACTION-SMOKE|ROOM-SMOKE|LIGHT-SMOKE|VOICE-SMOKE|SMOKE)\]' | ForEach-Object Line
             if ($entry.Process.ExitCode -ne 0 -or !(Select-String -LiteralPath $entry.Log -SimpleMatch $test.Marker -Quiet)) {
                 throw "$($test.Name) $($entry.Role) failed. See $($entry.Log)"
+            }
+            if ($NetworkConditions -and !(Select-String -LiteralPath $entry.Log -SimpleMatch '[BPVP-NET-CONDITIONS] DRIVER configured' -Quiet)) {
+                throw "$($test.Name) $($entry.Role) did not configure network simulation"
             }
         }
     }

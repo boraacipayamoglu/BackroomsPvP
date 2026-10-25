@@ -5,6 +5,7 @@ param(
     [switch]$SpectatorPerformance,
     [switch]$Wall,
     [switch]$Finale,
+    [switch]$NetworkConditions,
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
@@ -14,6 +15,7 @@ $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 # Each run has its own barriers; stale files cannot make a later run pass.
 if ($Station -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
 $kind = if ($Finale) { 'EscapeFinale' } elseif ($Wall) { 'ShiftingWall' } elseif ($SpectatorPerformance) { if ($Baseline) { 'SpectatorBaseline' } else { 'SpectatorPerformance' } } elseif ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
+if ($NetworkConditions) { $kind += '-NetworkConditions' }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -22,7 +24,7 @@ $hostKilled = $false
 function Assert-Players([bool]$AllowCompleted = $false) {
     foreach ($entry in $players) {
         if ((Test-Path -LiteralPath $entry.Log) -and
-            (Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-CCTV-LIFECYCLE\] FAIL|\w+Exception:' -Quiet)) {
+            (Select-String -LiteralPath $entry.Log -Pattern '\[BPVP-(?:CCTV-LIFECYCLE|NET-CONDITIONS)\] FAIL|\w+Exception:' -Quiet)) {
             throw "Lifecycle slot $($entry.Slot) failed. See $($entry.Log)"
         }
         $entry.Process.Refresh()
@@ -38,6 +40,7 @@ try {
             '-cctvLifecycleSlot',[string]$slot,'-cctvLifecycleFolder',('"' + $resultFolder + '"'),
             '-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
         if ($SpectatorPerformance) { $launchArgs += '-spectatorPerformance' } else { $launchArgs += '-batchmode' }
+        if ($NetworkConditions) { $launchArgs += @('-lanSim','-lanSimCheck') }
         if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
         else { $launchArgs += @('-lanJoin','127.0.0.1') }
         $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
@@ -81,7 +84,20 @@ try {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
         [IO.File]::WriteAllText($temporary, "$step|$command")
-        Move-Item -LiteralPath $temporary -Destination (Join-Path $resultFolder 'command.txt') -Force
+        $commandPath = Join-Path $resultFolder 'command.txt'
+        $publishDeadline = [DateTime]::UtcNow.AddSeconds(5)
+        do {
+            try {
+                # Atomic replacement; readers can briefly hold this tiny file open on Windows.
+                if ([IO.File]::Exists($commandPath)) { [IO.File]::Replace($temporary, $commandPath, [NullString]::Value) }
+                else { [IO.File]::Move($temporary, $commandPath) }
+                break
+            }
+            catch [IO.IOException] {
+                if ([DateTime]::UtcNow -gt $publishDeadline) { throw }
+                Start-Sleep -Milliseconds 20
+            }
+        } while ($true)
         $deadline = [DateTime]::UtcNow.AddSeconds($(if($command -eq 'finale-wait-timeout'){90}else{60}))
         do {
             Assert-Players ($command -eq 'finish')
@@ -117,6 +133,15 @@ try {
         }
     }
     Assert-Players $true
+    if ($NetworkConditions) {
+        foreach ($slot in 0..3) {
+            $report = Join-Path $resultFolder "network-sim-$slot.txt"
+            if (!(Test-Path -LiteralPath $report) -or !(Select-String -LiteralPath $report -SimpleMatch '[BPVP-NET-CONDITIONS] VERIFIED' -Quiet)) {
+                throw "Slot $slot did not verify the simulated transport/delayed RTT. See $resultFolder"
+            }
+            $results += Get-Content -LiteralPath $report
+        }
+    }
     $cases = if ($Finale) { 'wrong-repeat-code,sixty-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     $results | Write-Output

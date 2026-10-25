@@ -109,7 +109,8 @@ namespace BackroomsPvP.Editor
             try
             {
                 StopClients();
-                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i);
+                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i,
+                    LanNetworkConditions.Enabled ? new[] { "-lanSim" } : Array.Empty<string>());
                 Debug.Log("[BPVP-LOCAL-PVP] Opened three clients for 127.0.0.1:" + port + ". Start the round in the Editor at 4/4.");
             }
             catch (Exception e) { StopClients(); Debug.LogException(e); }
