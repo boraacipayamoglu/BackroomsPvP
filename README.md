@@ -18,6 +18,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 | Feature | State |
 | --- | --- |
+| Ordered continuous input | Newer valid movement/aim/held-action packets supersede older input; duplicate/reordered input cannot refresh freshness or restore a canceled hold. See `Docs/InputOrderingTestGuide.md` |
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
 | Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
 | Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
@@ -48,7 +49,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-AUTO-WALL-v22**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena remains **LIGHT-v8**. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-INPUT-ORDER-v23**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v9** after the shared input payload change. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -65,6 +66,7 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **CCTV checks:** choose **Run CCTV Checks** for 305 station/spectator policy, lease, pose and layer checks; `Test-Cctv.ps1` checks capture and spectator cleanup; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
 - **Network-condition tests:** see [the optional Editor preset](Docs/NetworkConditionsTestGuide.md). `Scripts/Test-NetworkConditions.ps1` repeats movement, life/rehost and timed escape under native transport simulation on one PC.
 - **Timed escape:** use [the Editor/local-client guide](Docs/EscapeFinaleTestGuide.md). `Run Escape Finale Checks` tests deadline boundaries; `Scripts/Test-EscapeFinale.ps1` waits a real full 60-second timeout.
+- **Input ordering:** [guide and repeatable packet/lifecycle checks](Docs/InputOrderingTestGuide.md). `Run Input Sequence Checks` covers serial arithmetic; `Test-InputOrdering.ps1` uses four real local owners and can repeat with `-NetworkConditions`.
 - **Automatic wall:** see [the solo Editor crossing check](Docs/AutomaticWallTestGuide.md). The host button remains a diagnostic override.
 - **Manual wall diagnostic:** ordinary Host supports a solo Editor check. Press Esc and use **Shift wall** in the connection panel. See [the wall test guide](Docs/ShiftingWallTestGuide.md).
 - **Spectator view:** see [the short Editor check](Docs/SpectatorViewTestGuide.md). `Run Spectator View Checks` verifies smoothing/reset; `Scripts/Test-SpectatorView.ps1` records rendered host/client camera movement.
@@ -81,6 +83,7 @@ Portable Windows helpers:
 .\Scripts\Build-Windows.ps1 -Scene Rooms
 .\Scripts\Test-Lobby.ps1
 .\Scripts\Test-Attack.ps1
+.\Scripts\Test-InputOrdering.ps1
 .\Scripts\Test-Capture.ps1
 .\Scripts\Test-Escape.ps1
 .\Scripts\Test-Defense.ps1

@@ -22,7 +22,7 @@ These rules are the baseline to preserve during refactoring. Numerical values ar
 | --- | --- |
 | Session / lobby | A player hosts. Exactly four ready participants are required to start PvP. The host starts a fresh round and one participant is randomly assigned monster. Mid-round joins are rejected. |
 | Disconnect | Any participant leaving an active PvP round interrupts it without a winner; remaining connected players return to the lobby. Host loss ends the connection. No seamless host migration or active-round reconnect recovery. |
-| Movement / actions | Clients request actions; the server validates and owns movement, damage/life, interactions and outcomes. Camera smoothing is presentation, not movement prediction. |
+| Movement / actions | Clients request actions; the server validates and owns movement, damage/life, interactions and outcomes. Continuous input is sequenced so older/duplicate valid-context packets cannot overwrite accepted input or refresh its timeout. Camera smoothing is presentation, not movement prediction. |
 | Puzzle | Room 1 symbols, Room 2 translation mapping, Room 3 code input. Open access, no assigned rooms; another free survivor may take over. Clues/progress persist after capture/elimination. Solo completion is possible. |
 | Puzzle variation | A fresh round changes the mapping; reconnect does not regenerate the active puzzle. Wrong codes do not reset progress. The technical symbol-message UI is hidden in PvP. |
 | Attack | Left click, 2 m reach, 1 s cooldown. Server evaluates the survivor's fixed 100-degree viewing cone and clear line of sight at processing time. No visibility hold or flashlight requirement. Camera FOV does not change this rule. |

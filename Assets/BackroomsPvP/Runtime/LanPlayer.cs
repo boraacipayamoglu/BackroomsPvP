@@ -28,6 +28,8 @@ namespace BackroomsPvP
         private float verticalVelocity;
         private double lastServerInput;
         private double nextInputSend;
+        private uint outgoingInputSequence;
+        private InputSequenceGate receivedInput;
         private bool localViewActive;
         private readonly FixedStepViewPosition hostView = new FixedStepViewPosition();
         public bool HostViewSmoothing { get; private set; } = true;
@@ -57,6 +59,11 @@ namespace BackroomsPvP
         {
             serverYaw = lookYaw = transform.eulerAngles.y;
             inputStamp = CurrentRunStamp;
+            outgoingInputSequence = 0;
+            receivedInput = default;
+#if UNITY_EDITOR || DEBUG
+            SuspendTestInputSending = false;
+#endif
             hostView.Reset(transform.position);
             controller.enabled = IsServer;
             nextInteraction = 0;
@@ -86,6 +93,11 @@ namespace BackroomsPvP
             controller.enabled = false;
             networkTransform.OnClientRequestChange = null;
             serverAxes = Vector2.zero;
+            receivedInput = default;
+            outgoingInputSequence = 0;
+#if UNITY_EDITOR || DEBUG
+            SuspendTestInputSending = false;
+#endif
             verticalVelocity = 0f;
             hostView.Reset(transform.position);
             if (flashlight != null) flashlight.enabled = false;
@@ -142,20 +154,30 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             if (Time.realtimeSinceStartupAsDouble < testInputExpiresAt) axes = testAxes;
 #endif
+#if UNITY_EDITOR || DEBUG
+            if (SuspendTestInputSending) return;
+#endif
             if (Time.realtimeSinceStartupAsDouble >= nextInputSend)
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
-                SubmitInputRpc(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch);
             }
         }
 
+        private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0)
+        {
+            SubmitInputRpc(axes, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch);
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
+        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
             ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
+            if (!receivedInput.TryAccept(sequence)) return;
             axes.x = Mathf.Clamp(axes.x, -1f, 1f);
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;

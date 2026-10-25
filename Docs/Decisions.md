@@ -410,3 +410,19 @@ The recommendation is to retain Unity/URP, NGO and friend-hosted authority, then
 The source review identified unsequenced movement input, broad voice-buffer invalidation, hardcoded level coordinates, shared lifecycle responsibilities, fragile puzzle-renderer discovery and player-visible room diagnostics as focused follow-up risks. These are source findings, not newly reproduced runtime failures. The first recommended code slice is deterministic old/duplicate-input coverage and sequence protection, preserving authority and run/life guards. See [FoundationPlan.md](FoundationPlan.md) for source evidence, alternatives, official references and verification gates.
 
 Package correction: the manifest requests Unity Transport 2.6.0, while the tracked lockfile and installed package resolve 6.6.0 (`builtin`). The package inventory already reports 6.6.0. Earlier prose often used the request as the installed version. Correct the current description and future receipts without rewriting old test outputs or changing dependencies.
+
+## 033 - Order continuous input within each player-object lifetime
+
+**Implemented foundation slice, 2026-10-26; authorized by Bora's continuation after decision 032.**
+
+Append one uint sequence to the existing unreliable movement/aim/rescue/repair RPC. The client increments it for each send; the server first checks owner, run/life context, station restriction and finite fields, then accepts only a strictly newer serial number. Use wrap-aware comparison and reject equal/older and the ambiguous half-range. A rejected request must not mutate movement/aim/held target or refresh lastServerInput. Keep the existing 250 ms timeout, clamping, server simulation and held-interaction validation.
+
+Keep both outgoing sequence and accepted watermark across life changes, teleports and connected round restarts. Reset on NetworkSpawn/Despawn, when the stream's player-object lifetime changes. Do not reset only one end at a gameplay transition. Existing diagnostic callers use the same sequence-generating send path; only a development-only fixture can inject a chosen sequence through the actual owner RPC.
+
+This gives newest-accepted ordering, not maximum packet age, full prediction or guaranteed delivery. Reliable delivery would unnecessarily queue old continuous input; transport delivery alone also would not characterize the application-level held-action/freshness contract. A small per-player serial gate preserves the existing transport and rule checks. No numerical gameplay tuning changed.
+
+The payload changes both scene families: room INPUT-ORDER-v23 and original arena LIGHT-v9. Both Windows development players must be rebuilt/matched; old protocols are rejected. Mac builds remain on-demand. Existing launcher receipts prevent stale local clients.
+
+Verification uses 26 deterministic serial/wrap checks plus a 46-command four-process fixture, repeated normally and with native delay/jitter/loss. It checks stop/aim/freshness replay, invalid-context/nonfinite watermark poisoning, a real held-rescue release followed by three seconds of old-hold replay, normal rescue/elimination and reset/rejoin/rehost. Related movement, flashlight, neutral run, escape, defense, station, camera and lobby checks are recorded separately in Progress.md and Verification/InputOrderingEvidence.txt.
+
+References checked 2026-10-26: [NGO 2.13 reliability](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/advanced-topics/message-system/reliability.html), installed NGO RPC/UTP delivery mapping, and [serial number arithmetic](https://www.rfc-editor.org/rfc/rfc1982.html). This implementation explicitly rejects the undefined half-range comparison.

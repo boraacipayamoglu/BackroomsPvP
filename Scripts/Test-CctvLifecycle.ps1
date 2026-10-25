@@ -5,6 +5,7 @@ param(
     [switch]$SpectatorPerformance,
     [switch]$Wall,
     [switch]$AutomaticWall,
+    [switch]$InputOrdering,
     [switch]$Finale,
     [switch]$NetworkConditions,
     [switch]$Baseline
@@ -18,6 +19,7 @@ if ($Station -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
 $kind = if ($Finale) { 'EscapeFinale' } elseif ($Wall) { 'ShiftingWall' } elseif ($SpectatorPerformance) { if ($Baseline) { 'SpectatorBaseline' } else { 'SpectatorPerformance' } } elseif ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
 if ($NetworkConditions) { $kind += '-NetworkConditions' }
 if ($AutomaticWall) { $kind = 'AutomaticWall' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($InputOrdering) { $kind = 'InputOrdering' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -93,6 +95,14 @@ try {
             'end-round','auto-lobby-snapshot','start-client','auto-reset','stop-host','rehost',
             'join-all','ready','auto-reset','stop-host','finish')
     }
+    if ($InputOrdering) {
+        $ordering = @('input-prepare','input-newer-stop','input-replay','input-invalid','input-resume')
+        $commands = @('ready','start-client') + $ordering + @('place-attack','capture','place-rescue',
+            'input-hold-begin','input-hold-release','input-held-replay','input-resume-hold',
+            'rescue','protection-expired','place-attack','eliminate','end-round','start-host') + $ordering +
+            @('leave-client','rejoin-client','ready','start-client') + $ordering +
+            @('stop-host','rehost','join-all','ready','start-client') + $ordering + @('stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -134,7 +144,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -157,6 +167,7 @@ try {
     }
     $cases = if ($Finale) { 'wrong-repeat-code,sixty-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     if ($AutomaticWall) { $cases = 'automatic-bidirectional,client-and-host-survivor,occupied-wait,shared-cooldown,no-delayed-replay,monster-exclusion,teleport-fences,puzzle-preservation,rejoin-reset-rehost' }
+    if ($InputOrdering) { $cases = 'old-duplicate-stop-aim-hold-freshness,invalid-context-no-poison,normal-movement,held-release-replay,rescue-elimination,new-round,rejoin,rehost' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output

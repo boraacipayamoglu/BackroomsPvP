@@ -80,7 +80,7 @@ namespace BackroomsPvP
         public void SendTestPitch(float pitch)
         {
             if (Debug.isDebugBuild && IsSpawned && IsOwner)
-                SubmitInputRpc(Vector2.zero, lookYaw, pitch, inputStamp, inputLifeEpoch);
+                SubmitInput(Vector2.zero, lookYaw, pitch, inputStamp, inputLifeEpoch);
         }
 #endif
     }

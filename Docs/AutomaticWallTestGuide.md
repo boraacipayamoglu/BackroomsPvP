@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **AUTO-WALL-v22**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **INPUT-ORDER-v23**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

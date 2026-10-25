@@ -8,7 +8,7 @@ Scope: four-player PvP with one human-controlled monster and three survivors. AI
 
 - [x] Inspect the current structure and record the foundation proposal: [FoundationPlan.md](FoundationPlan.md). This is a completed design review, not an implemented refactor.
 - [x] Consolidate existing rules and later decisions in [CurrentRules.md](CurrentRules.md).
-- [ ] Protect movement input against old/duplicate packet arrival; recommended first code slice.
+- [x] Protect movement/aim/held input against old/duplicate packet arrival; first foundation code slice implemented and verified. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md).
 - [ ] Extract authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [ ] Separate gameplay state, local presentation and diagnostics; investigate voice continuity before larger content work.
 
@@ -78,6 +78,6 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The current slice adds the approved automatic crossing trigger to the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The current foundation slice protects continuous input ordering. The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
 Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.

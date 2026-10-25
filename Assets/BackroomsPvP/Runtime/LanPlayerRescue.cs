@@ -97,7 +97,7 @@ namespace BackroomsPvP
         public void SendTestLifeInput(uint stamp, uint epoch, Vector2 axes, float yaw, LanPlayer target, uint targetEpoch)
         {
             if (Debug.isDebugBuild && IsSpawned && IsOwner)
-                SubmitInputRpc(axes, yaw, 0, stamp, epoch, target != null ? target.NetworkObjectId : ulong.MaxValue, targetEpoch);
+                SubmitInput(axes, yaw, 0, stamp, epoch, target != null ? target.NetworkObjectId : ulong.MaxValue, targetEpoch);
         }
 #endif
     }

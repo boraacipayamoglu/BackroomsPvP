@@ -39,7 +39,7 @@ namespace BackroomsPvP
         public void SendTestDefenseHold(uint stamp, uint defenseEpoch)
         {
             if (Debug.isDebugBuild && IsOwner && IsSpawned && RoomTestRun.Active != null)
-                SubmitInputRpc(Vector2.zero, 180, 0, stamp, Life.Epoch, RoomTestRun.Active.NetworkObjectId, defenseEpoch);
+                SubmitInput(Vector2.zero, 180, 0, stamp, Life.Epoch, RoomTestRun.Active.NetworkObjectId, defenseEpoch);
         }
 #endif
     }

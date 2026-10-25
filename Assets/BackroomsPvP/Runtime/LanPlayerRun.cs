@@ -57,7 +57,7 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         public void SendTestStaleMovement(uint stamp, Vector2 axes, float yaw)
-        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitInputRpc(axes, yaw, 0, stamp, Life.Epoch); }
+        { if (Debug.isDebugBuild && IsSpawned && IsOwner) SubmitInput(axes, yaw, 0, stamp, Life.Epoch); }
         public void SendTestStaleInteraction(uint stamp, NetworkObject target, float yaw)
         { if (Debug.isDebugBuild && IsSpawned && IsOwner) InteractRpc(new NetworkObjectReference(target), yaw, 0, stamp, Life.Epoch); }
         public void SendTestStaleCode(uint stamp, NetworkObject target, string code, float yaw)
