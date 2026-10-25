@@ -96,7 +96,8 @@ namespace BackroomsPvP
             if (Run.Lobby.Count != 4) { Fail("four ready players required"); return; }
             if ((phase == 0 || phase == 21) && !Run.StartTestPvpRound(MonsterSlot)) { Fail("start"); return; }
             if (!Run.PvpRunning) { Fail("unexpected stopped round"); return; }
-            if (phase == 0) Run.Terminal.SubmitOnServer(new FixedString32Bytes(PuzzleMapping.Answer(Run.Terminal.PuzzleId)));
+            // Exercise solved-state preservation during the final defense stages, within the real escape deadline.
+            if (phase == 15) Run.Terminal.SubmitOnServer(new FixedString32Bytes(PuzzleMapping.Answer(Run.Terminal.PuzzleId)));
             for (int i = 0; i < 4; i++)
             {
                 var p = Player(i);
@@ -144,7 +145,7 @@ namespace BackroomsPvP
             }
             if ((phase == 17 || phase == 18) && (Player(2).Life.Condition != SurvivorCondition.Imprisoned || Player(2).RescueProgress > 0))
             { Fail("capture failed to interrupt fuse repair"); return; }
-            if (phase < 21 && !Run.Terminal.IsSolved || phase == 21 && Run.Terminal.IsSolved) { Fail("puzzle preservation/reset"); return; }
+            if (Run.Terminal.IsSolved != (phase >= 15 && phase < 21)) { Fail("puzzle preservation/reset"); return; }
             if (phase == 25 && (Run.Lobby.Count != 3 || Run.Lobby.Departed != ids[3])) { Fail("disconnect result"); return; }
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-DEFENSE-SMOKE] phase=" + phase + " slot=" + slot + " broken=" + Run.Defense.Broken + " active=" + Run.DefenseActive + " epoch=" + Run.Defense.Epoch);

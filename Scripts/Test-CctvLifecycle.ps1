@@ -4,6 +4,7 @@ param(
     [Alias('Warnings')][switch]$Station,
     [switch]$SpectatorPerformance,
     [switch]$Wall,
+    [switch]$Finale,
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
@@ -12,7 +13,7 @@ if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\Backrooms
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 # Each run has its own barriers; stale files cannot make a later run pass.
 if ($Station -and !$PSBoundParameters.ContainsKey('Port')) { $Port = 7980 }
-$kind = if ($Wall) { 'ShiftingWall' } elseif ($SpectatorPerformance) { if ($Baseline) { 'SpectatorBaseline' } else { 'SpectatorPerformance' } } elseif ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
+$kind = if ($Finale) { 'EscapeFinale' } elseif ($Wall) { 'ShiftingWall' } elseif ($SpectatorPerformance) { if ($Baseline) { 'SpectatorBaseline' } else { 'SpectatorPerformance' } } elseif ($Station) { 'CctvStation' } else { 'CctvLifecycle' }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -69,12 +70,19 @@ try {
             'wall-apply','wall-occupy','wall-queue','leave-client','rejoin-client','ready','wall-snapshot-b',
             'start-host','wall-reset','stop-host','rehost','join-all','ready','wall-reset','stop-host','finish')
     }
+    if ($Finale) {
+        $commands = @('ready','finale-idle','start-client','finale-reset','finale-place','finale-move-before',
+            'finale-wrong','finale-solve','finale-repeat','finale-move-after','finale-views','finale-wait-timeout','finale-ended',
+            'start-host','finale-reset','finale-place','finale-solve','finale-win','start-client','finale-reset',
+            'finale-place','finale-solve','leave-client','rejoin-client','ready','finale-lobby-snapshot',
+            'start-client','finale-reset','stop-host','rehost','join-all','ready','finale-reset','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
         [IO.File]::WriteAllText($temporary, "$step|$command")
         Move-Item -LiteralPath $temporary -Destination (Join-Path $resultFolder 'command.txt') -Force
-        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        $deadline = [DateTime]::UtcNow.AddSeconds($(if($command -eq 'finale-wait-timeout'){90}else{60}))
         do {
             Assert-Players ($command -eq 'finish')
             if ($command -eq 'await-host-loss' -and !$hostKilled -and
@@ -97,7 +105,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -109,7 +117,7 @@ try {
         }
     }
     Assert-Players $true
-    $cases = if ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    $cases = if ($Finale) { 'wrong-repeat-code,sixty-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     $results | Write-Output
     Write-Output "Evidence folder: $resultFolder"

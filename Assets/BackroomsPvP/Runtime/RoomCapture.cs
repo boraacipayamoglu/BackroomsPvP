@@ -39,7 +39,7 @@ namespace BackroomsPvP
                 if (EscapeRules.OnLanding(player.transform.position)) arrived++;
             }
             bool open = Terminal != null && Terminal.IsSpawned && Terminal.IsSolved && Exit != null && Exit.IsOpen;
-            var outcome = EscapeRules.Outcome(open, survivors, free, arrived);
+            var outcome = Finale.Outcome(NetworkManager.ServerTime.Time, open, survivors, free, arrived);
             if (outcome != PvpStopReason.None) EndPvpRound(outcome, ulong.MaxValue);
         }
 

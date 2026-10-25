@@ -142,6 +142,7 @@ namespace BackroomsPvP
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
             else if (Lobby.Reason == PvpStopReason.MonsterWon) GUILayout.Label("MONSTER WINS: no survivors remain free to rescue.");
             else if (Lobby.Reason == PvpStopReason.SurvivorsWon) GUILayout.Label("SURVIVORS WIN: every remaining free survivor reached the exit.");
+            else if (Lobby.Reason == PvpStopReason.EveryoneDefeated) GUILayout.Label("EVERYONE DEFEATED: escape time expired.");
             for (int i = 0; i < Lobby.Count; i++)
                 GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
             GUILayout.Label("Movement, puzzle input and in-game communication pause here.");

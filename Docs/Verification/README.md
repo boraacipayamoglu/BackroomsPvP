@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `EscapeFinaleEvidence.txt`: FINALE-v21 room build, 87 deadline/outcome/flash/serialization checks, a real full sixty-second four-player timeout with everyone defeat, normal monster speed before/after, actual owner code requests, warning renders, on-time win/reset/disconnect/rehost and existing escape/defense/neutral-run/wall/station regressions. Earlier wall/spectator checks accepted; new finale manual check pending.
+
 - `ShiftingWallEvidence.txt`: WALL-v20 room build, 57 state/serialization/occupancy/body-clearance checks, actual walks/collision in both presets, host-only pending controls, round/disconnect cancellation, retained rejoin state, reset/rehost cleanup, neutral rooms/run and escape/station regressions. Manual Editor feel remains pending.
 
 - `SpectatorViewEvidence.txt`: SPECTATE-v19/LIGHT-v8 builds, before/after rendered camera measurements, 248 spectator presentation checks, west-wall console/clue render, station/capture/disconnect/host-loss/original-movement regressions and fresh receipt validation. Subjective feel and group performance remain pending.

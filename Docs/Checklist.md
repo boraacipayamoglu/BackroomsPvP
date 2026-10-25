@@ -19,9 +19,10 @@ Updated 2026-10-25. Checked items are implemented; the evidence column preserves
 | Done | Survivor CCTV station | User reports all supplied tests working on 2026-10-25; west-wall console/layout and 56-step regression are recorded. Physical audio quality and group play remain separate |
 | Done | Smooth first-person eliminated-player spectating | User explicitly accepted smoothness on 2026-10-25 after reporting all supplied tests passed; earlier rendered measurements and regressions remain in SpectatorViewEvidence.txt |
 | Done | One controlled shifting wall | User explicitly accepted walls on 2026-10-25 after reporting all supplied tests passed. Two presets, 1.5 m passage, occupancy wait and reset; automated evidence in ShiftingWallEvidence.txt |
+| Implemented | Timed escape and shared defeat | Correct code starts 60 seconds, red beacons and shared countdown; no speed boost; expiry defeats everyone. Automated evidence in EscapeFinaleEvidence.txt; new manual check pending |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
-| Later | Enhanced escape, automatic/additional wall changes, further CCTV interactions, Steam | Rules/implementation/validation still needed |
+| Later | Further escape/elevator presentation, automatic/additional wall changes, further CCTV interactions, Steam | Rules/implementation/validation still needed |
 | Later | Next floor and possible revival of prisoners | Idea recorded; no floor transition or revival rule implemented |
 
 The user authorizes continuing through small resolved items without pausing after every manual checklist. Pending human checks stay visible; consequential unresolved gameplay rules still require a question. See `Plan.md` for history and `Progress.md` for evidence.

@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-WALL-v20";
+        public const string RoomProtocol = "BackroomsPvP-LAN-FINALE-v21";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v8";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -242,8 +242,9 @@ namespace BackroomsPvP
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact/rescue/station | WALL-v20" : ""));
+                (Rooms != null ? " | E: interact/rescue/station | FINALE-v21" : ""));
             if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawShiftingWallControls();
+            if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawEscapeCountdown();
             GUILayout.EndArea();
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);

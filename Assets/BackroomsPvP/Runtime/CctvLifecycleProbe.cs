@@ -70,7 +70,7 @@ namespace BackroomsPvP
                     }
                 }
                 if (sequence < 0 || acknowledged) return;
-                if (Elapsed > 55) throw new InvalidOperationException("command timeout");
+                if (Elapsed > (command == "finale-wait-timeout" ? 75 : 55)) throw new InvalidOperationException("command timeout");
                 Step();
             }
             catch (IOException) { /* The coordinator atomically replaces a tiny control file. Retry a transient file lock. */ }
@@ -82,6 +82,7 @@ namespace BackroomsPvP
             var local = Local;
             if (StepSpectatorPerformance()) return;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
+            if (StepEscapeFinale()) return;
             if (StepShiftingWall()) return;
             if (StepStationCommand()) return;
             switch (command)
@@ -239,6 +240,7 @@ namespace BackroomsPvP
             Require(GameObject.Find("CCTV warning lamps") == null, "warning objects survived shutdown");
             Require(GameObject.Find("Survivor CCTV station") == null, "station objects survived shutdown");
             Require(GameObject.Find("Shifting wall Room 1-2") == null, "shifting wall survived shutdown");
+            Require(GameObject.Find("Escape warning lamps") == null, "escape lamps survived shutdown");
             var sceneRun = FindAnyObjectByType<RoomTestRun>();
             Require(sceneRun != null && !sceneRun.CctvReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
             CctvPrivacy.Gather(sceneRun, out var found);

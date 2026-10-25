@@ -101,6 +101,7 @@ namespace BackroomsPvP.Editor
             AttackGeometryChecks.Run();
             CaptureChecks.Run();
             EscapeChecks.Run();
+            EscapeFinaleChecks.Run();
             DefenseChecks.Run();
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();

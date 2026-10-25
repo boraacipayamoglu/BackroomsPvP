@@ -178,6 +178,7 @@ namespace BackroomsPvP
 
         private void Check(LanPlayer local)
         {
+            if (run.Finale.Started) { Fail("neutral technical test started PvP escape timer"); return; }
             int puzzleRun = phase < 4 ? 0 : phase < 10 ? 1 : 2;
             if (phase == 0 || phase == 4 || phase == 10)
             {

@@ -158,21 +158,15 @@ Do not treat microphone levels as device-independent measurements of physical so
 
 ## H. Final Escape
 
-Entering the final code starts the escape phase:
-- Sirens and visual warnings activate.
-- Escape routes open.
-- The monster becomes faster.
-- Survivors attempt to reach the elevator.
+First prototype rules approved with corrections on 2026-10-25:
+- A correct code starts a 60-second server-owned escape countdown and flashing visual exit warnings.
+- The monster receives **no speed boost**.
+- All remaining free survivors must be on the existing landing at or before the deadline. Imprisoned/eliminated teammates do not block victory.
+- Expiry gives **everyone defeat**, with no winning team. Late arrival cannot reverse expiry; arrival exactly at the deadline wins for survivors.
+- Normal no-free-survivor monster victory before expiry and disconnect interruption stay as before.
+- Wrong/repeated codes do not extend the timer. New round/rehost resets it. Neutral Host remains the untimed technical test.
 
-The initial timer may be 60 seconds. Test it against the map layout, injured movement speed, and monster speed.
-
-Before implementing the final sequence, define:
-- What happens to imprisoned survivors.
-- How the elevator operates.
-- Individual and team victory conditions.
-- What happens when entering the exit and timer expiration occur together.
-
-A basic exit and match result must work before this enhanced finale is added.
+Siren audio, elevator behavior, next floors and possible prisoner revival are later work. Resolve their rules before implementation. The original faster-monster suggestion is superseded by the explicit no-boost choice.
 
 # 4. RULES THAT PREVENT UNWINNABLE STALLS
 
@@ -291,3 +285,5 @@ CCTV station/spectating amendment, 2026-10-24: Bora accepted electrical defense,
 Spectator/layout amendment, 2026-10-25: Bora generally accepted first-person spectating but reported lag or low FPS and requested behavior like SCP:Secret Laboratory. Prioritize smooth rendered movement/look, mouse target cycling and a player list, preserving the accepted no-audio/no-puzzle/no-station limits. The CCTV console must not obstruct the symbols; relocate it to Room 1's west wall. Verify this follow-up before advancing to the next gameplay item.
 
 Shifting-wall prototype amendment, 2026-10-25: Bora approved one wall near the Room 1–2 doorway, a host-only button selecting two layouts, a passage at least 1.5 m wide in both, postponing changes while a player occupies the swept area, and resetting each round. Automatic triggers are later. Use ordinary Host for solo Editor checks and matching local clients for replicated geometry/reset checks. This does not approve the full map-changing system or enhanced escape finale.
+
+Timed escape amendment, 2026-10-25: Bora accepted the first 60-second visual escape proposal but explicitly changed timeout to defeat for everyone and removed the monster speed boost. Keep the accepted landing/free-survivor rule and exact-deadline survivor priority. Siren audio, elevator and floors remain later. See the current section H and `EscapeFinaleTestGuide.md`.
