@@ -1,6 +1,40 @@
-# Deferred features and ideas
+# Shared project checklist and deferred ideas
 
-Updated 2026-10-25. This is our shared list of features left for later. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-25. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+
+Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
+
+## Completed and functionally accepted
+
+Checked items below have been implemented and accepted in the supplied user checks. This does not imply final art, balance or a complete four-friend playtest. Detailed evidence stays in [Checklist.md](Checklist.md) and [Progress.md](Progress.md).
+
+- [x] Windows–Mac LAN joining, independent player control, replicated movement, disconnect/rejoin and host restart.
+- [x] Proximity voice, acoustic room separation, adjacent-room radio, role/life restrictions and mute.
+- [x] Local microphone setup and input meter; launch three local Windows clients from Unity.
+- [x] Flashlight F toggle, three-room greybox, host camera smoothing and E-operated test panel.
+- [x] In-world symbol clues, changing symbol-to-number mapping, code terminal and exit gate. Microphone communication remains the PvP direction.
+- [x] Four-player lobby with a randomly selected monster and a return to the lobby on a round disconnect.
+- [x] Monster attacks, seen/unseen hit rules, injury, capture, two-second held rescue, protection and second-capture elimination.
+- [x] Survivor victory when every remaining free survivor reaches the exit; prisoners and eliminated players do not block it. Monster victory when none remain free; connected round restart.
+- [x] Electrical defense switch, slowing zone, monster-disabled fuse and held repair.
+- [x] Survivor CCTV station and room warning lamps; eliminated players cannot use CCTV or warning controls.
+- [x] Smooth first-person spectating of survivors and the monster for eliminated players.
+- [x] Manual two-layout doorway wall with an open passage, occupancy-safe waiting and round reset.
+
+## Implemented, with human checks still to do
+
+These features have compilation and automated verification recorded. The unchecked boxes mean the user check is still pending, not that implementation is missing. Permission to continue or praise alone does not mark a test as passed.
+
+- [ ] **Timed escape:** check the 60-second countdown, flashing exit warnings and everyone-defeated timeout. No monster speed boost. Use the Editor plus local clients for the PvP round: [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md).
+- [ ] **Optional network simulation menu:** check enabling the preset, the visible indicator and clearing it when leaving Play mode. Automated delayed-network runs already passed: [NetworkConditionsTestGuide.md](NetworkConditionsTestGuide.md).
+- [ ] **Mouse controls:** choose comfortable sensitivity, check vertical inversion and confirm saving across Editor Play restarts. One Editor is enough: [MouseControlsGuide.md](MouseControlsGuide.md).
+- [ ] **Automatic doorway wall:** in ordinary Host, cross the Room 1–2 opening, step clear, wait five seconds and return through the other opening. Check the feel in one Editor. Both directions, occupied waiting, cooldown, monster exclusion and resets already have automated coverage: [AutomaticWallTestGuide.md](AutomaticWallTestGuide.md).
+
+## Next shared playtest
+
+- [ ] Play a complete round with four friends and record communication, pacing, camping, combat/rescue and defense balance findings before choosing tuning changes.
+
+Use the Unity Editor for local checks and local Windows clients where multiplayer behavior matters. Build for Mac only when a Mac test is planned. The deferred features below remain possible later steps, not a fixed implementation order.
 
 ## Ideas explicitly left for later by Bora
 

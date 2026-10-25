@@ -25,9 +25,9 @@ Updated 2026-10-25. Checked items are implemented; the evidence column preserves
 | Implemented | Automatic Room 1–2 wall trigger | Approved bidirectional survivor crossings, occupied-area wait, shared five-second cooldown and ignored busy crossings; solo neutral Host supported. See AutomaticWallTestGuide.md; new manual feel check pending |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
-| Later | Further escape/elevator presentation, automatic/additional wall changes, further CCTV interactions, Steam | Rules/implementation/validation still needed |
+| Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
 | Later | Next floor and possible revival of prisoners | Idea recorded; no floor transition or revival rule implemented |
 
 The user authorizes continuing through small resolved items without pausing after every manual checklist. Pending human checks stay visible; consequential unresolved gameplay rules still require a question. See `Plan.md` for history and `Progress.md` for evidence.
 
-Deferred requests and optional later ideas are collected in [DeferredFeatures.md](DeferredFeatures.md). Keep that file updated when Bora leaves something for later.
+The shared completed/pending checklist, deferred requests and optional later ideas are collected in [DeferredFeatures.md](DeferredFeatures.md). Keep that file updated when work progresses, checks are accepted or Bora leaves something for later; retain detailed verification here and in `Progress.md`.
