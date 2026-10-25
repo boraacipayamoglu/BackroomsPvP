@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `MouseControlsEvidence.txt`: local sensitivity/inversion, standalone UI apply/restart/reset observations, Windows builds, single-host camera and local two-process movement/ownership regressions, and matching launcher receipts. Editor physical-input feel remains a manual check.
+
 - `NetworkConditionsEvidence.txt`: optional native UTP condition preset, Windows room/arena compilation, simulated movement/ownership, capture/rescue/disconnect/rehost and full-minute escape, measured delayed transport RTT, normal default-off regressions and matching launcher receipts. Includes the initial diagnostic host-loss timeout and corrected wait. Timed-escape human acceptance is still pending.
 
 - `EscapeFinaleEvidence.txt`: FINALE-v21 room build, 87 deadline/outcome/flash/serialization checks, a real full sixty-second four-player timeout with everyone defeat, normal monster speed before/after, actual owner code requests, warning renders, on-time win/reset/disconnect/rehost and existing escape/defense/neutral-run/wall/station regressions. Earlier wall/spectator checks accepted; new finale manual check pending.

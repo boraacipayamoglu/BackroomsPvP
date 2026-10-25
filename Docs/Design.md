@@ -2,6 +2,8 @@
 
 Updated: 2026-10-25. Based on the supplied project specification. Labels below distinguish confirmed requirements, provisional settings, and decisions still needed.
 
+Local controls now offer a saved 0.25x–3.00x mouse sensitivity multiplier and vertical inversion through the right-hand panel. Defaults preserve the current look. This is a local preference; it changes neither camera FOV nor the fixed attack visibility rule. See `MouseControlsGuide.md` and decision 030.
+
 ## Confirmed scope
 
 - Unity 3D/C#, Universal 3D/URP; target PC/Steam.

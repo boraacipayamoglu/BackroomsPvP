@@ -21,6 +21,7 @@ Updated 2026-10-25. Checked items are implemented; the evidence column preserves
 | Done | One controlled shifting wall | User explicitly accepted walls on 2026-10-25 after reporting all supplied tests passed. Two presets, 1.5 m passage, occupancy wait and reset; automated evidence in ShiftingWallEvidence.txt |
 | Implemented | Timed escape and shared defeat | Correct code starts 60 seconds, red beacons and shared countdown; no speed boost; expiry defeats everyone. Automated evidence in EscapeFinaleEvidence.txt; new manual check pending |
 | Implemented | Development network-condition preset | Opt-in 100 ms send delay, +/-20 ms jitter and 1% configured send loss; measured transport RTT and repeatable movement/life/finale checks. Evidence in NetworkConditionsEvidence.txt; menu UI check optional/pending |
+| Implemented | Local mouse controls | Saved sensitivity multiplier and vertical inversion, with explicit Apply and mouse-only Reset. See MouseControlsGuide.md and verification evidence; human comfort remains a local preference |
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, automatic/additional wall changes, further CCTV interactions, Steam | Rules/implementation/validation still needed |

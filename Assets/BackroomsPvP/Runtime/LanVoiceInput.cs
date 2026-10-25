@@ -18,6 +18,7 @@ namespace BackroomsPvP
         private double captureStarted;
         private bool captureHasSamples;
         private Vector2 scroll;
+        private readonly LocalLookSettingsPanel lookSettingsPanel = new LocalLookSettingsPanel();
         private LanPlayer LocalVoicePlayer => manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
             ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
         public bool CctvUiRestricted => LocalVoicePlayer != null && (LocalVoicePlayer.CctvAllowed || LocalVoicePlayer.SpectatingAllowed);
@@ -162,6 +163,7 @@ namespace BackroomsPvP
         {
             GUILayout.BeginArea(Panel, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
+            lookSettingsPanel.Draw();
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
                 GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching FINALE-v21 builds." :

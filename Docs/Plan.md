@@ -43,6 +43,8 @@ Updated 2026-10-25. Reference: `Specification.md`; concise current design: `Desi
 
 34. **Technical validation follow-up:** add an optional development-only direct-UDP condition preset and Editor toggle. Use the existing driver defaults plus native UTP simulation, confirm configured settings and measured client RTT, then repeat movement/ownership, capture/rescue/disconnect/rehost and real sixty-second escape checks. Default-off regressions remain required; no gameplay rule or package change. See `NetworkConditionsTestGuide.md` and `Verification/NetworkConditionsEvidence.txt`. Timed escape manual acceptance remains pending.
 
+35. **Local settings follow-up:** saved mouse sensitivity multiplier and vertical inversion, with explicit Apply and mouse-only Reset in the existing right-hand panel. Keep the existing 1x look speed by default, camera FOV and attack cone unchanged, and preference reads/writes local. Verify UI persistence and shared camera/movement regressions; no new gameplay rule or additional deferred feature. See `MouseControlsGuide.md` and `Verification/MouseControlsEvidence.txt`.
+
 Build/test preference confirmed 2026-10-20: build Mac only when the user plans a Mac test. Check local features in the Editor or one Windows instance; use two local processes for multiplayer checks where sufficient. Reserve two physical computers for relevant multiplayer/network/platform validation.
 
 Keep Steam identity/lobbies/transport as a separate compatibility spike. The framework decision and conditional integration recommendation are in `Decisions.md`. The Steam App ID and access to two test accounts are future inputs, not blockers to this LAN test.

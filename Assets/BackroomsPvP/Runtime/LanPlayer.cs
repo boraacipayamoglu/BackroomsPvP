@@ -132,7 +132,7 @@ namespace BackroomsPvP
                 }
                 if (mouse != null)
                 {
-                    Vector2 delta = mouse.delta.ReadValue() * MouseSensitivity;
+                    Vector2 delta = LocalLookSettings.ScaleDelta(mouse.delta.ReadValue(), MouseSensitivity);
                     lookYaw = (lookYaw + delta.x) % 360f;
                     lookPitch = Mathf.Clamp(lookPitch - delta.y, -85f, 85f);
                     // A click that only captures the mouse must not also swing.

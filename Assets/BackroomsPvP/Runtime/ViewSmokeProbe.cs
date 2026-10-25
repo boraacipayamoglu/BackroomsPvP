@@ -42,7 +42,8 @@ namespace BackroomsPvP
             if (start < 0)
             {
                 eyeOffset = player.LocalCamera.transform.position - player.transform.position;
-                Place(new Vector3(-12, 0.1f, 0));
+                // Follow the north passage in the current wall-A layout during both motion windows.
+                Place(new Vector3(-12, 0.1f, 0.75f));
                 start = Time.realtimeSinceStartupAsDouble;
             }
             double time = Time.realtimeSinceStartupAsDouble - start;

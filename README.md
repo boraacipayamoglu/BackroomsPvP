@@ -41,6 +41,7 @@ Pinned packages include URP **17.6.0**, Input System **1.20.0**, Netcode for Gam
 | Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off; smoothness accepted by the user on 2026-10-25 |
 | Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; accepted by the user on 2026-10-25 |
 | Optional development network simulation | Editor toggle and CLI preset: 100 ms send delay, +/-20 ms jitter, 1% configured send loss; measured RTT and local regression fixtures; off by default |
+| Local mouse settings | Sensitivity multiplier and vertical inversion, saved locally with Apply; Reset restores mouse defaults. See `Docs/MouseControlsGuide.md` |
 | Complete four-human match acceptance | Pending; the basic monster/survivor outcomes and connected restart are implemented |
 | Steam identity/lobbies/transport | Proposed integration; not installed or verified |
 
