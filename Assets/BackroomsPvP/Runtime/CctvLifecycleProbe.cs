@@ -83,6 +83,7 @@ namespace BackroomsPvP
             if (StepSpectatorPerformance()) return;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
             if (StepEscapeFinale()) return;
+            if (StepAutomaticWall()) return;
             if (StepShiftingWall()) return;
             if (StepStationCommand()) return;
             switch (command)

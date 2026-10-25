@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `AutomaticWallEvidence.txt`: AUTO-WALL-v22 build, continuous bidirectional doorway rules, cooldown/snapshot/teleport checks, real four-player crossings and safety waits, selected regressions and matching local-client receipts. New manual feel and four-human balance remain separate checks.
+
 - `MouseControlsEvidence.txt`: local sensitivity/inversion, standalone UI apply/restart/reset observations, Windows builds, single-host camera and local two-process movement/ownership regressions, and matching launcher receipts. Editor physical-input feel remains a manual check.
 
 - `NetworkConditionsEvidence.txt`: optional native UTP condition preset, Windows room/arena compilation, simulated movement/ownership, capture/rescue/disconnect/rehost and full-minute escape, measured delayed transport RTT, normal default-off regressions and matching launcher receipts. Includes the initial diagnostic host-loss timeout and corrected wait. Timed-escape human acceptance is still pending.

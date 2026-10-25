@@ -21,7 +21,7 @@ These come from the design reference, rather than a new request to implement the
 
 | Item | Boundary before starting |
 | --- | --- |
-| Further shifting-wall work | The first two-layout host-button wall is implemented with occupied-area waiting and a 1.5 m route. Automatic triggers were explicitly left for later; more layouts, visual sliding and larger map changes need a separate slice and access checks. |
+| Further shifting-wall work | Bora brought forward the first automatic Room 1–2 crossing trigger on 2026-10-25: free survivors, both directions, body-clearance wait and shared five-second cooldown. This slice is implemented; see AutomaticWallTestGuide.md. Additional triggers/layouts, visual sliding and larger map changes remain later and need access checks. |
 | Further escape/elevator presentation | The first 60-second visual escape is implemented: no speed boost, expiry defeats everyone, on-time team landing wins. Siren audio, elevator and next-floor transitions are later; do not add them implicitly. |
 | Further CCTV signals | Additional sounds or interactions need their own rules. The current yellow lamp uses a shared 45-second cooldown and three-second duration. |
 | Voice replay/deception | Optional design idea, not approved speech buffering. Requires explicit preferences and bounded capture, deletion and mute behavior. |
@@ -31,6 +31,6 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The spectator smoothness and west-wall CCTV console fixes are implemented. The current slice adds one host-controlled shifting wall with two safe doorway layouts and round reset, following the approved prototype rules. Automatic wall triggers and additional layouts remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The current slice adds the approved automatic crossing trigger to the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
-Current acceptance update, 2026-10-25: Bora reports all supplied current tests passed, explicitly including walls and spectator smoothness. The first enhanced-escape rules were approved with corrections: no monster speed boost and timeout defeats everyone. That timed visual slice is now implemented; its new manual check remains separate from accepted earlier tests. Automatic wall triggers, additional layouts, security-card permissions, remote doors/traps, jumpscares and next-floor work remain outside the current implemented scope.
+Current acceptance update, 2026-10-25: Bora accepted the earlier manual wall and spectator tests. The later timed escape, network menu and mouse checks retain their pending manual status. The first automatic crossing rules were separately approved, which brings only this trigger forward from the deferred list. Additional layouts, security-card permissions, remote doors/traps, jumpscares and next-floor work remain outside the current implemented scope.

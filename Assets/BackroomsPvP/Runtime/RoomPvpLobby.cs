@@ -99,6 +99,7 @@ namespace BackroomsPvP
             lobby.Value = ReadRoster(next, departed);
             station.Value = Station.Change(ulong.MaxValue);
             if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
+            ResetWallCrossings();
             Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
         }
 

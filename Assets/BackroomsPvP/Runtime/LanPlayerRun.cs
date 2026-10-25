@@ -7,6 +7,7 @@ namespace BackroomsPvP
     public sealed partial class LanPlayer
     {
         private uint inputStamp;
+        internal uint RepositionEpoch { get; private set; }
         public uint InputStamp => inputStamp;
         private uint CurrentRunStamp => RoomTestRun.Active != null ? RoomTestRun.Active.Stamp : 0;
         private bool GameplayAllowed => RoomTestRun.Active == null || RoomTestRun.Active.GameplayOpen;
@@ -42,6 +43,7 @@ namespace BackroomsPvP
         internal void ResetForRunOnServer(Vector3 position)
         {
             if (!IsSpawned || !IsServer) return;
+            RepositionEpoch++;
             serverAxes = Vector2.zero; serverYaw = 90; verticalVelocity = 0;
             lastServerInput = 0; nextInteraction = 0; flashlightPitch.Value = 0;
             nextServerAttack = 0;

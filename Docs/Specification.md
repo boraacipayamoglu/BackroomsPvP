@@ -65,6 +65,8 @@ Rooms remain fixed in the initial prototype. Once the core experience works, add
 
 Start with a few predefined, verifiable wall configurations. General-purpose procedural map generation is outside the initial scope.
 
+Automatic trigger slice approved 2026-10-25: a free survivor crossing the Room 1–2 doorway in either direction queues the other existing layout; apply after the moving area is clear, then begin one shared five-second cooldown. Crossings while waiting/cooling down are ignored. Monsters do not trigger. Reset to A each round, retain the host diagnostic button, and support ordinary Host for a solo Editor check. Further layouts and animated movement remain later. See decision 031 and `AutomaticWallTestGuide.md`.
+
 Wall transitions must:
 - Avoid trapping players inside geometry.
 - Preserve the routes required to reach terminals, switches, cells, and exits.

@@ -114,6 +114,7 @@ namespace BackroomsPvP.Editor
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
             ShiftingWallChecks.Run();
+            AutomaticWallChecks.Run();
             ViewPositionChecks.Run();
             SpectatorViewChecks.Run();
             VoiceAudioChecks.Run();

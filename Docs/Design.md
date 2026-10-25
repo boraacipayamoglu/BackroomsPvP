@@ -4,6 +4,8 @@ Updated: 2026-10-25. Based on the supplied project specification. Labels below d
 
 Local controls now offer a saved 0.25x–3.00x mouse sensitivity multiplier and vertical inversion through the right-hand panel. Defaults preserve the current look. This is a local preference; it changes neither camera FOV nor the fixed attack visibility rule. See `MouseControlsGuide.md` and decision 030.
 
+The Room 1–2 wall now responds to server-observed free-survivor crossings in either direction, with the existing occupied-area wait and a shared five-second cooldown after applying. Neutral Host supports solo checks; the host button remains diagnostic. See `AutomaticWallTestGuide.md` and decision 031.
+
 ## Confirmed scope
 
 - Unity 3D/C#, Universal 3D/URP; target PC/Steam.
@@ -16,7 +18,7 @@ The current two-computer test is a technical milestone for connection, ownership
 
 ## Current implementation boundary
 
-The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **FINALE-v21 now includes the attack/capture/rescue and team-outcome loop, timed electrical defense, a survivor CCTV station, warning lamps, first-person eliminated-player spectating, one controlled shifting wall and a timed visual escape with shared defeat on expiry. Earlier supplied tests are accepted; compilation and local automated finale results remain separate from new human finale acceptance.** The original Host mode remains the neutral three-room puzzle test.
+The accepted baseline is a Windows/Apple Silicon Mac, same-LAN host/client scene with basic local controls and server-simulated replicated movement. The user confirmed its connection, ownership, movement and repeatability checks passed on 2026-10-19. **AUTO-WALL-v22 now includes the attack/capture/rescue and team-outcome loop, timed electrical defense, a survivor CCTV station, warning lamps, first-person eliminated-player spectating, one controlled shifting wall and a timed visual escape with shared defeat on expiry. Earlier supplied tests are accepted; compilation and local automated finale results remain separate from new human finale acceptance.** The original Host mode remains the neutral three-room puzzle test.
 
 The voice slice connects the approved recipient policy to microphone push-to-talk, host-filtered audio delivery and playback. The original LAN scene and ordinary Host technical mode retain diagnostic role/life profiles. Host PvP takes roles from the server's round assignment and disables diagnostic overrides; life follows the server-owned healthy, injured, imprisoned and eliminated states. Room Greybox derives room/area from server positions. The user confirmed the original physical Windows/Mac routing, mute and repeat checks passed on 2026-10-20. See `VoiceAcceptance.md`, `VoiceRouting.md` and `Progress.md` for the distinct historical and current evidence.
 

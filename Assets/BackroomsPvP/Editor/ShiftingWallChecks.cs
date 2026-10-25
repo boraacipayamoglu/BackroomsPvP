@@ -14,15 +14,15 @@ namespace BackroomsPvP.Editor
             int checks = 0;
             void Check(bool value, string name) { if (!value) throw new InvalidOperationException("Shifting wall: " + name); checks++; }
             var state = new ShiftingWallState();
-            Check(!state.TryApply(false, out _), "idle cannot change layout");
+            Check(!state.TryApply(false, 0, out _), "idle cannot change layout");
             for (int i = 0; i < 4; i++)
             {
                 byte old = state.Layout; uint epoch = state.Epoch;
                 Check(state.TryQueue(out state) && state.Pending && state.Epoch != epoch, "queue advances generation");
                 Check(!state.TryQueue(out _), "duplicate request rejected");
-                Check(!state.TryApply(true, out var blocked) && blocked.Equals(state), "occupied sweep preserves state");
-                Check(state.TryApply(false, out state) && !state.Pending && state.Layout == 1 - old, "clear sweep changes once");
-                Check(!state.TryApply(false, out _), "no repeat without a new request");
+                Check(!state.TryApply(true, 0, out var blocked) && blocked.Equals(state), "occupied sweep preserves state");
+                Check(state.TryApply(false, 0, out state) && !state.Pending && state.Layout == 1 - old, "clear sweep changes once");
+                Check(!state.TryApply(false, 0, out _), "no repeat without a new request");
                 using var writer = new FastBufferWriter(32, Allocator.Temp);
                 writer.WriteNetworkSerializable(state);
                 using var reader = new FastBufferReader(writer, Allocator.Temp);
@@ -35,7 +35,7 @@ namespace BackroomsPvP.Editor
             var reset = state.Reset();
             Check(!reset.Pending && reset.Layout == 0 && reset.Epoch != state.Epoch, "new round resets A");
             var invalid = new ShiftingWallState { Layout = 2, Pending = true };
-            Check(!invalid.TryQueue(out _) && !invalid.TryApply(false, out _), "invalid layout rejected");
+            Check(!invalid.TryQueue(out _) && !invalid.TryApply(false, 0, out _), "invalid layout rejected");
             for (byte layout = 0; layout < 2; layout++)
             {
                 var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);

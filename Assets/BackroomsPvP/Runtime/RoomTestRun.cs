@@ -107,6 +107,7 @@ namespace BackroomsPvP
             warning.Value = default;
             station.Value = Station.Change(ulong.MaxValue);
             shiftingWall.Value = Wall.Reset();
+            ResetWallCrossings();
             escapeFinale.Value = Finale.Reset();
             return true;
         }
