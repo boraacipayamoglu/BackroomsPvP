@@ -180,6 +180,9 @@ namespace BackroomsPvP
             if (phase == 22 && Player(2).Life.Condition != SurvivorCondition.Imprisoned) { Fail("captured rescuer"); return; }
             if (phase == 13 && (Run.PvpRunning || Run.Lobby.Reason != PvpStopReason.MonsterWon)) { Fail("no-free survivor result"); return; }
             if ((phase == 19 || phase == 23) && (Run.PvpRunning || Run.Lobby.Reason != PvpStopReason.HostEnded)) { Fail("host end reason"); return; }
+            if ((phase == 13 || phase == 19 || phase == 23) && (!Run.LastResult.HasResult || Run.LastResult.Reason != Run.Lobby.Reason ||
+                Run.LastResult.Round != Run.Lobby.Round || Run.LastResult.Monster != ids[MonsterSlot] || Run.LastResult.Count != 4))
+            { Fail("capture/end result lost original roster/monster"); return; }
             foreach (var profile in voice.Profiles.Values)
             {
                 foreach (var player in FindObjectsByType<LanPlayer>())

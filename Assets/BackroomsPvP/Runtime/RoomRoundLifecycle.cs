@@ -1,0 +1,59 @@
+using Unity.Netcode;
+
+namespace BackroomsPvP
+{
+    public sealed partial class RoomTestRun
+    {
+        private readonly NetworkVariable<RoundResult> lastResult = new NetworkVariable<RoundResult>(default,
+            NetworkVariableReadPermission.Everyone,NetworkVariableWritePermission.Server);
+        public RoundResult LastResult => IsSpawned ? lastResult.Value : default;
+        private bool transitionInProgress;
+
+        private void InitializeRoundLifecycle()
+        {
+            transitionInProgress = false;
+            if (IsServer) lastResult.Value = default;
+        }
+
+        private bool EndPvpRound(PvpStopReason reason, ulong departed)
+        {
+            if (!IsServer || transitionInProgress || NetworkManager.ShutdownInProgress ||
+                !RoundLifecycleRules.TryStop(Lobby,Stamp,reason,departed,out var stopped,out uint nextStamp) ||
+                !RoundResult.TryCreate(Lobby,Stamp,reason,departed,Terminal != null && Terminal.IsSpawned ? Terminal.PuzzleId : -1,
+                    LanSession.RoomProtocol,"room-greybox",out var result)) return false;
+            transitionInProgress = true;
+            try
+            {
+                lastResult.Value = result;
+                stamp.Value = nextStamp;
+                // Capture before this roster changes. Puzzle state stays until an explicit new start.
+                lobby.Value = ReadRoster(stopped,departed);
+                station.Value = Station.Change(ulong.MaxValue);
+                if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
+                ResetWallCrossings();
+                UnityEngine.Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
+                return true;
+            }
+            finally { transitionInProgress = false; }
+        }
+
+        private bool ResetTestWorld()
+        {
+            if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
+                Exit == null || !Exit.HasValidLanding || !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
+            transitionInProgress = true;
+            try
+            {
+                // Preserve the characterized order: move players before closing the exit/wall.
+                plan.ApplyPlayers();
+                Terminal.ResetOnServer(); Panel.ResetOnServer();
+                defense.Value = Defense.Reset(); warning.Value = default;
+                station.Value = Station.Change(ulong.MaxValue);
+                shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
+                escapeFinale.Value = Finale.Reset();
+                return true;
+            }
+            finally { transitionInProgress = false; }
+        }
+    }
+}

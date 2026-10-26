@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-26: authored spawn references now share admission/reset lookup, with 48 checks and normal/simulated four-process verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
+Implementation update, 2026-10-26: the first one-floor lifecycle/reset helpers and immutable result snapshot are verified. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md). Session/journey/floor ownership is not implied complete.
+
+Earlier implementation update, 2026-10-26: authored spawn references now share admission/reset lookup, with 48 checks and normal/simulated four-process verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 
 Earlier implementation update, 2026-10-26: the first code slice now adds sequence protection to the existing continuous-input RPC. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md) and the recorded verification. The review findings below retain their inspected baseline; the first authored exit-landing binding is now also implemented/verified (see [LevelAuthoringGuide.md](LevelAuthoringGuide.md)). Other spatial bindings and the remaining ownership extractions are still pending. No other proposed extraction is implied complete.
 

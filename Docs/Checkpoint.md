@@ -1,24 +1,18 @@
 # Foundation checkpoint — 2026-10-26
 
-Bora resumed foundation work. Important changes must be committed **and pushed**; confirm the latest main revision and clean tree when resuming. The exit checkpoint is 8585fd0; the latest commit contains the spawn slice below.
+Bora requires continued work across automatically verified steps. Stop only for a consequential blocking decision or necessary hands-on test. Important changes must be committed and pushed; confirm the latest main revision/clean tree when resuming.
 
-- Current room: **SPAWN-BINDING-v25**; original arena: **LIGHT-v9**. Both tested Windows builds are supplied. No Mac build is required unless a Mac test is planned.
-- Authored exit bounds/warnings and four explicit spawn anchors are implemented. Admission and connected round reset share validated spawn data. Default geometry, positions, heading, roles and gameplay rules are preserved.
-- Verified: 48 spawn checks, 38 room geometry checks, both builds, 10 Editor receipt checks, 26-step normal/simulated spawn fixture and related Run/Capture/Lobby/ExitBinding/ArenaMovement regressions. **26 exits 0**, including expected rejected joins. 356 source/config/script files matched validation; 248 room receipt inputs and actual runtime hash match the primary copy.
-- The Unity auxiliary checks interrupted before shutdown now pass outside the restricted sandbox. Earlier compile/fixture failures and their limits remain in [spawn evidence](Verification/SpawnBindingEvidence.txt); they are not counted as passing runs.
-- One earlier reconnect timeout remains unexplained; the final normal/simulated reconnects passed. Preserve the evidence and investigate if it recurs rather than calling it a proven fix.
-- No new manual check required. Existing human finale/menu/mouse/wall-feel/four-friend checks remain pending in [Checklist.md](Checklist.md).
+- Baseline commit: 882194a (authored spawns). The latest commit contains initial one-floor lifecycle/result ownership.
+- Current room: **ROUND-STATE-v26**; original arena: **LIGHT-v9**. Both tested Windows builds are supplied; no Mac build unless planned.
+- Implemented: ordered input, authored exit/spawn bindings, pure transition rules, complete reset preflight/once-applied plan, callback guard and immutable server-written original round result. Existing one-floor gameplay/scene/player payloads preserved.
+- Verified: pre-extraction 30-step baseline; 212 checks; both builds; 10 receipt checks; normal/simulated 30-step lifecycle; Run/Capture/Lobby/Escape/Finale/Station/Wall/AutomaticWall/InputOrdering/SpawnBinding/ArenaMovement. **50 final exits 0** including expected rejected joins. 369 matched source/config/script files; 258 verified room receipt inputs/runtime.
+- Earlier role-expectation test failure/intentional fixture abort are preserved in [evidence](Verification/RoundLifecycleEvidence.txt). Earlier spawn reconnect timeout remains unexplained; current rejoin tests passed and it has not been presented as a proven fix.
+- No new manual check for this slice. Existing human finale/menu/mouse/wall-feel/four-friend checks remain pending.
 
-## Next small step
+## Continue next
 
-Characterize reset/result/disconnect races, then extract explicit one-floor lifecycle ownership/coordinator helpers while retaining the current network adapters and accepted gameplay behavior. Do not implement journey floors, prisoner return, eliminated-player recovery or rewards until their remaining rules are resolved. Room/acoustic/device/holding bindings remain pending; do not combine all spatial extractions with lifecycle changes.
+Investigate scoped voice invalidation: the current global revision/stream clear interrupts unrelated conversations whenever another participant's spatial/life profile changes. Preserve old-context rejection, mutes and role/acoustic/radio policy while proving unaffected stream continuity with synthetic network fixtures. An actual microphone/listening check is required after changing audible routing; never auto-enable a microphone.
 
-Selected future direction is recorded in [CurrentRules.md](CurrentRules.md) and [FoundationPlan.md](FoundationPlan.md). Bora authorizes automatic continuation when no manual test or consequential new decision is required. The optional all-survive prize remains tentative.
+Other room/acoustic/device/holding bindings, feature presentation extraction and full session/journey/floor ownership remain pending. Do not implement floors/recovery/rewards or infer unresolved policies. See [CurrentRules.md](CurrentRules.md), [FoundationPlan.md](FoundationPlan.md) and [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
 
-## Working paths and checks
-
-- Project: `C:\Users\Bora\Documents\Codex\Backrooms\Backrooms`.
-- Isolated validation: `C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation`.
-- Unity: `C:\Program Files\Unity\Hub\Editor\6000.6.6f1\Editor\Unity.exe`.
-- Repeatable scripts: `Scripts/Test-SpawnBinding.ps1` (optionally `-NetworkConditions -Port 8091`), existing Run/Capture/Lobby/ExitBinding tests. [Authoring guide](LevelAuthoringGuide.md).
-- Scratch `work/run-spawn-validation.ps1` records the selected matrix. `record-spawn-binding.py` is a single-use append/copy helper; do not rerun blindly. Source sync helper only copies changed Assets/Scripts and supplies missing script metadata.
+Project: `C:\Users\Bora\Documents\Codex\Backrooms\Backrooms`. Isolated validation: `C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation`. Unity 6000.6.6f1 executable is under `C:\Program Files\Unity\Hub\Editor\6000.6.6f1\Editor`. Repeat `Scripts/Test-RoundLifecycle.ps1` (optionally `-NetworkConditions -Port 8101`). Scratch `work/run-round-validation.ps1` holds the matrix; the single-use recorder must not be rerun blindly.

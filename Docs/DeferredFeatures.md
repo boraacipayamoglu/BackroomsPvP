@@ -13,6 +13,7 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed founda
 - [x] Protect movement/aim/held input against old/duplicate packet arrival; first foundation code slice implemented and verified. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md).
 - [x] Extract the first authored spatial binding: exit landing, with warning placement and preserved default geometry. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract four authored spawn anchors shared by admission and round reset, with invalid-data guards and relocation/rejoin/rehost verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
+- [x] Extract the first one-floor transition/reset helpers and immutable accepted result, with baseline and normal/simulated lifecycle verification. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [ ] Separate gameplay state, local presentation and diagnostics; investigate voice continuity before larger content work.
 
@@ -82,6 +83,6 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The current foundation includes continuous input ordering and authored exit-landing and spawn bindings. The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The current foundation includes continuous input ordering and authored exit-landing and spawn bindings, initial lifecycle helpers and immutable round results. The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
 Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.

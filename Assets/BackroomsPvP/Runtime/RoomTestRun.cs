@@ -26,6 +26,7 @@ namespace BackroomsPvP
         public override void OnNetworkSpawn()
         {
             Active = this;
+            InitializeRoundLifecycle();
             if (Exit == null || !Exit.HasValidLanding) Debug.LogError("[BPVP-LEVEL] Exit landing binding is missing or invalid; round start is blocked.");
             if (IsServer) stamp.Value = 2;
             SpawnPvpLobby();
@@ -54,6 +55,7 @@ namespace BackroomsPvP
             CctvReady = false; cctvPrivacy.Release();
             if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
+            transitionInProgress = false;
         }
 
         private void Update()
@@ -72,7 +74,8 @@ namespace BackroomsPvP
                 Vector3 feet = client.PlayerObject.transform.position;
                 if (Exit.ContainsLanding(feet))
                 {
-                    stamp.Value++;
+                    if (!RoundLifecycleRules.TryCompleteNeutral(Stamp,out uint nextStamp)) break;
+                    stamp.Value = nextStamp;
                     Debug.Log("[BPVP-RUN] Test complete; run=" + (Stamp / 2));
                     break;
                 }
@@ -81,36 +84,10 @@ namespace BackroomsPvP
 
         public bool TryRestart()
         {
-            if (!IsSpawned || !IsHost || PvpEnabled || !IsComplete || !ResetTestWorld()) return false;
-            stamp.Value++;
+            if (!IsSpawned || !IsHost || PvpEnabled || transitionInProgress ||
+                !RoundLifecycleRules.TryRestartNeutral(Stamp,out uint nextStamp) || !ResetTestWorld()) return false;
+            stamp.Value = nextStamp;
             Debug.Log("[BPVP-RUN] Restarted without disconnect; run=" + (Stamp / 2));
-            return true;
-        }
-
-        private bool ResetTestWorld()
-        {
-            if (!IsServer || Session == null || Session.Rooms == null || Terminal == null || Panel == null ||
-                Exit == null || !Exit.HasValidLanding) return false;
-            // Teleport everyone away from the aperture before putting its collider back.
-            foreach (var client in NetworkManager.ConnectedClients.Values)
-            {
-                if (client.PlayerObject == null || !Session.TryGetSpawnPosition(client.ClientId, out var position)) return false;
-            }
-            foreach (var client in NetworkManager.ConnectedClients.Values)
-            {
-                Session.TryGetSpawnPosition(client.ClientId, out var position);
-                var player = client.PlayerObject.GetComponent<LanPlayer>();
-                player.ResetLifeOnServer();
-                player.ResetForRunOnServer(position);
-            }
-            Terminal.ResetOnServer();
-            Panel.ResetOnServer();
-            defense.Value = Defense.Reset();
-            warning.Value = default;
-            station.Value = Station.Change(ulong.MaxValue);
-            shiftingWall.Value = Wall.Reset();
-            ResetWallCrossings();
-            escapeFinale.Value = Finale.Reset();
             return true;
         }
 

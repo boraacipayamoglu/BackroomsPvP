@@ -94,6 +94,7 @@ namespace BackroomsPvP.Editor
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
             RoomSpawnChecks.Run();
+            RoundLifecycleChecks.Run();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();

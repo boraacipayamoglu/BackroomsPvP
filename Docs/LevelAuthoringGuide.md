@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing and four player spawns use authored scene bindings. Current room protocol: **SPAWN-BINDING-v25**; original arena **LIGHT-v9**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing and four player spawns use authored scene bindings. Current room protocol: **ROUND-STATE-v26**; original arena **LIGHT-v9**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 

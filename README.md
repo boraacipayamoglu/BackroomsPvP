@@ -50,7 +50,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Room/area values follow server positions in Room Greybox. The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-SPAWN-BINDING-v25**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v9** after the shared input payload change. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-ROUND-STATE-v26**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v9** after the shared input payload change. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -135,3 +135,5 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Filtered test evidence](Docs/Verification/README.md)
 
 Some historical documents reference local handoff folders from development. Those machine-specific folders and ZIPs are not required to open or build this repository. Use the menus or portable scripts above on a fresh clone.
+
+Round transition/reset ownership and immutable accepted results are described in [RoundLifecycleGuide.md](Docs/RoundLifecycleGuide.md).

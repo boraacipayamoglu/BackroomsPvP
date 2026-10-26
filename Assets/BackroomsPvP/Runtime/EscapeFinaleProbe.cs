@@ -104,6 +104,10 @@ namespace BackroomsPvP
             }
             if (command == "finale-win") Require(!Run.PvpRunning && Run.Lobby.Reason == PvpStopReason.SurvivorsWon,
                 "on-time survivors did not win");
+            if (command == "finale-win" || command == "finale-ended")
+                Require(Run.LastResult.HasResult && Run.LastResult.Reason == Run.Lobby.Reason && Run.LastResult.Round == Run.Lobby.Round &&
+                    Run.LastResult.RunStamp == unchecked(Run.Stamp-2) && Run.LastResult.Count == 4 &&
+                    Run.LastResult.RoleOf(Run.LastResult.Monster) == VoiceRole.Monster,"finale immutable result context");
             if (!Run.Finale.Started) CheckEscapeLights(false);
             Ack(); return true;
         }

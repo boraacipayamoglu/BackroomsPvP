@@ -128,6 +128,10 @@ namespace BackroomsPvP
                 phase == 25 ? PvpStopReason.PlayerLeft : PvpStopReason.None;
             if (Run.Lobby.Reason != reason || Run.PvpRunning != (reason == PvpStopReason.None))
             { Fail("outcome=" + Run.Lobby.Reason + " expected=" + reason); return; }
+            if (reason != PvpStopReason.None && (!Run.LastResult.HasResult || Run.LastResult.Reason != reason ||
+                Run.LastResult.Round != Run.Lobby.Round || Run.LastResult.RunStamp != unchecked(Run.Stamp-2) ||
+                Run.LastResult.Monster != ids[MonsterSlot] || Run.LastResult.Count != 4))
+            { Fail("immutable result differs from accepted escape outcome"); return; }
             if (phase == 25)
             {
                 if (Run.Lobby.Departed != ids[3] || Run.Lobby.Count != 3) { Fail("disconnect shortcut"); return; }

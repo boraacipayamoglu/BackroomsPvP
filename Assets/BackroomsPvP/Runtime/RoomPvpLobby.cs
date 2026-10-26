@@ -11,7 +11,7 @@ namespace BackroomsPvP
         public PvpLobbyState Lobby => lobby.Value;
         public bool PvpEnabled => IsSpawned && Lobby.Phase != PvpPhase.TechnicalTest;
         public bool PvpRunning => PvpEnabled && Lobby.Phase == PvpPhase.Running;
-        public bool GameplayOpen => !IsComplete && (!PvpEnabled || PvpRunning);
+        public bool GameplayOpen => !transitionInProgress && !IsComplete && (!PvpEnabled || PvpRunning);
         public VoiceRole AssignedRole(ulong clientId) => PvpEnabled ? Lobby.RoleOf(clientId) : VoiceRole.Unknown;
 
         private void SpawnPvpLobby()
@@ -67,11 +67,11 @@ namespace BackroomsPvP
 
         private bool StartPvpRound(int monsterIndex)
         {
-            if (!IsHost || !PvpEnabled || PvpRunning || NetworkManager.ShutdownInProgress ||
+            if (!IsHost || !PvpEnabled || PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
-            if (!current.TryStart(monsterIndex, out var started) || !ResetTestWorld()) return false;
-            stamp.Value += 2; // New generation invalidates all previously queued gameplay requests.
+            if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) || !ResetTestWorld()) return false;
+            stamp.Value = nextStamp; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
             Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
             return true;
@@ -80,27 +80,13 @@ namespace BackroomsPvP
         public bool TryEndPvpRound()
         {
             if (!IsHost || !PvpRunning || NetworkManager.ShutdownInProgress) return false;
-            EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
-            return true;
+            return EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
         }
 
         private void PvpDisconnected(ulong id)
         {
             if (IsServer && PvpRunning && !NetworkManager.ShutdownInProgress && Lobby.RoleOf(id) != VoiceRole.Unknown)
                 EndPvpRound(PvpStopReason.PlayerLeft, id);
-        }
-
-        private void EndPvpRound(PvpStopReason reason, ulong departed)
-        {
-            var next = Lobby;
-            next.Phase = PvpPhase.Lobby; next.Reason = reason; next.Departed = departed; next.Monster = ulong.MaxValue;
-            // Keep puzzle state until an explicit new start. No silent regeneration on player loss.
-            stamp.Value += 2;
-            lobby.Value = ReadRoster(next, departed);
-            station.Value = Station.Change(ulong.MaxValue);
-            if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
-            ResetWallCrossings();
-            Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
         }
 
         private static Rect RolePanel
