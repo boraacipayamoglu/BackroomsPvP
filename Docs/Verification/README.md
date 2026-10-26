@@ -55,3 +55,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Input ordering](InputOrderingEvidence.txt) — serial/wrap checks, owner RPC replay/held cancellation, lifecycle and related regression evidence for INPUT-ORDER-v23/LIGHT-v9.
 
 - [Authored exit landing](ExitBindingEvidence.txt) — default bounds, transformed definitions, invalid binding guards, relocated owner-walk victory and related regressions for EXIT-BINDING-v24.
+
+- [Authored player spawns](SpawnBindingEvidence.txt) — shared admission/reset anchors, invalid-data guards, normal/simulated relocation and related regressions for SPAWN-BINDING-v25.

@@ -1,25 +1,24 @@
-# Resume checkpoint — 2026-10-26
+# Foundation checkpoint — 2026-10-26
 
-Stopped at Bora's request before computer shutdown. Completed slice: authored exit landing. Verify the latest `main` commit and clean tree before resuming; important checked changes must continue to be committed and pushed.
+Bora resumed foundation work. Important changes must be committed **and pushed**; confirm the latest main revision and clean tree when resuming. The exit checkpoint is 8585fd0; the latest commit contains the spawn slice below.
 
-- Current room: **EXIT-BINDING-v24**; original arena: **LIGHT-v9**. Matching room Windows clients and receipt are supplied; the arena binary has not been refreshed in this slice; no Mac build needed unless a Mac test is planned.
-- Added ExitLandingVolume with the original exact foot bounds. Missing/invalid data blocks start/reset. Exit geometry checks and warning placement follow the authored root. Existing map geometry/placement is unchanged.
-- Verified 142 new checks, normal/simulated 23-step relocation runs, Run/Exit/Escape/Finale regressions and **20 normal exits 0**. Independent receipt source/runtime verification passed; fresh Editor ten-case checks are pending. Source/config/script files matched: 347; receipt inputs: 244.
-- Two failed relocation-fixture attempts compared rendered client feet to an exact boundary. Corrected to exact authoritative positions plus <=1 cm replica agreement; production bounds unchanged. Details: [evidence](Verification/ExitBindingEvidence.txt).
-- No new manual check is required for this slice. Existing pending finale UI, optional network-menu UI, Editor mouse, automatic-wall feel and four-friend balance checks remain in [Checklist.md](Checklist.md).
+- Current room: **SPAWN-BINDING-v25**; original arena: **LIGHT-v9**. Both tested Windows builds are supplied. No Mac build is required unless a Mac test is planned.
+- Authored exit bounds/warnings and four explicit spawn anchors are implemented. Admission and connected round reset share validated spawn data. Default geometry, positions, heading, roles and gameplay rules are preserved.
+- Verified: 48 spawn checks, 38 room geometry checks, both builds, 10 Editor receipt checks, 26-step normal/simulated spawn fixture and related Run/Capture/Lobby/ExitBinding/ArenaMovement regressions. **26 exits 0**, including expected rejected joins. 356 source/config/script files matched validation; 248 room receipt inputs and actual runtime hash match the primary copy.
+- The Unity auxiliary checks interrupted before shutdown now pass outside the restricted sandbox. Earlier compile/fixture failures and their limits remain in [spawn evidence](Verification/SpawnBindingEvidence.txt); they are not counted as passing runs.
+- One earlier reconnect timeout remains unexplained; the final normal/simulated reconnects passed. Preserve the evidence and investigate if it recurs rather than calling it a proven fix.
+- No new manual check required. Existing human finale/menu/mouse/wall-feel/four-friend checks remain pending in [Checklist.md](Checklist.md).
 
 ## Next small step
 
-First retry the auxiliary arena build and fresh Editor receipt checks after restart: Unity IL Post Processor helper startup failed in the last attempt. The room build/tests and independent matching-source/runtime receipt validation passed. Do not alter source or delete caches to hide this tooling failure.
+Characterize reset/result/disconnect races, then extract explicit one-floor lifecycle ownership/coordinator helpers while retaining the current network adapters and accepted gameplay behavior. Do not implement journey floors, prisoner return, eliminated-player recovery or rewards until their remaining rules are resolved. Room/acoustic/device/holding bindings remain pending; do not combine all spatial extractions with lifecycle changes.
 
-Then extract the four spawn positions from `RoomLayout.SpawnPosition` into explicit authored scene references. Preserve the current defaults, slot ownership and heading. Both initial connection approval and connected round resets must use the same validated data. Prove relocated anchors inside Room 1 are used and invalid data fails before mutating admission/reset state. Spawn authoring has **not been started**.
+Selected future direction is recorded in [CurrentRules.md](CurrentRules.md) and [FoundationPlan.md](FoundationPlan.md). Bora authorizes automatic continuation when no manual test or consequential new decision is required. The optional all-survive prize remains tentative.
 
-Other room/acoustic regions, devices and lifecycle separation remain pending. Do not introduce floors, recovery, rewards or simultaneous puzzle actions implicitly. Selected future direction is in [CurrentRules.md](CurrentRules.md); the optional all-survive reward remains tentative. Bora prefers continuing across verified steps when no manual check/decision is needed, but explicitly paused this session until tomorrow.
+## Working paths and checks
 
-## Local working paths
-
-- Project/repository: `C:\Users\Bora\Documents\Codex\Backrooms\Backrooms`.
-- Isolated build/test copy: `C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation`.
+- Project: `C:\Users\Bora\Documents\Codex\Backrooms\Backrooms`.
+- Isolated validation: `C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation`.
 - Unity: `C:\Program Files\Unity\Hub\Editor\6000.6.6f1\Editor\Unity.exe`.
-- Tracked repeatable tests: `Scripts/Test-ExitBinding.ps1` (optionally `-NetworkConditions -Port 8081`), existing Run/Exit/Escape/Finale scripts. [Authoring guide](LevelAuthoringGuide.md).
-- Scratch sync/evidence helpers remain outside Git in `work`; do not rerun the append-only record/update helpers blindly. The latest helper is `record-exit-binding-evidence.py`; `prepare-wall-validation.py` only syncs current modified/untracked Assets/Scripts and creates missing script metadata.
+- Repeatable scripts: `Scripts/Test-SpawnBinding.ps1` (optionally `-NetworkConditions -Port 8091`), existing Run/Capture/Lobby/ExitBinding tests. [Authoring guide](LevelAuthoringGuide.md).
+- Scratch `work/run-spawn-validation.ps1` records the selected matrix. `record-spawn-binding.py` is a single-use append/copy helper; do not rerun blindly. Source sync helper only copies changed Assets/Scripts and supplies missing script metadata.

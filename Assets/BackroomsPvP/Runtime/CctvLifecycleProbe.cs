@@ -83,6 +83,7 @@ namespace BackroomsPvP
             if (StepSpectatorPerformance()) return;
             if (StepInputOrdering()) return;
             if (StepExitBinding()) return;
+            if (StepSpawnBinding()) return;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
             if (StepEscapeFinale()) return;
             if (StepAutomaticWall()) return;
@@ -168,7 +169,13 @@ namespace BackroomsPvP
                     { Require(Run.Lobby.Reason == PvpStopReason.PlayerLeft, "disconnect incorrectly awarded winner"); View(false); Ack(); }
                     break;
                 case "rejoin-client":
-                    if (slot == 1 && !acted) { acted = true; Require(session.StartTestSession(false), "client rejoin"); }
+                    if (slot == 1 && !acted)
+                    {
+                        acted = true;
+                        Require(session.StartTestSession(false), "client rejoin");
+                        Debug.Log("[BPVP-CCTV-LIFECYCLE] rejoin requested; port=" +
+                            session.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData.Port);
+                    }
                     if (local == null || Run == null || Run.Lobby.Count != 4 || Elapsed < 0.5) return;
                     if (slot == 1) Require(manager.LocalClientId != previousId, "rejoin retained old identity");
                     View(false); Ack(); break;

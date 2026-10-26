@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **EXIT-BINDING-v24**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **SPAWN-BINDING-v25**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

@@ -6,6 +6,7 @@ namespace BackroomsPvP
     // enter the next room; acoustic areas deliberately match rooms for this slice.
     public sealed class RoomLayout : MonoBehaviour
     {
+        public RoomSpawnSet Spawns;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)
@@ -18,9 +19,11 @@ namespace BackroomsPvP
 
         public static int AreaForRoom(int room) => room >= 1 && room <= 3 ? room : -1;
 
-        public static Vector3 SpawnPosition(int slot)
+        public bool TryGetSpawnPosition(int slot, out Vector3 position)
         {
-            return new Vector3(slot % 2 == 0 ? -12 : -9, 0.1f, slot < 2 ? -2 : 2);
+            position = default;
+            return isActiveAndEnabled && Spawns != null && Spawns.transform.IsChildOf(transform) &&
+                Spawns.transform != transform && Spawns.TryGetPosition(slot, out position);
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

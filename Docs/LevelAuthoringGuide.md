@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The first binding is the exit landing. Current room protocol: **EXIT-BINDING-v24**; original arena **LIGHT-v9**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing and four player spawns use authored scene bindings. Current room protocol: **SPAWN-BINDING-v25**; original arena **LIGHT-v9**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -15,11 +15,35 @@ To inspect or edit a future layout:
 1. Exit Play mode and open **BackroomsPvP > Open Room Greybox**.
 2. Select **Room 3 exit** in the Hierarchy. Its `ExitLandingVolume` shows `Local Min` and `Local Max`; the exit's `Landing` reference points to it.
 3. Enable Scene-view **Gizmos** to see the cyan wire volume when selected. Move the whole exit root to move the region and geometry together. Changing bounds alone changes only the finish region.
-4. Run **BackroomsPvP > Run Exit Landing Checks**. The room build also checks wiring, blocking/open geometry and floor continuity. Check the full playable route when authoring an actual new layout; room/acoustic zones, spawns, cells and devices are separate future bindings.
+4. Run **BackroomsPvP > Run Exit Landing Checks**. The room build also checks wiring, blocking/open geometry and floor continuity. Check the full playable route when authoring an actual new layout; room/acoustic zones, cells and devices remain separate future bindings.
 
 The migration preserves existing geometry and placement. When the builder finds an already bound volume, it validates and preserves it. It only creates the legacy default automatically for recognized original landing geometry; a custom unbound exit must be authored explicitly rather than overwritten with guessed bounds.
 
-## Automated verification
+## Player spawns
+
+`Room Session > Player spawns` contains a `RoomSpawnSet` with four explicit child Transform references (`Slot 0` through `Slot 3`). `RoomLayout.Spawns` points to that set. Defaults preserve the existing four foot positions: (-12, 0.1, -2), (-9, 0.1, -2), (-12, 0.1, 2), (-9, 0.1, 2). Both connection admission and connected-player round resets use the same validated definition. The heading stays east (90 degrees); rotating an anchor does not author a new heading.
+
+The whole set must be valid before any slot is returned: four active child anchors, finite positions inside the current Room 1, feet between y=0 and 0.5, and at least 0.9 m horizontal separation. An invalid set rejects admission before allocating a slot, blocks hosting before starting the network, and blocks round reset before changing any player's life/position or the puzzle. Editor geometry checks also verify capsule clearance and supporting floor. Runtime lookup does not perform an obstacle search or infer alternative spawns; authored placement must pass the build checks.
+
+This is an incremental binding for the present map. Room/acoustic regions still use prototype coordinates, so a spawn must stay inside current Room 1. The anchors do not implement a new floor, a monster-specific spawn system or runtime Transform replication.
+
+To inspect future spawn edits (no setup is required for the shipped scene):
+
+1. Exit Play mode and choose **BackroomsPvP > Open Room Greybox**.
+2. Expand **Room Session > Player spawns**. Select the root to inspect all four references or move individual **Slot** children to edit foot positions.
+3. Keep the points on clear Room 1 floor, separated from walls, devices and each other. Select the root with Gizmos enabled for its cyan/red markers.
+4. Run **BackroomsPvP > Run Spawn Binding Checks**, then **Build Windows Room Test** to check actual scene references, clearance and floor support. Existing authored references are preserved; the migration does not repair malformed custom data by guessing.
+
+```powershell
+.\Scripts\Test-SpawnBinding.ps1
+.\Scripts\Test-SpawnBinding.ps1 -NetworkConditions -Port 8091
+```
+
+The opt-in four-process fixture applies the same (+1 x, -1 z) authoring offset to each peer. It checks original positions, invalid reset atomicity, moved reset/rejoin/rehost positions, fixed heading, host-start rejection, slot reuse and restoration. These are synthetic checks; they do not claim a new human playtest or microphone test. See `Verification/SpawnBindingEvidence.txt` for final run status.
+
+Unity references checked 2026-10-26: [hierarchy containment](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Transform.IsChildOf.html) and [world-space capsule queries](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Physics.CheckCapsule.html).
+
+## Exit binding verification
 
 ```powershell
 .\Scripts\Test-ExitBinding.ps1

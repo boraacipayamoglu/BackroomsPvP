@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-EXIT-BINDING-v24";
+        public const string RoomProtocol = "BackroomsPvP-LAN-SPAWN-BINDING-v25";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v9";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -124,11 +124,15 @@ namespace BackroomsPvP
             }
             int slot = 0;
             while (slots.ContainsValue(slot)) slot++;
+            if (!TryGetSlotSpawn(slot, out var position))
+            {
+                response.Reason = "Room spawn references are missing or invalid. The host must repair the scene.";
+                return;
+            }
             slots[request.ClientNetworkId] = slot;
             response.Approved = true;
             response.CreatePlayerObject = true;
-            response.Position = Rooms != null ? RoomLayout.SpawnPosition(slot) :
-                new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
+            response.Position = position;
             response.Rotation = Rooms != null ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
         }
 
@@ -136,13 +140,24 @@ namespace BackroomsPvP
         {
             position = default;
             if (!slots.TryGetValue(clientId, out int slot)) return false;
-            position = RoomLayout.SpawnPosition(slot);
+            return TryGetSlotSpawn(slot, out position);
+        }
+
+        private bool TryGetSlotSpawn(int slot, out Vector3 position)
+        {
+            if (Rooms != null) return Rooms.TryGetSpawnPosition(slot, out position);
+            position = new Vector3(slot % 2 == 0 ? -2f : 2f, 0.1f, slot < 2 ? -2f : 2f);
             return true;
         }
 
         private void StartSession(bool host, bool pvp = false)
         {
             if (manager.IsListening || manager.ShutdownInProgress) return;
+            if (host && Rooms != null && !Rooms.TryGetSpawnPosition(0, out _))
+            {
+                status = "Room spawn references are missing or invalid. Repair the scene before hosting.";
+                return;
+            }
             if (!ushort.TryParse(portText, out ushort port) || port == 0)
             {
                 status = "Enter a port between 1 and 65535.";

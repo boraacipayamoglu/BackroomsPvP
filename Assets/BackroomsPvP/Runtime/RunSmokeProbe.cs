@@ -131,12 +131,12 @@ namespace BackroomsPvP
             else if (phase == 6)
             {
                 Place(player, PanelPosition, 90);
-                Place(client.PlayerObject, RoomLayout.SpawnPosition(1), 90);
+                Place(client.PlayerObject, LegacySpawnExpected(1), 90);
             }
             else if (phase == 8)
             {
                 Place(player, new Vector3(13.5f, 0.1f, -0.65f), 90);
-                Place(client.PlayerObject, RoomLayout.SpawnPosition(1), 90);
+                Place(client.PlayerObject, LegacySpawnExpected(1), 90);
             }
         }
 
@@ -224,7 +224,7 @@ namespace BackroomsPvP
             if (phase == 4 || phase == 10)
             {
                 int slot = host ? 0 : 1;
-                if (FlatDistance(local.transform.position, RoomLayout.SpawnPosition(slot)) > 0.03f ||
+                if (FlatDistance(local.transform.position, LegacySpawnExpected(slot)) > 0.03f ||
                     local.LastCodeResult != CodeSubmitResult.None)
                 { Fail("restart did not restore spawn slot or clear feedback"); return; }
             }
@@ -252,7 +252,7 @@ namespace BackroomsPvP
                     if (phase == 4 || phase == 10)
                     {
                         int slot = connected.ClientId == NetworkManager.ServerClientId ? 0 : 1;
-                        if (FlatDistance(connected.PlayerObject.transform.position, RoomLayout.SpawnPosition(slot)) > 0.03f)
+                        if (FlatDistance(connected.PlayerObject.transform.position, LegacySpawnExpected(slot)) > 0.03f)
                         { Fail("server spawn-slot reset mismatch"); return; }
                     }
                 }
@@ -262,7 +262,7 @@ namespace BackroomsPvP
             else if (phase == 9)
             {
                 if (manager.LocalClientId == localClient || local.NetworkObjectId == localObject ||
-                    FlatDistance(local.transform.position, RoomLayout.SpawnPosition(1)) > 0.03f)
+                    FlatDistance(local.transform.position, LegacySpawnExpected(1)) > 0.03f)
                 { Fail("completed-state rejoin failed"); return; }
                 localClient = manager.LocalClientId; localObject = local.NetworkObjectId;
             }
@@ -295,6 +295,10 @@ namespace BackroomsPvP
             player.GetComponent<NetworkTransform>().Teleport(position, Quaternion.Euler(0, yaw, 0), player.transform.localScale);
             controller.enabled = true; Physics.SyncTransforms();
         }
+
+        // Independent expected positions for the unchanged original greybox fixture.
+        private static Vector3 LegacySpawnExpected(int slot) =>
+            new Vector3(slot % 2 == 0 ? -12 : -9, 0.1f, slot < 2 ? -2 : 2);
 
         private void Fail(string reason)
         { done = true; Debug.LogError("[BPVP-RUN-SMOKE] FAIL phase=" + phase + " " + reason); manager.Shutdown(); Application.Quit(2); }

@@ -20,6 +20,7 @@ namespace BackroomsPvP.Editor
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
+            RoomSpawnAssets.EnsureSpawns();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();
@@ -91,6 +92,8 @@ namespace BackroomsPvP.Editor
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
+            RoomSpawnAssets.EnsureSpawns();
+            RoomSpawnChecks.Run();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();

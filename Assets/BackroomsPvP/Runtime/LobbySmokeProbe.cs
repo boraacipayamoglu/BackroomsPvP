@@ -139,7 +139,7 @@ namespace BackroomsPvP
                 for (int i = 0; i < 4; i++)
                 {
                     ulong id = Run.Lobby.PlayerAt(i);
-                    Vector3 position = RoomLayout.SpawnPosition(i);
+                    Vector3 position = LegacySpawnExpected(i);
                     if (phase == 4)
                     {
                         if (id == Run.Lobby.Monster) position = new Vector3(-12, 0.1f, 2);
@@ -221,6 +221,10 @@ namespace BackroomsPvP
             if (!manager.StartClient()) Fail("rejoin failed");
         }
         private void Pass(string message) { done = true; Debug.Log("[BPVP-LOBBY-SMOKE] PASS slot=" + slot + " " + message); Application.Quit(0); }
+        // Independent expected positions for the unchanged original greybox fixture.
+        private static Vector3 LegacySpawnExpected(int slot) =>
+            new Vector3(slot % 2 == 0 ? -12 : -9, 0.1f, slot < 2 ? -2 : 2);
+
         private void Fail(string message) { done = true; Debug.LogError("[BPVP-LOBBY-SMOKE] FAIL phase=" + phase + " slot=" + slot + " " + message); manager.Shutdown(); Application.Quit(2); }
 #endif
     }

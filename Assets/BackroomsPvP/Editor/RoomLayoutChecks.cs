@@ -21,10 +21,12 @@ namespace BackroomsPvP.Editor
             for (int room = 1; room <= 3; room++)
                 Check(RoomLayout.AreaForRoom(room) == room, "room acoustic area " + room, ref passed);
             Check(RoomLayout.AreaForRoom(0) == -1 && RoomLayout.AreaForRoom(4) == -1, "unknown areas fail closed", ref passed);
-            for (int slot = 0; slot < LanSession.PlayerLimit; slot++)
-                Check(RoomLayout.RoomAt(RoomLayout.SpawnPosition(slot)) == 1, "spawn room " + slot, ref passed);
             if (SceneManager.GetActiveScene().path != RoomPrototypeBuilder.ScenePath)
                 throw new InvalidOperationException("Open the Room Greybox scene before running its geometry checks.");
+            var rooms = UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
+            for (int slot = 0; slot < LanSession.PlayerLimit; slot++)
+                Check(rooms != null && rooms.TryGetSpawnPosition(slot, out var point) && RoomLayout.RoomAt(point) == 1,
+                    "authored spawn room " + slot, ref passed);
             Physics.SyncTransforms();
             Check(!Physics.Linecast(new Vector3(-14, 1, 0), new Vector3(14, 1, 0)), "connected open door route", ref passed);
             foreach (float x in new[] { -5f, 5f })
@@ -34,9 +36,11 @@ namespace BackroomsPvP.Editor
             }
             for (int slot = 0; slot < LanSession.PlayerLimit; slot++)
             {
-                Vector3 spawn = RoomLayout.SpawnPosition(slot);
+                if (!rooms.TryGetSpawnPosition(slot, out var spawn)) throw new InvalidOperationException("Spawn definition invalid.");
                 Check(!Physics.CheckCapsule(spawn + Vector3.up * 0.35f, spawn + Vector3.up * 1.65f, 0.35f),
                     "spawn capsule clear " + slot, ref passed);
+                Check(Physics.Raycast(spawn + Vector3.up * 0.01f, Vector3.down,0.62f,~0,QueryTriggerInteraction.Ignore),
+                    "spawn has supporting floor " + slot, ref passed);
             }
             Debug.Log("[BPVP-ROOM-CHECKS] PASS checks=" + passed + "; boundaries, invalid positions, spawn clearance and door geometry.");
         }

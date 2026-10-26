@@ -1,0 +1,734 @@
+Authored spawn binding - 2026-10-26
+Base: 8585fd0 (authored exit checkpoint); Unity 6000.6.6f1 (d20c9ac777da).
+NGO 2.13.3; Transport resolved 6.6.0 builtin, manifest request 2.6.0; URP 17.6.0.
+Room SPAWN-BINDING-v25; original arena LIGHT-v9. Both Windows development builds; no Mac/ZIP/release build.
+Source/config/script files matched: 356; SHA256 7b962f80a7c4f8cbcafa782557e156e589dca8fd7a86f4bc9addceaef3ef97e9; unique metadata GUIDs.
+11 listed player/authority/life/combat/lobby/outcome/timer/wall/voice sources unchanged from base.
+Room scene migration: 11 new nonnetworked object blocks (root, component, four child anchors), one RoomLayout.Spawns reference and one parent-child entry.
+All other original YAML objects identical after whitespace normalization; default positions/heading unchanged.
+Earlier attempt: initial compile found removed helper references in Run/Lobby diagnostics. Replaced with independent legacy expectations.
+Failed fixture e44b756e0b0d4fdd888a996660c7e6f1: reconnect timed out; root cause unconfirmed. Not counted as passing.
+Failed fixture f7a1277b827647818e140d7f03b853b7: reconnect passed; rehost assertion incorrectly assumed launch order equals admission slot order.
+Final fixture checks an atomic server allocation snapshot and every peer body against the admitted authored anchor, including concurrent rehost.
+No gameplay timing, admission ordering, movement or slot policy changed to accommodate these failed tests.
+The checkpoint auxiliary arena and ten Editor receipt checks also passed after running Unity outside the restricted sandbox.
+The restricted retry crashed during licensing/WMI initialization before compiling; no cache/service changes made.
+
+spawn-Rooms.log
+[BPVP-SPAWN-CHECKS] PASS checks=48; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-FINALE-CHECKS] PASS checks=87; sixty-second clock, equality/late-arrival outcomes, everyone defeat, flash phases, reset and serialization.
+[BPVP-DEFENSE-CHECKS] PASS checks=29; effect/cooldown, fuse epoch, repair, reset, zone bounds and snapshot.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-EXIT-LANDING-CHECKS] PASS checks=142; inclusive defaults, translation/rotation/scale and invalid binding guards.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-WALL-CHECKS] PASS checks=57; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.
+[BPVP-AUTO-WALL-CHECKS] PASS checks=64; bidirectional continuous crossing, aperture/deadband, teleport/life fences, pending/cooldown boundaries and snapshot.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+
+spawn-Arena.log
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+spawn-Receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=10; current binary/source receipt and stale/malformed rejection.
+
+spawn-NormalBinding-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 spawn-default passed
+CCTV lifecycle step=2 spawn-invalid passed
+CCTV lifecycle step=3 spawn-shift passed
+CCTV lifecycle step=4 start-client passed
+CCTV lifecycle step=5 spawn-positions passed
+CCTV lifecycle step=6 leave-client passed
+CCTV lifecycle step=7 rejoin-client passed
+CCTV lifecycle step=8 ready passed
+CCTV lifecycle step=9 spawn-positions passed
+CCTV lifecycle step=10 start-host passed
+CCTV lifecycle step=11 spawn-positions passed
+CCTV lifecycle step=12 stop-host passed
+CCTV lifecycle step=13 spawn-invalid-host passed
+CCTV lifecycle step=14 rehost passed
+CCTV lifecycle step=15 join-all passed
+CCTV lifecycle step=16 ready passed
+CCTV lifecycle step=17 spawn-positions passed
+CCTV lifecycle step=18 start-client passed
+CCTV lifecycle step=19 spawn-positions passed
+CCTV lifecycle step=20 end-round passed
+CCTV lifecycle step=21 spawn-restore passed
+CCTV lifecycle step=22 start-client passed
+CCTV lifecycle step=23 spawn-default passed
+CCTV lifecycle step=24 stop-host passed
+CCTV lifecycle step=25 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=26 cases=default-spawns,invalid-reset-atomicity,relocated-reset,relocated-rejoin,host-start-guard,rehost-preserves-authoring,slot-reuse,fixed-heading,restore
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpawnBinding\f55d296acb524397859f7f5d53bada10
+
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 spawn-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 spawn-invalid volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 spawn-shift volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 leave-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 rejoin-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 start-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 spawn-invalid-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 spawn-restore volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 spawn-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=26
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 spawn-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 spawn-invalid volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 spawn-shift volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 leave-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] rejoin requested; port=8090
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 rejoin-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 start-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 spawn-invalid-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 spawn-restore volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 spawn-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=26
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 spawn-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 spawn-invalid volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 spawn-shift volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 leave-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 rejoin-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 start-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 spawn-invalid-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 spawn-restore volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 spawn-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=26
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 spawn-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 spawn-invalid volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 spawn-shift volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 leave-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 rejoin-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 start-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 spawn-invalid-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 spawn-restore volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 spawn-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=26
+spawn-SimulatedBinding-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 spawn-default passed
+CCTV lifecycle step=2 spawn-invalid passed
+CCTV lifecycle step=3 spawn-shift passed
+CCTV lifecycle step=4 start-client passed
+CCTV lifecycle step=5 spawn-positions passed
+CCTV lifecycle step=6 leave-client passed
+CCTV lifecycle step=7 rejoin-client passed
+CCTV lifecycle step=8 ready passed
+CCTV lifecycle step=9 spawn-positions passed
+CCTV lifecycle step=10 start-host passed
+CCTV lifecycle step=11 spawn-positions passed
+CCTV lifecycle step=12 stop-host passed
+CCTV lifecycle step=13 spawn-invalid-host passed
+CCTV lifecycle step=14 rehost passed
+CCTV lifecycle step=15 join-all passed
+CCTV lifecycle step=16 ready passed
+CCTV lifecycle step=17 spawn-positions passed
+CCTV lifecycle step=18 start-client passed
+CCTV lifecycle step=19 spawn-positions passed
+CCTV lifecycle step=20 end-round passed
+CCTV lifecycle step=21 spawn-restore passed
+CCTV lifecycle step=22 start-client passed
+CCTV lifecycle step=23 spawn-default passed
+CCTV lifecycle step=24 stop-host passed
+CCTV lifecycle step=25 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=155 rttMeanMs=269.9 rttMinMs=267 rttMaxMs=299
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=212 rttMeanMs=278.2 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=208 rttMeanMs=371.0 rttMinMs=252 rttMaxMs=600
+PASS commands=26 cases=default-spawns,invalid-reset-atomicity,relocated-reset,relocated-rejoin,host-start-guard,rehost-preserves-authoring,slot-reuse,fixed-heading,restore
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpawnBinding-NetworkConditions\ce3a5ad52c8f45109efbb43377f024b4
+
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 spawn-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 spawn-invalid volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 spawn-shift volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 leave-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 rejoin-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 start-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 spawn-invalid-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 spawn-positions volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 spawn-restore volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 spawn-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=26
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 spawn-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 spawn-invalid volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 spawn-shift volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 leave-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] rejoin requested; port=8091
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 rejoin-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 start-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 spawn-invalid-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 spawn-positions volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 spawn-restore volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 spawn-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=26
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 spawn-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 spawn-invalid volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 spawn-shift volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 leave-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 rejoin-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 start-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 spawn-invalid-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 spawn-positions volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 spawn-restore volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 spawn-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=26
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 spawn-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 spawn-invalid volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 spawn-shift volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 leave-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 rejoin-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 start-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 spawn-invalid-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 spawn-positions volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 spawn-restore volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 spawn-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=26
+spawn-Run-runner.txt
+Run host exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=88 clueAnswer=1301
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=88 clueAnswer=1301
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run client exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=630 clueAnswer=8678
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=88 clueAnswer=1301
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00) puzzleId=88 clueAnswer=1301
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+spawn-Capture-runner.txt
+Capture slot=0 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=0 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=0 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=0 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=0 target=Eliminated captures=2 heard=10
+[BPVP-CAPTURE-SMOKE] phase=12 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=0 phases=24
+Capture slot=1 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=5 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=1 phases=24
+Capture slot=2 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=2 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=2 phases=24
+Capture slot=3 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=3 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=3 target=Eliminated captures=2 heard=10
+[BPVP-CAPTURE-SMOKE] phase=12 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=3 phases=24
+
+spawn-Lobby-runner.txt
+Lobby slot=0 exit=0
+[BPVP-LOBBY-SMOKE] READY four players in lobby
+[BPVP-LOBBY-SMOKE] phase=0 slot=0 local=0 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=2 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=3 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=4 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=5 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=6 slot=0 local=0 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=7 slot=0 local=0 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=0 local=0 round=2 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=9 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=0 local=0 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=0 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=1 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=1 local=1 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=2 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=3 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=4 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=5 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=6 slot=1 local=1 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=7 slot=1 local=1 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=1 local=1 round=2 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=9 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=1 local=1 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=1 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=2 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=2 local=2 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=2 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=3 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=4 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=5 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=6 slot=2 local=2 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=7 slot=2 local=2 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=2 local=2 round=2 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=9 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=2 local=2 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=2 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=3 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=3 local=3 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=2 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=3 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=4 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=5 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=6 slot=3 local=3 round=1 state=Running monster=0
+[BPVP-LOBBY-SMOKE] phase=7 slot=3 local=3 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=3 local=3 round=2 state=Running monster=3
+[BPVP-LOBBY-SMOKE] phase=9 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=3 local=6 round=3 state=Running monster=1
+[BPVP-LOBBY-SMOKE] PASS slot=3 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=4 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=4 rejected: Test session is full (four total players, including the host).
+Lobby slot=5 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=5 rejected: A role test is running. Join when the host returns to the lobby.
+
+spawn-ExitBinding-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 binding-invalid passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 binding-shift passed
+CCTV lifecycle step=4 binding-locked passed
+CCTV lifecycle step=5 binding-code-place passed
+CCTV lifecycle step=6 binding-code passed
+CCTV lifecycle step=7 binding-old passed
+CCTV lifecycle step=8 binding-approach passed
+CCTV lifecycle step=9 binding-walk passed
+CCTV lifecycle step=10 start-client passed
+CCTV lifecycle step=11 binding-retained passed
+CCTV lifecycle step=12 end-round passed
+CCTV lifecycle step=13 binding-restore passed
+CCTV lifecycle step=14 start-client passed
+CCTV lifecycle step=15 binding-default passed
+CCTV lifecycle step=16 stop-host passed
+CCTV lifecycle step=17 rehost passed
+CCTV lifecycle step=18 join-all passed
+CCTV lifecycle step=19 ready passed
+CCTV lifecycle step=20 binding-default passed
+CCTV lifecycle step=21 stop-host passed
+CCTV lifecycle step=22 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=23 cases=missing-binding-start-denied,relocated-exit,locked-no-win,owner-code,old-location-no-win,new-location-owner-walk-win,round-reset-preserves-placement,warning-parent,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\ExitBinding\f8a141be0def4a72b53c3288830c2080
+
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 binding-invalid volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 binding-shift volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 binding-locked volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 binding-code-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 binding-code volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 binding-old volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 binding-approach volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 binding-walk volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 binding-retained volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 binding-restore volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 binding-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 binding-default volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=23
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 binding-invalid volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 binding-shift volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 binding-locked volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 binding-code-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 binding-code volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 binding-old volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 binding-approach volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 binding-walk volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 binding-retained volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 binding-restore volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 binding-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 binding-default volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=23
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 binding-invalid volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 binding-shift volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 binding-locked volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 binding-code-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 binding-code volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 binding-old volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 binding-approach volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 binding-walk volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 binding-retained volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 binding-restore volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 binding-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 binding-default volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=23
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 binding-invalid volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 binding-shift volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 binding-locked volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 binding-code-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 binding-code volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 binding-old volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 binding-approach volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 binding-walk volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 binding-retained volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 binding-restore volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 binding-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 binding-default volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=23
+spawn-ArenaMovement-runner.txt
+Movement host exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.919997; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+Movement client exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.915428; idle client=0
+[BPVP-SMOKE] Client movement=7.995532; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+Run-client.log
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+Run-host.log
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Capture-0.log
+[BPVP-CAPTURE-SMOKE] PASS slot=0 phases=24
+Capture-1.log
+[BPVP-CAPTURE-SMOKE] PASS slot=1 phases=24
+Capture-2.log
+[BPVP-CAPTURE-SMOKE] PASS slot=2 phases=24
+Capture-3.log
+[BPVP-CAPTURE-SMOKE] PASS slot=3 phases=24
+Lobby-0.log
+[BPVP-LOBBY-SMOKE] PASS slot=0 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby-1.log
+[BPVP-LOBBY-SMOKE] PASS slot=1 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby-2.log
+[BPVP-LOBBY-SMOKE] PASS slot=2 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby-3.log
+[BPVP-LOBBY-SMOKE] PASS slot=3 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby-4.log
+[BPVP-LOBBY-SMOKE] PASS slot=4 rejected: Test session is full (four total players, including the host).
+Lobby-5.log
+[BPVP-LOBBY-SMOKE] PASS slot=5 rejected: A role test is running. Join when the host returns to the lobby.
+Movement-client.log
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+Movement-host.log
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+Rooms: 313 handoff files copied/hash verified.
+Windows: 312 handoff files copied/hash verified.
+Matching room receipt inputs: 248; actual runtime hash 24A21A29CC19369E51C5A23750E8FD31F9B0B0E4B94663D05A306FBB1675993B.
+Selected normal exits 0: 26 (includes two expected rejected-join probes).
+Acceptance: authored default/relocated spawns, allocation guard/slot reuse, invalid reset atomicity, host preflight, resets/rejoin/rehost and preserved heading PASS.
+Related neutral run, capture/rescue, lobby/rejected joins, authored exit and original arena movement PASS.
+Configured simulation: 100 ms send delay, +/-20 ms jitter, 1% send loss; these are not observed packet-drop percentages.
+No new manual check required. No fresh microphone/human group balance/Editor mouse feel/performance/full-minute finale claim. Existing pending human checks remain pending.
