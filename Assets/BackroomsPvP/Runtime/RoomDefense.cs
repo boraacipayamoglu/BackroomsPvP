@@ -10,11 +10,11 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public DefenseState Defense => defense.Value;
         private DefensePresentation defenseView;
-        public bool HasDefensePresentation => DefensePrefab!=null && DefensePrefab.HasBindings && DefensePrefab.HasFixedFrame &&
+        public bool HasDefensePresentation => DefensePrefab!=null && DefensePrefab.HasBindings &&
             defenseView!=null && defenseView.IsBoundTo(this);
         public bool DefenseActive => HasDefensePresentation && PvpRunning && Defense.Active(NetworkManager.ServerTime.Time);
         public float DefenseSpeed(LanPlayer player) => HasDefensePresentation && PvpRunning ? Defense.Speed(NetworkManager.ServerTime.Time,
-            player.transform.position, AssignedRole(player.OwnerClientId) == VoiceRole.Monster) : 1;
+            defenseView.Area.ContainsFeet(player.transform.position), AssignedRole(player.OwnerClientId) == VoiceRole.Monster) : 1;
         internal bool ActivateDefenseOnServer()
         {
             if (!IsServer || !PvpRunning || !HasDefensePresentation || !Defense.TryActivate(NetworkManager.ServerTime.Time, out var next)) return false;
@@ -34,7 +34,7 @@ namespace BackroomsPvP
         {
             if (IsServer) defense.Value = Defense.Reset();
             if (defenseView!=null) return;
-            if (DefensePrefab==null || !DefensePrefab.HasBindings || !DefensePrefab.HasFixedFrame)
+            if (DefensePrefab==null || !DefensePrefab.HasBindings)
             { Debug.LogError("[BPVP-DEFENSE-VIEW] Missing/invalid defense prefab; PvP start is blocked."); return; }
             defenseView=Instantiate(DefensePrefab,transform,false);
             defenseView.name="Prototype electrical defense";

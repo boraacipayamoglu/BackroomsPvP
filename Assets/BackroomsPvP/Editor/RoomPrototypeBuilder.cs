@@ -113,6 +113,7 @@ namespace BackroomsPvP.Editor
             TestRunAssets.EnsureRun();
             DefensePresentationAssets.Ensure();
             DefensePresentationChecks.Run();
+            DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();
             CctvChecks.Run(); CctvChecks.CheckWiring();
             CctvWarningChecks.Run();

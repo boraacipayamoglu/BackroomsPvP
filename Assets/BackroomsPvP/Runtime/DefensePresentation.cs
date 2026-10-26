@@ -8,25 +8,24 @@ namespace BackroomsPvP
         public DefenseTarget SwitchTarget,FuseTarget;
         public Renderer Zone,SwitchBody,FuseBody;
         public TextMesh SwitchText,FuseText;
+        public DefenseZoneVolume Area;
         private MaterialPropertyBlock colors;
         private double nextRefresh;
-        public bool HasBindings => enabled && SwitchTarget!=null && FuseTarget!=null && SwitchTarget!=FuseTarget &&
+        public bool HasBindings => HasVisualBindings && Area!=null && Area.transform==transform && Area.MatchesMarker(Zone.transform);
+        public bool HasVisualBindings => enabled && SwitchTarget!=null && FuseTarget!=null && SwitchTarget!=FuseTarget &&
             SwitchTarget.Kind==DefenseTargetKind.Switch && FuseTarget.Kind==DefenseTargetKind.Fuse &&
             Owns(SwitchTarget.transform) && Owns(FuseTarget.transform) && Zone!=null && SwitchBody!=null && FuseBody!=null &&
             Owns(Zone.transform) && SwitchBody.transform==SwitchTarget.transform && FuseBody.transform==FuseTarget.transform &&
             SwitchText!=null && FuseText!=null && SwitchText!=FuseText && Owns(SwitchText.transform) && Owns(FuseText.transform) &&
             Zone.sharedMaterial!=null && SwitchBody.sharedMaterial!=null && FuseBody.sharedMaterial!=null &&
             SwitchText.font!=null && FuseText.font!=null;
-        // First extraction retains the prototype's fixed coordinate frame. Zone authoring is a later slice.
-        public bool HasFixedFrame => Vector3.Distance(transform.position,Vector3.zero)<0.0001f &&
-            Quaternion.Angle(transform.rotation,Quaternion.identity)<0.001f && Vector3.Distance(transform.lossyScale,Vector3.one)<0.0001f;
         private bool Owns(Transform value)=>value!=transform && value.IsChildOf(transform);
         public bool Bind(RoomTestRun owner)
         {
-            if(owner==null || !HasBindings || !HasFixedFrame)return false;
+            if(owner==null || !HasBindings)return false;
             SwitchTarget.Run=owner;FuseTarget.Run=owner;nextRefresh=0;return true;
         }
-        public bool IsBoundTo(RoomTestRun owner)=>owner!=null && HasBindings && HasFixedFrame &&
+        public bool IsBoundTo(RoomTestRun owner)=>owner!=null && HasBindings &&
             SwitchTarget.Run==owner && FuseTarget.Run==owner;
         public void Render(DefenseState state,bool enabledForPvp,bool running,double serverNow,double presentationNow)
         {

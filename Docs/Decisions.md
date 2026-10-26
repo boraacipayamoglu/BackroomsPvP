@@ -478,3 +478,13 @@ The room content capability becomes DEFENSE-VIEW-v28; original arena remains LIG
 ## 039 — Reset free and imprisoned survivors on future floor entry (2026-10-26)
 
 Bora selected full health and zero captures for returning prisoners, then explicitly selected the same reset for free survivors. This avoids returning prisoners starting a floor in better health/capture condition than escaped teammates. Eliminated survivors remain eliminated until an eligible special rescue; that rescue's restoration and any arrival protection still need rules. The optional survival prize stays tentative. Same-floor two-second rescue keeps its current health/capture/protection behavior. These are future policy decisions only: no floor transition, automatic revival or new reset call is implemented here.
+
+## 040 — Future journey failure returns to the lobby (2026-10-26)
+
+Bora selected that an escape timeout or loss of all free survivors ends the whole multi-floor journey and returns everyone to the lobby, rather than retrying the current floor. Preserve the existing timeout shared defeat versus pre-deadline no-free-survivors monster victory, and disconnect interruption. No multi-floor transition/retry/reward implementation is added here. Final successful journey completion and intermission communication remain future decisions.
+
+## 041 — Bind defense membership to authored local bounds (2026-10-26)
+
+Add a required DefenseZoneVolume to the defense prefab root and reference it explicitly from DefensePresentation. DefenseState consumes a membership result; it retains the same serialized fields, clocks, cooldown, fuse/repair epochs and monster-only half-speed policy. The run queries the bound instance's world-to-local membership on the server. Targets, marker and bounds share the authored frame; marker X/Z footprint must match. Invalid/foreign/disabled/singular data blocks start before reset mutation and disables the effect, without a fallback to old world coordinates.
+
+The hidden neutral-mode view still has a valid definition, so reset can safely bring it into PvP. A one-time Editor migration only adds bounds to compatible existing content, preserving geometry/GUIDs; custom/malformed data must be bound explicitly. The supplied default prefab remains the regression reference. A shared +1 m Z fixture proves placement on four normal and four simulated peers, actual owner switch/attack/two-second repair, monster-only new-region slowing and normal speed at the former location. This is authored placement on each peer, not dynamic transform replication or general map relocation. Room capability becomes DEFENSE-ZONE-v29; arena remains LIGHT-v10. No new manual test or gameplay policy is introduced.

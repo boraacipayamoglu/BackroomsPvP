@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing and four player spawns use authored scene bindings. Current room protocol: **DEFENSE-VIEW-v28**; original arena **LIGHT-v10**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing and four player spawns use authored scene bindings. Current room protocol: **DEFENSE-ZONE-v29**; original arena **LIGHT-v10**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -57,3 +57,5 @@ It also verifies invalid binding blocks start, a normal round reset preserves th
 Detailed selected runs and limits are recorded in `Progress.md` and `Verification/ExitBindingEvidence.txt`. The existing deferred human gameplay checks stay pending; this binding has automated acceptance and adds no required manual packet/geometry checklist.
 
 Official references checked 2026-10-26: [world-to-local point conversion](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Transform.InverseTransformPoint.html), including scale, and [local gizmo matrices](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Gizmos-matrix.html).
+
+Electrical defense now has an explicit local foot-volume binding, preserving the supplied layout while proving translated use. See [DefenseZoneGuide.md](DefenseZoneGuide.md). Other room/acoustic/capture/CCTV/wall bindings remain separate work; this does not make the whole greybox relocatable.

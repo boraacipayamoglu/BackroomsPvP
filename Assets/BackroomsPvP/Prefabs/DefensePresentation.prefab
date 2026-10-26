@@ -130,6 +130,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3931002751297850764}
   - component: {fileID: 6447701907546645884}
+  - component: {fileID: 5850543272075768741}
   m_Layer: 0
   m_Name: DefensePresentation
   m_TagString: Untagged
@@ -176,6 +177,21 @@ MonoBehaviour:
   FuseBody: {fileID: 4622991738327640864}
   SwitchText: {fileID: 5128130045715634357}
   FuseText: {fileID: 5928366761314120474}
+  Area: {fileID: 5850543272075768741}
+--- !u!114 &5850543272075768741
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5281405600700378852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd9a7f52528b4c71aa0b5be78be9498d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.DefenseZoneVolume
+  LocalMin: {x: 7.5, y: -0.15, z: -4.5}
+  LocalMax: {x: 12.5, y: 0.5, z: -0.5}
 --- !u!1 &5820871630737018441
 GameObject:
   m_ObjectHideFlags: 0

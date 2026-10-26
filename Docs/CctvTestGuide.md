@@ -1,6 +1,6 @@
 # CCTV station and eliminated-player spectating
 
-Current protocols: **DEFENSE-VIEW-v28** for rooms and **LIGHT-v10** for the original arena.
+Current protocols: **DEFENSE-ZONE-v29** for rooms and **LIGHT-v10** for the original arena.
 
 The earlier fixed CCTV views and yellow warning lamp were accepted by Bora on 2026-10-24. Access has changed: **free survivors use the physical Room 1 station**; eliminated players have **first-person spectating of survivors and the monster**, with no CCTV/station/warning control.
 

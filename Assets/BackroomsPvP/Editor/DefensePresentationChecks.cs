@@ -12,7 +12,7 @@ namespace BackroomsPvP.Editor
             int checks=0;
             void Check(bool value,string label){checks++;if(!value)throw new InvalidOperationException("Defense view: "+label);}
             var prefab=AssetDatabase.LoadAssetAtPath<DefensePresentation>(DefensePresentationAssets.PrefabPath);
-            Check(prefab!=null && prefab.HasBindings && prefab.HasFixedFrame,"authored prefab references/frame");
+            Check(prefab!=null && prefab.HasBindings,"authored prefab references/zone");
             Check(prefab.GetComponentsInChildren<Unity.Netcode.NetworkObject>(true).Length==0,"view has no independent network object");
             Check(prefab.SwitchTarget.Run==null && prefab.FuseTarget.Run==null,"asset has no scene run reference");
             var view=UnityEngine.Object.Instantiate(prefab);
@@ -53,7 +53,7 @@ namespace BackroomsPvP.Editor
                 Check(view.SwitchText.text=="SLOW ZONE\nE: ACTIVATE","cooldown complete");
                 var text=view.SwitchText;view.SwitchText=null;Check(!view.HasBindings,"missing label invalid");view.SwitchText=text;
                 var originalSwitch=view.SwitchTarget;view.SwitchTarget=view.FuseTarget;Check(!view.HasBindings,"duplicate/wrong target invalid");view.SwitchTarget=originalSwitch;
-                view.transform.position=Vector3.right;Check(!view.HasFixedFrame && !view.Bind(owner),"moved root rejected until zone binding exists");
+                view.transform.position=Vector3.right;Check(view.Bind(owner) && view.Area.ContainsFeet(new Vector3(11,0,-3)),"moved root binds its authored area");
                 view.transform.position=Vector3.zero;
                 view.enabled=false;Check(!view.HasBindings,"disabled presenter invalid");view.enabled=true;
                 view.Release();view.Release();

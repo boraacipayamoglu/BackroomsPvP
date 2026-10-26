@@ -1,6 +1,6 @@
 # Local microphone setup
 
-The updated DEFENSE-VIEW-v28 recipient/listening check is in [VoiceContinuityGuide.md](VoiceContinuityGuide.md); its fresh physical acceptance is pending.
+The updated DEFENSE-ZONE-v29 recipient/listening check is in [VoiceContinuityGuide.md](VoiceContinuityGuide.md); its fresh physical acceptance is pending.
 
 Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
 1. Open Room Greybox in the Editor, enter Play mode and select **Host PvP**. One instance is enough for this setup check; you can stay at 1/4 in the lobby.

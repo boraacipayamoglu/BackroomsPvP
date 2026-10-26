@@ -1,6 +1,5 @@
 using System;
 using Unity.Netcode;
-using UnityEngine;
 
 namespace BackroomsPvP
 {
@@ -33,9 +32,7 @@ namespace BackroomsPvP
             next.Broken = false; next.ActiveUntil = 0; next.Epoch++; return true;
         }
         public DefenseState Reset() => new DefenseState { Epoch = Epoch + 1 };
-        public static bool Inside(Vector3 feet) => feet.x >= 7.5f && feet.x <= 12.5f &&
-            feet.z >= -4.5f && feet.z <= -0.5f && feet.y >= -0.15f && feet.y <= 0.5f;
-        public float Speed(double now, Vector3 feet, bool monster) => monster && Active(now) && Inside(feet) ? 0.5f : 1;
+        public float Speed(double now, bool insideZone, bool monster) => monster && Active(now) && insideZone ? 0.5f : 1;
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
         { s.SerializeValue(ref Broken); s.SerializeValue(ref ActiveUntil); s.SerializeValue(ref ReadyAt); s.SerializeValue(ref Epoch); }
         public bool Equals(DefenseState other) => Broken == other.Broken && ActiveUntil == other.ActiveUntil && ReadyAt == other.ReadyAt && Epoch == other.Epoch;

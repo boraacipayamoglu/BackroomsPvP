@@ -18,8 +18,10 @@ namespace BackroomsPvP.Editor
                 throw new InvalidOperationException("Defense presentation requires the existing run/panel style.");
             if(run.DefensePrefab!=null)
             {
-                if(!EditorUtility.IsPersistent(run.DefensePrefab) || !run.DefensePrefab.HasBindings || !run.DefensePrefab.HasFixedFrame)
+                if(!EditorUtility.IsPersistent(run.DefensePrefab))
                     throw new InvalidOperationException("Repair existing defense prefab data; it will not be overwritten.");
+                EnsureArea(run.DefensePrefab);
+                if(!run.DefensePrefab.HasBindings)throw new InvalidOperationException("Repair the existing defense binding/zone/marker; it will not be overwritten.");
                 return;
             }
             var prefab=AssetDatabase.LoadAssetAtPath<DefensePresentation>(PrefabPath);
@@ -31,6 +33,7 @@ namespace BackroomsPvP.Editor
                 try
                 {
                     var view=root.AddComponent<DefensePresentation>();
+                    view.Area=root.AddComponent<DefenseZoneVolume>();
                     Renderer Target(string name,Vector3 position,DefenseTargetKind kind,out DefenseTarget target,out TextMesh label)
                     {
                         var body=GameObject.CreatePrimitive(PrimitiveType.Cube);body.name=name;body.transform.SetParent(root.transform,false);
@@ -53,10 +56,31 @@ namespace BackroomsPvP.Editor
                 }
                 finally{UnityEngine.Object.DestroyImmediate(root);}
             }
-            if(!prefab.HasBindings || !prefab.HasFixedFrame)throw new InvalidOperationException("Defense prefab binding/frame invalid.");
+            EnsureArea(prefab);
+            if(!prefab.HasBindings)throw new InvalidOperationException("Defense prefab binding/zone invalid.");
             run.DefensePrefab=prefab;EditorUtility.SetDirty(run);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());AssetDatabase.SaveAssets();
             Debug.Log("[BPVP-DEFENSE-VIEW] Bound authored prefab; legacy geometry/style preserved.");
+        }
+        private static void EnsureArea(DefensePresentation prefab)
+        {
+            if(prefab.Area!=null)return;
+            // Only migrate the previously shipped fixed-frame asset; never infer bounds for unknown/custom content.
+            if(!prefab.HasVisualBindings || prefab.GetComponentsInChildren<DefenseZoneVolume>(true).Length!=0 ||
+                Vector3.Distance(prefab.transform.position,Vector3.zero)>0.0001f ||
+                Quaternion.Angle(prefab.transform.rotation,Quaternion.identity)>0.001f ||
+                Vector3.Distance(prefab.transform.lossyScale,Vector3.one)>0.0001f)
+                throw new InvalidOperationException("Missing defense area on custom/invalid content; bind an authored volume explicitly.");
+            string path=AssetDatabase.GetAssetPath(prefab);var root=PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                var view=root.GetComponent<DefensePresentation>();view.Area=root.AddComponent<DefenseZoneVolume>();
+                if(!view.HasBindings)throw new InvalidOperationException("Legacy marker does not match default defense bounds; preserve and repair it.");
+                PrefabUtility.SaveAsPrefabAsset(root,path);
+            }
+            finally{PrefabUtility.UnloadPrefabContents(root);}
+            AssetDatabase.SaveAssets();
+            Debug.Log("[BPVP-DEFENSE-ZONE] Added authored bounds to existing prefab; geometry preserved.");
         }
     }
 }
