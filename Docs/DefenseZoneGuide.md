@@ -1,6 +1,6 @@
 # Authored electrical defense zone
 
-Current room protocol: **DEFENSE-ZONE-v29**; original arena **LIGHT-v10**. The supplied scene/prefab is already bound. No new Editor setup or manual test is required for this foundation extraction. Older microphone/listening and gameplay-feel checks remain pending separately.
+Current room protocol: **PVP-HUD-v30**; original arena **LIGHT-v10**. The supplied scene/prefab is already bound. No new Editor setup or manual test is required for this foundation extraction. Older microphone/listening and gameplay-feel checks remain pending separately.
 
 The defense prefab now contains an explicit `DefenseZoneVolume` on its root, referenced by the `DefensePresentation.Area` field. It stores inclusive local foot bounds: minimum `(7.5, -0.15, -4.5)`, maximum `(12.5, 0.5, -0.5)`. At the supplied identity transform those are the previous world bounds. Server movement queries the bound instance; DefenseState receives membership rather than owning world coordinates. Network fields/timers/role rules, eight-second half speed, twenty-second cooldown and two-second repair are unchanged.
 

@@ -1,6 +1,6 @@
 # Current game rules
 
-Reviewed 2026-10-26 against the current source at `2216de9` and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-26 against the current source based on `7016da8` plus the PvP panel slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 ## Intended experience
 
@@ -23,6 +23,7 @@ These rules are the baseline to preserve during refactoring. Numerical values ar
 | --- | --- |
 | Session / lobby | A player hosts. Exactly four ready participants are required to start PvP. The host starts a fresh round and one participant is randomly assigned monster. Mid-round joins are rejected. |
 | Disconnect | Any participant leaving an active PvP round interrupts it without a winner; remaining connected players return to the lobby. Host loss ends the connection. No seamless host migration or active-round reconnect recovery. |
+| PvP voice-panel information | Other rows show player identity and local mute controls; their role/life/room/acoustic-area diagnostics are hidden. Own normal role/life remains, with no location numbers. Ordinary Host retains diagnostics; existing CCTV/spectator controls are preserved. |
 | Voice context | Only affected source/listener streams are invalidated by room/life/role/run changes; unrelated speech is retained. Old context is rejected and existing routing/mute rules remain. Synthetic verification passed; fresh physical listening acceptance is pending. |
 | Round result | One server-accepted result preserves the original participants/monster, reason, departure and round/content context independently of later lobby joins. New rounds retain the last result; rehosting clears it. No statistics, floors or recovery added. |
 | Spawn content | Four authored Room 1 anchors serve both admission and round reset, with the original positions and east-facing heading. Invalid whole-set definitions block admission/reset before mutation; build checks validate clearance/support. Other map regions remain fixed prototype data. |
@@ -50,6 +51,7 @@ These rules are the baseline to preserve during refactoring. Numerical values ar
 - Explicit microphone enable, push-to-talk and local mute are present. Microphone use is the intended social experience; a hard microphone admission gate is not implemented or newly approved.
 - The current PvP lobby/results pause transmitted voice; the lobby microphone check is local preflight. Party/intermission voice is not yet selected or implemented.
 - Camera position cannot grant voice or interaction permissions. Server-filtered voice must not be broadcast to forbidden recipients and merely muted at playback.
+- Voice-panel information hiding is presentation only: received profiles still carry fields needed for unchanged permissions. It does not provide secrecy against modified clients or a trusted host.
 - CCTV/spectator clue hiding is a normal-client presentation rule, not protection against modified clients or a trusted host inspecting data. External friend-group voice chat cannot be prevented by these rules.
 - Voice recording/replay/deception is not implemented or approved for capture. It needs its own preference, retention and mute decisions.
 

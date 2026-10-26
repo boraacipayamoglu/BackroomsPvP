@@ -166,10 +166,11 @@ namespace BackroomsPvP
             lookSettingsPanel.Draw();
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching DEFENSE-ZONE-v29 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching PVP-HUD-v30 builds." :
                     "Host or join first. Use matching LIGHT-v10 builds for this test.");
             else
             {
+                bool assigned=RoomTestRun.Active!=null && RoomTestRun.Active.PvpEnabled;
                 if (LocalVoicePlayer != null && LocalVoicePlayer.SpectatingAllowed)
                 {
                     GUILayout.Label("Spectating: normal microphone, radio and game audio are unavailable.");
@@ -178,7 +179,7 @@ namespace BackroomsPvP
                 }
                 GUILayout.Label("Local player " + manager.LocalClientId + " | default range 8 units");
                 if (!CctvUiRestricted && profiles.TryGetValue(manager.LocalClientId, out var local))
-                    GUILayout.Label(local.Role + " / " + local.Life + " | Room " + local.Room + " | Area " + local.Area);
+                    GUILayout.Label(VoicePanelText.LocalStatus(local.Role,local.Life,local.Room,local.Area,assigned));
                 if (CctvUiRestricted) GUILayout.Label("Station voice/hearing uses your physical position. Hold V nearby or B radio.");
                 else if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
                 DrawSymbolPad();
@@ -199,15 +200,13 @@ namespace BackroomsPvP
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
                 bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");
                 if (listeningMuted != muteAll) SetListeningMuted(listeningMuted);
-                bool assigned = RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled;
-                GUILayout.Label(assigned ? "Roles and life states follow the current PvP round." :
+                GUILayout.Label(assigned ? "Players | local mute controls" :
                     manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
                 // Changing profiles invalidates queued audio only for affected permission contexts.
                 foreach (var p in profiles.Values)
                 {
                     GUILayout.Space(5);
-                    GUILayout.Label("Player " + p.Id + (p.Id == manager.LocalClientId ? " (you)" : "") +
-                        ": " + p.Role + " / " + p.Life + (CctvUiRestricted ? "" : " / Room " + p.Room + " / Area " + p.Area));
+                    GUILayout.Label(VoicePanelText.Participant(p.Id,manager.LocalClientId,p.Role,p.Life,p.Room,p.Area,assigned,CctvUiRestricted));
                     if (manager.IsServer && !assigned)
                     {
                         GUILayout.BeginHorizontal();

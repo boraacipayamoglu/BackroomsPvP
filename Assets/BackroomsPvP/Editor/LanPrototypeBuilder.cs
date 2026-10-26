@@ -142,6 +142,7 @@ namespace BackroomsPvP.Editor
         public static void BuildWindows()
         {
             RulesAssemblyChecks.Run();
+            VoicePanelChecks.Run();
             VoiceRevisionChecks.Run();
             InputSequenceChecks.Run();
             ViewPositionChecks.Run();

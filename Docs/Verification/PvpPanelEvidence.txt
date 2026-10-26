@@ -1,0 +1,454 @@
+PvP voice-panel information boundary - 2026-10-26
+Base 7016da8; Unity 6000.6.6f1; NGO 2.13.3; UTP resolved 6.6.0 builtin; URP 17.6.0.
+Room PVP-HUD-v30; arena LIGHT-v10. Presentation policy only; received profiles and voice routing/wire unchanged.
+PvP other rows contain player identity and existing local mute controls. Own normal role/life remains; own room/area numbers hidden. Neutral Host diagnostics and station/spectator control paths preserved.
+No package/settings/scene/prefab or rules-assembly source change. Not anti-cheat/client-data secrecy.
+415 source/config/script files match validation, SHA256 9de1aa308e54a03735e9a34288f6a52d8a32fabe381502c390c44a2dfd4a85f4; metadata GUIDs unique.
+Compiled v29/v30 comparison: 4 NetworkBehaviour identities, 14 declared network fields and 9 RPC signatures unchanged.
+One unnecessary resume attempt was refused because the original runner still held its output file. Original validation continued to completion. No gameplay correction; sandbox process queries had not shown those outside-sandbox processes. Raw pvp-panel-resume.log preserves the runner failure.
+No new Editor lifecycle run in this UI-only slice. Earlier 4-cycle/108-assertion coverage and three known Unity Search indexing exceptions remain separate and unresolved.
+
+pvp-panel-build.log
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-SPAWN-CHECKS] PASS checks=48; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.
+[BPVP-ROUND-CHECKS] PASS checks=212; transition/idempotence/wrap, fixed roles/participants, immutable results and wire round trips.
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-FINALE-CHECKS] PASS checks=87; sixty-second clock, equality/late-arrival outcomes, everyone defeat, flash phases, reset and serialization.
+[BPVP-DEFENSE-CHECKS] PASS checks=18; effect/cooldown, fuse epoch, repair, reset, contained/excluded speed and snapshot; authored geometry checked separately.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-DEFENSE-VIEW-CHECKS] PASS checks=27; prefab/bindings, legacy geometry, snapshot labels/colors, throttle, invalid data and release.
+[BPVP-DEFENSE-ZONE-CHECKS] PASS checks=157; legacy boundary/grid, invalid/hidden data, translated/rotated/scaled frames, marker and owner binding.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-EXIT-LANDING-CHECKS] PASS checks=142; inclusive defaults, translation/rotation/scale and invalid binding guards.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-WALL-CHECKS] PASS checks=57; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.
+[BPVP-AUTO-WALL-CHECKS] PASS checks=64; bidirectional continuous crossing, aperture/deadband, teleport/life fences, pending/cooldown boundaries and snapshot.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=74; development positive/negative controls, nondevelopment exclusion and network signatures.
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds/BuildFlavorValidation/Rooms/BackroomsPvP.exe
+
+pvp-panel-Arena.log
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+pvp-panel-Receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+
+pvp-panel-Panel-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 panel-lobby passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 panel-pvp passed
+CCTV lifecycle step=4 panel-move passed
+CCTV lifecycle step=5 panel-pvp passed
+CCTV lifecycle step=6 panel-injury-place passed
+CCTV lifecycle step=7 panel-injury-hit passed
+CCTV lifecycle step=8 panel-injured passed
+CCTV lifecycle step=9 place-attack passed
+CCTV lifecycle step=10 capture passed
+CCTV lifecycle step=11 panel-captured passed
+CCTV lifecycle step=12 place-rescue passed
+CCTV lifecycle step=13 rescue passed
+CCTV lifecycle step=14 panel-rescued passed
+CCTV lifecycle step=15 protection-expired passed
+CCTV lifecycle step=16 place-attack passed
+CCTV lifecycle step=17 eliminate passed
+CCTV lifecycle step=18 panel-eliminated passed
+CCTV lifecycle step=19 end-round passed
+CCTV lifecycle step=20 panel-lobby passed
+CCTV lifecycle step=21 start-host passed
+CCTV lifecycle step=22 panel-pvp passed
+CCTV lifecycle step=23 leave-client passed
+CCTV lifecycle step=24 rejoin-client passed
+CCTV lifecycle step=25 ready passed
+CCTV lifecycle step=26 panel-lobby passed
+CCTV lifecycle step=27 start-client passed
+CCTV lifecycle step=28 panel-pvp passed
+CCTV lifecycle step=29 stop-host passed
+CCTV lifecycle step=30 rehost passed
+CCTV lifecycle step=31 join-all passed
+CCTV lifecycle step=32 ready passed
+CCTV lifecycle step=33 panel-lobby passed
+CCTV lifecycle step=34 start-client passed
+CCTV lifecycle step=35 panel-pvp passed
+CCTV lifecycle step=36 stop-host passed
+CCTV lifecycle step=37 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=38 cases=own-status-and-mute-identity,other-details-hidden,lobby-round-results,room-change,injury-capture-rescue-elimination,role-swap,rejoin,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\PvpPanel\47ebee6910c04c48a44f12f66ad6bcb8
+
+Examples from common label projection on actual profiles (not rendered-pixel or human acceptance):
+panel-lobby-0.labels
+Player 0 (you): Unknown / Free
+Player 5
+Player 6
+Player 7
+panel-pvp-0.labels
+Player 0 (you): Monster / Free
+Player 5
+Player 6
+Player 7
+panel-captured-1.labels
+Player 0
+Player 1 (you): Survivor / Imprisoned
+Player 2
+Player 3
+panel-eliminated-1.labels
+Player 0
+Player 1 (you): Survivor / Eliminated
+Player 2
+Player 3
+Repeated command names overwrite their .labels snapshot; .ok/log records retain all 38 command transitions.
+
+pvp-panel-SimulatedPanel-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 panel-lobby passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 panel-pvp passed
+CCTV lifecycle step=4 panel-move passed
+CCTV lifecycle step=5 panel-pvp passed
+CCTV lifecycle step=6 panel-injury-place passed
+CCTV lifecycle step=7 panel-injury-hit passed
+CCTV lifecycle step=8 panel-injured passed
+CCTV lifecycle step=9 place-attack passed
+CCTV lifecycle step=10 capture passed
+CCTV lifecycle step=11 panel-captured passed
+CCTV lifecycle step=12 place-rescue passed
+CCTV lifecycle step=13 rescue passed
+CCTV lifecycle step=14 panel-rescued passed
+CCTV lifecycle step=15 protection-expired passed
+CCTV lifecycle step=16 place-attack passed
+CCTV lifecycle step=17 eliminate passed
+CCTV lifecycle step=18 panel-eliminated passed
+CCTV lifecycle step=19 end-round passed
+CCTV lifecycle step=20 panel-lobby passed
+CCTV lifecycle step=21 start-host passed
+CCTV lifecycle step=22 panel-pvp passed
+CCTV lifecycle step=23 leave-client passed
+CCTV lifecycle step=24 rejoin-client passed
+CCTV lifecycle step=25 ready passed
+CCTV lifecycle step=26 panel-lobby passed
+CCTV lifecycle step=27 start-client passed
+CCTV lifecycle step=28 panel-pvp passed
+CCTV lifecycle step=29 stop-host passed
+CCTV lifecycle step=30 rehost passed
+CCTV lifecycle step=31 join-all passed
+CCTV lifecycle step=32 ready passed
+CCTV lifecycle step=33 panel-lobby passed
+CCTV lifecycle step=34 start-client passed
+CCTV lifecycle step=35 panel-pvp passed
+CCTV lifecycle step=36 stop-host passed
+CCTV lifecycle step=37 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=191 rttMeanMs=277.5 rttMinMs=234 rttMaxMs=301
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=249 rttMeanMs=289.7 rttMinMs=266 rttMaxMs=298
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=247 rttMeanMs=255.9 rttMinMs=233 rttMaxMs=300
+PASS commands=38 cases=own-status-and-mute-identity,other-details-hidden,lobby-round-results,room-change,injury-capture-rescue-elimination,role-swap,rejoin,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\PvpPanel-NetworkConditions\94f684fca4104544a763543f55f07342
+
+pvp-panel-Voice-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 start-client passed
+CCTV lifecycle step=2 voice-place passed
+CCTV lifecycle step=3 voice-prime passed
+CCTV lifecycle step=4 voice-invalid-state passed
+CCTV lifecycle step=5 voice-move-third passed
+CCTV lifecycle step=6 voice-unaffected passed
+CCTV lifecycle step=7 voice-reject-third passed
+CCTV lifecycle step=8 voice-current-third passed
+CCTV lifecycle step=9 voice-mute-third passed
+CCTV lifecycle step=10 voice-unmute-third passed
+CCTV lifecycle step=11 voice-local-change passed
+CCTV lifecycle step=12 voice-old-down passed
+CCTV lifecycle step=13 voice-return passed
+CCTV lifecycle step=14 voice-radio-place passed
+CCTV lifecycle step=15 voice-prime passed
+CCTV lifecycle step=16 voice-move-third passed
+CCTV lifecycle step=17 voice-unaffected passed
+CCTV lifecycle step=18 voice-place passed
+CCTV lifecycle step=19 voice-prime passed
+CCTV lifecycle step=20 target-client3 passed
+CCTV lifecycle step=21 place-attack passed
+CCTV lifecycle step=22 capture passed
+CCTV lifecycle step=23 voice-life-unaffected passed
+CCTV lifecycle step=24 place-rescue passed
+CCTV lifecycle step=25 rescue passed
+CCTV lifecycle step=26 protection-expired passed
+CCTV lifecycle step=27 place-attack passed
+CCTV lifecycle step=28 eliminate passed
+CCTV lifecycle step=29 voice-eliminated passed
+CCTV lifecycle step=30 end-round passed
+CCTV lifecycle step=31 voice-stopped passed
+CCTV lifecycle step=32 start-client passed
+CCTV lifecycle step=33 voice-place passed
+CCTV lifecycle step=34 voice-prime passed
+CCTV lifecycle step=35 end-round passed
+CCTV lifecycle step=36 voice-stopped passed
+CCTV lifecycle step=37 stop-host passed
+CCTV lifecycle step=38 rehost passed
+CCTV lifecycle step=39 join-all passed
+CCTV lifecycle step=40 ready passed
+CCTV lifecycle step=41 start-client passed
+CCTV lifecycle step=42 voice-place passed
+CCTV lifecycle step=43 voice-prime passed
+CCTV lifecycle step=44 end-round passed
+CCTV lifecycle step=45 voice-stopped passed
+CCTV lifecycle step=46 stop-host passed
+CCTV lifecycle step=47 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=48 cases=unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\VoiceContinuity\a01d5045668b4bde950aa6fc5b34883b
+
+pvp-panel-Station-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 station-denied passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 station-reset passed
+CCTV lifecycle step=4 station-place passed
+CCTV lifecycle step=5 station-layout passed
+CCTV lifecycle step=6 station-denied passed
+CCTV lifecycle step=7 station-far passed
+CCTV lifecycle step=8 station-wall passed
+CCTV lifecycle step=9 station-place passed
+CCTV lifecycle step=10 station-enter1 passed
+CCTV lifecycle step=11 station-blocked passed
+CCTV lifecycle step=12 station-camera1 passed
+CCTV lifecycle step=13 station-camera2 passed
+CCTV lifecycle step=14 station-camera3 passed
+CCTV lifecycle step=15 station-warning1 passed
+CCTV lifecycle step=16 station-exit1 passed
+CCTV lifecycle step=17 station-enter2 passed
+CCTV lifecycle step=18 station-shared-block passed
+CCTV lifecycle step=19 station-wait-ready passed
+CCTV lifecycle step=20 station-warning2 passed
+CCTV lifecycle step=21 station-exit2 passed
+CCTV lifecycle step=22 station-enter1 passed
+CCTV lifecycle step=23 station-injury passed
+CCTV lifecycle step=24 station-place passed
+CCTV lifecycle step=25 station-enter1 passed
+CCTV lifecycle step=26 station-capture passed
+CCTV lifecycle step=27 station-denied passed
+CCTV lifecycle step=28 place-rescue passed
+CCTV lifecycle step=29 rescue passed
+CCTV lifecycle step=30 protection-expired passed
+CCTV lifecycle step=31 place-attack passed
+CCTV lifecycle step=32 eliminate passed
+CCTV lifecycle step=33 station-spectate-survivor passed
+CCTV lifecycle step=34 station-spectate-monster passed
+CCTV lifecycle step=35 station-place-peer2 passed
+CCTV lifecycle step=36 station-enter2 passed
+CCTV lifecycle step=37 station-spectate-operator passed
+CCTV lifecycle step=38 station-chat passed
+CCTV lifecycle step=39 station-exit2 passed
+CCTV lifecycle step=40 end-round passed
+CCTV lifecycle step=41 start-client passed
+CCTV lifecycle step=42 station-reset passed
+CCTV lifecycle step=43 station-place passed
+CCTV lifecycle step=44 station-enter1 passed
+CCTV lifecycle step=45 station-exit1 passed
+CCTV lifecycle step=46 station-enter1 passed
+CCTV lifecycle step=47 station-stale-self passed
+CCTV lifecycle step=48 stop-host passed
+CCTV lifecycle step=49 rehost passed
+CCTV lifecycle step=50 join-all passed
+CCTV lifecycle step=51 ready passed
+CCTV lifecycle step=52 start-client passed
+CCTV lifecycle step=53 station-reset passed
+CCTV lifecycle step=54 stop-host passed
+CCTV lifecycle step=55 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=56 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\30f24d9d0c8b42078bd3ed81bd93936f
+
+pvp-panel-ArenaMovement-runner.txt
+Movement host exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=8.079996; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+Movement client exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=8.075552; idle client=0
+[BPVP-SMOKE] Client movement=7.995506; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+RoomVersion admission observation:
+PASS legacy rejected: BackroomsPvP-LAN-DEFENSE-ZONE-v29 PASS current admitted: BackroomsPvP-LAN-PVP-HUD-v30 Observation only; fixture-owned processes deliberately terminated after checks. Not a full-round or exit-0 test.
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoomVersion\66efe438d14f403eb316e07d4b8395ed
+Fixture-owned observation processes deliberately terminated; not counted as exit-0 or full-round tests.
+
+MixedJoins admission observation:
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\BuildFlavors\11c5c3751bc14d5b88ae5a22c0fdfe7c
+Fixture-owned observation processes deliberately terminated; not counted as exit-0 or full-round tests.
+
+Compiled flavor metadata:
+Build flavors metadata validation; room BackroomsPvP-LAN-PVP-HUD-v30; Unity 6000.6.6f1
+PASS positive control: development probes have executable bodies
+PASS negative control: development binary rejected as release
+PASS release has no functional probes, synthetic hooks or simulated constructor
+PASS absent/inert release probe AttackSmokeProbe
+PASS absent/inert release probe CctvLifecycleProbe
+PASS absent/inert release probe CaptureSmokeProbe
+PASS absent/inert release probe CctvSmokeProbe
+PASS absent/inert release probe CodeSmokeProbe
+PASS absent/inert release probe DefenseSmokeProbe
+PASS absent/inert release probe EscapeSmokeProbe
+PASS absent/inert release probe ExitSmokeProbe
+PASS absent/inert release probe FlashlightSmokeProbe
+PASS absent/inert release probe InteractionSmokeProbe
+PASS absent/inert release probe LanSmokeProbe
+PASS absent/inert release probe LobbySmokeProbe
+PASS absent/inert release probe NetworkConditionProbe
+PASS absent/inert release probe RoomSmokeProbe
+PASS absent/inert release probe RunSmokeProbe
+PASS absent/inert release probe SpectatorPerformanceProbe
+PASS absent/inert release probe SymbolSmokeProbe
+PASS absent/inert release probe ViewSmokeProbe
+PASS absent/inert release probe VoiceSmokeProbe
+PASS excluded hook LanPlayer.SetTestViewSmoothing
+PASS excluded hook LanPlayer.SubmitTestInput
+PASS excluded hook LanPlayer.SendTestAttack
+PASS excluded hook LanPlayer.SendTestRawAttack
+PASS excluded hook LanPlayer.SendTestAttackFeedback
+PASS excluded hook LanPlayer.SendTestStationLeave
+PASS excluded hook LanPlayer.SendTestCctvWarning
+PASS excluded hook LanPlayer.SendTestCode
+PASS excluded hook LanPlayer.HoldTestDefenseRepair
+PASS excluded hook LanPlayer.SendTestDefenseHold
+PASS excluded hook LanPlayer.get_TestFlashlight
+PASS excluded hook LanPlayer.SendTestPitch
+PASS excluded hook LanPlayer.get_SuspendTestInputSending
+PASS excluded hook LanPlayer.set_SuspendTestInputSending
+PASS excluded hook LanPlayer.get_TestReceivedInput
+PASS excluded hook LanPlayer.ReserveTestInputSequences
+PASS excluded hook LanPlayer.SendTestSequencedInput
+PASS excluded hook LanPlayer.SendTestInteraction
+PASS excluded hook LanPlayer.HoldTestRescue
+PASS excluded hook LanPlayer.SendTestLifeInput
+PASS excluded hook LanPlayer.SendTestStaleMovement
+PASS excluded hook LanPlayer.SendTestStaleInteraction
+PASS excluded hook LanPlayer.SendTestStaleCode
+PASS excluded hook LanPlayer.SendTestStaleFlashlight
+PASS excluded hook LanPlayer.SendTestStaleCodeFeedback
+PASS excluded hook LanPlayer.SetTestSpectatorSmoothing
+PASS excluded hook LanSession.StartTestSession
+PASS excluded hook LanVoice.SimulateTestRejectedDisconnect
+PASS excluded hook LanVoice.SendTestFrame
+PASS excluded hook LanVoice.ConsumedTestSamples
+PASS excluded hook LanVoice.SendMalformedTestFrame
+PASS excluded hook LanVoice.SendReplayAndForgedTestFrames
+PASS excluded hook LanVoice.TestStreamIdentity
+PASS excluded hook LanVoice.TestPlaybackExists
+PASS excluded hook LanVoice.SendTestRevisionFrame
+PASS excluded hook LanVoice.SendTestOldDown
+PASS excluded hook LanVoice.SendTestBrokenState
+PASS excluded hook LanVoice.TestCanSetupMicrophone
+PASS excluded hook LanVoice.get_TestMicrophoneLevel
+PASS excluded hook LanVoice.ProcessTestMicrophoneFrame
+PASS excluded hook LanVoice.SendTestSymbols
+PASS excluded hook LanVoice.SetTestSymbolMute
+PASS excluded hook RoomTestRun.TestWarningLight
+PASS excluded hook RoomTestRun.TestWarningBulb
+PASS excluded hook RoomTestRun.StartTestPvpRound
+PASS player has no Editor/metadata-reader reference
+PASS same declared network fields across flavors
+PASS same declared gameplay RPC signatures across flavors
+PASS release session does not add runtime probes
+PASS release network simulation is constant false
+PASS development rules DLL is engine independent
+PASS release rules DLL is engine independent
+Development runtime SHA256 A076177AAF8DF8467D6F2B2A8C64D32397D7AE9DF6A3238DDD3A11990AF93BFF
+Release runtime SHA256 0D8D53E00D8D94628486FD1E03678C20B98C23DB0F41E774B0FE2889537BF6C5
+Development rules SHA256 7AE1858AD0A7382DE18450E0329FDC290DA4BC4BA9BD95C2654388CE854BCAE4
+Release rules SHA256 558D574BFB9B6803C24674F4DD66EB4AEAB219D27D9B1DA029BB84834F366F41
+Declared network fields=14 RPCs=9; signatures only, not a full mixed-flavor round test.
+Legacy TestProfile/SetTestProfile remains the ordinary Host profile feature; PvP role restrictions remain. Serialized empty probe shells are retained for scene compatibility.
+No runtime/UI/audio/performance acceptance inferred from metadata/build success.
+PASS checks=74
+
+Network declarations:
+{
+  "networkTypes": [
+    "BackroomsPvP.LanPlayer",
+    "BackroomsPvP.RoomCodeTerminal",
+    "BackroomsPvP.RoomSwitch",
+    "BackroomsPvP.RoomTestRun"
+  ],
+  "rpcs": [
+    "System.Void BackroomsPvP.LanPlayer::AttackFeedbackRpc(BackroomsPvP.AttackTestResult,System.UInt64,System.Boolean,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::AttackRpc(System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CctvWarningRpc(System.Int32,System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CodeResultRpc(BackroomsPvP.CodeSubmitResult,System.UInt32,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::InteractRpc(Unity.Netcode.NetworkObjectReference,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::LeaveCctvStationRpc(System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitCodeRpc(Unity.Netcode.NetworkObjectReference,Unity.Collections.FixedString32Bytes,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitInputRpc(UnityEngine.Vector2,System.Single,System.Single,System.UInt32,System.UInt32,System.UInt32,System.UInt64,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::ToggleFlashlightRpc(System.UInt32,System.UInt32,Unity.Netcode.RpcParams)"
+  ],
+  "fields": [
+    "BackroomsPvP.LanPlayer.flashlightOn:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.LanPlayer.flashlightPitch:Unity.Netcode.NetworkVariable`1<System.Single>",
+    "BackroomsPvP.LanPlayer.life:Unity.Netcode.NetworkVariable`1<BackroomsPvP.SurvivorState>",
+    "BackroomsPvP.LanPlayer.rescueBegan:Unity.Netcode.NetworkVariable`1<System.Double>",
+    "BackroomsPvP.RoomCodeTerminal.puzzleState:Unity.Netcode.NetworkVariable`1<System.UInt16>",
+    "BackroomsPvP.RoomSwitch.active:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.RoomTestRun.defense:Unity.Netcode.NetworkVariable`1<BackroomsPvP.DefenseState>",
+    "BackroomsPvP.RoomTestRun.escapeFinale:Unity.Netcode.NetworkVariable`1<BackroomsPvP.EscapeFinaleState>",
+    "BackroomsPvP.RoomTestRun.lastResult:Unity.Netcode.NetworkVariable`1<BackroomsPvP.RoundResult>",
+    "BackroomsPvP.RoomTestRun.lobby:Unity.Netcode.NetworkVariable`1<BackroomsPvP.PvpLobbyState>",
+    "BackroomsPvP.RoomTestRun.shiftingWall:Unity.Netcode.NetworkVariable`1<BackroomsPvP.ShiftingWallState>",
+    "BackroomsPvP.RoomTestRun.stamp:Unity.Netcode.NetworkVariable`1<System.UInt32>",
+    "BackroomsPvP.RoomTestRun.station:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvStationState>",
+    "BackroomsPvP.RoomTestRun.warning:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvWarningState>"
+  ]
+}
+Rooms: copied/hash verified exact 315-file development handoff, including both gameplay libraries.
+Windows: copied/hash verified exact 314-file development handoff, including both gameplay libraries.
+Receipt: schema 3, 281 source inputs and both managed-library hashes matched.
+Final acceptance: 316 label-policy, 9 architecture, 74 flavor, 18 receipt checks; 18 development regression exits 0; old/current room observation plus three release/mixed pairs.
+The runtime probe calls the common label projection used by OnGUI; not a rendered UI-layout test. Actual seen-hit input and existing capture/rescue fixtures cover profile changes. Mute identity/controls and voice continuity are preserved; no fresh physical microphone listening acceptance.
+No Mac/ZIP/shipping release, human UI/feel, four-friend balance or FPS acceptance. 1440p/120 FPS is selected and unmeasured. Pending manual checks do not block resolved work.

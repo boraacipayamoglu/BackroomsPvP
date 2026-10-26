@@ -512,3 +512,9 @@ The new DLL is a required client dependency, so schema-3 launcher receipts hash 
 ## 045 — Initial 1440p/120 FPS reference target (2026-10-26)
 
 Bora selected 1440p at 120 FPS on the current Windows PC, measuring standalone host/client separately. Record the nominal 8.33 ms budget and read-only hardware snapshot; do not infer an achieved benchmark, final-art target or four-window performance acceptance. No graphics/OS/driver/tick/sensitivity changes are implied. Representative workload and detailed percentile acceptance still need an actual baseline. See PerformanceNotes.md.
+
+## 046 — Hide normal PvP voice-panel diagnostics (2026-10-26)
+
+Bora approved hiding other participants' role, life state, room and acoustic area while preserving own role/life, player mute controls and existing CCTV/spectator controls. Apply one common stateless label projection to the normal PvP header/list, including lobby/results. Keep ordinary Host's technical profiles and do not change permission routing, received data, microphone policy or camera controls. Treat this as presentation for trusted friend-group clients, not anti-cheat secrecy.
+
+Advance only the room content capability to PVP-HUD-v30 so the old diagnostic-panel build cannot accidentally join the new playtest. Arena LIGHT-v10 stays unchanged. Verify labels across actual network life/role/location changes, old-version rejection/current admission and voice/station regressions. Preserve pending human listening/feel and the unmeasured 1440p/120 FPS target; no manual check alone is a stop gate.

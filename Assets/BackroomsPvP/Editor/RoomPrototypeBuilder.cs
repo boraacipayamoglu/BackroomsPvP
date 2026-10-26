@@ -91,6 +91,7 @@ namespace BackroomsPvP.Editor
         public static void BuildWindows()
         {
             RulesAssemblyChecks.Run();
+            VoicePanelChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);

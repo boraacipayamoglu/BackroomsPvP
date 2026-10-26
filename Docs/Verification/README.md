@@ -71,3 +71,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Editor Play lifecycle](EditorPlayLifecycleEvidence.txt) — four real reload/view combinations, shared launcher cleanup and preserved settings, with the engine Search exception limitation retained.
 
 - [Rules assembly](RulesAssemblyEvidence.txt) — unchanged policies/GUIDs, standard-library dependency boundary, preserved wire declarations, multi-DLL receipt and normal/simulated/Editor regressions.
+
+- [PvP information display](PvpPanelEvidence.txt) — common label policy, real normal/simulated peers across location/life/role changes, old/current room admission, voice/station regressions and checked handoffs. Presentation-only; no new physical listening or FPS acceptance.

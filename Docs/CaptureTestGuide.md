@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **DEFENSE-ZONE-v29**. Original arena: **LIGHT-v10**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **PVP-HUD-v30**. Original arena: **LIGHT-v10**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 
