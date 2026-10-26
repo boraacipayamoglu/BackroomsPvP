@@ -35,7 +35,7 @@ namespace BackroomsPvP.Editor
         {
             var run = UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
             if (run == null || run.Terminal == null || run.Panel == null || run.Exit == null || run.Session == null ||
-                run.GetComponent<NetworkObject>() == null || run.Exit.Terminal != run.Terminal)
+                run.GetComponent<NetworkObject>() == null || run.Exit.Terminal != run.Terminal || !run.Exit.HasValidLanding)
                 throw new InvalidOperationException("Test run wiring incomplete.");
             Debug.Log("[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.");
         }

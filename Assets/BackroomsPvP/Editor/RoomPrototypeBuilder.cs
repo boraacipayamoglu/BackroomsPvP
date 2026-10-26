@@ -110,6 +110,7 @@ namespace BackroomsPvP.Editor
             CctvChecks.Run(); CctvChecks.CheckWiring();
             CctvWarningChecks.Run();
             ExitDoorAssets.CheckExit();
+            ExitLandingChecks.Run();
             CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();

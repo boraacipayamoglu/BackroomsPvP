@@ -17,15 +17,15 @@ namespace BackroomsPvP
         {
             if (IsServer) escapeFinale.Value = Finale.Reset();
             if (Terminal != null) Terminal.SolvedStateChanged += EscapeSolved;
-            if (Panel == null || Panel.Indicator == null) return;
-            escapeLightsRoot = new GameObject("Escape warning lamps"); escapeLightsRoot.transform.SetParent(transform, false);
+            if (Panel == null || Panel.Indicator == null || Exit == null) return;
+            escapeLightsRoot = new GameObject("Escape warning lamps"); escapeLightsRoot.transform.SetParent(Exit.transform, false);
             escapeMaterial = new Material(Panel.Indicator.sharedMaterial); escapeMaterial.EnableKeyword("_EMISSION");
             escapeColors = new MaterialPropertyBlock();
             for (int i = 0; i < 2; i++)
             {
                 var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                 bulb.name = "Exit escape beacon " + i; bulb.transform.SetParent(escapeLightsRoot.transform, false);
-                bulb.transform.position = new Vector3(14.6f, 2.15f, i == 0 ? -1.8f : 1.8f);
+                bulb.transform.localPosition = new Vector3(14.6f, 2.15f, i == 0 ? -1.8f : 1.8f);
                 bulb.transform.localScale = Vector3.one * 0.25f; bulb.GetComponent<Collider>().enabled = false;
                 escapeBulbs[i] = bulb.GetComponent<Renderer>(); escapeBulbs[i].sharedMaterial = escapeMaterial;
                 var lightObject = new GameObject("Escape red glow"); lightObject.transform.SetParent(bulb.transform, false);

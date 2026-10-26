@@ -26,6 +26,7 @@ namespace BackroomsPvP
         public override void OnNetworkSpawn()
         {
             Active = this;
+            if (Exit == null || !Exit.HasValidLanding) Debug.LogError("[BPVP-LEVEL] Exit landing binding is missing or invalid; round start is blocked.");
             if (IsServer) stamp.Value = 2;
             SpawnPvpLobby();
             CreateHoldingMarkers();
@@ -69,7 +70,7 @@ namespace BackroomsPvP
             {
                 if (client.PlayerObject == null || !client.PlayerObject.IsSpawned) continue;
                 Vector3 feet = client.PlayerObject.transform.position;
-                if (EscapeRules.OnLanding(feet))
+                if (Exit.ContainsLanding(feet))
                 {
                     stamp.Value++;
                     Debug.Log("[BPVP-RUN] Test complete; run=" + (Stamp / 2));
@@ -88,7 +89,7 @@ namespace BackroomsPvP
 
         private bool ResetTestWorld()
         {
-            if (!IsServer || Session == null || Terminal == null || Panel == null) return false;
+            if (!IsServer || Session == null || Terminal == null || Panel == null || Exit == null || !Exit.HasValidLanding) return false;
             // Teleport everyone away from the aperture before putting its collider back.
             foreach (var client in NetworkManager.ConnectedClients.Values)
             {

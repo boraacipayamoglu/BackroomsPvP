@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **INPUT-ORDER-v23**. Original arena: **LIGHT-v9**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **EXIT-BINDING-v24**. Original arena: **LIGHT-v9**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 

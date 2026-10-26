@@ -36,7 +36,7 @@ namespace BackroomsPvP
                 if (player == null) return;
                 if (!player.Life.IsFree) continue;
                 free++;
-                if (EscapeRules.OnLanding(player.transform.position)) arrived++;
+                if (Exit != null && Exit.ContainsLanding(player.transform.position)) arrived++;
             }
             bool open = Terminal != null && Terminal.IsSpawned && Terminal.IsSolved && Exit != null && Exit.IsOpen;
             var outcome = Finale.Outcome(NetworkManager.ServerTime.Time, open, survivors, free, arrived);

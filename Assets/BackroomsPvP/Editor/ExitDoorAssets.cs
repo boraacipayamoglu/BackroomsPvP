@@ -13,7 +13,8 @@ namespace BackroomsPvP.Editor
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before preparing the exit.");
             if (SceneManager.GetActiveScene().path != RoomPrototypeBuilder.ScenePath)
                 throw new InvalidOperationException("Open Room Greybox first.");
-            if (UnityEngine.Object.FindAnyObjectByType<RoomExitDoor>() != null) return;
+            var existing = UnityEngine.Object.FindAnyObjectByType<RoomExitDoor>();
+            if (existing != null) { EnsureLanding(existing); return; }
             var terminal = UnityEngine.Object.FindAnyObjectByType<RoomCodeTerminal>();
             var wall = GameObject.Find("End wall 15.15");
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BackroomsPvP/Materials/WorldLabel.shader");
@@ -47,8 +48,33 @@ namespace BackroomsPvP.Editor
                 "EXIT - LOCKED", 90, 0.042f);
             Label(root.transform, shader, "Landing label", new Vector3(19.27f, 1.75f, 0),
                 "EXIT TEST AREA\n\nNo match result yet", 90, 0.035f);
+            EnsureLanding(exit);
             EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             Debug.Log("[BPVP-EXIT] Added terminal-linked exit and bounded landing; preserved the old wall inactive.");
+        }
+
+        private static void EnsureLanding(RoomExitDoor exit)
+        {
+            if (exit.Landing != null)
+            {
+                if (!exit.HasValidLanding) throw new InvalidOperationException("Exit landing binding is invalid. Preserve its authored values and repair the reference/bounds.");
+                return;
+            }
+            var volume = exit.GetComponent<ExitLandingVolume>();
+            if (volume == null)
+            {
+                var floor = exit.transform.Find("Exit landing floor");
+                if (floor == null || Vector3.Distance(floor.localPosition, new Vector3(17.15f, -0.25f, 0)) > 0.001f ||
+                    Vector3.Distance(floor.localScale, new Vector3(4.3f, 0.5f, 3)) > 0.001f ||
+                    Quaternion.Angle(floor.localRotation, Quaternion.identity) > 0.01f)
+                    throw new InvalidOperationException("Custom exit geometry: author an ExitLandingVolume and bind it instead of guessing its bounds.");
+                volume = exit.gameObject.AddComponent<ExitLandingVolume>();
+            }
+            exit.Landing = volume;
+            if (!exit.HasValidLanding) throw new InvalidOperationException("Exit landing transform/bounds are invalid.");
+            EditorUtility.SetDirty(exit);
+            EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+            Debug.Log("[BPVP-LEVEL] Bound authored exit landing; existing geometry and placement preserved.");
         }
 
         private static GameObject Box(Transform parent, string name, Vector3 position, Vector3 size, Material material)
@@ -75,21 +101,22 @@ namespace BackroomsPvP.Editor
         public static void CheckExit()
         {
             var exit = UnityEngine.Object.FindAnyObjectByType<RoomExitDoor>();
-            if (exit == null || exit.Terminal == null || exit.DoorLeaf == null || exit.Label == null || exit.Indicator == null)
+            if (exit == null || exit.Terminal == null || exit.DoorLeaf == null || exit.Label == null || exit.Indicator == null || !exit.HasValidLanding)
                 throw new InvalidOperationException("Exit wiring incomplete.");
+            Vector3 World(Vector3 local) => exit.transform.TransformPoint(local);
             Physics.SyncTransforms();
-            if (!Physics.Linecast(new Vector3(14, 1, 0), new Vector3(17, 1, 0), out var hit) ||
+            if (!Physics.Linecast(World(new Vector3(14, 1, 0)), World(new Vector3(17, 1, 0)), out var hit) ||
                 hit.collider.gameObject != exit.DoorLeaf) throw new InvalidOperationException("Closed exit must block the route.");
             try
             {
                 exit.DoorLeaf.SetActive(false); Physics.SyncTransforms();
-                if (Physics.Linecast(new Vector3(14, 1, 0), new Vector3(18, 1, 0)))
+                if (Physics.Linecast(World(new Vector3(14, 1, 0)), World(new Vector3(18, 1, 0))))
                     throw new InvalidOperationException("Open exit route is obstructed.");
                 foreach (var point in new[] { new Vector3(15.1f, 1, 0), new Vector3(17, 1, 0), new Vector3(19, 1, 0) })
-                    if (!Physics.Raycast(point, Vector3.down, 1.2f)) throw new InvalidOperationException("Landing floor gap.");
-                if (!Physics.Linecast(new Vector3(18, 1, 0), new Vector3(20, 1, 0)) ||
-                    !Physics.Linecast(new Vector3(17, 1, 0), new Vector3(17, 1, 2)) ||
-                    !Physics.Linecast(new Vector3(17, 1, 0), new Vector3(17, 1, -2)))
+                    if (!Physics.Linecast(World(point), World(point + Vector3.down * 1.2f))) throw new InvalidOperationException("Landing floor gap.");
+                if (!Physics.Linecast(World(new Vector3(18, 1, 0)), World(new Vector3(20, 1, 0))) ||
+                    !Physics.Linecast(World(new Vector3(17, 1, 0)), World(new Vector3(17, 1, 2))) ||
+                    !Physics.Linecast(World(new Vector3(17, 1, 0)), World(new Vector3(17, 1, -2))))
                     throw new InvalidOperationException("Landing must have an end wall and two side walls.");
             }
             finally { exit.DoorLeaf.SetActive(true); Physics.SyncTransforms(); }

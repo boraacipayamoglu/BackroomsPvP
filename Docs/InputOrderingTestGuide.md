@@ -1,6 +1,6 @@
 # Continuous input ordering
 
-Current protocols: **INPUT-ORDER-v23** for rooms and **LIGHT-v9** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
+Current protocols: **EXIT-BINDING-v24** for rooms and **LIGHT-v9** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
 
 ## What changed
 

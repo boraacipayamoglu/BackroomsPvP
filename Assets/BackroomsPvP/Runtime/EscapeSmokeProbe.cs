@@ -134,7 +134,7 @@ namespace BackroomsPvP
             }
             else
             {
-                if (phase == 1 && !EscapeRules.OnLanding(Player(0).transform.position)) { Fail("monster-only landing setup"); return; }
+                if (phase == 1 && !Run.Exit.ContainsLanding(Player(0).transform.position)) { Fail("monster-only landing setup"); return; }
                 if (phase == 8 || phase == 9 || phase == 10 || phase == 11)
                     if (Player(1).Life.Condition != SurvivorCondition.Imprisoned) { Fail("prisoner setup"); return; }
                 if ((phase == 12 || phase == 13) && (Player(1).Life.Condition != SurvivorCondition.Healthy || Player(1).Life.Captures != 1))

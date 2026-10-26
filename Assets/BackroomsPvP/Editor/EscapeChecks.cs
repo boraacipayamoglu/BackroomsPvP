@@ -10,6 +10,8 @@ namespace BackroomsPvP.Editor
         public static void Run()
         {
             int checks = 0;
+            var min = new Vector3(16.5f, -0.15f, -1.5f);
+            var max = new Vector3(19.3f, 0.5f, 1.5f);
             foreach (bool open in new[] { false, true })
             for (int free = 0; free <= 3; free++)
             for (int arrived = 0; arrived <= free; arrived++)
@@ -29,13 +31,13 @@ namespace BackroomsPvP.Editor
             foreach (float y in new[] { -0.16f, -0.15f, 0.1f, 0.5f, 0.51f })
             {
                 bool expected = x >= 16.5f && x <= 19.3f && z >= -1.5f && z <= 1.5f && y >= -0.15f && y <= 0.5f;
-                Require(EscapeRules.OnLanding(new Vector3(x, y, z)) == expected, "Landing boundary"); checks++;
+                Require(EscapeRules.OnLanding(new Vector3(x, y, z), min, max) == expected, "Landing boundary"); checks++;
             }
             foreach (float invalid in new[] { float.NaN, float.NegativeInfinity, float.PositiveInfinity })
             {
-                Require(!EscapeRules.OnLanding(new Vector3(invalid, 0, 0)) &&
-                    !EscapeRules.OnLanding(new Vector3(17, invalid, 0)) &&
-                    !EscapeRules.OnLanding(new Vector3(17, 0, invalid)), "Nonfinite landing"); checks++;
+                Require(!EscapeRules.OnLanding(new Vector3(invalid, 0, 0), min, max) &&
+                    !EscapeRules.OnLanding(new Vector3(17, invalid, 0), min, max) &&
+                    !EscapeRules.OnLanding(new Vector3(17, 0, invalid), min, max), "Nonfinite landing"); checks++;
             }
             Debug.Log("[BPVP-ESCAPE-CHECKS] PASS checks=" + checks + "; locked/open team outcomes, no-free defeat, roster validation and landing bounds.");
         }

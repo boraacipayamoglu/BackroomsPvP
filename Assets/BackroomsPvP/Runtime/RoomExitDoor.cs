@@ -9,6 +9,10 @@ namespace BackroomsPvP
         public GameObject DoorLeaf;
         public TextMesh Label;
         public Renderer Indicator;
+        public ExitLandingVolume Landing;
+        public bool HasValidLanding => Landing != null && Landing.IsValid &&
+            (Landing.transform == transform || Landing.transform.IsChildOf(transform));
+        public bool ContainsLanding(Vector3 feet) => HasValidLanding && Landing.ContainsFeet(feet);
         public bool IsOpen { get; private set; }
         private MaterialPropertyBlock colors;
 
