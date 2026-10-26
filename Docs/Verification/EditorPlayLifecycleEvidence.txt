@@ -1,0 +1,163 @@
+Editor Play-mode lifecycle - 2026-10-26
+Base be128f3; Unity 6000.6.6f1; NGO 2.13.3; room DEFENSE-ZONE-v29; arena LIGHT-v10.
+402 source/config/script files match validation; SHA256 113d54120bdc33eee6e5a480ae511600775e72e8abd81cbed5d9803246727ccc; unique metadata GUIDs.
+No runtime source, package, setting, scene, prefab, protocol or existing player binary changes. Current 274-input development receipt/runtime remains valid.
+Four real Editor Enter/Exit Play cycles, domain reload on/off with scene reload enabled, outgoing station/spectator view in both modes. Spectator cycles additionally use the adverse transport preset.
+Uses the same launcher preflights/creation/tracking/cleanup as the menu, with hidden batch clients for the fixture; duplicate launch refused. An untracked fixture-owned game sentinel survives each scoped cleanup.
+Station entry uses owner interaction. Capture/rescue/elimination are direct server-side setup through existing methods; cleanup coverage, not a new owner combat/rescue test.
+108 assertions cover single run/view/owner/voice context/camera/listener, microphone never opened, real station/spectator state, process registry/OS cleanup, active singleton/world cleanup, constructor reset, pre-Play volume/pointer and settings restoration.
+Acceptance: project lifecycle assertions PASS, Editor process exit 0, no C# warnings/errors, original EditorSettings bytes preserved. Not an error-free Editor run: 3 exact UnityEditor.Search.SearchDatabase startup indexing ArgumentOutOfRangeExceptions were captured separately. Unexpected other Error/Exception/Assert messages fail the fixture.
+Engine indexing exceptions remain unresolved and do not establish interactive Editor indexing health. Exact stacks below.
+First attempt d89d17e8428e43f3a59060dcdbcb97b2 rejected a valid output folder due to unnormalized prefix separators, before temporary settings/process changes.
+Second attempt aa3282d8185f48879f5a56f558396a17 completed station cleanup but wrongly expected arbitrary in-Play volume 0.37 to persist in Edit mode. Final checks use the pre-Play Editor baseline (1), including a real spectator mute (0) before exit. Runtime audio code unchanged.
+Intermediate e6eb9351e47d4765acd7c0b914545837 passed 108 assertions but had new-fixture CS0618 warnings from deprecated sort overloads. Replaced those calls with the installed no-argument API; selected final run has no C# warnings.
+No human listening, microphone capture, perceived UI/mouse feel or FPS acceptance. Earlier manual checks remain pending. Bora directs continuation across needed/pending manual checks.
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EditorPlayLifecycle\c2a007562c53402cb779efca822d69dd
+
+PASS cycle=0 domainReload=on outgoingView=station
+PASS cycle=1 domainReload=on outgoingView=spectator
+PASS cycle=2 domainReload=off outgoingView=station
+PASS cycle=3 domainReload=off outgoingView=spectator
+
+PASS cycle=0 edit mode has no active run/manager
+PASS cycle=0 launcher empty; untracked sentinel alive
+PASS cycle=0 normal transport before Play
+PASS cycle=0 fresh Play has no stale active network context
+PASS cycle=0 requested network preset applied
+PASS cycle=0 host starts through ordinary session path
+PASS cycle=0 same guarded launcher starts hidden clients:
+PASS cycle=0 duplicate launch denied without creating extra clients
+PASS cycle=0 three owned clients connected
+PASS cycle=0 single run/defense instance
+PASS cycle=0 one four-member voice context
+PASS cycle=0 one local owner
+PASS cycle=0 start with survivor host for view cleanup
+PASS cycle=0 owner station interaction sent
+PASS cycle=0 CCTV camera selected before Play exit
+PASS cycle=0 single enabled gameplay camera
+PASS cycle=0 single enabled listener
+PASS cycle=0 remote view privacy active
+PASS cycle=0 view volume matches station/spectator policy
+PASS cycle=0 microphone never opened
+PASS cycle=0 active run and network singleton released
+PASS cycle=0 runtime players/view instances destroyed
+PASS cycle=0 launched processes stopped and registry cleared
+PASS cycle=0 cleanup preserves untracked sentinel
+PASS cycle=0 simulated driver constructor cleared
+PASS cycle=0 pre-Play audio volume and pointer restored: volume=1 expected=1 cursor=None
+PASS cycle=1 edit mode has no active run/manager
+PASS cycle=1 launcher empty; untracked sentinel alive
+PASS cycle=1 normal transport before Play
+PASS cycle=1 fresh Play has no stale active network context
+PASS cycle=1 requested network preset applied
+PASS cycle=1 host starts through ordinary session path
+PASS cycle=1 same guarded launcher starts hidden clients:
+PASS cycle=1 duplicate launch denied without creating extra clients
+PASS cycle=1 three owned clients connected
+PASS cycle=1 single run/defense instance
+PASS cycle=1 one four-member voice context
+PASS cycle=1 one local owner
+PASS cycle=1 start with survivor host for view cleanup
+PASS cycle=1 capture setup
+PASS cycle=1 rescue setup retains capture count
+PASS cycle=1 elimination setup
+PASS cycle=1 first-person spectator target selected before Play exit
+PASS cycle=1 single enabled gameplay camera
+PASS cycle=1 single enabled listener
+PASS cycle=1 remote view privacy active
+PASS cycle=1 view volume matches station/spectator policy
+PASS cycle=1 microphone never opened
+PASS cycle=1 active run and network singleton released
+PASS cycle=1 runtime players/view instances destroyed
+PASS cycle=1 launched processes stopped and registry cleared
+PASS cycle=1 cleanup preserves untracked sentinel
+PASS cycle=1 simulated driver constructor cleared
+PASS cycle=1 pre-Play audio volume and pointer restored: volume=1 expected=1 cursor=None
+PASS cycle=2 edit mode has no active run/manager
+PASS cycle=2 launcher empty; untracked sentinel alive
+PASS cycle=2 normal transport before Play
+PASS cycle=2 fresh Play has no stale active network context
+PASS cycle=2 requested network preset applied
+PASS cycle=2 host starts through ordinary session path
+PASS cycle=2 same guarded launcher starts hidden clients:
+PASS cycle=2 duplicate launch denied without creating extra clients
+PASS cycle=2 three owned clients connected
+PASS cycle=2 single run/defense instance
+PASS cycle=2 one four-member voice context
+PASS cycle=2 one local owner
+PASS cycle=2 start with survivor host for view cleanup
+PASS cycle=2 owner station interaction sent
+PASS cycle=2 CCTV camera selected before Play exit
+PASS cycle=2 single enabled gameplay camera
+PASS cycle=2 single enabled listener
+PASS cycle=2 remote view privacy active
+PASS cycle=2 view volume matches station/spectator policy
+PASS cycle=2 microphone never opened
+PASS cycle=2 active run and network singleton released
+PASS cycle=2 runtime players/view instances destroyed
+PASS cycle=2 launched processes stopped and registry cleared
+PASS cycle=2 cleanup preserves untracked sentinel
+PASS cycle=2 simulated driver constructor cleared
+PASS cycle=2 pre-Play audio volume and pointer restored: volume=1 expected=1 cursor=None
+PASS cycle=3 edit mode has no active run/manager
+PASS cycle=3 launcher empty; untracked sentinel alive
+PASS cycle=3 normal transport before Play
+PASS cycle=3 fresh Play has no stale active network context
+PASS cycle=3 requested network preset applied
+PASS cycle=3 host starts through ordinary session path
+PASS cycle=3 same guarded launcher starts hidden clients:
+PASS cycle=3 duplicate launch denied without creating extra clients
+PASS cycle=3 three owned clients connected
+PASS cycle=3 single run/defense instance
+PASS cycle=3 one four-member voice context
+PASS cycle=3 one local owner
+PASS cycle=3 start with survivor host for view cleanup
+PASS cycle=3 capture setup
+PASS cycle=3 rescue setup retains capture count
+PASS cycle=3 elimination setup
+PASS cycle=3 first-person spectator target selected before Play exit
+PASS cycle=3 single enabled gameplay camera
+PASS cycle=3 single enabled listener
+PASS cycle=3 remote view privacy active
+PASS cycle=3 view volume matches station/spectator policy
+PASS cycle=3 microphone never opened
+PASS cycle=3 active run and network singleton released
+PASS cycle=3 runtime players/view instances destroyed
+PASS cycle=3 launched processes stopped and registry cleared
+PASS cycle=3 cleanup preserves untracked sentinel
+PASS cycle=3 simulated driver constructor cleared
+PASS cycle=3 pre-Play audio volume and pointer restored: volume=1 expected=1 cursor=None
+
+Engine Search exceptions:
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <c5ae8a4eeb824526b5df2932bc2395e0>:0)
+UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.Search.SearchInit.IndexationOnStartup () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at <d751d9fe5106449e86315aaf0dfa88b7>:0)
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <c5ae8a4eeb824526b5df2932bc2395e0>:0)
+UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.Search.SearchInit.IndexationOnStartup () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at <d751d9fe5106449e86315aaf0dfa88b7>:0)
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+ArgumentOutOfRangeException: Index was out of range. Must be non-negative and less than the size of the collection.
+Parameter name: index
+System.Collections.Generic.List`1[T].get_Item (System.Int32 index) (at <c5ae8a4eeb824526b5df2932bc2395e0>:0)
+UnityEditor.Search.SearchDatabase+<EnumerateAll>d__78.MoveNext () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+System.Linq.Enumerable.TryGetFirst[TSource] (System.Collections.Generic.IEnumerable`1[T] source, System.Boolean& found) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+System.Linq.Enumerable.First[TSource] (System.Collections.Generic.IEnumerable`1[T] source) (at <f1b392d8fe224ca2b1f9fab1000b77eb>:0)
+UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.Search.SearchInit.IndexationOnStartup () (at <f0a9be5047ae4d02964cde5cebf79f70>:0)
+UnityEditor.EditorApplication.Internal_CallDelayFunctions () (at <d751d9fe5106449e86315aaf0dfa88b7>:0)
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)

@@ -67,3 +67,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Authored electrical defense zone](DefenseZoneEvidence.txt) — local bounds, marker agreement, normal/simulated relocation and owner-input regression for DEFENSE-ZONE-v29.
 
 - [Build-flavor gate](BuildFlavorEvidence.txt) — exact inactive-stub validation, diagnostic exclusion, network declarations, release/mixed admission and relevant development regressions.
+
+- [Editor Play lifecycle](EditorPlayLifecycleEvidence.txt) — four real reload/view combinations, shared launcher cleanup and preserved settings, with the engine Search exception limitation retained.

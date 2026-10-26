@@ -23,7 +23,7 @@ The opt-in four-process fixture uses silent generated PCM, never microphones. It
 
 These checks verify transport, authorization and buffer lifecycle. They do not establish the sound of your actual microphone, output device, clipping or perceived interruptions.
 
-## Required short listening check — one Windows PC
+## Pending short listening check — one Windows PC
 
 No second computer, download or new Mac build is required. Use headphones so the local playback does not feed back into the microphone. Use ordinary **Host**, which permits this two-player diagnostic check.
 
@@ -34,4 +34,4 @@ No second computer, download or new Mac build is required. Use headphones so the
 
 Report whether nearby V, adjacent-room B and mute/unmute sound normal, plus any clipping/dropouts. A fresh two-computer voice quality/latency check can follow when planned; the earlier Windows–Mac acceptance does not certify this updated protocol. Four-friend balance and the previously deferred gameplay feel checks remain separate.
 
-This is the hands-on checkpoint before another audio/routing change. It does not mark the pending gameplay tests complete or require testing every nonmultiplayer feature on two computers.
+This listening acceptance remains pending. Bora explicitly directed on 2026-10-26 to continue work even when a manual check is needed, so it is no longer a stop/approval gate. Preserve its status and the separate audio-quality uncertainty while progressing through resolved work. It does not mark pending gameplay tests complete or require testing every nonmultiplayer feature on two computers.

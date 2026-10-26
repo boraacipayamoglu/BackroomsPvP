@@ -1,8 +1,8 @@
 # Current development plan
 
-Live microphone acceptance remains pending. At Bora's continuation request, independent defense presentation foundation work is now verified; it does not imply a listening pass. Complete the short local listening check in [VoiceContinuityGuide.md](VoiceContinuityGuide.md) before another audio/routing slice.
+Live microphone acceptance remains pending in [VoiceContinuityGuide.md](VoiceContinuityGuide.md). Bora explicitly directed on 2026-10-26 to continue even when a manual check is needed; it is not a stop/approval gate and is not silently marked passed.
 
-Bora resumed foundation work on 2026-10-26. Input ordering, authored exit/spawn bindings and the initial round lifecycle/result extraction are checked; see [Checkpoint.md](Checkpoint.md). Continue through automatically verified slices when no new decision/manual check is required.
+Bora resumed foundation work on 2026-10-26. Input ordering, authored exit/spawn bindings and the initial round lifecycle/result extraction are checked; see [Checkpoint.md](Checkpoint.md). Continue through resolved work while human checks remain pending; ask about consequential unresolved gameplay.
 
 Foundation priority, 2026-10-26: before adding more gameplay, follow the small migration sequence in [FoundationPlan.md](FoundationPlan.md). The movement-input ordering slice is now implemented/verified; authored exit and spawn bindings are implemented/verified. Continue through automatically verifiable foundation steps without pausing after each one; remaining level bindings and lifecycle ownership are next. Use [CurrentRules.md](CurrentRules.md) for the consolidated baseline. The selected long-term structure is a multi-floor journey with the same monster throughout, some simultaneous puzzles with a slower solo route, next-floor prisoner return and special rescue of eliminated teammates on selected floors. These directions do not make the corresponding features implemented; exact recovery/failure rules and the tentative survival reward remain later decisions. The numbered entries below retain milestone history.
 

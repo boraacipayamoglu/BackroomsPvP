@@ -24,6 +24,8 @@ namespace BackroomsPvP.Editor
             public string[] inputs;
         }
         private static readonly List<Process> clients = new List<Process>();
+        internal static int TrackedClientCount => clients.Count;
+        internal static Process[] TrackedClients => clients.ToArray();
         internal static string Root => Path.GetFullPath(Path.Combine(Application.dataPath, "..")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         internal static string PlayerPath => Path.Combine(Root, "Builds/Rooms/BackroomsPvP.exe");
         internal static string ReceiptPath(string player) => Path.ChangeExtension(player, ".build.json");
@@ -95,25 +97,33 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Launch 3 Local Clients")]
         public static void Launch()
         {
-            if (Application.platform != RuntimePlatform.WindowsEditor) { Debug.LogError("This local launcher uses the Windows room client."); return; }
+            if(!TryLaunch(false,out string reason))Debug.LogError(reason);
+        }
+        internal static bool TryLaunch(bool hidden,out string reason)
+        {
+            reason=null;
+            if (Application.platform != RuntimePlatform.WindowsEditor) { reason="This local launcher uses the Windows room client."; return false; }
             var run = RoomTestRun.Active;
             var manager = run != null ? run.GetComponent<NetworkManager>() : null;
             // The scene run and NetworkManager can live on different objects.
             if (manager == null && run != null && run.Session != null) manager = run.Session.GetComponent<NetworkManager>();
             if (!EditorApplication.isPlaying || run == null || !run.PvpEnabled || run.PvpRunning || manager == null || !manager.IsHost || run.Lobby.Count != 1)
-            { Debug.LogError("Enter Play mode, click Host PvP and wait for the lobby to show 1/4. Then launch the three local clients."); return; }
-            if (clients.Any(p => !p.HasExited)) { Debug.LogError("This launcher already has clients open. Use Stop Launched Clients before repeating."); return; }
+            { reason="Enter Play mode, click Host PvP and wait for the lobby to show 1/4. Then launch the three local clients."; return false; }
+            if (clients.Any(p => !p.HasExited)) { reason="This launcher already has clients open. Use Stop Launched Clients before repeating."; return false; }
             string problem = BuildProblem(PlayerPath);
-            if (problem != null) { Debug.LogError(problem); return; }
+            if (problem != null) { reason=problem; return false; }
             ushort port = manager.GetComponent<UnityTransport>().ConnectionData.Port;
             try
             {
                 StopClients();
-                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i,
-                    LanNetworkConditions.Enabled ? new[] { "-lanSim" } : Array.Empty<string>());
+                var extra=new List<string>();
+                if(LanNetworkConditions.Enabled)extra.Add("-lanSim");
+                if(hidden)extra.Add("-batchmode");
+                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i,extra.ToArray());
                 Debug.Log("[BPVP-LOCAL-PVP] Opened three clients for 127.0.0.1:" + port + ". Start the round in the Editor at 4/4.");
+                return true;
             }
-            catch (Exception e) { StopClients(); Debug.LogException(e); }
+            catch (Exception e) { StopClients();reason="Could not launch clients: "+e;return false; }
         }
         internal static Process StartClient(string player, ushort port, string logName, params string[] extra)
         {

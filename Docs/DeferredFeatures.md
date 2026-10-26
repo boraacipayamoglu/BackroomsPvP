@@ -6,7 +6,7 @@ Scope: four-player PvP with one human-controlled monster and three survivors. AI
 
 ## Foundation review and selected direction
 
-Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed foundation work; continue automatically when no new manual check or consequential decision is needed.
+Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly requests continuation even when a manual check is needed or pending. Preserve its unverified status, continue resolved work, and ask about consequential unresolved decisions.
 
 - [x] Inspect the current structure and record the foundation proposal: [FoundationPlan.md](FoundationPlan.md). This is a completed design review, not an implemented refactor.
 - [x] Consolidate existing rules and later decisions in [CurrentRules.md](CurrentRules.md).
@@ -20,6 +20,7 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed founda
 - [x] Separate electrical defense presentation into an explicitly bound prefab, preserving its existing state/authority and verified appearance.
 - [x] Extract the defense slow-zone spatial binding; default boundary/appearance preserved and translated switch/fuse/zone verified with normal/simulated peers. See [DefenseZoneGuide.md](DefenseZoneGuide.md).
 - [x] Verify current development/nondevelopment helper exclusion, network signatures and release/mixed admission; guard dynamic probe installation. See [BuildFlavorGuide.md](BuildFlavorGuide.md). Full release QA remains separate.
+- [x] Check real Editor Play-mode cleanup with domain reload on/off; retain separate Unity Search engine-error limitation. See [EditorLifecycleGuide.md](EditorLifecycleGuide.md).
 - [ ] Further feature boundaries, assembly/test-reporting enforcement and a second authored layout remain pending.
 
 Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, free and imprisoned survivors entering the next floor with full health and zero captures, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Special-rescue restoration, arrival protection, reward eligibility/timing/value and final journey completion remain open; see decisions 032, 039–040.
