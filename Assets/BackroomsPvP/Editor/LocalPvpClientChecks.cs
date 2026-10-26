@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using UnityEditor;
 using UnityEngine;
@@ -42,6 +43,26 @@ namespace BackroomsPvP.Editor
             }
             finally { if (File.Exists(probe)) File.Delete(probe); }
             Check(LocalPvpClients.BuildProblem(player) == null, "temporary input removed restores matching state");
+            var noAssemblies=JsonUtility.FromJson<LocalPvpClients.Receipt>(original);noAssemblies.assemblies=null;
+            Check(LocalPvpClients.BuildProblem(player,JsonUtility.ToJson(noAssemblies))!=null,"reject missing assembly manifest");
+            foreach(var invalid in new[]{new[]{"Assembly-CSharp.dll|bad"},new[]{"Assembly-CSharp.dll|bad","../../outside.dll|bad"},
+                new[]{"Assembly-CSharp.dll|bad","Assembly-CSharp.dll|bad"}})
+            {
+                var changed=JsonUtility.FromJson<LocalPvpClients.Receipt>(original);changed.assemblies=invalid;
+                Check(LocalPvpClients.BuildProblem(player,JsonUtility.ToJson(changed))!=null,"reject incomplete/changed/foreign assembly manifest");
+            }
+            // Mutate a receipt-only copy, never an installed/running client binary.
+            string scratch=Path.Combine(LocalPvpClients.Root,"TestResults/ReceiptCopies",Guid.NewGuid().ToString("N"));
+            string fake=Path.Combine(scratch,"ReceiptOnly.exe"),managed=Path.Combine(scratch,"ReceiptOnly_Data/Managed");Directory.CreateDirectory(managed);
+            File.WriteAllBytes(fake,Array.Empty<byte>());
+            string sourceManaged=Path.Combine(Path.GetDirectoryName(player),Path.GetFileNameWithoutExtension(player)+"_Data/Managed");
+            foreach(string name in new[]{"Assembly-CSharp.dll",RulesAssemblyChecks.FileName})File.Copy(Path.Combine(sourceManaged,name),Path.Combine(managed,name));
+            Check(LocalPvpClients.BuildProblem(fake,original)==null,"copied receipt-only libraries validate");
+            string rules=Path.Combine(managed,RulesAssemblyChecks.FileName);byte[] bytes=File.ReadAllBytes(rules);
+            File.WriteAllBytes(rules,bytes.Concat(new byte[]{0}).ToArray());
+            Check(LocalPvpClients.BuildProblem(fake,original)!=null,"actual rules DLL corruption rejected");
+            File.Delete(rules);Check(LocalPvpClients.BuildProblem(fake,original)!=null,"actual rules DLL removal rejected");
+            File.WriteAllBytes(rules,bytes);Check(LocalPvpClients.BuildProblem(fake,original)==null,"restored rules DLL validates again");
             Debug.Log("[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=" + checks + "; current binary/source receipt and stale/malformed rejection.");
         }
 

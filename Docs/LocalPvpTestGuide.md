@@ -11,7 +11,7 @@ No new Inspector setup, download or Mac build is needed. The matching local Wind
 
 ## When a client needs rebuilding
 
-The room build writes `Builds/Rooms/BackroomsPvP.build.json`. The launcher checks the Unity version, room protocol, a fingerprint of saved runtime/assets/settings, and the built `Assembly-CSharp.dll`. A missing or stale receipt produces an actionable Console message instead of launching an old client.
+The room build writes `Builds/Rooms/BackroomsPvP.build.json`. The launcher checks the Unity version, room protocol, a fingerprint of saved runtime/assets/settings, and both built gameplay libraries: `Assembly-CSharp.dll` and `BackroomsPvP.Rules.dll` (receipt schema 3). A missing or stale receipt produces an actionable Console message instead of launching an old client.
 
 If that happens, stop Play mode, save your source/assets and choose **BackroomsPvP > Build Windows Room Test** once. Then return to step 1. You do not rebuild for every Play session. Editor-only script edits do not invalidate the client; saved gameplay/asset changes can. Unsaved live Inspector changes are not covered by the disk fingerprint and should not be used as a replacement for consistently saved test settings. Keep the receipt alongside the client when copying a local build.
 
@@ -24,7 +24,7 @@ Launch logs go to ignored `TestResults/EditorClients`. Only the processes starte
 .\Scripts\Test-EditorClients.ps1
 ```
 
-These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs ten cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
+These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs eighteen cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It also detects a corrupt/missing rules DLL using a receipt-only copy; installed clients are not modified. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
 
 Bora accepted the Launch 3 Local Clients button with the Editor host on 2026-10-24. That reported UI result is separate from the automated compilation, receipt and process-cleanup checks. The main development session uses an isolated copy and does not close your Editor. Results are recorded in `Progress.md` and `Verification/LocalPvpLauncherEvidence.txt`.
 
@@ -34,7 +34,7 @@ Bora reported the local microphone setup, electrical defense and the three-clien
 
 Use `CctvStationTestGuide.md` for the new survivor station and first-person spectating checks. Jumpscares remain deferred. Later ideas are collected in `DeferredFeatures.md`.
 
-The current FINALE-v21 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.
+The current DEFENSE-ZONE-v29 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.
 
 ## Optional network simulation
 

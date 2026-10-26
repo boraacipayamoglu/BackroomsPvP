@@ -141,6 +141,7 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Build Windows LAN Test")]
         public static void BuildWindows()
         {
+            RulesAssemblyChecks.Run();
             VoiceRevisionChecks.Run();
             InputSequenceChecks.Run();
             ViewPositionChecks.Run();

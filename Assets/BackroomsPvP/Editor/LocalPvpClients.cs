@@ -19,9 +19,9 @@ namespace BackroomsPvP.Editor
         [Serializable]
         internal sealed class Receipt
         {
-            public int schema = 2;
+            public int schema = 3;
             public string protocol, unity, sources, runtime;
-            public string[] inputs;
+            public string[] inputs,assemblies;
         }
         private static readonly List<Process> clients = new List<Process>();
         internal static int TrackedClientCount => clients.Count;
@@ -31,6 +31,11 @@ namespace BackroomsPvP.Editor
         internal static string ReceiptPath(string player) => Path.ChangeExtension(player, ".build.json");
         private static string RuntimePath(string player) => Path.Combine(Path.GetDirectoryName(player),
             Path.GetFileNameWithoutExtension(player) + "_Data/Managed/Assembly-CSharp.dll");
+        internal static string[] AssemblyInputs(string player)
+        {
+            string managed=Path.GetDirectoryName(RuntimePath(player));
+            return new[]{"Assembly-CSharp.dll",RulesAssemblyChecks.FileName}.Select(name=>name+"|"+HashFile(Path.Combine(managed,name))).ToArray();
+        }
 
         static LocalPvpClients()
         {
@@ -66,7 +71,7 @@ namespace BackroomsPvP.Editor
         internal static void WriteReceipt(string player, string[] inputs)
         {
             var receipt = new Receipt { protocol = LanSession.RoomProtocol, unity = Application.unityVersion,
-                sources = SourceFingerprint(inputs), inputs = inputs, runtime = HashFile(RuntimePath(player)) };
+                sources = SourceFingerprint(inputs), inputs = inputs, runtime = HashFile(RuntimePath(player)),assemblies=AssemblyInputs(player) };
             File.WriteAllText(ReceiptPath(player), JsonUtility.ToJson(receipt, true));
         }
         internal static string BuildProblem(string player, string json = null)
@@ -80,7 +85,7 @@ namespace BackroomsPvP.Editor
                     json = File.ReadAllText(ReceiptPath(player));
                 }
                 var receipt = JsonUtility.FromJson<Receipt>(json);
-                if (receipt == null || receipt.schema != 2 || receipt.inputs == null || receipt.protocol != LanSession.RoomProtocol || receipt.unity != Application.unityVersion)
+                if (receipt == null || receipt.schema != 3 || receipt.inputs == null || receipt.assemblies==null || receipt.protocol != LanSession.RoomProtocol || receipt.unity != Application.unityVersion)
                     return "The room client version differs from this Editor. Rebuild it outside Play mode.";
                 string[] current = SourceInputs();
                 if (receipt.sources != SourceFingerprint(current))
@@ -89,6 +94,7 @@ namespace BackroomsPvP.Editor
                     return "Saved runtime/assets changed since this client was built (" + (changed?.Split('|')[0] ?? "removed asset") + "). Rebuild outside Play mode.";
                 }
                 if (receipt.runtime != HashFile(RuntimePath(player))) return "Client files differ from their build receipt. Rebuild the room client.";
+                if(!receipt.assemblies.SequenceEqual(AssemblyInputs(player)))return "Client gameplay/rules libraries differ from their build receipt. Rebuild the room client.";
                 return null;
             }
             catch (Exception e) { return "Cannot validate this client: " + e.Message; }

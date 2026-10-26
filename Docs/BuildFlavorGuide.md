@@ -2,7 +2,7 @@
 
 Current room: **DEFENSE-ZONE-v29**; original arena: **LIGHT-v10**. Normal iteration remains in the Unity Editor and supplied development clients. This engineering gate adds no required player test, Mac build or shipping release.
 
-The Editor-only validator builds the current room twice: the regular development client in `Builds/Rooms`, and a separate nondevelopment artifact in `Builds/BuildFlavorValidation/Rooms`. Mono.Cecil 0.11.5 is already installed as an Editor package dependency; no package/version was added. The validator reads built metadata without loading a duplicate game assembly into Unity's app domain.
+The Editor-only validator builds the current room twice: the regular development client in `Builds/Rooms`, and a separate nondevelopment artifact in `Builds/BuildFlavorValidation/Rooms`. Mono.Cecil 0.11.5 is already installed as an Editor package dependency; no package/version was added. The current gate also inspects and hashes the engine-independent rules DLL in both flavors. The validator reads built metadata without loading a duplicate game assembly into Unity's app domain.
 
 It verifies that executable probe bodies, synthetic player/voice/start hooks and the simulated transport constructor are excluded from the inspected nondevelopment DLL. An existing serialized LanSmokeProbe can remain as an inert shell: its only permitted Awake body exactly sets `enabled=false`. The validator rejects other behavior. The development binary is a positive control and is deliberately rejected as a release binary. Fourteen declared network fields and nine gameplay RPC signatures match across the checked flavors. Ordinary Host's legacy profile controls (`TestProfile`/`SetTestProfile`) remain part of that technical mode; this gate does not claim every diagnostic UI is removed.
 
@@ -10,7 +10,7 @@ The only runtime change moves the existing `UNITY_EDITOR || DEBUG` guard above a
 
 To repeat this engineering check when needed:
 
-1. Exit Play mode and choose **BackroomsPvP > Validate Windows Build Flavors**. Wait for both builds and the 72-check PASS in the Console.
+1. Exit Play mode and choose **BackroomsPvP > Validate Windows Build Flavors**. Wait for both builds and the 74-check PASS in the Console.
 2. From the project folder, run `.\Scripts\Test-BuildFlavors.ps1` in PowerShell. It requires hashes matching the inspected DLLs.
 3. Continue normal game iteration in the Editor. **Launch 3 Local Clients** continues to use the matching development build, not the separate nondevelopment artifact.
 

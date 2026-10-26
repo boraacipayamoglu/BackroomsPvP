@@ -145,3 +145,5 @@ Electrical defense now uses an explicit local prefab/view boundary: [DefensePres
 The defense zone now follows its authored root alongside the targets and marker: [DefenseZoneGuide.md](Docs/DefenseZoneGuide.md).
 
 Build engineering now includes compiled development/nondevelopment diagnostic checks and mixed-flavor admission: [BuildFlavorGuide.md](Docs/BuildFlavorGuide.md). Regular Editor iteration is unchanged.
+
+The first engine-independent policy assembly and two-library client receipt are described in [RulesAssemblyGuide.md](Docs/RulesAssemblyGuide.md). The selected, unmeasured 1440p/120 FPS target is recorded in [PerformanceNotes.md](Docs/PerformanceNotes.md).

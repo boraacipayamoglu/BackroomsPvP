@@ -103,9 +103,13 @@ namespace BackroomsPvP.Editor
             var enabled=rt.Single(t=>t.FullName=="BackroomsPvP.LanNetworkConditions").Methods.Single(m=>m.Name=="get_Enabled");
             var ops=enabled.Body.Instructions.Where(i=>i.OpCode.Code!=Mono.Cecil.Cil.Code.Nop).Select(i=>i.OpCode.Code).ToArray();
             Check(ops.SequenceEqual(new[]{Mono.Cecil.Cil.Code.Ldc_I4_0,Mono.Cecil.Cil.Code.Ret}),"release network simulation is constant false");
+            RulesAssemblyChecks.CheckBuilt(development);Check(true,"development rules DLL is engine independent");
+            RulesAssemblyChecks.CheckBuilt(release);Check(true,"release rules DLL is engine independent");
             string folder=Path.Combine(LocalPvpClients.Root,"TestResults/BuildFlavors");Directory.CreateDirectory(folder);
             lines.Insert(0,"Build flavors metadata validation; room "+LanSession.RoomProtocol+"; Unity "+Application.unityVersion);
             lines.Add("Development runtime SHA256 "+Hash(dev));lines.Add("Release runtime SHA256 "+Hash(rel));
+            lines.Add("Development rules SHA256 "+Hash(Path.Combine(Path.GetDirectoryName(dev),RulesAssemblyChecks.FileName)));
+            lines.Add("Release rules SHA256 "+Hash(Path.Combine(Path.GetDirectoryName(rel),RulesAssemblyChecks.FileName)));
             lines.Add("Declared network fields="+fields.Length+" RPCs="+rpcs.Length+"; signatures only, not a full mixed-flavor round test.");
             lines.Add("Legacy TestProfile/SetTestProfile remains the ordinary Host profile feature; PvP role restrictions remain. Serialized empty probe shells are retained for scene compatibility.");
             lines.Add("No runtime/UI/audio/performance acceptance inferred from metadata/build success.");

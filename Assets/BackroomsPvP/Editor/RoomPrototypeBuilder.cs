@@ -90,6 +90,7 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Build Windows Room Test")]
         public static void BuildWindows()
         {
+            RulesAssemblyChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);

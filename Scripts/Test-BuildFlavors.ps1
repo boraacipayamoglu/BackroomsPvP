@@ -16,6 +16,9 @@ foreach($taskFlavor in @(@{Name='Development';Path=$DevelopmentPath},@{Name='Rel
     $taskAssembly=Join-Path (Split-Path -Parent $taskFlavor.Path) 'BackroomsPvP_Data/Managed/Assembly-CSharp.dll'
     $taskHash=(Get-FileHash -LiteralPath $taskAssembly -Algorithm SHA256).Hash
     if(!$taskMetadataText.Contains($taskFlavor.Name+' runtime SHA256 '+$taskHash)){throw ('Binary differs from inspected '+$taskFlavor.Name+' metadata; repeat the build validation.')}
+    $taskRules=Join-Path (Split-Path -Parent $taskAssembly) 'BackroomsPvP.Rules.dll'
+    $taskRulesHash=(Get-FileHash -LiteralPath $taskRules -Algorithm SHA256).Hash
+    if(!$taskMetadataText.Contains($taskFlavor.Name+' rules SHA256 '+$taskRulesHash)){throw ('Rules library differs from inspected '+$taskFlavor.Name+' metadata; repeat the build validation.')}
 }
 $taskFolder=Join-Path $taskRoot ('TestResults/BuildFlavors/'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $taskFolder -Force | Out-Null

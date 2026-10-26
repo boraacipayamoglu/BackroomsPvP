@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-26: real Editor Play-mode exit now has 108 project assertions across domain reload on/off and station/spectator state. Three Unity Search indexing exceptions remain recorded separately; this is not a clean engine-error result. Bora explicitly permits continuation across pending manual checks. See [EditorLifecycleGuide.md](EditorLifecycleGuide.md).
+Implementation update, 2026-10-26: InputSequenceGate and VoiceRevisionPolicy now live unchanged in an engine-independent rules assembly. Network types stay in their original assembly; schema-3 launcher receipts cover both gameplay DLLs. See [RulesAssemblyGuide.md](RulesAssemblyGuide.md). Bora selected a 1440p/120 FPS target, not a measured result; hiding other players' normal PvP diagnostics is approved next.
+
+Earlier implementation update, 2026-10-26: real Editor Play-mode exit now has 108 project assertions across domain reload on/off and station/spectator state. Three Unity Search indexing exceptions remain recorded separately; this is not a clean engine-error result. Bora explicitly permits continuation across pending manual checks. See [EditorLifecycleGuide.md](EditorLifecycleGuide.md).
 
 Earlier implementation update, 2026-10-26: a compiled build-flavor gate now validates functional diagnostic exclusion, unchanged network declarations and actual release/mixed joins. Existing probe guards remain; nondevelopment session startup avoids dynamically adding inert probes. See [BuildFlavorGuide.md](BuildFlavorGuide.md). This does not imply full release QA or completed assembly isolation.
 
@@ -54,7 +56,7 @@ The essential ownership direction is now clear. Before implementing transitions/
 
 Preserve the current one-floor prototype while extracting the architecture. Cross-session saves, item carryover, permanent progression and unspecified SCP rules must not be inferred. The unresolved details do not block input-ordering protection or extracting current level bindings.
 
-Before performance acceptance, agree a reference PC, resolution and target frame time; a 60 FPS/16.7 ms target at 1080p would be a proposal, not an existing requirement. Windows remains the daily test target; shipping Mac support is a separate commitment from the earlier LAN acceptance.
+Bora selected an initial 1440p/120 FPS target on the current Windows PC (nominal 8.33 ms), measuring standalone host/client separately. [PerformanceNotes.md](PerformanceNotes.md) records the read-only reference snapshot and unmeasured status; detailed percentile/load acceptance remains to be established. Windows remains the daily test target; shipping Mac support is a separate commitment from the earlier LAN acceptance.
 
 ## Findings and risks, in practical priority order
 

@@ -69,3 +69,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Build-flavor gate](BuildFlavorEvidence.txt) — exact inactive-stub validation, diagnostic exclusion, network declarations, release/mixed admission and relevant development regressions.
 
 - [Editor Play lifecycle](EditorPlayLifecycleEvidence.txt) — four real reload/view combinations, shared launcher cleanup and preserved settings, with the engine Search exception limitation retained.
+
+- [Rules assembly](RulesAssemblyEvidence.txt) — unchanged policies/GUIDs, standard-library dependency boundary, preserved wire declarations, multi-DLL receipt and normal/simulated/Editor regressions.
