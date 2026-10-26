@@ -1,0 +1,24 @@
+# Electrical defense presentation boundary
+
+Current room protocol: **DEFENSE-VIEW-v28**; original arena **LIGHT-v10**. The supplied scene already references `Assets/BackroomsPvP/Prefabs/DefensePresentation.prefab`. No new Inspector setup or manual gameplay test is required for this extraction. The separate live microphone check remains pending; this slice changes no audio/routing code.
+
+`RoomDefense` retains the server-written DefenseState, activation/break/repair validation and speed policy. Its local `DefensePresentation` instance owns the two target meshes/colliders, zone marker, text, property-block colors and refresh throttle. The view receives a snapshot and time; it cannot change server state. Targets are bound explicitly to the owning run. End/despawn releases their owner links and deactivates the instance before destroying it.
+
+The prefab is a local view, with no NetworkObject or independent RPCs. One serialized scene reference replaces runtime geometry construction. Missing/invalid presentation blocks a round reset before player mutation and disables invisible defense effects. Existing valid prefab data is preserved; an unrelated/malformed asset is not overwritten. Each network peer builds its local instance from the same required content.
+
+Switch/fuse centers, collision dimensions, marker, fonts, materials, layers, text, colors and the 0.1-second refresh cadence preserve the accepted prototype. The eight-second effect, twenty-second cooldown, two-second repair, speed/role rules, holding input and reset semantics are unchanged. The slow-zone bounds still belong to the existing prototype rule; **the root must retain its current identity transform until the separate zone-binding extraction**. This is not yet general relocatable defense authoring.
+
+To inspect the supplied content (optional):
+
+1. Exit Play mode and choose **BackroomsPvP > Open Room Greybox**.
+2. Select the room's test-completion object to inspect its **Defense Prefab** reference.
+3. Open **Assets > BackroomsPvP > Prefabs > DefensePresentation** to inspect the switch, fuse, marker and explicit view references. Preserve current placement for this slice.
+4. Run **BackroomsPvP > Run Defense Presentation Checks** or build the room to validate the binding and labels/colors.
+
+```powershell
+.\Scripts\Test-DefensePresentation.ps1
+.\Scripts\Test-DefensePresentation.ps1 -NetworkConditions -Port 8121
+.\Scripts\Test-Defense.ps1
+```
+
+The before/after fixture records geometry/collider/style data and normalized countdown text on four real peers. Separate images compare actual switch/fuse/zone geometry and colors with text hidden; exact labels/countdowns are checked independently. Repeat captures of the old procedural renderer establish small pixel variance, so images are assessed within that measured noise rather than declared byte-identical. The legacy defense fixture exercises actual owner actions and now uses a unique completion barrier so the host cannot quit before other peers finish the disconnect check. Detailed runs, failures/corrections and limits are in [verification](Verification/DefensePresentationEvidence.txt).

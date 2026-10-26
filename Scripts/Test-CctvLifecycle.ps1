@@ -10,6 +10,7 @@ param(
     [switch]$SpawnBinding,
     [switch]$RoundLifecycle,
     [switch]$VoiceContinuity,
+    [switch]$DefensePresentation,
     [switch]$Finale,
     [switch]$NetworkConditions,
     [switch]$Baseline
@@ -28,6 +29,7 @@ if ($ExitBinding) { $kind = 'ExitBinding' + $(if ($NetworkConditions) { '-Networ
 if ($SpawnBinding) { $kind = 'SpawnBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RoundLifecycle) { $kind = 'RoundLifecycle' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($VoiceContinuity) { $kind = 'VoiceContinuity' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($DefensePresentation) { $kind = 'DefensePresentation' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -138,6 +140,11 @@ try {
             'end-round','voice-stopped','start-client','voice-place','voice-prime','end-round','voice-stopped',
             'stop-host','rehost','join-all','ready','start-client','voice-place','voice-prime','end-round','voice-stopped','stop-host','finish')
     }
+    if ($DefensePresentation) {
+        $commands = @('ready','defview-waiting','defview-invalid','start-client','defview-ready','defview-active','defview-broken','defview-repaired',
+            'end-round','defview-lobby','start-host','defview-ready','stop-host','rehost','join-all','ready','defview-waiting',
+            'start-client','defview-ready','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -179,7 +186,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -207,6 +214,7 @@ try {
     if ($SpawnBinding) { $cases = 'default-spawns,invalid-reset-atomicity,relocated-reset,relocated-rejoin,host-start-guard,rehost-preserves-authoring,slot-reuse,fixed-heading,restore' }
     if ($RoundLifecycle) { $cases = 'invalid-reset-atomicity,host-start-end,duplicate-start-end,client-denial,disconnect-rejoin,reason-context-retention,rehost' }
     if ($VoiceContinuity) { $cases = 'unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost' }
+    if ($DefensePresentation) { $cases = 'waiting-ready-active-broken-repaired,geometry-label-color-snapshots,body-renders,round-reset,rehost-cleanup' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output

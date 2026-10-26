@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
@@ -14,6 +15,8 @@ namespace BackroomsPvP
         private NetworkManager manager;
         private int slot, phase = -1, checks;
         private bool done, acted, sampled, checkedPhase, secondAction;
+        private string completionFolder;
+        private bool completionReady;
         private uint oldStamp, oldEpoch;
         private Vector3 monsterBefore, survivorBefore;
         private readonly ulong[] ids = new ulong[4];
@@ -30,10 +33,13 @@ namespace BackroomsPvP
             if (!Debug.isDebugBuild || i < 0 || i + 1 >= args.Length || !int.TryParse(args[i + 1], out slot))
             { enabled = false; return; }
             manager = GetComponent<NetworkManager>(); Application.targetFrameRate = 30;
+            int completion=Array.IndexOf(args,"-defenseCompletionFolder");
+            if(completion>=0 && completion+1<args.Length) completionFolder=args[completion+1];
         }
         private void Update()
         {
             if (done) return;
+            if (checks==Phases || completionReady) { Pass(); return; }
             if (phase == 25 && slot == 3 && acted && !manager.IsListening) { checks++; Pass(); return; }
             if (Time.realtimeSinceStartupAsDouble > 125) { Fail("timeout"); return; }
             if (!manager.IsConnectedClient || manager.LocalClient.PlayerObject == null || Run == null || !Run.IsSpawned) return;
@@ -150,7 +156,15 @@ namespace BackroomsPvP
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-DEFENSE-SMOKE] phase=" + phase + " slot=" + slot + " broken=" + Run.Defense.Broken + " active=" + Run.DefenseActive + " epoch=" + Run.Defense.Epoch);
         }
-        private void Pass() { done = true; Debug.Log("[BPVP-DEFENSE-SMOKE] PASS slot=" + slot + " phases=" + checks); Application.Quit(0); }
+        private void Pass()
+        {
+            if(!string.IsNullOrEmpty(completionFolder))
+            {
+                if(!completionReady){File.WriteAllText(Path.Combine(completionFolder,slot+".ready"),"complete");completionReady=true;}
+                for(int i=0;i<4;i++)if(!File.Exists(Path.Combine(completionFolder,i+".ready")))return;
+            }
+            done=true;Debug.Log("[BPVP-DEFENSE-SMOKE] PASS slot="+slot+" phases="+checks);Application.Quit(0);
+        }
         private void Fail(string message) { done = true; Debug.LogError("[BPVP-DEFENSE-SMOKE] FAIL phase=" + phase + " slot=" + slot + " " + message); manager.Shutdown(); Application.Quit(2); }
 #endif
     }

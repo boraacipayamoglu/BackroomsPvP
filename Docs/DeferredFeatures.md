@@ -17,9 +17,10 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed founda
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.
-- [ ] Separate gameplay state, local presentation and diagnostics in further small slices.
+- [x] Separate electrical defense presentation into an explicitly bound prefab, preserving its existing state/authority and verified appearance.
+- [ ] Extract the slow-zone spatial binding before moving/scaling the defense root; other feature presentation/diagnostic boundaries remain pending.
 
-Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, prisoners returning next floor, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Exact recovery state, reward eligibility/timing/value and journey failure/completion rules remain open; see decision 032.
+Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, free and imprisoned survivors entering the next floor with full health and zero captures, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Exact recovery state, reward eligibility/timing/value and journey failure/completion rules remain open; see decision 032.
 
 ## Completed and functionally accepted
 

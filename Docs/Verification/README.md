@@ -61,3 +61,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Round lifecycle and results](RoundLifecycleEvidence.txt) — before/after characterization, immutable participants/roles, callback guard, reset/outcome and related regressions for ROUND-STATE-v26.
 
 - [Voice context and continuity](VoiceContinuityEvidence.txt) — scoped buffers, both endpoint fences, synthetic proximity/radio/life/mute and regression evidence for VOICE-CONTEXT-v27/LIGHT-v10; fresh physical listening pending.
+
+- [Electrical defense presentation](DefensePresentationEvidence.txt) — procedural baseline, prefab bindings, geometry/text/color/render comparison and lifecycle/gameplay regressions for DEFENSE-VIEW-v28.

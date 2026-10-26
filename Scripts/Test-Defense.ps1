@@ -8,13 +8,16 @@ if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\Backrooms
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
 $resultFolder = Join-Path $projectRoot 'TestResults'
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
+$completionFolder=Join-Path $resultFolder ('DefenseCompletion/'+[Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $completionFolder -Force | Out-Null
 $players = @()
 $results = @()
 try {
     foreach ($slot in 0..3) {
         $log = Join-Path $resultFolder "Defense-$slot.log"
         $launchArgs = @('-batchmode','-screen-fullscreen','0','-screen-width','960','-screen-height','600',
-            '-defenseSlot',[string]$slot,'-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
+            '-defenseSlot',[string]$slot,'-defenseCompletionFolder',('"'+$completionFolder+'"'),
+            '-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
         if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
         else { $launchArgs += @('-lanJoin','127.0.0.1') }
         $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden

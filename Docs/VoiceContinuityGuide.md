@@ -1,6 +1,6 @@
 # Voice continuity and the next listening check
 
-Current room protocol: **VOICE-CONTEXT-v27**; original arena: **LIGHT-v10**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
+Current room protocol: **DEFENSE-VIEW-v28**; original arena: **LIGHT-v10**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
 
 ## What changed
 

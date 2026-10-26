@@ -37,7 +37,8 @@ namespace BackroomsPvP.Editor
             if (run == null || run.Terminal == null || run.Panel == null || run.Exit == null || run.Session == null ||
                 run.GetComponent<NetworkObject>() == null || run.Exit.Terminal != run.Terminal || !run.Exit.HasValidLanding ||
                 run.Session.Rooms == null || run.Session.Rooms != run.Session.GetComponent<RoomLayout>() ||
-                !run.Session.Rooms.TryGetSpawnPosition(0,out _))
+                !run.Session.Rooms.TryGetSpawnPosition(0,out _) || run.DefensePrefab==null ||
+                !run.DefensePrefab.HasBindings || !run.DefensePrefab.HasFixedFrame)
                 throw new InvalidOperationException("Test run wiring incomplete.");
             Debug.Log("[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.");
         }

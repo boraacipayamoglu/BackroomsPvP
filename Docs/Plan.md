@@ -1,6 +1,6 @@
 # Current development plan
 
-Current hands-on checkpoint: scoped voice changes passed automated checks; complete the short local listening check in [VoiceContinuityGuide.md](VoiceContinuityGuide.md) before another audio/routing slice.
+Live microphone acceptance remains pending. At Bora's continuation request, independent defense presentation foundation work is now verified; it does not imply a listening pass. Complete the short local listening check in [VoiceContinuityGuide.md](VoiceContinuityGuide.md) before another audio/routing slice.
 
 Bora resumed foundation work on 2026-10-26. Input ordering, authored exit/spawn bindings and the initial round lifecycle/result extraction are checked; see [Checkpoint.md](Checkpoint.md). Continue through automatically verified slices when no new decision/manual check is required.
 

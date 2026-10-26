@@ -27,6 +27,7 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.BindTerminal();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            DefensePresentationAssets.Ensure();
         }
 
         public static void CreateAssets()
@@ -110,6 +111,8 @@ namespace BackroomsPvP.Editor
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            DefensePresentationAssets.Ensure();
+            DefensePresentationChecks.Run();
             TestRunAssets.CheckRun();
             CctvChecks.Run(); CctvChecks.CheckWiring();
             CctvWarningChecks.Run();

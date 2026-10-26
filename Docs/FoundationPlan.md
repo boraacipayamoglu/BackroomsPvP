@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-26: scoped voice context/buffer continuity is implemented and automatically verified; a short actual microphone/listening check is now required. See [VoiceContinuityGuide.md](VoiceContinuityGuide.md).
+Implementation update, 2026-10-26: electrical defense now has a checked prefab/presentation boundary, with default layout/appearance preserved. See [DefensePresentationGuide.md](DefensePresentationGuide.md). Live microphone acceptance remains pending; this independent slice does not mark it passed.
+
+Earlier implementation update, 2026-10-26: scoped voice context/buffer continuity is implemented and automatically verified; a short actual microphone/listening check is now required. See [VoiceContinuityGuide.md](VoiceContinuityGuide.md).
 
 Earlier implementation update, 2026-10-26: the first one-floor lifecycle/reset helpers and immutable result snapshot are verified. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md). Session/journey/floor ownership is not implied complete.
 
@@ -42,7 +44,7 @@ Bora selected the following direction:
 3. **Prisoners return on the next floor.** Bora first described a team loss, then tentatively suggested a bonus when everyone survives, canceled if anyone is imprisoned. Record this as a possible missed reward rather than inventing item loss or a journey timer. No concrete penalty/reward policy is approved yet.
 4. **Certain floors offer a way to rescue some eliminated survivors.** This rules out assuming elimination is always permanent until a new journey. It does not revive every eliminated player automatically. Eligibility, number, cost and mechanics remain future design work.
 
-The essential ownership direction is now clear. Before implementing transitions/recovery, resolve returning health/capture-count values, failure scope, final journey completion and intermission communication. Before implementing the possible reward, resolve whether it is wanted, which moment evaluates it and what it grants. Current PvP lobby voice is paused; local mic preflight does not establish party voice. No further product answer is required merely to start the first behavior-preserving foundation slice.
+The essential ownership direction is now clear. Before implementing transitions/recovery, apply the selected full-health/zero-capture floor-entry reset for free/prisoner survivors; resolve special eliminated-player rescue restoration, arrival protection, failure scope, final journey completion and intermission communication. Before implementing the possible reward, resolve whether it is wanted, which moment evaluates it and what it grants. Current PvP lobby voice is paused; local mic preflight does not establish party voice. No further product answer is required merely to start the first behavior-preserving foundation slice.
 
 Preserve the current one-floor prototype while extracting the architecture. Cross-session saves, item carryover, permanent progression and unspecified SCP rules must not be inferred. The unresolved details do not block input-ordering protection or extracting current level bindings.
 
