@@ -124,6 +124,7 @@ namespace BackroomsPvP.Editor
             ViewPositionChecks.Run();
             SpectatorViewChecks.Run();
             VoiceAudioChecks.Run();
+            VoiceRevisionChecks.Run();
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-lanBuildOutput");
             string output = index >= 0 && index + 1 < args.Length ? args[index + 1] : Path.GetFullPath("Builds/Rooms/BackroomsPvP.exe");

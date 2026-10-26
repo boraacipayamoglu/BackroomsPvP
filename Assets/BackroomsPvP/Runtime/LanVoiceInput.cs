@@ -166,8 +166,8 @@ namespace BackroomsPvP
             lookSettingsPanel.Draw();
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching ROUND-STATE-v26 builds." :
-                    "Host or join first. Use matching LIGHT-v9 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching VOICE-CONTEXT-v27 builds." :
+                    "Host or join first. Use matching LIGHT-v10 builds for this test.");
             else
             {
                 if (LocalVoicePlayer != null && LocalVoicePlayer.SpectatingAllowed)
@@ -202,7 +202,7 @@ namespace BackroomsPvP
                 bool assigned = RoomTestRun.Active != null && RoomTestRun.Active.PvpEnabled;
                 GUILayout.Label(assigned ? "Roles and life states follow the current PvP round." :
                     manager.IsServer ? "Host-only diagnostic profiles (not gameplay roles):" : "Host controls the diagnostic profiles below.");
-                // Changing profiles sends a new authoritative revision and clears queued audio.
+                // Changing profiles invalidates queued audio only for affected permission contexts.
                 foreach (var p in profiles.Values)
                 {
                     GUILayout.Space(5);
@@ -231,9 +231,7 @@ namespace BackroomsPvP
                         bool nowMuted = GUILayout.Toggle(wasMuted, "Mute player " + p.Id);
                         if (nowMuted != wasMuted)
                         {
-                            if (nowMuted) muted.Add(p.Id); else muted.Remove(p.Id);
-                            ClearStreams();
-                            ClearSymbolContent();
+                            SetSpeakerMuted(p.Id,nowMuted);
                         }
                     }
                 }

@@ -1,5 +1,7 @@
 # Current development plan
 
+Current hands-on checkpoint: scoped voice changes passed automated checks; complete the short local listening check in [VoiceContinuityGuide.md](VoiceContinuityGuide.md) before another audio/routing slice.
+
 Bora resumed foundation work on 2026-10-26. Input ordering, authored exit/spawn bindings and the initial round lifecycle/result extraction are checked; see [Checkpoint.md](Checkpoint.md). Continue through automatically verified slices when no new decision/manual check is required.
 
 Foundation priority, 2026-10-26: before adding more gameplay, follow the small migration sequence in [FoundationPlan.md](FoundationPlan.md). The movement-input ordering slice is now implemented/verified; authored exit and spawn bindings are implemented/verified. Continue through automatically verifiable foundation steps without pausing after each one; remaining level bindings and lifecycle ownership are next. Use [CurrentRules.md](CurrentRules.md) for the consolidated baseline. The selected long-term structure is a multi-floor journey with the same monster throughout, some simultaneous puzzles with a slower solo route, next-floor prisoner return and special rescue of eliminated teammates on selected floors. These directions do not make the corresponding features implemented; exact recovery/failure rules and the tentative survival reward remain later decisions. The numbered entries below retain milestone history.

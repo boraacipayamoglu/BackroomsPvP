@@ -1,6 +1,6 @@
 # Survivor station and first-person spectating
 
-Current room protocol: **ROUND-STATE-v26**. Original arena: **LIGHT-v9**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
+Current room protocol: **VOICE-CONTEXT-v27**. Original arena: **LIGHT-v10**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
 
 ## Station check in the Editor and local clients
 

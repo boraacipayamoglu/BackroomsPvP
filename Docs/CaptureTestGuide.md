@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **ROUND-STATE-v26**. Original arena: **LIGHT-v9**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **VOICE-CONTEXT-v27**. Original arena: **LIGHT-v10**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 

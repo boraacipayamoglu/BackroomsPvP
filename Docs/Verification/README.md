@@ -59,3 +59,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Authored player spawns](SpawnBindingEvidence.txt) — shared admission/reset anchors, invalid-data guards, normal/simulated relocation and related regressions for SPAWN-BINDING-v25.
 
 - [Round lifecycle and results](RoundLifecycleEvidence.txt) — before/after characterization, immutable participants/roles, callback guard, reset/outcome and related regressions for ROUND-STATE-v26.
+
+- [Voice context and continuity](VoiceContinuityEvidence.txt) — scoped buffers, both endpoint fences, synthetic proximity/radio/life/mute and regression evidence for VOICE-CONTEXT-v27/LIGHT-v10; fresh physical listening pending.

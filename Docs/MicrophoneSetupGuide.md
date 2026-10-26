@@ -1,5 +1,7 @@
 # Local microphone setup
 
+The updated VOICE-CONTEXT-v27 recipient/listening check is in [VoiceContinuityGuide.md](VoiceContinuityGuide.md); its fresh physical acceptance is pending.
+
 Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
 1. Open Room Greybox in the Editor, enter Play mode and select **Host PvP**. One instance is enough for this setup check; you can stay at 1/4 in the lobby.
 2. In the right-hand **VOICE SETUP** panel, click **Refresh microphone inputs**. Click the input name to cycle devices, then click **Enable microphone**. Device changes/refresh stop capture, so enable it again afterwards.

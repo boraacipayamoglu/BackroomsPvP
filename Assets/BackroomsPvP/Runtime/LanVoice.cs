@@ -9,7 +9,7 @@ namespace BackroomsPvP
     // PvP roles/life and location come from server gameplay; ordinary Host retains diagnostic profiles.
     public sealed partial class LanVoice : MonoBehaviour
     {
-        private const string Up = "BPVP.Voice.Up.1", Down = "BPVP.Voice.Down.1", State = "BPVP.Voice.State.1";
+        private const string Up = "BPVP.Voice.Up.1", Down = "BPVP.Voice.Down.1", State = "BPVP.Voice.State.2";
         private const int UpBytes = 9 + VoiceAudioBuffer.FrameBytes;
         private const int DownBytes = UpBytes + 8;
         public sealed class TestProfile
@@ -18,6 +18,7 @@ namespace BackroomsPvP
             public VoiceRole Role = VoiceRole.Survivor;
             public VoiceLifeState Life = VoiceLifeState.Free;
             public int Room = 1, Area;
+            public uint Since { get; internal set; }
         }
         private sealed class RateState
         {
@@ -147,13 +148,14 @@ namespace BackroomsPvP
                     profile.Role = role; profile.Life = life;
                 }
             }
-            if (changed) BroadcastState(); // Also invalidates queued audio from the previous area.
+            if (changed) BroadcastState(); // Invalidates affected contexts, preserving unrelated conversations.
         }
 
         private void BroadcastState()
         {
-            revision++;
-            ClearStreams();
+            uint nextRevision = VoiceRevisionPolicy.Next(revision);
+            AdvanceProfileContexts(nextRevision);
+            revision = nextRevision;
             using var writer = new FastBufferWriter(160, Allocator.Temp);
             writer.WriteValueSafe(revision);
             writer.WriteValueSafe((byte)profiles.Count);
@@ -162,6 +164,7 @@ namespace BackroomsPvP
                 writer.WriteValueSafe(p.Id);
                 writer.WriteValueSafe((byte)p.Role); writer.WriteValueSafe((byte)p.Life);
                 writer.WriteValueSafe((byte)p.Room); writer.WriteValueSafe(p.Area < 0 ? byte.MaxValue : (byte)p.Area);
+                writer.WriteValueSafe(p.Since);
             }
             foreach (ulong id in manager.ConnectedClientsIds)
                 if (id != NetworkManager.ServerClientId) messaging.SendNamedMessage(State, id, writer);
@@ -175,18 +178,27 @@ namespace BackroomsPvP
             if (manager.IsServer || from != NetworkManager.ServerClientId || reader.Length - reader.Position < 5) return;
             reader.ReadValueSafe(out uint nextRevision);
             reader.ReadValueSafe(out byte count);
-            if (count > LanSession.PlayerLimit || reader.Length - reader.Position != count * 12) return;
-            profiles.Clear();
+            if (count > LanSession.PlayerLimit || reader.Length - reader.Position != count * 16 || nextRevision == 0 ||
+                revision != 0 && !VoiceRevisionPolicy.Newer(nextRevision,revision)) return;
+            var next = new Dictionary<ulong,TestProfile>();
             for (int i = 0; i < count; i++)
             {
                 reader.ReadValueSafe(out ulong id);
                 reader.ReadValueSafe(out byte role); reader.ReadValueSafe(out byte life);
                 reader.ReadValueSafe(out byte room); reader.ReadValueSafe(out byte area);
-                profiles[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life,
-                    Room = room, Area = area == byte.MaxValue ? -1 : area };
+                reader.ReadValueSafe(out uint since);
+                if (id == ulong.MaxValue || next.ContainsKey(id) || role > (byte)VoiceRole.Monster || life < (byte)VoiceLifeState.Free ||
+                    life > (byte)VoiceLifeState.Eliminated || room > 3 || area != byte.MaxValue && area > 3 ||
+                    !VoiceRevisionPolicy.AcceptUp(since,nextRevision,since)) return;
+                next[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life,
+                    Room = room, Area = area == byte.MaxValue ? -1 : area, Since = since };
             }
+            foreach (var p in profiles.Values)
+                if (!next.TryGetValue(p.Id,out var replacement) || replacement.Since != p.Since) InvalidateParticipant(p.Id);
+            foreach (var p in next.Values) if (!profiles.ContainsKey(p.Id)) InvalidateParticipant(p.Id);
+            profiles.Clear();
+            foreach (var entry in next) profiles.Add(entry.Key,entry.Value);
             revision = nextRevision;
-            ClearStreams();
             Debug.Log("[BPVP-VOICE] Received state revision=" + revision + " players=" + profiles.Count);
         }
 
@@ -230,7 +242,8 @@ namespace BackroomsPvP
         {
             // Re-evaluate before routing as network input may arrive before this frame's Update.
             RefreshSpatialProfiles();
-            if (packetRevision != revision || (channel != VoiceChannel.Proximity && channel != VoiceChannel.Radio) ||
+            if (!profiles.TryGetValue(from,out var profile) || !VoiceRevisionPolicy.AcceptUp(packetRevision,revision,profile.Since) ||
+                (channel != VoiceChannel.Proximity && channel != VoiceChannel.Radio) ||
                 !Snapshot(from, out var sender)) { DroppedPackets++; return; }
             double now = Time.realtimeSinceStartupAsDouble;
             if (!rates.TryGetValue(from, out var rate)) rates[from] = rate = new RateState { Time = now };
@@ -260,7 +273,9 @@ namespace BackroomsPvP
             reader.ReadValueSafe(out uint packetRevision); reader.ReadValueSafe(out byte rawChannel);
             reader.ReadValueSafe(out uint sequence); reader.ReadValueSafe(out ulong speaker);
             var channel = (VoiceChannel)rawChannel;
-            if (packetRevision != revision || speaker == manager.LocalClientId || !profiles.ContainsKey(speaker) ||
+            if (speaker == manager.LocalClientId || !profiles.TryGetValue(speaker,out var senderProfile) ||
+                !profiles.TryGetValue(manager.LocalClientId,out var recipientProfile) ||
+                !VoiceRevisionPolicy.AcceptDown(packetRevision,senderProfile.Since,recipientProfile.Since) ||
                 (channel != VoiceChannel.Proximity && channel != VoiceChannel.Radio)) return;
             var key = (speaker, channel);
             if (!streams.TryGetValue(key, out var stream)) streams[key] = stream = new Stream();
@@ -296,6 +311,7 @@ namespace BackroomsPvP
         private void Update()
         {
             RefreshSpatialProfiles();
+            ObserveVoiceBoundary();
             UpdateSymbols();
             UpdateCapture();
             foreach (var entry in streams)
@@ -310,6 +326,7 @@ namespace BackroomsPvP
 
         public void SetListeningMuted(bool value)
         {
+            if (muteAll == value) return;
             muteAll = value;
             ClearStreams();
             ClearSymbolContent();
@@ -317,19 +334,14 @@ namespace BackroomsPvP
 
         internal void PvpStateChanged()
         {
-            ClearStreams(); ClearSymbolContent();
+            ObserveVoiceBoundary(); ClearSymbolContent();
             if (!CanCapture()) StopCapture();
             RefreshSpatialProfiles();
         }
 
         private void ClearStreams()
         {
-            foreach (var stream in streams.Values)
-            {
-                stream.Buffer.Clear();
-                if (stream.Object != null) { stream.Object.GetComponent<AudioSource>().Stop(); Destroy(stream.Object); }
-                if (stream.Clip != null) Destroy(stream.Clip);
-            }
+            foreach (var stream in streams.Values) ReleaseStream(stream);
             streams.Clear();
         }
 
@@ -337,6 +349,7 @@ namespace BackroomsPvP
         {
             StopSymbols();
             StopCapture(); ClearStreams(); profiles.Clear(); rates.Clear(); muted.Clear(); revision = 0;
+            publishedContexts.Clear(); observedBoundary = false;
             if (messaging == null) return;
             messaging.UnregisterNamedMessageHandler(Up); messaging.UnregisterNamedMessageHandler(Down);
             messaging.UnregisterNamedMessageHandler(State); messaging = null;

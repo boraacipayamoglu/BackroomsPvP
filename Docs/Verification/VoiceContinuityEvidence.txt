@@ -1,0 +1,925 @@
+Scoped voice context and buffer continuity - 2026-10-26
+Base: be96a08 (lifecycle/results); Unity 6000.6.6f1; NGO 2.13.3; resolved Transport 6.6.0 builtin; URP 17.6.0.
+Room VOICE-CONTEXT-v27; original arena LIGHT-v10. Both Windows development builds; no Mac/ZIP/release build.
+Source/config/script files matched: 378; SHA256 93f7bd4669908405d3afc1a037156abf0e572ef09c6c48be9517f67ab9a74b15; metadata GUIDs unique.
+12 listed player/gameplay/lifecycle/policy/audio-buffer sources unchanged; microphone capture/control region unchanged; scene layout preserved.
+State message is version 2 with per-participant minimum context revision; upstream/downstream PCM headers, 16 kHz mono PCM16 and 320-sample frames unchanged.
+First fixture e439f10a50be4030a6590c2532c4439d failed at voice-prime: the new fixture tried same-room radio, correctly disallowed by current rules.
+Corrected the fixture to same-room proximity and a distinct adjacent-room radio stage. No production rule changed for that failure.
+A subsequent 47-command normal run passed (c21b1e83e4e14aeba64e9e6569cc0856); final fixture adds atomic malformed-state rejection.
+Final selected 48-command normal/simulated runs below use matching final source. Earlier failed/47-command runs are separate, not included in final exit count.
+Only silent generated PCM in the continuity fixture; no microphone enabled/captured. Existing arena voice regression uses a generated tone, not live speech.
+Future downstream revisions are accepted only after the existing NGO server-sender/known-participant checks and both observed endpoint minima; clients cannot claim future upstream revisions.
+This is the existing trusted LAN friend-host model, not cryptographic/platform authentication or malicious-host secrecy.
+
+voice-Rooms.log
+[BPVP-SPAWN-CHECKS] PASS checks=48; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.
+[BPVP-ROUND-CHECKS] PASS checks=212; transition/idempotence/wrap, fixed roles/participants, immutable results and wire round trips.
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-FINALE-CHECKS] PASS checks=87; sixty-second clock, equality/late-arrival outcomes, everyone defeat, flash phases, reset and serialization.
+[BPVP-DEFENSE-CHECKS] PASS checks=29; effect/cooldown, fuse epoch, repair, reset, zone bounds and snapshot.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-EXIT-LANDING-CHECKS] PASS checks=142; inclusive defaults, translation/rotation/scale and invalid binding guards.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-WALL-CHECKS] PASS checks=57; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.
+[BPVP-AUTO-WALL-CHECKS] PASS checks=64; bidirectional continuous crossing, aperture/deadband, teleport/life fences, pending/cooldown boundaries and snapshot.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+
+voice-Arena.log
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+voice-Receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=10; current binary/source receipt and stale/malformed rejection.
+
+voice-NormalContinuity-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 start-client passed
+CCTV lifecycle step=2 voice-place passed
+CCTV lifecycle step=3 voice-prime passed
+CCTV lifecycle step=4 voice-invalid-state passed
+CCTV lifecycle step=5 voice-move-third passed
+CCTV lifecycle step=6 voice-unaffected passed
+CCTV lifecycle step=7 voice-reject-third passed
+CCTV lifecycle step=8 voice-current-third passed
+CCTV lifecycle step=9 voice-mute-third passed
+CCTV lifecycle step=10 voice-unmute-third passed
+CCTV lifecycle step=11 voice-local-change passed
+CCTV lifecycle step=12 voice-old-down passed
+CCTV lifecycle step=13 voice-return passed
+CCTV lifecycle step=14 voice-radio-place passed
+CCTV lifecycle step=15 voice-prime passed
+CCTV lifecycle step=16 voice-move-third passed
+CCTV lifecycle step=17 voice-unaffected passed
+CCTV lifecycle step=18 voice-place passed
+CCTV lifecycle step=19 voice-prime passed
+CCTV lifecycle step=20 target-client3 passed
+CCTV lifecycle step=21 place-attack passed
+CCTV lifecycle step=22 capture passed
+CCTV lifecycle step=23 voice-life-unaffected passed
+CCTV lifecycle step=24 place-rescue passed
+CCTV lifecycle step=25 rescue passed
+CCTV lifecycle step=26 protection-expired passed
+CCTV lifecycle step=27 place-attack passed
+CCTV lifecycle step=28 eliminate passed
+CCTV lifecycle step=29 voice-eliminated passed
+CCTV lifecycle step=30 end-round passed
+CCTV lifecycle step=31 voice-stopped passed
+CCTV lifecycle step=32 start-client passed
+CCTV lifecycle step=33 voice-place passed
+CCTV lifecycle step=34 voice-prime passed
+CCTV lifecycle step=35 end-round passed
+CCTV lifecycle step=36 voice-stopped passed
+CCTV lifecycle step=37 stop-host passed
+CCTV lifecycle step=38 rehost passed
+CCTV lifecycle step=39 join-all passed
+CCTV lifecycle step=40 ready passed
+CCTV lifecycle step=41 start-client passed
+CCTV lifecycle step=42 voice-place passed
+CCTV lifecycle step=43 voice-prime passed
+CCTV lifecycle step=44 end-round passed
+CCTV lifecycle step=45 voice-stopped passed
+CCTV lifecycle step=46 stop-host passed
+CCTV lifecycle step=47 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=48 cases=unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\VoiceContinuity\0ebc46420d2b4e1ba372ab61eb6bfa47
+
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 voice-invalid-state volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 voice-move-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 voice-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 voice-reject-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 voice-current-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 voice-mute-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 voice-unmute-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 voice-local-change volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 voice-old-down volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 voice-return volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 voice-radio-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 voice-move-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 voice-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 target-client3 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 voice-life-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 voice-eliminated volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=33 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=34 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=35 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=36 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=37 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=38 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=39 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=40 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=41 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=42 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=43 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=44 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=45 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=46 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=47 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=48
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 voice-invalid-state volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 voice-move-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 voice-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 voice-reject-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 voice-current-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 voice-mute-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 voice-unmute-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 voice-local-change volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 voice-old-down volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 voice-return volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 voice-radio-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 voice-move-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 voice-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 target-client3 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 voice-life-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 eliminate volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 voice-eliminated volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=34 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=35 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=36 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=37 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=38 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=39 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=40 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=41 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=42 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=43 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=44 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=45 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=46 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=47 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=48
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 voice-invalid-state volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 voice-move-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 voice-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 voice-reject-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 voice-current-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 voice-mute-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 voice-unmute-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 voice-local-change volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 voice-old-down volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 voice-return volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 voice-radio-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 voice-move-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 voice-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 target-client3 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 voice-life-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 voice-eliminated volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=34 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=35 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=36 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=37 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=38 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=39 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=40 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=41 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=42 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=43 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=44 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=45 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=46 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=47 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=48
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 voice-invalid-state volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 voice-move-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 voice-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 voice-reject-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 voice-current-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 voice-mute-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 voice-unmute-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 voice-local-change volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 voice-old-down volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 voice-return volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 voice-radio-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 voice-move-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 voice-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 target-client3 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 voice-life-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 voice-eliminated volume=0
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=34 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=35 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=36 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=37 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=38 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=39 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=40 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=41 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=42 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=43 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=44 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=45 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=46 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=47 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=48
+voice-SimulatedContinuity-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 start-client passed
+CCTV lifecycle step=2 voice-place passed
+CCTV lifecycle step=3 voice-prime passed
+CCTV lifecycle step=4 voice-invalid-state passed
+CCTV lifecycle step=5 voice-move-third passed
+CCTV lifecycle step=6 voice-unaffected passed
+CCTV lifecycle step=7 voice-reject-third passed
+CCTV lifecycle step=8 voice-current-third passed
+CCTV lifecycle step=9 voice-mute-third passed
+CCTV lifecycle step=10 voice-unmute-third passed
+CCTV lifecycle step=11 voice-local-change passed
+CCTV lifecycle step=12 voice-old-down passed
+CCTV lifecycle step=13 voice-return passed
+CCTV lifecycle step=14 voice-radio-place passed
+CCTV lifecycle step=15 voice-prime passed
+CCTV lifecycle step=16 voice-move-third passed
+CCTV lifecycle step=17 voice-unaffected passed
+CCTV lifecycle step=18 voice-place passed
+CCTV lifecycle step=19 voice-prime passed
+CCTV lifecycle step=20 target-client3 passed
+CCTV lifecycle step=21 place-attack passed
+CCTV lifecycle step=22 capture passed
+CCTV lifecycle step=23 voice-life-unaffected passed
+CCTV lifecycle step=24 place-rescue passed
+CCTV lifecycle step=25 rescue passed
+CCTV lifecycle step=26 protection-expired passed
+CCTV lifecycle step=27 place-attack passed
+CCTV lifecycle step=28 eliminate passed
+CCTV lifecycle step=29 voice-eliminated passed
+CCTV lifecycle step=30 end-round passed
+CCTV lifecycle step=31 voice-stopped passed
+CCTV lifecycle step=32 start-client passed
+CCTV lifecycle step=33 voice-place passed
+CCTV lifecycle step=34 voice-prime passed
+CCTV lifecycle step=35 end-round passed
+CCTV lifecycle step=36 voice-stopped passed
+CCTV lifecycle step=37 stop-host passed
+CCTV lifecycle step=38 rehost passed
+CCTV lifecycle step=39 join-all passed
+CCTV lifecycle step=40 ready passed
+CCTV lifecycle step=41 start-client passed
+CCTV lifecycle step=42 voice-place passed
+CCTV lifecycle step=43 voice-prime passed
+CCTV lifecycle step=44 end-round passed
+CCTV lifecycle step=45 voice-stopped passed
+CCTV lifecycle step=46 stop-host passed
+CCTV lifecycle step=47 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=276 rttMeanMs=304.9 rttMinMs=233 rttMaxMs=307
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=271 rttMeanMs=264.9 rttMinMs=264 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=273 rttMeanMs=290.4 rttMinMs=234 rttMaxMs=300
+PASS commands=48 cases=unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\VoiceContinuity-NetworkConditions\685cf0361263459c8f8020c25b09612a
+
+peer-0.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=1 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=2 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=3 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=4 slot=0 voice-invalid-state volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=5 slot=0 voice-move-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=6 slot=0 voice-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=7 slot=0 voice-reject-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=8 slot=0 voice-current-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=9 slot=0 voice-mute-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=10 slot=0 voice-unmute-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=11 slot=0 voice-local-change volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=12 slot=0 voice-old-down volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=13 slot=0 voice-return volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=14 slot=0 voice-radio-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=15 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=16 slot=0 voice-move-third volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=17 slot=0 voice-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=18 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=19 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=20 slot=0 target-client3 volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=21 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=22 slot=0 capture volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=23 slot=0 voice-life-unaffected volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=24 slot=0 place-rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=25 slot=0 rescue volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=26 slot=0 protection-expired volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=27 slot=0 place-attack volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=28 slot=0 eliminate volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=29 slot=0 voice-eliminated volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=30 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=31 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=32 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=33 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=34 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=35 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=36 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=37 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=38 slot=0 rehost volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=39 slot=0 join-all volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=40 slot=0 ready volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=41 slot=0 start-client volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=42 slot=0 voice-place volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=43 slot=0 voice-prime volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=44 slot=0 end-round volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=45 slot=0 voice-stopped volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=46 slot=0 stop-host volume=0.37
+[BPVP-CCTV-LIFECYCLE] step=47 slot=0 finish volume=0.37
+[BPVP-CCTV-LIFECYCLE] PASS slot=0 commands=48
+peer-1.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=1 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=2 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=3 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=4 slot=1 voice-invalid-state volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=5 slot=1 voice-move-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=6 slot=1 voice-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=7 slot=1 voice-reject-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=8 slot=1 voice-current-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=9 slot=1 voice-mute-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=10 slot=1 voice-unmute-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=11 slot=1 voice-local-change volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=12 slot=1 voice-old-down volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=13 slot=1 voice-return volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=14 slot=1 voice-radio-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=15 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=16 slot=1 voice-move-third volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=17 slot=1 voice-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=18 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=19 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=20 slot=1 target-client3 volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=21 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=22 slot=1 capture volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=23 slot=1 voice-life-unaffected volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=24 slot=1 place-rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=25 slot=1 rescue volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=26 slot=1 protection-expired volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=27 slot=1 place-attack volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=28 slot=1 eliminate volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=29 slot=1 voice-eliminated volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=30 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=31 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=32 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=33 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=34 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=35 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=36 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=37 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=38 slot=1 rehost volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=39 slot=1 join-all volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=40 slot=1 ready volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=41 slot=1 start-client volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=42 slot=1 voice-place volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=43 slot=1 voice-prime volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=44 slot=1 end-round volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=45 slot=1 voice-stopped volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=46 slot=1 stop-host volume=0.47
+[BPVP-CCTV-LIFECYCLE] step=47 slot=1 finish volume=0.47
+[BPVP-CCTV-LIFECYCLE] PASS slot=1 commands=48
+peer-2.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=1 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=2 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=3 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=4 slot=2 voice-invalid-state volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=5 slot=2 voice-move-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=6 slot=2 voice-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=7 slot=2 voice-reject-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=8 slot=2 voice-current-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=9 slot=2 voice-mute-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=10 slot=2 voice-unmute-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=11 slot=2 voice-local-change volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=12 slot=2 voice-old-down volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=13 slot=2 voice-return volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=14 slot=2 voice-radio-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=15 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=16 slot=2 voice-move-third volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=17 slot=2 voice-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=18 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=19 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=20 slot=2 target-client3 volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=21 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=22 slot=2 capture volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=23 slot=2 voice-life-unaffected volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=24 slot=2 place-rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=25 slot=2 rescue volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=26 slot=2 protection-expired volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=27 slot=2 place-attack volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=28 slot=2 eliminate volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=29 slot=2 voice-eliminated volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=30 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=31 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=32 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=33 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=34 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=35 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=36 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=37 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=38 slot=2 rehost volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=39 slot=2 join-all volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=40 slot=2 ready volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=41 slot=2 start-client volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=42 slot=2 voice-place volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=43 slot=2 voice-prime volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=44 slot=2 end-round volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=45 slot=2 voice-stopped volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=46 slot=2 stop-host volume=0.57
+[BPVP-CCTV-LIFECYCLE] step=47 slot=2 finish volume=0.57
+[BPVP-CCTV-LIFECYCLE] PASS slot=2 commands=48
+peer-3.log
+[BPVP-CCTV-LIFECYCLE] step=0 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=1 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=2 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=3 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=4 slot=3 voice-invalid-state volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=5 slot=3 voice-move-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=6 slot=3 voice-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=7 slot=3 voice-reject-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=8 slot=3 voice-current-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=9 slot=3 voice-mute-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=10 slot=3 voice-unmute-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=11 slot=3 voice-local-change volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=12 slot=3 voice-old-down volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=13 slot=3 voice-return volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=14 slot=3 voice-radio-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=15 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=16 slot=3 voice-move-third volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=17 slot=3 voice-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=18 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=19 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=20 slot=3 target-client3 volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=21 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=22 slot=3 capture volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=23 slot=3 voice-life-unaffected volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=24 slot=3 place-rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=25 slot=3 rescue volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=26 slot=3 protection-expired volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=27 slot=3 place-attack volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=28 slot=3 eliminate volume=0
+[BPVP-CCTV-LIFECYCLE] step=29 slot=3 voice-eliminated volume=0
+[BPVP-CCTV-LIFECYCLE] step=30 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=31 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=32 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=33 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=34 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=35 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=36 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=37 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=38 slot=3 rehost volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=39 slot=3 join-all volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=40 slot=3 ready volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=41 slot=3 start-client volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=42 slot=3 voice-place volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=43 slot=3 voice-prime volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=44 slot=3 end-round volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=45 slot=3 voice-stopped volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=46 slot=3 stop-host volume=0.67
+[BPVP-CCTV-LIFECYCLE] step=47 slot=3 finish volume=0.67
+[BPVP-CCTV-LIFECYCLE] PASS slot=3 commands=48
+voice-ArenaVoice-runner.txt
+Voice host exit=0
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=15360
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=20 playback=20 consumed=5760
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] server distance=10
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=7360
+[BPVP-VOICE-SMOKE] server distance=4
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=30 playback=30 consumed=16320
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=15360
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=7360
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=20 playback=20 consumed=6400
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=25 playback=25 consumed=7360
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+voice-Capture-runner.txt
+Capture slot=0 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=0 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=0 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=0 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=0 target=Eliminated captures=2 heard=10
+[BPVP-CAPTURE-SMOKE] phase=12 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=0 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=0 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=0 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=0 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=0 phases=24
+Capture slot=1 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=1 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=5 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=1 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=1 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=1 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=1 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=1 phases=24
+Capture slot=2 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=2 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=2 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=12 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=2 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=2 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=2 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=2 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=2 phases=24
+Capture slot=3 exit=0
+[BPVP-CAPTURE-SMOKE] phase=0 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=1 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=2 slot=3 target=Injured captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=3 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=4 slot=3 target=Imprisoned captures=1 heard=10
+[BPVP-CAPTURE-SMOKE] phase=5 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=6 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=7 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=8 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=9 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=10 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=11 slot=3 target=Eliminated captures=2 heard=10
+[BPVP-CAPTURE-SMOKE] phase=12 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=13 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=14 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=15 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=16 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=17 slot=3 target=Healthy captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=18 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=19 slot=3 target=Eliminated captures=2 heard=0
+[BPVP-CAPTURE-SMOKE] phase=20 slot=3 target=Healthy captures=0 heard=0
+[BPVP-CAPTURE-SMOKE] phase=21 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=22 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] phase=23 slot=3 target=Imprisoned captures=1 heard=0
+[BPVP-CAPTURE-SMOKE] PASS slot=3 phases=24
+
+voice-Lobby-runner.txt
+Lobby slot=0 exit=0
+[BPVP-LOBBY-SMOKE] READY four players in lobby
+[BPVP-LOBBY-SMOKE] phase=0 slot=0 local=0 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=2 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=3 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=4 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=5 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=6 slot=0 local=0 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=7 slot=0 local=0 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=0 local=0 round=2 state=Running monster=1
+[BPVP-LOBBY-SMOKE] phase=9 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=0 local=0 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=0 local=0 round=3 state=Running monster=6
+[BPVP-LOBBY-SMOKE] PASS slot=0 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=1 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=1 local=1 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=2 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=3 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=4 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=5 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=6 slot=1 local=1 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=7 slot=1 local=1 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=1 local=1 round=2 state=Running monster=1
+[BPVP-LOBBY-SMOKE] phase=9 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=1 local=1 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=1 local=1 round=3 state=Running monster=6
+[BPVP-LOBBY-SMOKE] PASS slot=1 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=2 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=2 local=2 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=2 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=3 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=4 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=5 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=6 slot=2 local=2 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=7 slot=2 local=2 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=2 local=2 round=2 state=Running monster=1
+[BPVP-LOBBY-SMOKE] phase=9 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=2 local=2 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=2 local=2 round=3 state=Running monster=6
+[BPVP-LOBBY-SMOKE] PASS slot=2 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=3 exit=0
+[BPVP-LOBBY-SMOKE] phase=0 slot=3 local=3 round=0 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=1 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=2 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=3 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=4 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=5 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=6 slot=3 local=3 round=1 state=Running monster=2
+[BPVP-LOBBY-SMOKE] phase=7 slot=3 local=3 round=1 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=8 slot=3 local=3 round=2 state=Running monster=1
+[BPVP-LOBBY-SMOKE] phase=9 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=10 slot=3 local=6 round=2 state=Lobby monster=18446744073709551615
+[BPVP-LOBBY-SMOKE] phase=11 slot=3 local=6 round=3 state=Running monster=6
+[BPVP-LOBBY-SMOKE] PASS slot=3 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=4 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=4 rejected: Test session is full (four total players, including the host).
+Lobby slot=5 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=5 rejected: A role test is running. Join when the host returns to the lobby.
+
+voice-Station-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 station-denied passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 station-reset passed
+CCTV lifecycle step=4 station-place passed
+CCTV lifecycle step=5 station-layout passed
+CCTV lifecycle step=6 station-denied passed
+CCTV lifecycle step=7 station-far passed
+CCTV lifecycle step=8 station-wall passed
+CCTV lifecycle step=9 station-place passed
+CCTV lifecycle step=10 station-enter1 passed
+CCTV lifecycle step=11 station-blocked passed
+CCTV lifecycle step=12 station-camera1 passed
+CCTV lifecycle step=13 station-camera2 passed
+CCTV lifecycle step=14 station-camera3 passed
+CCTV lifecycle step=15 station-warning1 passed
+CCTV lifecycle step=16 station-exit1 passed
+CCTV lifecycle step=17 station-enter2 passed
+CCTV lifecycle step=18 station-shared-block passed
+CCTV lifecycle step=19 station-wait-ready passed
+CCTV lifecycle step=20 station-warning2 passed
+CCTV lifecycle step=21 station-exit2 passed
+CCTV lifecycle step=22 station-enter1 passed
+CCTV lifecycle step=23 station-injury passed
+CCTV lifecycle step=24 station-place passed
+CCTV lifecycle step=25 station-enter1 passed
+CCTV lifecycle step=26 station-capture passed
+CCTV lifecycle step=27 station-denied passed
+CCTV lifecycle step=28 place-rescue passed
+CCTV lifecycle step=29 rescue passed
+CCTV lifecycle step=30 protection-expired passed
+CCTV lifecycle step=31 place-attack passed
+CCTV lifecycle step=32 eliminate passed
+CCTV lifecycle step=33 station-spectate-survivor passed
+CCTV lifecycle step=34 station-spectate-monster passed
+CCTV lifecycle step=35 station-place-peer2 passed
+CCTV lifecycle step=36 station-enter2 passed
+CCTV lifecycle step=37 station-spectate-operator passed
+CCTV lifecycle step=38 station-chat passed
+CCTV lifecycle step=39 station-exit2 passed
+CCTV lifecycle step=40 end-round passed
+CCTV lifecycle step=41 start-client passed
+CCTV lifecycle step=42 station-reset passed
+CCTV lifecycle step=43 station-place passed
+CCTV lifecycle step=44 station-enter1 passed
+CCTV lifecycle step=45 station-exit1 passed
+CCTV lifecycle step=46 station-enter1 passed
+CCTV lifecycle step=47 station-stale-self passed
+CCTV lifecycle step=48 stop-host passed
+CCTV lifecycle step=49 rehost passed
+CCTV lifecycle step=50 join-all passed
+CCTV lifecycle step=51 ready passed
+CCTV lifecycle step=52 start-client passed
+CCTV lifecycle step=53 station-reset passed
+CCTV lifecycle step=54 stop-host passed
+CCTV lifecycle step=55 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=56 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\63cb7d2549ac450bac639ec6db69326a
+
+voice-RoundLifecycle-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 round-idle passed
+CCTV lifecycle step=2 round-invalid passed
+CCTV lifecycle step=3 start-client passed
+CCTV lifecycle step=4 round-running passed
+CCTV lifecycle step=5 end-round passed
+CCTV lifecycle step=6 round-ended passed
+CCTV lifecycle step=7 round-repeat-end passed
+CCTV lifecycle step=8 start-host passed
+CCTV lifecycle step=9 round-running passed
+CCTV lifecycle step=10 leave-client passed
+CCTV lifecycle step=11 rejoin-client passed
+CCTV lifecycle step=12 ready passed
+CCTV lifecycle step=13 round-disconnected passed
+CCTV lifecycle step=14 round-retained passed
+CCTV lifecycle step=15 start-client passed
+CCTV lifecycle step=16 round-running passed
+CCTV lifecycle step=17 end-round passed
+CCTV lifecycle step=18 round-ended passed
+CCTV lifecycle step=19 stop-host passed
+CCTV lifecycle step=20 rehost passed
+CCTV lifecycle step=21 join-all passed
+CCTV lifecycle step=22 ready passed
+CCTV lifecycle step=23 round-idle passed
+CCTV lifecycle step=24 start-host passed
+CCTV lifecycle step=25 round-running passed
+CCTV lifecycle step=26 round-reentrant-end passed
+CCTV lifecycle step=27 round-ended passed
+CCTV lifecycle step=28 stop-host passed
+CCTV lifecycle step=29 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=30 cases=invalid-reset-atomicity,host-start-end,duplicate-start-end,client-denial,disconnect-rejoin,reason-context-retention,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoundLifecycle\50909a5fada94938845416631b8b099e
+
+voice-RoomVoice-runner.txt
+Rooms host exit=0
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=21
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+Rooms client exit=0
+[BPVP-ROOM-SMOKE] phase=0 same room proximity hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=1 door boundary blocks proximity hostRoom=1 clientRoom=2 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=2 room 1-2 radio hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=3 room 1-3 radio blocked hostRoom=1 clientRoom=3 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=4 room 2-3 radio hostRoom=2 clientRoom=3 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=5 walk through doorway hostRoom=1 clientRoom=2 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=6 wall collision and ignored room override hostRoom=1 clientRoom=1 clientId=1 received=20
+[BPVP-ROOM-SMOKE] phase=7 outside map fails closed hostRoom=1 clientRoom=0 clientId=1 received=0
+[BPVP-ROOM-SMOKE] phase=8 rejoin gets current rooms hostRoom=3 clientRoom=1 clientId=2 received=0
+[BPVP-ROOM-SMOKE] phase=9 restored proximity hostRoom=2 clientRoom=2 clientId=2 received=20
+[BPVP-ROOM-SMOKE] PASS phases=10; rooms, movement, collision, voice routing, reconnect and cleanup. No microphones.
+
+voice-ArenaMovement-runner.txt
+Movement host exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=8.159997; idle client=0
+[BPVP-SMOKE] Client movement=7.919997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+Movement client exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=8.15562; idle client=0
+[BPVP-SMOKE] Client movement=7.915771; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+Rooms: 313 handoff files copied/hash verified.
+Windows: 312 handoff files copied/hash verified.
+Matching receipt inputs: 264; runtime hash 23F5EF01A5F22FF995F6500DCA88A2E9CE6231B3F4E506218433218EB4890083.
+Selected final matrix exits 0: 32, including two expected rejected joins.
+Automated acceptance PASS: unaffected proximity/radio stream identity and packet flow; former-source/recipient rejection; scoped mute; malformed-state atomicity; life/round/rehost cleanup.
+Existing role/acoustic/radio/proximity/malformed/replay/rate policy, capture, lobby, station, lifecycle and room/arena regressions PASS.
+Configured simulation is 100 ms send delay, +/-20 ms jitter and 1% send loss; not a measured independent packet latency/drop percentage.
+PENDING required live listening: actual microphone to a local standalone recipient, near V / adjacent B / mute-unmute. No actual hardware or perceived quality acceptance claimed.
+Earlier microphone setup remains accepted; previous pending gameplay feel and four-friend balance checks stay pending.

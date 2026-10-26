@@ -15,7 +15,9 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed founda
 - [x] Extract four authored spawn anchors shared by admission and round reset, with invalid-data guards and relocation/rejoin/rehost verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract the first one-floor transition/reset helpers and immutable accepted result, with baseline and normal/simulated lifecycle verification. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
-- [ ] Separate gameplay state, local presentation and diagnostics; investigate voice continuity before larger content work.
+- [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
+- [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.
+- [ ] Separate gameplay state, local presentation and diagnostics in further small slices.
 
 Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, prisoners returning next floor, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Exact recovery state, reward eligibility/timing/value and journey failure/completion rules remain open; see decision 032.
 
@@ -83,6 +85,6 @@ These come from the design reference, rather than a new request to implement the
 
 ## Current boundary
 
-The current foundation includes continuous input ordering and authored exit-landing and spawn bindings, initial lifecycle helpers and immutable round results. The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
+The current foundation includes continuous input ordering and authored exit-landing and spawn bindings, initial lifecycle helpers, immutable round results and automatically verified scoped voice continuity (live listening pending). The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
 Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.

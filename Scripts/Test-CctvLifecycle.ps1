@@ -9,6 +9,7 @@ param(
     [switch]$ExitBinding,
     [switch]$SpawnBinding,
     [switch]$RoundLifecycle,
+    [switch]$VoiceContinuity,
     [switch]$Finale,
     [switch]$NetworkConditions,
     [switch]$Baseline
@@ -26,6 +27,7 @@ if ($InputOrdering) { $kind = 'InputOrdering' + $(if ($NetworkConditions) { '-Ne
 if ($ExitBinding) { $kind = 'ExitBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SpawnBinding) { $kind = 'SpawnBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RoundLifecycle) { $kind = 'RoundLifecycle' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($VoiceContinuity) { $kind = 'VoiceContinuity' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -127,6 +129,15 @@ try {
             'start-client','round-running','end-round','round-ended','stop-host','rehost','join-all','ready','round-idle',
             'start-host','round-running','round-reentrant-end','round-ended','stop-host','finish')
     }
+    if ($VoiceContinuity) {
+        $commands = @('ready','start-client','voice-place','voice-prime','voice-invalid-state','voice-move-third','voice-unaffected',
+            'voice-reject-third','voice-current-third','voice-mute-third','voice-unmute-third','voice-local-change','voice-old-down',
+            'voice-return','voice-radio-place','voice-prime','voice-move-third','voice-unaffected','voice-place','voice-prime',
+            'target-client3','place-attack','capture','voice-life-unaffected',
+            'place-rescue','rescue','protection-expired','place-attack','eliminate','voice-eliminated',
+            'end-round','voice-stopped','start-client','voice-place','voice-prime','end-round','voice-stopped',
+            'stop-host','rehost','join-all','ready','start-client','voice-place','voice-prime','end-round','voice-stopped','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -168,7 +179,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -195,6 +206,7 @@ try {
     if ($ExitBinding) { $cases = 'missing-binding-start-denied,relocated-exit,locked-no-win,owner-code,old-location-no-win,new-location-owner-walk-win,round-reset-preserves-placement,warning-parent,rehost' }
     if ($SpawnBinding) { $cases = 'default-spawns,invalid-reset-atomicity,relocated-reset,relocated-rejoin,host-start-guard,rehost-preserves-authoring,slot-reuse,fixed-heading,restore' }
     if ($RoundLifecycle) { $cases = 'invalid-reset-atomicity,host-start-end,duplicate-start-end,client-denial,disconnect-rejoin,reason-context-retention,rehost' }
+    if ($VoiceContinuity) { $cases = 'unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output
