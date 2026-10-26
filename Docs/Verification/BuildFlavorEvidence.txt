@@ -1,0 +1,237 @@
+Development/nondevelopment build gate - 2026-10-26
+Base e4f018e; Unity 6000.6.6f1; NGO 2.13.3; UTP resolved 6.6.0 builtin; URP 17.6.0.
+Room DEFENSE-ZONE-v29; arena LIGHT-v10. No protocol, gameplay/network field/RPC or package/settings/scene/prefab change.
+Matched 399 source/config/script files, SHA256 f1cbb1210ddb1841468c406128107e6095f2df56b33f8c4f1df87534b2dbb2ff; GUIDs unique.
+Only runtime change: move existing UNITY_EDITOR || DEBUG guard above all dynamically added probes; development/Editor path unchanged, nondevelopment avoids adding inert components.
+New Editor-only validator uses already-installed Mono.Cecil 0.11.5, reads built metadata without loading a second Assembly-CSharp into the Editor domain.
+First checker attempt falsely rejected the release LanSmokeProbe Awake stub that only disables the component. It was not a functional test leak. The initial user-facing diagnosis was corrected.
+A trial change from DEBUG to DEVELOPMENT_BUILD did not address the false positive and was fully reverted (69 guards/54 files, then validation resynchronized). Original guards remain. Two failed checker logs are preserved as flavor-first-build.log and flavor-second-build.log.
+Validator now permits only the exact LanSmokeProbe disable-only Awake instruction sequence (ldarg.0, ldc.i4.0, Behaviour.set_enabled(bool), ret), alongside constructors. It rejects any other probe behavior/fields, synthetic hooks and simulated transport constructor.
+The first external join runner hit a Windows live-log sharing error. Fixed its reader to share ReadWrite/Delete and retry brief IO locks within its timeout. Original failed fixture folder: BuildFlavors/a9c615b86853449b8ef1dea20f14396d.
+No failed attempt is counted as passing acceptance.
+
+flavor-build.log
+[BPVP-SPAWN-CHECKS] PASS checks=48; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.
+[BPVP-ROUND-CHECKS] PASS checks=212; transition/idempotence/wrap, fixed roles/participants, immutable results and wire round trips.
+[BPVP-PUZZLE-CHECKS] PASS: 720 unique mappings independently decoded from displayed clues; 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls.
+[BPVP-SYMBOL-CHECKS] PASS cases=1051: leading zeros, symbols, context, consumed headers, exact bounds, malformed fields and drafts.
+[BPVP-LOBBY-CHECKS] PASS checks=34; every possible monster index, exact 1+3 roster, membership, bounds, snapshot and restart.
+[BPVP-ATTACK-CHECKS] PASS checks=39; horizontal/vertical cone boundaries, exact reach, malformed aim and finite values.
+[BPVP-CAPTURE-CHECKS] PASS checks=25; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.
+[BPVP-ESCAPE-CHECKS] PASS checks=154; locked/open team outcomes, no-free defeat, roster validation and landing bounds.
+[BPVP-FINALE-CHECKS] PASS checks=87; sixty-second clock, equality/late-arrival outcomes, everyone defeat, flash phases, reset and serialization.
+[BPVP-DEFENSE-CHECKS] PASS checks=18; effect/cooldown, fuse epoch, repair, reset, contained/excluded speed and snapshot; authored geometry checked separately.
+[BPVP-PUZZLE-WIRING] PASS: existing Room 2 label wired, fixed Room 1 sequence and both depth shaders preserved.
+[BPVP-DEFENSE-VIEW-CHECKS] PASS checks=27; prefab/bindings, legacy geometry, snapshot labels/colors, throttle, invalid data and release.
+[BPVP-DEFENSE-ZONE-CHECKS] PASS checks=157; legacy boundary/grid, invalid/hidden data, translated/rotated/scaled frames, marker and owner binding.
+[BPVP-RUN-CHECKS] PASS: scene completion, exit, terminal, panel and session wiring.
+[BPVP-CCTV-CHECKS] PASS checks=305; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.
+[BPVP-CCTV-WIRING] PASS private puzzle renderers=7
+[BPVP-CCTV-WARNING-CHECKS] PASS checks=23; three-second flash, shared cooldown boundaries, room geometry and snapshot.
+[BPVP-EXIT-CHECKS] PASS: wiring, closed obstruction, clear open route, floor continuity, bounded landing.
+[BPVP-EXIT-LANDING-CHECKS] PASS checks=142; inclusive defaults, translation/rotation/scale and invalid binding guards.
+[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.
+[BPVP-INTERACTION-CHECKS] PASS: panel wiring, front reach and partition obstruction.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-WALL-CHECKS] PASS checks=57; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.
+[BPVP-AUTO-WALL-CHECKS] PASS checks=64; bidirectional continuous crossing, aperture/deadband, teleport/life fences, pending/cooldown boundaries and snapshot.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=248; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=72; development positive/negative controls, nondevelopment exclusion and network signatures.
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds/BuildFlavorValidation/Rooms/BackroomsPvP.exe
+
+flavor-Arena.log
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+flavor-Receipt.log
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=10; current binary/source receipt and stale/malformed rejection.
+
+Inspected metadata:
+Build flavors metadata validation; room BackroomsPvP-LAN-DEFENSE-ZONE-v29; Unity 6000.6.6f1
+PASS positive control: development probes have executable bodies
+PASS negative control: development binary rejected as release
+PASS release has no functional probes, synthetic hooks or simulated constructor
+PASS absent/inert release probe AttackSmokeProbe
+PASS absent/inert release probe CctvLifecycleProbe
+PASS absent/inert release probe CaptureSmokeProbe
+PASS absent/inert release probe CctvSmokeProbe
+PASS absent/inert release probe CodeSmokeProbe
+PASS absent/inert release probe DefenseSmokeProbe
+PASS absent/inert release probe EscapeSmokeProbe
+PASS absent/inert release probe ExitSmokeProbe
+PASS absent/inert release probe FlashlightSmokeProbe
+PASS absent/inert release probe InteractionSmokeProbe
+PASS absent/inert release probe LanSmokeProbe
+PASS absent/inert release probe LobbySmokeProbe
+PASS absent/inert release probe NetworkConditionProbe
+PASS absent/inert release probe RoomSmokeProbe
+PASS absent/inert release probe RunSmokeProbe
+PASS absent/inert release probe SpectatorPerformanceProbe
+PASS absent/inert release probe SymbolSmokeProbe
+PASS absent/inert release probe ViewSmokeProbe
+PASS absent/inert release probe VoiceSmokeProbe
+PASS excluded hook LanPlayer.SetTestViewSmoothing
+PASS excluded hook LanPlayer.SubmitTestInput
+PASS excluded hook LanPlayer.SendTestAttack
+PASS excluded hook LanPlayer.SendTestRawAttack
+PASS excluded hook LanPlayer.SendTestAttackFeedback
+PASS excluded hook LanPlayer.SendTestStationLeave
+PASS excluded hook LanPlayer.SendTestCctvWarning
+PASS excluded hook LanPlayer.SendTestCode
+PASS excluded hook LanPlayer.HoldTestDefenseRepair
+PASS excluded hook LanPlayer.SendTestDefenseHold
+PASS excluded hook LanPlayer.get_TestFlashlight
+PASS excluded hook LanPlayer.SendTestPitch
+PASS excluded hook LanPlayer.get_SuspendTestInputSending
+PASS excluded hook LanPlayer.set_SuspendTestInputSending
+PASS excluded hook LanPlayer.get_TestReceivedInput
+PASS excluded hook LanPlayer.ReserveTestInputSequences
+PASS excluded hook LanPlayer.SendTestSequencedInput
+PASS excluded hook LanPlayer.SendTestInteraction
+PASS excluded hook LanPlayer.HoldTestRescue
+PASS excluded hook LanPlayer.SendTestLifeInput
+PASS excluded hook LanPlayer.SendTestStaleMovement
+PASS excluded hook LanPlayer.SendTestStaleInteraction
+PASS excluded hook LanPlayer.SendTestStaleCode
+PASS excluded hook LanPlayer.SendTestStaleFlashlight
+PASS excluded hook LanPlayer.SendTestStaleCodeFeedback
+PASS excluded hook LanPlayer.SetTestSpectatorSmoothing
+PASS excluded hook LanSession.StartTestSession
+PASS excluded hook LanVoice.SimulateTestRejectedDisconnect
+PASS excluded hook LanVoice.SendTestFrame
+PASS excluded hook LanVoice.ConsumedTestSamples
+PASS excluded hook LanVoice.SendMalformedTestFrame
+PASS excluded hook LanVoice.SendReplayAndForgedTestFrames
+PASS excluded hook LanVoice.TestStreamIdentity
+PASS excluded hook LanVoice.TestPlaybackExists
+PASS excluded hook LanVoice.SendTestRevisionFrame
+PASS excluded hook LanVoice.SendTestOldDown
+PASS excluded hook LanVoice.SendTestBrokenState
+PASS excluded hook LanVoice.TestCanSetupMicrophone
+PASS excluded hook LanVoice.get_TestMicrophoneLevel
+PASS excluded hook LanVoice.ProcessTestMicrophoneFrame
+PASS excluded hook LanVoice.SendTestSymbols
+PASS excluded hook LanVoice.SetTestSymbolMute
+PASS excluded hook RoomTestRun.TestWarningLight
+PASS excluded hook RoomTestRun.TestWarningBulb
+PASS excluded hook RoomTestRun.StartTestPvpRound
+PASS player has no Editor/metadata-reader reference
+PASS same declared network fields across flavors
+PASS same declared gameplay RPC signatures across flavors
+PASS release session does not add runtime probes
+PASS release network simulation is constant false
+Development runtime SHA256 B89601F457ED99F0258F70ADD8DB83F413BF0B2B4F17CA49B4EA13CA1C8C7616
+Release runtime SHA256 8E499DB7A99D8F3182919B60A8CC1B07FFF4E8CA8EF260FD8F72E60B103E3AC7
+Declared network fields=14 RPCs=9; signatures only, not a full mixed-flavor round test.
+Legacy TestProfile/SetTestProfile remains the ordinary Host profile feature; PvP role restrictions remain. Serialized empty probe shells are retained for scene compatibility.
+No runtime/UI/audio/performance acceptance inferred from metadata/build success.
+PASS checks=72
+
+
+flavor-RoomRun-runner.txt
+Run host exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=381 clueAnswer=5275
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=381 clueAnswer=5275
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run client exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(10.00, 0.10, -3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.58, 0.08, -2.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(10.00, 0.08, -3.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=508 clueAnswer=7057
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=381 clueAnswer=5275
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.58, 0.08, -2.00) puzzleId=381 clueAnswer=5275
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+flavor-RoundLifecycle-runner.txt
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 round-idle passed
+CCTV lifecycle step=2 round-invalid passed
+CCTV lifecycle step=3 start-client passed
+CCTV lifecycle step=4 round-running passed
+CCTV lifecycle step=5 end-round passed
+CCTV lifecycle step=6 round-ended passed
+CCTV lifecycle step=7 round-repeat-end passed
+CCTV lifecycle step=8 start-host passed
+CCTV lifecycle step=9 round-running passed
+CCTV lifecycle step=10 leave-client passed
+CCTV lifecycle step=11 rejoin-client passed
+CCTV lifecycle step=12 ready passed
+CCTV lifecycle step=13 round-disconnected passed
+CCTV lifecycle step=14 round-retained passed
+CCTV lifecycle step=15 start-client passed
+CCTV lifecycle step=16 round-running passed
+CCTV lifecycle step=17 end-round passed
+CCTV lifecycle step=18 round-ended passed
+CCTV lifecycle step=19 stop-host passed
+CCTV lifecycle step=20 rehost passed
+CCTV lifecycle step=21 join-all passed
+CCTV lifecycle step=22 ready passed
+CCTV lifecycle step=23 round-idle passed
+CCTV lifecycle step=24 start-host passed
+CCTV lifecycle step=25 round-running passed
+CCTV lifecycle step=26 round-reentrant-end passed
+CCTV lifecycle step=27 round-ended passed
+CCTV lifecycle step=28 stop-host passed
+CCTV lifecycle step=29 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=30 cases=invalid-reset-atomicity,host-start-end,duplicate-start-end,client-denial,disconnect-rejoin,reason-context-retention,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoundLifecycle\21873a2f3c194a738c129d31dd0d0152
+
+flavor-ArenaMovement-runner.txt
+Movement host exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.999997; idle client=0
+[BPVP-SMOKE] Client movement=7.999997; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS host: movement, ownership guards, cameras, transform request rejection; host stopped
+Movement client exit=0
+[BPVP-SMOKE] Two players spawned; owner cameras and server controller gates OK.
+[BPVP-SMOKE] Host movement=7.995405; idle client=0
+[BPVP-SMOKE] Client movement=7.995076; idle host=0
+[BPVP-SMOKE] Direct client transform request rejected.
+[BPVP-SMOKE] PASS client: replicated host/client movement, ownership guards, cameras, transform request rejection, host disconnect
+
+External join checks:
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\BuildFlavors\b600ed6eb5654d068c3e08d9a2e9df25
+
+Three pairs/six processes: release-release, release-development and development-release; observed four seconds after join without disconnect/fixture/simulator logs. Processes deliberately terminated after observation; not exit-0 completion checks or full-round/input/audio/FPS acceptance.
+Rooms: copied/hash verified 313 current development handoff files.
+Windows: copied/hash verified 312 current development handoff files.
+Development receipt: 274 inputs/runtime matched; 8 selected development regression exits 0.
+Nondevelopment artifact remains in the isolated validation copy; it is not supplied as a shipping/release handoff. Normal Editor/local-client workflow remains on current development builds.
+Acceptance PASS: 72 metadata checks, positive/negative controls, actual release and mixed joins, unchanged 14 declared network fields/9 gameplay RPC signatures, relevant development reset/ownership/movement checks.
+Full nondevelopment gameplay/UI, physical microphones and representative performance remain unverified. Older manual acceptance is not promoted by these checks.

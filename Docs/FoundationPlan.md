@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-26: the electrical defense now also has authored local foot bounds tied to its marker and targets, verified at default and translated placement. See [DefenseZoneGuide.md](DefenseZoneGuide.md). Future timeout/no-free-survivors failure scope is selected as ending the journey/returning to lobby; it is not a floor implementation.
+Implementation update, 2026-10-26: a compiled build-flavor gate now validates functional diagnostic exclusion, unchanged network declarations and actual release/mixed joins. Existing probe guards remain; nondevelopment session startup avoids dynamically adding inert probes. See [BuildFlavorGuide.md](BuildFlavorGuide.md). This does not imply full release QA or completed assembly isolation.
+
+Earlier implementation update, 2026-10-26: the electrical defense now also has authored local foot bounds tied to its marker and targets, verified at default and translated placement. See [DefenseZoneGuide.md](DefenseZoneGuide.md). Future timeout/no-free-survivors failure scope is selected as ending the journey/returning to lobby; it is not a floor implementation.
 
 Earlier implementation update, 2026-10-26: electrical defense now has a checked prefab/presentation boundary, with default layout/appearance preserved. See [DefensePresentationGuide.md](DefensePresentationGuide.md). Live microphone acceptance remains pending; this independent slice does not mark it passed.
 

@@ -19,7 +19,8 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora resumed founda
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.
 - [x] Separate electrical defense presentation into an explicitly bound prefab, preserving its existing state/authority and verified appearance.
 - [x] Extract the defense slow-zone spatial binding; default boundary/appearance preserved and translated switch/fuse/zone verified with normal/simulated peers. See [DefenseZoneGuide.md](DefenseZoneGuide.md).
-- [ ] Further feature presentation/diagnostic boundaries and release-build isolation remain pending.
+- [x] Verify current development/nondevelopment helper exclusion, network signatures and release/mixed admission; guard dynamic probe installation. See [BuildFlavorGuide.md](BuildFlavorGuide.md). Full release QA remains separate.
+- [ ] Further feature boundaries, assembly/test-reporting enforcement and a second authored layout remain pending.
 
 Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, free and imprisoned survivors entering the next floor with full health and zero captures, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Special-rescue restoration, arrival protection, reward eligibility/timing/value and final journey completion remain open; see decisions 032, 039–040.
 

@@ -38,6 +38,7 @@ namespace BackroomsPvP
             transport = GetComponent<UnityTransport>();
             LanNetworkConditions.ConfigureFromCommandLine();
             if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
+#if UNITY_EDITOR || DEBUG
             if (GetComponent<VoiceSmokeProbe>() == null) gameObject.AddComponent<VoiceSmokeProbe>();
             if (GetComponent<FlashlightSmokeProbe>() == null) gameObject.AddComponent<FlashlightSmokeProbe>();
             if (Rooms != null && GetComponent<RoomSmokeProbe>() == null) gameObject.AddComponent<RoomSmokeProbe>();
@@ -53,7 +54,6 @@ namespace BackroomsPvP
             if (Rooms != null && GetComponent<EscapeSmokeProbe>() == null) gameObject.AddComponent<EscapeSmokeProbe>();
             if (Rooms != null && GetComponent<DefenseSmokeProbe>() == null) gameObject.AddComponent<DefenseSmokeProbe>();
             if (Rooms != null && GetComponent<CctvSmokeProbe>() == null) gameObject.AddComponent<CctvSmokeProbe>();
-#if UNITY_EDITOR || DEBUG
             if (Rooms != null && GetComponent<CctvLifecycleProbe>() == null) gameObject.AddComponent<CctvLifecycleProbe>();
             if (Rooms != null && GetComponent<SpectatorPerformanceProbe>() == null) gameObject.AddComponent<SpectatorPerformanceProbe>();
             if (Rooms != null && GetComponent<NetworkConditionProbe>() == null) gameObject.AddComponent<NetworkConditionProbe>();

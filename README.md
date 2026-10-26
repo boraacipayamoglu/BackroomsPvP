@@ -143,3 +143,5 @@ Scoped voice context and the required short local listening check are in [VoiceC
 Electrical defense now uses an explicit local prefab/view boundary: [DefensePresentationGuide.md](Docs/DefensePresentationGuide.md).
 
 The defense zone now follows its authored root alongside the targets and marker: [DefenseZoneGuide.md](Docs/DefenseZoneGuide.md).
+
+Build engineering now includes compiled development/nondevelopment diagnostic checks and mixed-flavor admission: [BuildFlavorGuide.md](Docs/BuildFlavorGuide.md). Regular Editor iteration is unchanged.

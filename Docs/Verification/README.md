@@ -65,3 +65,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Electrical defense presentation](DefensePresentationEvidence.txt) — procedural baseline, prefab bindings, geometry/text/color/render comparison and lifecycle/gameplay regressions for DEFENSE-VIEW-v28.
 
 - [Authored electrical defense zone](DefenseZoneEvidence.txt) — local bounds, marker agreement, normal/simulated relocation and owner-input regression for DEFENSE-ZONE-v29.
+
+- [Build-flavor gate](BuildFlavorEvidence.txt) — exact inactive-stub validation, diagnostic exclusion, network declarations, release/mixed admission and relevant development regressions.
