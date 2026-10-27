@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-27: CCTV private-clue discovery now uses a required saved scene root rather than a global object name. Default surfaces, prepared layer/shadow lifecycle and viewer/voice permissions are preserved; rename/decoy, GPU redaction, rehost and Editor setup/lifetime are verified. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md).
+Implementation update, 2026-10-27: live voice room assignment now uses a required authored footprint with exact default edge ownership and server-authoritative replicated profiles. Transformed definitions, invalid-set denial, unchanged party/round permissions and Editor/network lifecycle are verified. Other physical template validators remain fixed; this does not complete second-layout support. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md).
+
+Earlier implementation update, 2026-10-27: CCTV private-clue discovery now uses a required saved scene root rather than a global object name. Default surfaces, prepared layer/shadow lifecycle and viewer/voice permissions are preserved; rename/decoy, GPU redaction, rehost and Editor setup/lifetime are verified. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md).
 
 Earlier implementation update, 2026-10-27: three capture positions now use required scene anchors with whole-set guards and no unknown-player fallback. Actual normal/simulated owner capture/rescue/elimination, marker/cleanup and existing outcome regressions passed; original default behavior is retained. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md). This does not add new cells or floors.
 

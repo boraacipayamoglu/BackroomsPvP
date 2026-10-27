@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-CLUE-BINDING-v34";
+        public const string RoomProtocol = "BackroomsPvP-LAN-VOICE-BOUNDS-v35";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v11";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -127,6 +127,12 @@ namespace BackroomsPvP
                 TraceEvent("approval-rejected",request.ClientNetworkId,"full");
                 return;
             }
+            if (Rooms != null && !Rooms.HasValidVoiceBounds)
+            {
+                response.Reason = "Room voice bounds are missing or invalid. The host must repair the scene.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"voice-bounds");
+                return;
+            }
             int slot = 0;
             while (slots.ContainsValue(slot)) slot++;
             if (!TryGetSlotSpawn(slot, out var position))
@@ -162,6 +168,12 @@ namespace BackroomsPvP
             TraceEvent("start-attempt",ulong.MaxValue,host?"host":"client");
             if (manager.IsListening || manager.ShutdownInProgress)
             { TraceEvent("start-skipped",ulong.MaxValue,"listening-or-stopping");return; }
+            if (host && Rooms != null && !Rooms.HasValidVoiceBounds)
+            {
+                status = "Room voice bounds are missing or invalid. Repair the scene before hosting.";
+                TraceEvent("start-skipped",ulong.MaxValue,"voice-bounds");
+                return;
+            }
             if (host && Rooms != null && !Rooms.TryGetSpawnPosition(0, out _))
             {
                 status = "Room spawn references are missing or invalid. Repair the scene before hosting.";

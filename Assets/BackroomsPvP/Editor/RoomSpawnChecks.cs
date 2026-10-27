@@ -72,6 +72,13 @@ namespace BackroomsPvP.Editor
                         ClientNetworkId = id, Payload = Encoding.UTF8.GetBytes(protocol) },response });
                     return response;
                 }
+                var noVoice = Admit(42,LanSession.RoomProtocol);
+                Check(!noVoice.Approved && !noVoice.CreatePlayerObject && noVoice.Reason.Contains("voice bounds") && slots.Count==0,
+                    "missing communication definition leaves allocation untouched");
+                var voiceRoot = new GameObject("Required voice footprint"); voiceRoot.transform.SetParent(root.transform,false);
+                var voiceBounds = voiceRoot.AddComponent<RoomVoiceBounds>(); rooms.VoiceBounds=voiceBounds;
+                voiceBounds.LocalMin=new Vector3(-15,-1,-5); voiceBounds.LocalMax=new Vector3(15,4,5);
+                voiceBounds.FirstBoundary=-5; voiceBounds.SecondBoundary=5;
                 set.Slot3 = null;
                 var denied = Admit(42,LanSession.RoomProtocol);
                 Check(!denied.Approved && !denied.CreatePlayerObject && denied.Reason.Contains("spawn") && slots.Count == 0,

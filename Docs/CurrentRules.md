@@ -1,6 +1,6 @@
 # Current game rules
 
-Reviewed 2026-10-27 against `aeb8f63` plus the explicit private-clue binding slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-27 against `501ca0e` plus the authored voice-bounds slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 ## Intended experience
 
@@ -64,3 +64,7 @@ The earlier accepted tests remain accepted. Timed-escape UI, optional simulation
 Use small runnable changes, preserve behavior during foundation refactors, report written/compiled/automated/manual evidence separately, and commit/push checked important changes. Bora explicitly directed on 2026-10-26 to continue even when a manual check is pending or needed. Keep those checks pending, continue resolved work, and ask about consequential unresolved gameplay; a pending human check alone is not a stop/approval gate. This overrides earlier wait-for-test wording without treating continuation as a pass. Use Editor/local Windows checks where suitable and build Mac only for a planned Mac test.
 
 [DeferredFeatures.md](DeferredFeatures.md) retains later requests, including cards, remote doors/traps, flashlight redesign/monster variant, jumpscares, floors/revival, further wall layouts, elevator/siren and Steam. [FoundationPlan.md](FoundationPlan.md) is the architecture recommendation, not an implemented redesign. Historical reasoning remains in [Decisions.md](Decisions.md) and [Progress.md](Progress.md).
+
+## Current communication authoring boundary
+
+RoomLayout.VoiceBounds now owns the current three-room communication footprint. Server body feet determine replicated room/area profiles. The default outer faces remain inclusive; doorway planes −5 and 5 belong to the higher room. Outside/invalid data is unassigned and denies spatial voice; required invalid data blocks host/admission/reset before mutation. Existing shared PvP lobby/results voice remains independent of spatial bounds. Acoustic areas still match rooms and radio remains the adjacent 1↔2↔3 chain. This is not a second map, separate acoustic partitions or a graph editor; see [VoiceBoundsGuide.md](VoiceBoundsGuide.md).

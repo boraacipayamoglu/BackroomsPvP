@@ -125,7 +125,7 @@ namespace BackroomsPvP
             int room = 0;
             if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) &&
                 client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                room = RoomLayout.RoomAt(client.PlayerObject.transform.position);
+                roomLayout.TryGetVoiceRoom(client.PlayerObject.transform.position, out room);
             int area = RoomLayout.AreaForRoom(room);
             bool changed = profile.Room != room || profile.Area != area;
             profile.Room = room; profile.Area = area;

@@ -2,13 +2,13 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Fixed prototype geometry in world coordinates. Feet crossing a doorway plane
-    // enter the next room; acoustic areas deliberately match rooms for this slice.
+    // Template geometry checks remain fixed; live voice uses the bound communication footprint.
     public sealed class RoomLayout : MonoBehaviour
     {
         public RoomSpawnSet Spawns;
         public CctvCameraSet CctvCameras;
         public RoomCaptureSet Captures;
+        public RoomVoiceBounds VoiceBounds;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)
@@ -20,6 +20,16 @@ namespace BackroomsPvP
         }
 
         public static int AreaForRoom(int room) => room >= 1 && room <= 3 ? room : -1;
+
+        private bool OwnsVoiceBounds => isActiveAndEnabled && VoiceBounds != null &&
+            VoiceBounds.transform != transform && VoiceBounds.transform.IsChildOf(transform);
+        public bool HasValidVoiceBounds => OwnsVoiceBounds && VoiceBounds.IsValid;
+
+        public bool TryGetVoiceRoom(Vector3 feet, out int room)
+        {
+            room = 0;
+            return OwnsVoiceBounds && VoiceBounds.TryGetRoom(feet, out room);
+        }
 
         public bool TryGetSpawnPosition(int slot, out Vector3 position)
         {

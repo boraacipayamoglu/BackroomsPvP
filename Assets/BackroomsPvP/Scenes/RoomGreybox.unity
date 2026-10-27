@@ -2446,6 +2446,54 @@ Transform:
   m_Children: []
   m_Father: {fileID: 151068463}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1017287658
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1017287660}
+  - component: {fileID: 1017287659}
+  m_Layer: 0
+  m_Name: Voice room bounds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1017287659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017287658}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86a47494e27b473eb414606aa1eac0b6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomVoiceBounds
+  LocalMin: {x: -15, y: -1, z: -5}
+  LocalMax: {x: 15, y: 4, z: 5}
+  FirstBoundary: -5
+  SecondBoundary: 5
+--- !u!4 &1017287660
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1017287658}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1025085869}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1025085864
 GameObject:
   m_ObjectHideFlags: 0
@@ -2568,6 +2616,7 @@ MonoBehaviour:
   Spawns: {fileID: 1911569914}
   CctvCameras: {fileID: 151068462}
   Captures: {fileID: 1833412673}
+  VoiceBounds: {fileID: 1017287659}
 --- !u!4 &1025085869
 Transform:
   m_ObjectHideFlags: 0
@@ -2584,6 +2633,7 @@ Transform:
   - {fileID: 1911569915}
   - {fileID: 151068463}
   - {fileID: 1833412674}
+  - {fileID: 1017287660}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1028550715

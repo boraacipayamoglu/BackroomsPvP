@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **CLUE-BINDING-v34**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **VOICE-BOUNDS-v35**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -71,3 +71,7 @@ Three required RoomCaptureSet anchors now supply imprisonment/elimination destin
 ## Private-clue ownership
 
 RoomTestRun.PrivateClues now points to the existing clue group. CCTV preparation gathers the same clue/terminal renderer descendants without a global name lookup, and releases their original layers/shadows at network teardown. Existing bound-root renames survive repeated Editor setup. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md) for the reference contract and repeatable rendered checks. Other puzzle authoring checks retain their current label contracts.
+
+## Communication footprint
+
+RoomLayout.VoiceBounds now supplies the three-room communication bounds, transformed from local coordinates. Default edge ownership and room/area/radio semantics are preserved. The server assigns profiles from physical feet; camera location and client author data do not grant permissions. Invalid definitions deny spatial routing and block host/admission/reset. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md). Physical RoomLayout.RoomAt validators remain tied to the original greybox; moving only communication bounds is not a coherent map relocation.

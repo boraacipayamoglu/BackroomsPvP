@@ -85,3 +85,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Authored capture positions](CaptureBindingEvidence.txt) — 66 definition/mapping checks, normal/simulated 51-command four-peer authored placement and invalid-capture atomicity, marker/offline lifetime, retained gameplay regressions, v32/v33 admission, build flavors/receipts and real Editor lifecycle. WIP null-target and fixture timing trials are explicitly excluded.
 
 - [Explicit private-clue root](ClueBindingEvidence.txt) — 35 definition/ownership checks, default/renamed old-name-decoy station views and 14 normal/simulated GPU redaction checks, spectator/rejoin/rehost, current game regressions, v33/v34 admission and real Editor cleanup. Earlier harness API/scenario errors remain explicit.
+
+- [Authored voice room bounds](VoiceBoundsEvidence.txt) — 487 definition/boundary cases, 49 admission cases, normal/simulated 57-command four-peer checks, PCM routing/mute/life, failed reset/host, server-only relocation and Editor lifecycle. Fresh physical listening and performance remain separate.

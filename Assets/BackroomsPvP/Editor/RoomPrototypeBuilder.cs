@@ -21,6 +21,7 @@ namespace BackroomsPvP.Editor
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
+            VoiceBoundsAssets.Ensure();
             RoomCaptureAssets.Ensure();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
@@ -100,7 +101,10 @@ namespace BackroomsPvP.Editor
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
+            VoiceBoundsAssets.Ensure();
             RoomSpawnChecks.Run();
+            VoiceBoundsChecks.Run();
+            VoiceBoundsAssets.CheckWiring();
             RoomCaptureAssets.Ensure();
             CaptureBindingChecks.Run();
             RoomCaptureAssets.CheckWiring();

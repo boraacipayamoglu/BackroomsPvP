@@ -17,6 +17,7 @@ param(
     [switch]$PartyVoice,
     [switch]$CaptureBinding,
     [switch]$ClueBinding,
+    [switch]$VoiceBounds,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
     [switch]$NetworkConditions,
@@ -44,6 +45,7 @@ if ($CctvPoseBinding) { $kind = 'CctvPoseBinding' + $(if ($NetworkConditions) { 
 if ($PartyVoice) { $kind = 'PartyVoice' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($CaptureBinding) { $kind = 'CaptureBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($ClueBinding) { $kind = 'ClueBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($VoiceBounds) { $kind = 'VoiceBounds' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
@@ -223,6 +225,15 @@ try {
             'leave-client','rejoin-client','ready','clue-retained','stop-host','rehost','join-all','ready','clue-retained',
             'start-client','station-place','station-enter1','clue-camera2','station-exit1','stop-host','finish')
     }
+    if ($VoiceBounds) {
+        $commands=@('ready','bounds-invalid-reset','start-client','bounds-default','bounds-place','bounds-proximity','bounds-radio',
+            'bounds-boundaries','bounds-outside','bounds-place','bounds-shift','bounds-place','bounds-proximity','bounds-radio',
+            'bounds-invalidate','bounds-denied','bounds-denied-radio','bounds-restore','bounds-place','bounds-proximity','bounds-mute','bounds-unmute',
+            'bounds-default','bounds-place','place-attack','capture','bounds-place','bounds-proximity','place-rescue','rescue','protection-expired',
+            'place-attack','eliminate','bounds-place','bounds-proximity','end-round','bounds-invalidate','bounds-party','bounds-restore',
+            'start-client','leave-client','rejoin-client','ready','bounds-place','bounds-proximity','stop-host','bounds-invalid-host',
+            'rehost','join-all','ready','start-host','bounds-default','bounds-place','bounds-proximity','bounds-radio','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -264,7 +275,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -302,6 +313,7 @@ try {
     if ($PartyVoice) { $cases='all-joined-party,2D-playback,no-self-echo,movement-continuity,malformed-state-atomicity,mute,existing-round-permissions,prisoner-eliminated-results,old-future-round-and-session-fences,partial-roster,rejoin,rehost,host-client-role-swap' }
     if ($CaptureBinding) { $cases='default-and-relocated-anchors,invalid-reset-atomicity,station-capture-denial,owner-capture-rescue-elimination,marker-model,host-client-role-swap,rejoin-rehost,restored-default' }
     if ($ClueBinding) { $cases='explicit-private-root,old-name-decoy,renamed-root-GPU-redaction,station-and-spectator,layer-shadow-ownership,rejoin-rehost' }
+    if ($VoiceBounds) { $cases='authored-server-footprint,exact-boundaries,outside-unassigned,server-only-relocation,invalid-round-denial,party-sharing,role-life-mute,failed-reset-host,rejoin-rehost' }
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
