@@ -1,7 +1,7 @@
 # Electrical-defense prototype
 
 Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
-Current room protocol: **CCTV-POSE-v31**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v10. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
+Current room protocol: **PARTY-VOICE-v32**. Use matching current room players; ESCAPE-v14 cannot join. The original arena stays LIGHT-v11. No new Inspector setup, scene regeneration, Mac build or download ZIP is required.
 
 ## Approved rules
 

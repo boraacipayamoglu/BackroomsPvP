@@ -143,6 +143,7 @@ namespace BackroomsPvP.Editor
         {
             RulesAssemblyChecks.Run();
             VoicePanelChecks.Run();
+            VoiceScopeChecks.Run();
             VoiceRevisionChecks.Run();
             InputSequenceChecks.Run();
             ViewPositionChecks.Run();

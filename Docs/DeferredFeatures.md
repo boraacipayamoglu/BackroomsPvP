@@ -1,6 +1,6 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-26. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-27. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
@@ -25,7 +25,8 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly req
 - [x] Enforce the first engine-independent rules assembly and hash both gameplay DLLs in schema-3 launcher receipts. See [RulesAssemblyGuide.md](RulesAssemblyGuide.md).
 - [x] Hide other players' normal PvP voice-panel role/life/location diagnostics; retain own status, mute and existing station/spectator controls. Presentation-only; see [PvpInformationGuide.md](PvpInformationGuide.md).
 - [ ] Further feature/assembly boundaries, machine-readable test reporting and a second authored layout remain pending.
-- [ ] Implement shared PvP lobby/results voice selected on 2026-10-27: all joined participants regardless of role/life/room, with microphone opt-in/PTT/mute and existing active-round restrictions. Decision 048; not implemented by the CCTV slice.
+- [x] Implement shared PvP lobby/results voice: opt-in V for all joined participants, retained round restrictions and explicit session/phase fences. 2,995 checks, normal/simulated 51-command tests and regressions pass. [LobbyVoiceGuide.md](LobbyVoiceGuide.md).
+- [ ] Physical listening/UI check for the new shared lobby/results voice, including return after monster/eliminated states. Automated delivery is verified; no microphone was opened by tools.
 
 Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, free and imprisoned survivors entering the next floor with full health and zero captures, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Special-rescue restoration, arrival protection, reward eligibility/timing/value and final journey completion remain open; see decisions 032, 039–040.
 

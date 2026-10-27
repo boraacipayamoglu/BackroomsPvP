@@ -10,7 +10,7 @@ The intended game is for friends communicating through microphones. The current 
 2. In Unity Hub, add the repository root (the folder containing `Assets`, `Packages` and `ProjectSettings`).
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and let packages/imports finish.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host** for the solo technical test, or **Host PvP** for the optional four-player lobby. Clients use **Join**. The older **Open LAN Test Scene** remains available for original diagnostic tests.
-5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for proximity voice, B for radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP round, left-click attacks can injure, capture or eliminate survivors. Free teammates hold E for two seconds to rescue a prisoner. See `Docs/CaptureTestGuide.md`.
+5. Click the world to capture the pointer. Use WASD/mouse, E for the Room 1 test panel, F for the flashlight, V for nearby voice during rounds or shared voice in the PvP lobby/results, B for round radio, and Esc to release the pointer. Voice additionally requires **Enable microphone**. In ordinary **Host** technical mode, Esc exposes the retained diagnostic symbol pad. It and its feed are hidden in **Host PvP**. During a PvP round, left-click attacks can injure, capture or eliminate survivors. Free teammates hold E for two seconds to rescue a prisoner. See `Docs/CaptureTestGuide.md`.
 
 Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3** and Unity Transport **6.6.0** (built in). The manifest requests Transport **2.6.0**, but the lockfile and installed package resolve **6.6.0**; older prose used the requested version. The manifest and lockfile are committed. Unity-generated caches and built players are not.
 
@@ -21,7 +21,8 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 | Authored exit landing | Scene volume owns the finish region; exact legacy bounds preserved, relocation/invalid-data checks and four-peer owner-walk victory verified. See `Docs/LevelAuthoringGuide.md` |
 | Ordered continuous input | Newer valid movement/aim/held-action packets supersede older input; duplicate/reordered input cannot refresh freshness or restore a canceled hold. See `Docs/InputOrderingTestGuide.md` |
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
-| Proximity/radio voice with server-filtered recipients | User accepted distance, areas, radio chain, role/life restrictions, mute and repeat tests |
+| Proximity/radio voice with server-filtered recipients | User accepted original distance, areas, radio chain, role/life restrictions, mute and repeat tests; current regressions pass |
+| Shared PvP lobby/results voice | All joined participants use opt-in V regardless role/life/room; round restrictions retained. Normal/simulated 51-command tests pass; live listening pending. See [guide](Docs/LobbyVoiceGuide.md) |
 | Networked flashlight | Windows build and six local host/client phases passed; user confirmed F toggle; later lighting design/behavior deferred |
 | Fixed three-room layout and automatic acoustic areas | Local checks passed; user reports the room test works; see `Docs/Progress.md` for acceptance scope |
 | Host camera smoothing and FPS display | User accepted smoothing ON; no numerical FPS improvement claimed |
@@ -40,7 +41,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 | Electrical defense | User accepted functionality on 2026-10-24; Room 1 switch, Room 3 slow zone and Room 2 fuse/repair; group balance remains separate |
 | Survivor CCTV station | Free survivors use the Room 1 console with E; one operator, physical-location voice, fixed private-filtered feeds; generally accepted; west-wall relocation checked |
 | CCTV warning lamps | The station operator uses R/button for a three-second room signal with a shared 45-second cooldown; previous lamp behavior accepted |
-| Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off; smoothness accepted by the user on 2026-10-25 |
+| Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off during rounds; smoothness accepted by the user on 2026-10-25 |
 | Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; accepted by the user on 2026-10-25 |
 | Automatic shifting wall | Free survivor crossings queue the other layout; occupancy wait and shared five-second cooldown. See `Docs/AutomaticWallTestGuide.md` |
 | Optional development network simulation | Editor toggle and CLI preset: 100 ms send delay, +/-20 ms jitter, 1% configured send loss; measured RTT and local regression fixtures; off by default |
@@ -50,7 +51,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-CCTV-POSE-v31**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v10** after the shared input payload change. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-PARTY-VOICE-v32**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -61,7 +62,7 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **Windows room scene:** exit Play mode and choose **BackroomsPvP > Build Windows Room Test**.
 - **Original Windows arena:** use **Build Windows LAN Test** for its diagnostic/regression scene.
 - **Mac only when a Mac test is planned:** the existing **Build Apple Silicon LAN Test** builds the original arena, not Room Greybox. A matching Mac room build is deferred.
-- **Editor checks:** choose **Run Voice Audio Checks** for the 165 permission checks plus 7 PCM/buffer checks.
+- **Editor voice checks:** **Run Voice Audio Checks** covers the retained 165 routing and 7 PCM/buffer checks; **Run Voice Scope Checks** covers 2,995 party/context/input/codec/parser cases. [Shared voice guide](Docs/LobbyVoiceGuide.md) includes numbered Editor listening steps.
 - **Puzzle checks:** choose **Run Puzzle Mapping Checks** to verify all 720 variants, including leading-zero answers. The room build also validates the scene's board references.
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
 - **CCTV checks:** choose **Run CCTV Checks** for 305 station/spectator policy, lease, pose and layer checks; `Test-Cctv.ps1` checks capture and spectator cleanup; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
@@ -92,6 +93,8 @@ Portable Windows helpers:
 .\Scripts\Test-Cctv.ps1
 .\Scripts\Test-CctvLifecycle.ps1
 .\Scripts\Test-CctvStation.ps1
+.\Scripts\Test-PartyVoice.ps1
+.\Scripts\Test-PartyVoice.ps1 -NetworkConditions
 .\Scripts\Test-Prototype.ps1 -Suite Symbols
 .\Scripts\Test-Prototype.ps1 -Suite Run
 .\Scripts\Test-Prototype.ps1 -Suite Exit
@@ -117,6 +120,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
+- [Shared lobby/results voice](Docs/LobbyVoiceGuide.md) — current opt-in V behavior, repeatable tests and pending physical listening.
 - [Progress and verification boundaries](Docs/Progress.md)
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
 - [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)

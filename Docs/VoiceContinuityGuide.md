@@ -1,6 +1,6 @@
 # Voice continuity and the next listening check
 
-Current room protocol: **CCTV-POSE-v31**; original arena: **LIGHT-v10**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
+Current room protocol: **PARTY-VOICE-v32**; original arena: **LIGHT-v11**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
 
 ## What changed
 

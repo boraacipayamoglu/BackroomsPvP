@@ -1,5 +1,7 @@
 # First voice routing slice
 
+Current voice behavior is in [CurrentRules.md](CurrentRules.md) and [LobbyVoiceGuide.md](LobbyVoiceGuide.md). PvP lobby/results now allow all joined participants to use opt-in V; active rounds retain the restrictions below. This dated first-slice record preserves historical evidence and is not the current wire/life/UI specification. Current packet/context verification is in [PartyVoiceEvidence.txt](Verification/PartyVoiceEvidence.txt).
+
 Updated 2026-10-21. The user confirmed the Windows-Mac connection, ownership, movement and reconnect/rehost checks passed, then approved the rules below for the prototype. The physical voice-routing, mute and repeat checklist was accepted on 2026-10-20; see `VoiceAcceptance.md`. Four-player gameplay remains one human monster and three survivors.
 
 ## Approved prototype permissions

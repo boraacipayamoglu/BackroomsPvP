@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepPartyVoice()) return;
             if (StepSpectatorPerformance()) return;
             if (StepInputOrdering()) return;
             if (StepExitBinding()) return;
@@ -287,7 +288,7 @@ namespace BackroomsPvP
             done = true; Debug.LogError("[BPVP-CCTV-LIFECYCLE] FAIL step=" + sequence + " slot=" + slot + " " + command + ": " + reason);
             Application.Quit(2);
         }
-        private void OnDestroy() { DetachContinuity(); if (folder != null) AudioListener.volume = originalVolume; }
+        private void OnDestroy() { DetachContinuity(); DetachPartyVoice(); if (folder != null) AudioListener.volume = originalVolume; }
 #endif
     }
 }

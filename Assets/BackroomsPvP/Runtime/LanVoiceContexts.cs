@@ -4,28 +4,24 @@ namespace BackroomsPvP
 {
     public sealed partial class LanVoice
     {
-        private readonly Dictionary<ulong,(VoiceRole,VoiceLifeState,int,int,uint)> publishedContexts =
-            new Dictionary<ulong,(VoiceRole,VoiceLifeState,int,int,uint)>();
+        private readonly Dictionary<ulong,(VoiceRole,VoiceLifeState,int,int,VoiceContext)> publishedContexts =
+            new Dictionary<ulong,(VoiceRole,VoiceLifeState,int,int,VoiceContext)>();
         private bool observedBoundary;
-        private uint observedStamp;
-        private PvpPhase observedPhase;
+        private VoiceContext observedContext;
 
         private void ObserveVoiceBoundary()
         {
-            var run = RoomTestRun.Active;
-            uint stamp = run != null && run.PvpEnabled ? run.Stamp : 0;
-            var phase = run != null && run.PvpEnabled ? run.Lobby.Phase : PvpPhase.TechnicalTest;
-            if (observedBoundary && (stamp != observedStamp || phase != observedPhase)) ClearStreams();
-            observedStamp = stamp; observedPhase = phase; observedBoundary = true;
+            var current=LiveVoiceContext;
+            if (observedBoundary && !current.Equals(observedContext)) { ClearStreams();DiscardCaptureBacklog(); }
+            observedContext=current;observedBoundary=true;
         }
 
-        private void AdvanceProfileContexts(uint nextRevision)
+        private void AdvanceProfileContexts(uint nextRevision,VoiceContext active)
         {
-            var run = RoomTestRun.Active;
-            uint stamp = run != null && run.PvpEnabled ? run.Stamp : 0;
             foreach (var p in profiles.Values)
             {
-                var context = (p.Role,p.Life,p.Room,p.Area,stamp);
+                var context = active.Scope==VoiceScope.Party ? (VoiceRole.Unknown,VoiceLifeState.Free,0,-1,active) :
+                    (p.Role,p.Life,p.Room,p.Area,active);
                 if (!publishedContexts.TryGetValue(p.Id,out var previous) || !previous.Equals(context))
                 {
                     p.Since = nextRevision;
@@ -39,7 +35,10 @@ namespace BackroomsPvP
         }
 
         private void InvalidateParticipant(ulong id)
-        { if (id == manager.LocalClientId) ClearStreams(); else ClearSpeakerStreams(id); }
+        {
+            if (id == manager.LocalClientId) { ClearStreams();DiscardCaptureBacklog(); }
+            else ClearSpeakerStreams(id);
+        }
 
         private void ClearSpeakerStreams(ulong id)
         {
@@ -67,35 +66,42 @@ namespace BackroomsPvP
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) ? stream : null;
         public bool TestPlaybackExists(ulong id,VoiceChannel channel) =>
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) && stream.Object != null;
-        public void SendTestRevisionFrame(uint oldRevision,VoiceChannel channel,byte[] pcm)
+        public void SendTestRevisionFrame(uint oldRevision,VoiceChannel channel,byte[] pcm,VoiceContext? contextOverride=null)
         {
             if (!UnityEngine.Debug.isDebugBuild || !manager.IsConnectedClient || pcm.Length != VoiceAudioBuffer.FrameBytes) return;
             outgoingSequence++;
-            if (manager.IsServer) Route(manager.LocalClientId,oldRevision,channel,outgoingSequence,pcm);
+            var packetContext=contextOverride??communicationContext;
+            if (manager.IsServer) Route(manager.LocalClientId,oldRevision,packetContext,channel,outgoingSequence,pcm);
             else
             {
                 using var writer = new Unity.Netcode.FastBufferWriter(UpBytes,Unity.Collections.Allocator.Temp);
-                writer.WriteValueSafe(oldRevision); writer.WriteValueSafe((byte)channel);
-                writer.WriteValueSafe(outgoingSequence); writer.WriteBytesSafe(pcm);
+                VoiceWire.WriteFrameHeader(writer,oldRevision,packetContext,channel,outgoingSequence);writer.WriteBytesSafe(pcm);
                 messaging.SendNamedMessage(Up,Unity.Netcode.NetworkManager.ServerClientId,writer,Unity.Netcode.NetworkDelivery.Unreliable);
             }
         }
-        public void SendTestOldDown(ulong recipient,ulong speaker,uint oldRevision,byte[] pcm)
+        public void SendTestOldDown(ulong recipient,ulong speaker,uint oldRevision,byte[] pcm,
+            VoiceContext? contextOverride=null,VoiceChannel channel=VoiceChannel.Proximity)
         {
             if (!UnityEngine.Debug.isDebugBuild || !manager.IsServer) return;
             using var writer = new Unity.Netcode.FastBufferWriter(DownBytes,Unity.Collections.Allocator.Temp);
-            writer.WriteValueSafe(oldRevision); writer.WriteValueSafe((byte)VoiceChannel.Proximity);
-            writer.WriteValueSafe(uint.MaxValue/2); writer.WriteValueSafe(speaker); writer.WriteBytesSafe(pcm);
+            VoiceWire.WriteFrameHeader(writer,oldRevision,contextOverride??communicationContext,channel,uint.MaxValue/2);
+            writer.WriteValueSafe(speaker);writer.WriteBytesSafe(pcm);
             messaging.SendNamedMessage(Down,recipient,writer,Unity.Netcode.NetworkDelivery.Unreliable);
         }
-        public void SendTestBrokenState(ulong recipient)
+        public void SendTestBrokenState(ulong recipient,int mutation=0)
         {
             if (!UnityEngine.Debug.isDebugBuild || !manager.IsServer || !profiles.TryGetValue(manager.LocalClientId,out var p)) return;
             using var writer = new Unity.Netcode.FastBufferWriter(160,Unity.Collections.Allocator.Temp);
-            writer.WriteValueSafe(VoiceRevisionPolicy.Next(revision)); writer.WriteValueSafe((byte)2);
-            for (int i=0;i<2;i++)
+            var broken=communicationContext;
+            if(mutation==1)broken=new VoiceContext(broken.Session,(VoiceScope)255,broken.Stamp);
+            if(mutation==2)broken=new VoiceContext(broken.Session,broken.Scope,1);
+            if(mutation==3)broken=new VoiceContext(0,broken.Scope,broken.Stamp);
+            if(mutation==4)broken=new VoiceContext(broken.Session==ulong.MaxValue?1:broken.Session+1,broken.Scope,broken.Stamp);
+            writer.WriteValueSafe(VoiceRevisionPolicy.Next(revision));VoiceWire.WriteContext(writer,broken);
+            int count=mutation==0?2:1;writer.WriteValueSafe((byte)count);
+            for (int i=0;i<count;i++)
             {
-                // First entry is valid; the duplicate second entry must not partially replace live state.
+                // Header mutations have an otherwise-valid single entry; duplication is an independent case.
                 writer.WriteValueSafe(p.Id); writer.WriteValueSafe((byte)p.Role); writer.WriteValueSafe((byte)p.Life);
                 writer.WriteValueSafe((byte)p.Room); writer.WriteValueSafe(p.Area<0?byte.MaxValue:(byte)p.Area);
                 writer.WriteValueSafe(p.Since);

@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **CCTV-POSE-v31**. Original arena: **LIGHT-v10**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **PARTY-VOICE-v32**. Original arena: **LIGHT-v11**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 

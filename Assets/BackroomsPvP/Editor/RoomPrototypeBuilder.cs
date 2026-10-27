@@ -93,6 +93,7 @@ namespace BackroomsPvP.Editor
         {
             RulesAssemblyChecks.Run();
             VoicePanelChecks.Run();
+            VoiceScopeChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);

@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-10-26. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
+Updated 2026-10-27. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Updated 2026-10-26. Checked items are implemented; the evidence column preserves
 | Implemented | Authored fixed CCTV view anchors | 52 binding checks, default and transformed/renamed actual-owner views, GPU redaction and invalid-set denial; independent masked spectating, round/rejoin/rehost and Editor lifecycle verified. See CctvAuthoringGuide.md; no new required manual check |
 | Implemented | PvP voice-panel information boundaries | Other players' role/life/location diagnostics hidden; own status/mute and station/spectator controls retained. 316 policy cases and normal/simulated four-peer lifecycle coverage; human layout/listening not newly accepted. See PvpInformationGuide.md |
 | Target selected | 1440p / 120 FPS | Host/client measured separately on current Windows PC; benchmark not yet performed. See PerformanceNotes.md |
-| Approved next | Shared lobby/results voice | All joined participants regardless of role/life/room; microphone opt-in/PTT/mute retained and active-round restrictions unchanged. Decision 048; not implemented by the CCTV slice |
+| Implemented | Shared lobby/results voice | All joined participants regardless of role/life/room; opt-in V/PTT/mute, round restrictions and explicit session/phase fencing. 2,995 checks and normal/simulated 51-command four-peer tests; fresh live listening pending. See LobbyVoiceGuide.md |
 | Implemented | Editor Play-mode lifecycle coverage | 108 project assertions across reload on/off, station/spectator exit, launch cleanup and settings restoration; 3 Unity Search engine exceptions remain separately recorded. See EditorLifecycleGuide.md |
 | Implemented | Development/nondevelopment build gate | 74 compiled-metadata checks, three release/mixed join pairs and development lifecycle/movement regressions. Full release gameplay/UI/audio/performance not inferred. See BuildFlavorGuide.md; no new manual check required |
 | Implemented | Authored defense zone binding | 157 volume/binding checks; 30-step normal/simulated four-peer relocation with real switch, attack, held repair and movement; unchanged default view. See DefenseZoneGuide.md; no new manual check required |
