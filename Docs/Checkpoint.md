@@ -1,5 +1,7 @@
 # Foundation checkpoint — 2026-10-27
 
+**Paused at Bora's request before a PC reset.** Unfinished capture anchors are saved on `wip/capture-anchors-checkpoint`; verified main stays `24616e5`. Read [CaptureBindingWorkInProgress.md](CaptureBindingWorkInProgress.md) before resuming. Capture code compiled with66 isolated checks, but standalone/network verification is pending. Existing supplied v32 clients are stale for this branch's v33 source. Do not resume work until Bora asks.
+
 Continue resolved work even when a manual check is needed/pending. Never promote it to passed from continuation. Ask about consequential unresolved gameplay; do not bring deferred mechanics forward implicitly.
 
 - Current slice on base `91de8f5`: opt-in read-only development session trace for start/approval/pending/scene/player/roster readiness. Classic partial calls/fields/methods compile out of release; default development play has no trace. No component identity, wire/protocol, rule, retry, timeout or transport change. See [SessionTraceGuide.md](SessionTraceGuide.md).

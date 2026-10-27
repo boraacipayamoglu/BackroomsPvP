@@ -40,7 +40,7 @@ namespace BackroomsPvP
         private bool ResetTestWorld()
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
-                Exit == null || !Exit.HasValidLanding || !HasDefensePresentation || !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
+                Exit == null || !Exit.HasValidLanding || !HasCapturePositions || !HasDefensePresentation || !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
             transitionInProgress = true;
             try
             {

@@ -69,22 +69,25 @@ namespace BackroomsPvP
             if (IsSpawned && IsServer) life.Value = Life.Reset();
         }
 
-        private void ReceiveHitOnServer(bool seen)
+        private bool ReceiveHitOnServer(bool seen)
         {
             var run = RoomTestRun.Active;
-            if (!IsServer || run == null || !run.PvpRunning || run.AssignedRole(OwnerClientId) != VoiceRole.Survivor) return;
+            if (!IsServer || run == null || !run.PvpRunning || run.AssignedRole(OwnerClientId) != VoiceRole.Survivor) return false;
             var next = Life;
-            if (!next.Hit(seen, NetworkManager.ServerTime.Time)) return;
+            if (!next.Hit(seen, NetworkManager.ServerTime.Time)) return false;
+            Vector3 destination=default;
+            if(!next.IsFree && !run.TryGetHoldingPosition(OwnerClientId,out destination))return false;
             run.ReleaseCctvStationOnServer(OwnerClientId);
             life.Value = next;
             if (!next.IsFree)
             {
-                ResetForRunOnServer(run.HoldingPosition(OwnerClientId));
+                ResetForRunOnServer(destination);
                 RefreshLifePresentation();
                 run.CheckPvpOutcome(); // A capture can leave only the teammates already waiting at the exit.
             }
             NetworkManager.GetComponent<LanVoice>()?.PvpStateChanged();
             Debug.Log("[BPVP-LIFE] Player=" + OwnerClientId + " state=" + Life.Condition + " captures=" + Life.Captures);
+            return true;
         }
 
         private void RescueOnServer()

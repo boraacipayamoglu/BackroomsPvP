@@ -56,7 +56,7 @@ namespace BackroomsPvP.Editor
         private static bool IsHook(TypeDefinition type,MethodDefinition method) =>
             (type.Name=="LanPlayer" && method.Name.Contains("Test")) ||
             (type.Name=="LanVoice" && method.Name.Contains("Test") && method.Name!="SetTestProfile") ||
-            (type.Name=="RoomTestRun" && (method.Name=="StartTestPvpRound" || method.Name.StartsWith("Test",StringComparison.Ordinal))) ||
+            (type.Name=="RoomTestRun" && (method.Name=="StartTestPvpRound" || method.Name=="HoldingPosition" || method.Name.StartsWith("Test",StringComparison.Ordinal))) ||
             (type.Name=="LanSession" && (method.Name=="StartTestSession" || method.Name.StartsWith("Trace",StringComparison.Ordinal) ||
                 method.Name=="get_TraceEnabled"));
         private static string[] NetworkFields(IEnumerable<TypeDefinition> types)=>types.SelectMany(t=>t.Fields

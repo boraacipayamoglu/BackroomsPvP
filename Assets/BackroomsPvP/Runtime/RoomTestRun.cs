@@ -38,6 +38,7 @@ namespace BackroomsPvP
             if (IsServer) stamp.Value = 2;
             SpawnPvpLobby();
             CreateHoldingMarkers();
+            UpdateHoldingMarkers();
             CreateDefense();
             cctvPrivacyReady = cctvPrivacy.Prepare(this);
             CreateCctvWarning();
@@ -61,7 +62,7 @@ namespace BackroomsPvP
             DestroyShiftingWall();
             DestroyEscapeFinale();
             cctvPrivacyReady = false; cctvPrivacy.Release();
-            if (holdingMarkers != null) Destroy(holdingMarkers);
+            DestroyHoldingMarkers();
             if (Active == this) Active = null;
             transitionInProgress = false;
         }
@@ -69,6 +70,7 @@ namespace BackroomsPvP
         private void Update()
         {
             UpdatePvpLobby();
+            UpdateHoldingMarkers();
             UpdateDefenseView();
             UpdateCctvWarning();
             UpdateCctvStation();

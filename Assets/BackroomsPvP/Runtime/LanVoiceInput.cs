@@ -179,7 +179,7 @@ namespace BackroomsPvP
             GUILayout.Label(PartyVoice?"VOICE SETUP | V talk to everyone | Esc releases mouse":
                 "VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching PARTY-VOICE-v32 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CAPTURE-BINDING-v33 builds." :
                     "Host or join first. Use matching LIGHT-v11 builds for this test.");
             else
             {

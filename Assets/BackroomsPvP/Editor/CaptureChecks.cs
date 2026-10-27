@@ -40,9 +40,9 @@ namespace BackroomsPvP.Editor
             }
             for (int i = 0; i < 3; i++)
             {
-                Vector3 spot = RoomTestRun.HoldingSpot(i);
+                Vector3 spot = RoomCaptureAssets.LegacyFeet(i);
                 Require(RoomLayout.RoomAt(spot) == 1 && Mathf.Abs(spot.z) > RoomLayout.DoorHalfWidth, "Holding location"); checks++;
-                for (int j = 0; j < i; j++) { Require(Vector3.Distance(spot, RoomTestRun.HoldingSpot(j)) > 1.2f, "Holding spacing"); checks++; }
+                for (int j = 0; j < i; j++) { Require(Vector3.Distance(spot, RoomCaptureAssets.LegacyFeet(j)) > 1.2f, "Holding spacing"); checks++; }
             }
             Debug.Log("[BPVP-CAPTURE-CHECKS] PASS checks=" + checks + "; injury, captures, rescue, immunity boundary, voice states, reset and snapshot.");
         }

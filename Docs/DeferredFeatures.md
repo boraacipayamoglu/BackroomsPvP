@@ -8,6 +8,8 @@ Scope: four-player PvP with one human-controlled monster and three survivors. AI
 
 Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly requests continuation even when a manual check is needed or pending. Preserve its unverified status, continue resolved work, and ask about consequential unresolved decisions.
 
+Current work is explicitly **paused for a PC reset**. Capture anchors are an unfinished WIP on a separate branch, with66 isolated checks but no standalone/network acceptance; see [CaptureBindingWorkInProgress.md](CaptureBindingWorkInProgress.md). Resume only when Bora asks.
+
 - [x] Inspect the current structure and record the foundation proposal: [FoundationPlan.md](FoundationPlan.md). This is a completed design review, not an implemented refactor.
 - [x] Consolidate existing rules and later decisions in [CurrentRules.md](CurrentRules.md).
 - [x] Protect movement/aim/held input against old/duplicate packet arrival; first foundation code slice implemented and verified. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md).

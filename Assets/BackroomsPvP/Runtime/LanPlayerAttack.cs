@@ -59,15 +59,15 @@ namespace BackroomsPvP
                     Vector3 targetEye = candidate.transform.TransformPoint(candidate.cameraOffset);
                     if (AttackGeometry.InReach(targetEye - eye, AttackReach))
                     {
-                        target = candidate;
                         // Use the latest accepted survivor look, including pitch, not cosmetic camera FOV.
                         Vector3 view = Quaternion.Euler(target.flashlightPitch.Value, target.serverYaw, 0) * Vector3.forward;
                         bool seen = AttackGeometry.InsideView(eye - targetEye, view, SurvivorViewAngle) &&
                             Physics.Raycast(targetEye, (eye - targetEye).normalized, out var sight, AttackReach,
                                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
                             sight.collider.GetComponentInParent<LanPlayer>() == this;
-                        result = candidate.IsProtected ? AttackTestResult.Protected : seen ? AttackTestResult.HitSeen : AttackTestResult.HitUnseen;
-                        candidate.ReceiveHitOnServer(seen);
+                        if(candidate.IsProtected){target=candidate;result=AttackTestResult.Protected;}
+                        else if(candidate.ReceiveHitOnServer(seen))
+                        { target=candidate;result=seen?AttackTestResult.HitSeen:AttackTestResult.HitUnseen; }
                     }
                 }
             }

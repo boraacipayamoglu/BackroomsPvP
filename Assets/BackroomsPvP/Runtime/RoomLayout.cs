@@ -8,6 +8,7 @@ namespace BackroomsPvP
     {
         public RoomSpawnSet Spawns;
         public CctvCameraSet CctvCameras;
+        public RoomCaptureSet Captures;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)
@@ -32,6 +33,13 @@ namespace BackroomsPvP
             position = default; rotation = Quaternion.identity;
             return isActiveAndEnabled && CctvCameras != null && CctvCameras.transform != transform &&
                 CctvCameras.transform.IsChildOf(transform) && CctvCameras.TryGetPose(index,out position,out rotation);
+        }
+
+        public bool TryGetHoldingPosition(int index,out Vector3 position)
+        {
+            position=default;
+            return isActiveAndEnabled && Captures!=null && Captures.transform!=transform &&
+                Captures.transform.IsChildOf(transform) && Captures.TryGetPosition(index,out position);
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

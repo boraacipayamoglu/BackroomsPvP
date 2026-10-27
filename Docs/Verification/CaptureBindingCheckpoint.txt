@@ -1,0 +1,6 @@
+Paused work in progress - 2026-10-27
+Base24616e5. Capture anchor code compiled in isolated Unity6000.6.6f1; migration capsule/support checks and66 definition/assignment assertions passed, Editor exit0. No standalone v33 build or multiplayer/attack/rescue/render/reset/compatibility/receipt regression has run. Supplied Windows builds remain checked v32/LIGHT-v11 and do not match the unfinished source.
+Scene adds9 nonnetworked blocks, changes only the RoomLayout binding and its child list; 236 other original blocks unchanged.
+[BPVP-CAPTURE-BINDING] Bound three foot anchors; original feet and fixed heading preserved.
+[BPVP-CAPTURE-BINDING] Three capture capsules/supports valid.
+[BPVP-CAPTURE-BINDING-CHECKS] PASS checks=66; exact defaults, relocation, invalid whole set and assigned survivor mapping.

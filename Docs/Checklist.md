@@ -4,6 +4,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Paused WIP | Authored capture anchors | Saved separately on wip/capture-anchors-checkpoint; compiled and66 isolated checks passed, standalone/network verification pending. See CaptureBindingWorkInProgress.md. Main24616e5 remains the verified checkpoint |
 | Done | LAN, owned movement and replication | User accepted Windows–Mac test |
 | Done | Proximity/radio, roles, life restrictions and mute | User accepted original physical voice check; current life-state regressions also pass |
 | Done | Flashlight, fixed rooms, host smoothing, E panel | User accepted the supplied checks; lighting redesign later |

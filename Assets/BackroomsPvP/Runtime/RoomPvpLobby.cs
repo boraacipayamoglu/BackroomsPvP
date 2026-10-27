@@ -32,7 +32,7 @@ namespace BackroomsPvP
 
         private void LobbyChanged(PvpLobbyState previous, PvpLobbyState current)
         {
-            if (holdingMarkers != null) holdingMarkers.SetActive(PvpEnabled);
+            UpdateHoldingMarkers();
             if (Session != null) Session.GetComponent<LanVoice>()?.PvpStateChanged();
         }
 

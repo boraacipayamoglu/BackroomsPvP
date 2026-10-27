@@ -21,6 +21,7 @@ namespace BackroomsPvP.Editor
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
+            RoomCaptureAssets.Ensure();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();
             CodeTerminalAssets.EnsureTerminal();
@@ -99,6 +100,9 @@ namespace BackroomsPvP.Editor
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
             RoomSpawnChecks.Run();
+            RoomCaptureAssets.Ensure();
+            CaptureBindingChecks.Run();
+            RoomCaptureAssets.CheckWiring();
             RoundLifecycleChecks.Run();
             InteractionAssets.EnsurePanel();
             PuzzleClueAssets.EnsureClues();

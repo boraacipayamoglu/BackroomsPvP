@@ -5,19 +5,23 @@ namespace BackroomsPvP
     public sealed partial class RoomTestRun
     {
         private GameObject holdingMarkers;
-        public static Vector3 HoldingSpot(int slot) => new Vector3(-13 + slot * 3, 0.1f, 3.7f);
+        private Transform[] holdingTiles,holdingLabels;
+        private Vector3[] holdingFeet;
+        public bool HasCapturePositions=>Session!=null && Session.Rooms!=null && Session.Rooms.TryGetHoldingPosition(0,out _);
+        public bool TryGetHoldingPosition(ulong id,out Vector3 position)
+        {
+            position=default;
+            return PvpRunning && Session!=null && Session.Rooms!=null && CaptureAssignment.TryIndex(Lobby,id,out int index) &&
+                Session.Rooms.TryGetHoldingPosition(index,out position);
+        }
+#if UNITY_EDITOR || DEBUG
+        // Existing opt-in owner-input fixtures require an actual assigned survivor, never a fallback point.
         public Vector3 HoldingPosition(ulong id)
         {
-            int survivor = 0;
-            for (int i = 0; i < 4; i++)
-            {
-                ulong member = Lobby.PlayerAt(i);
-                if (member == Lobby.Monster) continue;
-                if (member == id) return HoldingSpot(survivor);
-                survivor++;
-            }
-            return HoldingSpot(0);
+            if(TryGetHoldingPosition(id,out var position))return position;
+            throw new System.InvalidOperationException("No valid assigned capture position for player "+id);
         }
+#endif
 
         internal void CheckPvpOutcome()
         {
@@ -45,14 +49,15 @@ namespace BackroomsPvP
 
         private void CreateHoldingMarkers()
         {
-            if (holdingMarkers != null || Panel == null || Panel.Indicator == null || Panel.Label == null) return;
+            if (holdingMarkers != null || !HasCapturePositions || Panel == null || Panel.Indicator == null || Panel.Label == null) return;
             holdingMarkers = new GameObject("Prototype holding spots");
             holdingMarkers.transform.SetParent(transform, false);
+            holdingTiles=new Transform[3];holdingLabels=new Transform[3];holdingFeet=new Vector3[3];
             for (int i = 0; i < 3; i++)
             {
                 var marker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 marker.name = "Holding spot " + (i + 1); marker.transform.SetParent(holdingMarkers.transform, false);
-                marker.transform.position = HoldingSpot(i) + Vector3.down * 0.085f;
+                holdingTiles[i]=marker.transform;
                 marker.transform.localScale = new Vector3(1.2f, 0.02f, 1.2f);
                 marker.GetComponent<Collider>().enabled = false;
                 var renderer = marker.GetComponent<Renderer>(); renderer.sharedMaterial = Panel.Indicator.sharedMaterial;
@@ -60,9 +65,31 @@ namespace BackroomsPvP
                 renderer.SetPropertyBlock(colors);
                 var label = Instantiate(Panel.Label, holdingMarkers.transform);
                 label.name = "Holding label " + (i + 1); label.text = "HOLD " + (i + 1);
-                label.transform.SetPositionAndRotation(new Vector3(HoldingSpot(i).x, 1, 4.8f), Quaternion.identity);
+                holdingLabels[i]=label.transform;
             }
-            holdingMarkers.SetActive(PvpEnabled);
+        }
+
+        private void UpdateHoldingMarkers()
+        {
+            if(holdingMarkers==null)CreateHoldingMarkers();
+            if(holdingMarkers==null)return;
+            bool visible=PvpEnabled && HasCapturePositions;
+            holdingMarkers.SetActive(visible);
+            if(!visible)return;
+            for(int i=0;i<3;i++)
+            {
+                if(!Session.Rooms.TryGetHoldingPosition(i,out var feet))return;
+                if(holdingFeet[i].Equals(feet) && holdingTiles[i].position.Equals(feet+RoomCaptureSet.MarkerOffset) &&
+                    holdingLabels[i].position.Equals(feet+RoomCaptureSet.LabelOffset))continue;
+                holdingFeet[i]=feet;
+                holdingTiles[i].SetPositionAndRotation(feet+RoomCaptureSet.MarkerOffset,Quaternion.identity);
+                holdingLabels[i].SetPositionAndRotation(feet+RoomCaptureSet.LabelOffset,Quaternion.identity);
+            }
+        }
+        private void DestroyHoldingMarkers()
+        {
+            if(holdingMarkers!=null){holdingMarkers.SetActive(false);Destroy(holdingMarkers);}
+            holdingMarkers=null;holdingTiles=null;holdingLabels=null;holdingFeet=null;
         }
     }
 }
