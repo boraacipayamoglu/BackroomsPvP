@@ -1,6 +1,6 @@
 # Spectator smoothness and clear symbols
 
-Current room protocol: **PARTY-VOICE-v32**. Matching local Windows clients are supplied for the Editor launcher. No download, Mac build, Inspector change or scene regeneration is needed. Bora generally accepted the earlier station/spectating functionality; this checks the reported stutter and blocked symbols.
+Current room protocol: **CAPTURE-BINDING-v33**. Matching local Windows clients are supplied for the Editor launcher. No download, Mac build, Inspector change or scene regeneration is needed. Bora generally accepted the earlier station/spectating functionality; this checks the reported stutter and blocked symbols.
 
 1. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and choose **Host** for a quick solo layout check. Room 1's symbol board should be readable from its normal south-wall approach. The **CCTV STATION** is now on the **west wall**, facing into Room 1. Press Esc, choose **Disconnect / Stop host**, and wait for the Host buttons to return before the PvP check.
 2. Enter **Host PvP**, choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**, then start at 4/4. Keep one survivor free. Capture another survivor, rescue them with a two-second E hold, wait for protection to expire, then capture again to eliminate them.

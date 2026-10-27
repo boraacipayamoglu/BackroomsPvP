@@ -8,7 +8,7 @@ Scope: four-player PvP with one human-controlled monster and three survivors. AI
 
 Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly requests continuation even when a manual check is needed or pending. Preserve its unverified status, continue resolved work, and ask about consequential unresolved decisions.
 
-Current work is explicitly **paused for a PC reset**. Capture anchors are an unfinished WIP on a separate branch, with66 isolated checks but no standalone/network acceptance; see [CaptureBindingWorkInProgress.md](CaptureBindingWorkInProgress.md). Resume only when Bora asks.
+The saved PC-reset work has resumed and the capture-anchor slice is now verified. The historical checkpoint is retained in [CaptureBindingWorkInProgress.md](CaptureBindingWorkInProgress.md). Pending physical listening/feel checks remain pending and do not stop resolved work.
 
 - [x] Inspect the current structure and record the foundation proposal: [FoundationPlan.md](FoundationPlan.md). This is a completed design review, not an implemented refactor.
 - [x] Consolidate existing rules and later decisions in [CurrentRules.md](CurrentRules.md).
@@ -17,6 +17,8 @@ Current work is explicitly **paused for a PC reset**. Capture anchors are an unf
 - [x] Extract four authored spawn anchors shared by admission and round reset, with invalid-data guards and relocation/rejoin/rehost verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract the first one-floor transition/reset helpers and immutable accepted result, with baseline and normal/simulated lifecycle verification. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
 - [x] Bind the three fixed CCTV view poses to scene anchors, preserving defaults and independent spectator privacy. See [CctvAuthoringGuide.md](CctvAuthoringGuide.md).
+- [x] Bind three capture foot points explicitly, preserving default pads/labels and capture/rescue rules. Validate before reset/life mutation, reject unknown-player fallback and verify actual moved capture/rescue/elimination and cleanup. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md).
+
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.

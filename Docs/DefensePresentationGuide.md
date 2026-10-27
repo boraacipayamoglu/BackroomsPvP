@@ -1,6 +1,6 @@
 # Electrical defense presentation boundary
 
-Current room protocol: **PARTY-VOICE-v32**; original arena **LIGHT-v11**. The supplied scene already references `Assets/BackroomsPvP/Prefabs/DefensePresentation.prefab`. No new Inspector setup or manual gameplay test is required for this extraction. The separate live microphone check remains pending; this slice changes no audio/routing code.
+Current room protocol: **CAPTURE-BINDING-v33**; original arena **LIGHT-v11**. The supplied scene already references `Assets/BackroomsPvP/Prefabs/DefensePresentation.prefab`. No new Inspector setup or manual gameplay test is required for this extraction. The separate live microphone check remains pending; this slice changes no audio/routing code.
 
 `RoomDefense` retains the server-written DefenseState, activation/break/repair validation and speed policy. Its local `DefensePresentation` instance owns the two target meshes/colliders, zone marker, text, property-block colors and refresh throttle. The view receives a snapshot and time; it cannot change server state. Targets are bound explicitly to the owning run. End/despawn releases their owner links and deactivates the instance before destroying it.
 

@@ -1,6 +1,6 @@
 # Current game rules
 
-Reviewed 2026-10-27 against `e82f752` plus the shared lobby/results voice slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-27 against `24616e5` plus the authored capture-anchor slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 ## Intended experience
 
@@ -32,6 +32,8 @@ These rules are the baseline to preserve during refactoring. Numerical values ar
 | Puzzle variation | A fresh round changes the mapping; reconnect does not regenerate the active puzzle. Wrong codes do not reset progress. The technical symbol-message UI is hidden in PvP. |
 | Attack | Left click, 2 m reach, 1 s cooldown. Server evaluates the survivor's fixed 100-degree viewing cone and clear line of sight at processing time. No visibility hold or flashlight requirement. Camera FOV does not change this rule. |
 | Injury / capture | A seen hit injures a healthy survivor; a further hit captures. An unseen hit captures immediately. Injury persists without automatic healing or a speed penalty. First capture imprisons; second capture eliminates for the round. |
+| Capture content | Three explicit Room 1 foot anchors preserve current default positions and survivor roster order, skipping the monster. Invalid whole-set data blocks reset/capture before mutation; unknown players have no fallback destination. Owned holding visuals follow valid points and release on despawn. No new cells/floor rules. |
+
 | Rescue | A free teammate holds E for 2 s, within 2.5 m and with clear line of sight. Rescue restores full health, preserves capture count and grants 3 s protection. |
 | Escape | Correct code opens the exit and starts a 60 s PvP countdown with flashing warnings. Every currently free survivor must be on the landing. Prisoners/eliminated teammates do not block victory. Capture/elimination recalculates that count. The landing grants no individual escape state or immunity. Its foot bounds now come from an authored exit volume, retaining the default region. |
 | Outcomes | Before expiry, no free survivors means monster victory. All remaining free survivors on the unlocked landing at or before the deadline means survivor victory. Strictly after the deadline everyone is defeated, with no winner. There is no monster speed boost. Disconnect is an interruption, not an escape shortcut. |

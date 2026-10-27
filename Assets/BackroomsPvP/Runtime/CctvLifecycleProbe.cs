@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepCaptureBinding()) return;
             if (StepPartyVoice()) return;
             if (StepSpectatorPerformance()) return;
             if (StepInputOrdering()) return;
@@ -175,7 +176,11 @@ namespace BackroomsPvP
                         if (Offline()) Ack();
                     }
                     else if (Run != null && !Run.PvpRunning && Run.Lobby.Count == 3 && Elapsed > 0.5)
-                    { Require(Run.Lobby.Reason == PvpStopReason.PlayerLeft, "disconnect incorrectly awarded winner"); View(false); Ack(); }
+                    {
+                        // Observe LateUpdate cleanup after the lobby transition, as in end-round.
+                        if(!sampled){sampled=true;return;}
+                        Require(Run.Lobby.Reason == PvpStopReason.PlayerLeft, "disconnect incorrectly awarded winner"); View(false); Ack();
+                    }
                     break;
                 case "rejoin-client":
                     if (slot == 1 && !acted)
@@ -261,6 +266,7 @@ namespace BackroomsPvP
             Require(GameObject.Find("Shifting wall Room 1-2") == null, "shifting wall survived shutdown");
             Require(GameObject.Find("Escape warning lamps") == null, "escape lamps survived shutdown");
             var sceneRun = FindAnyObjectByType<RoomTestRun>();
+            Require(sceneRun!=null && sceneRun.transform.Find("Prototype holding spots")==null,"holding visuals survived shutdown");
             Require(sceneRun != null && !sceneRun.CctvReady && !sceneRun.RemoteViewPrivacyReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
             CctvPrivacy.Gather(sceneRun, out var found);
             Require(found.Count == surfaces.Count, "privacy surface count changed");

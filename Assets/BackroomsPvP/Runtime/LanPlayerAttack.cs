@@ -60,7 +60,7 @@ namespace BackroomsPvP
                     if (AttackGeometry.InReach(targetEye - eye, AttackReach))
                     {
                         // Use the latest accepted survivor look, including pitch, not cosmetic camera FOV.
-                        Vector3 view = Quaternion.Euler(target.flashlightPitch.Value, target.serverYaw, 0) * Vector3.forward;
+                        Vector3 view = Quaternion.Euler(candidate.flashlightPitch.Value, candidate.serverYaw, 0) * Vector3.forward;
                         bool seen = AttackGeometry.InsideView(eye - targetEye, view, SurvivorViewAngle) &&
                             Physics.Raycast(targetEye, (eye - targetEye).normalized, out var sight, AttackReach,
                                 Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&

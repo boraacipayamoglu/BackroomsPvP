@@ -49,7 +49,7 @@ namespace BackroomsPvP
 
         private void CreateHoldingMarkers()
         {
-            if (holdingMarkers != null || !HasCapturePositions || Panel == null || Panel.Indicator == null || Panel.Label == null) return;
+            if (!IsSpawned || holdingMarkers != null || !HasCapturePositions || Panel == null || Panel.Indicator == null || Panel.Label == null) return;
             holdingMarkers = new GameObject("Prototype holding spots");
             holdingMarkers.transform.SetParent(transform, false);
             holdingTiles=new Transform[3];holdingLabels=new Transform[3];holdingFeet=new Vector3[3];
@@ -71,6 +71,7 @@ namespace BackroomsPvP
 
         private void UpdateHoldingMarkers()
         {
+            if(!IsSpawned)return;
             if(holdingMarkers==null)CreateHoldingMarkers();
             if(holdingMarkers==null)return;
             bool visible=PvpEnabled && HasCapturePositions;

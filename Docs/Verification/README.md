@@ -81,3 +81,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Join/rehost diagnostics](JoinDiagnosticsEvidence.txt) — 35 checks on both PowerShell versions, actual nine-command simulated four-player rehost/automatic report, preserved prior failed/passed evidence and unchanged client receipt. Failure-path tests use mock processes; no root cause/fix is inferred.
 
 - [Development connection-stage trace](SessionTraceEvidence.txt) — 44 parser cases in both shells, 83 compiled flavor checks, normal/simulated traced rehosts, lobby rejections, voice/station/arena regressions and traced Editor cleanup. Original arena orchestration correction is explicit; the earlier intermittent timeout remains unresolved.
+
+- [Authored capture positions](CaptureBindingEvidence.txt) — 66 definition/mapping checks, normal/simulated 51-command four-peer authored placement and invalid-capture atomicity, marker/offline lifetime, retained gameplay regressions, v32/v33 admission, build flavors/receipts and real Editor lifecycle. WIP null-target and fixture timing trials are explicitly excluded.
