@@ -1,6 +1,7 @@
 param(
     [string]$PlayerPath,
-    [ValidateRange(1024,65535)][int]$Port = 7880
+    [ValidateRange(1024,65535)][int]$Port = 7880,
+    [switch]$SessionTrace
 )
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
@@ -17,6 +18,7 @@ function Start-LobbyPlayer([int]$Slot, [string]$Reject = '') {
         '-lobbySlot', [string]$Slot, '-lanPort', [string]$Port, '-logFile', ('"' + $log + '"'))
     if ($Slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') } else { $launchArgs += @('-lanJoin','127.0.0.1') }
     if ($Reject) { $launchArgs += @('-expectReject',$Reject) }
+    if ($SessionTrace) { $launchArgs += '-lanTrace' }
     $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
     return @{Process=$process;Log=$log;Slot=$Slot}
 }

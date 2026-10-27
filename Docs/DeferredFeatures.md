@@ -26,6 +26,8 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly req
 - [x] Hide other players' normal PvP voice-panel role/life/location diagnostics; retain own status, mute and existing station/spectator controls. Presentation-only; see [PvpInformationGuide.md](PvpInformationGuide.md).
 - [x] Add the first machine-readable lifecycle join snapshot: original runner outcome, barriers, historical events and log hashes on success/failure. [JoinDiagnosticsGuide.md](JoinDiagnosticsGuide.md). This is partial reporting; full suite reports/CI and the earlier intermittent timeout cause remain pending.
 
+- [x] Add opt-in development admission/scene/readiness traces to existing session paths and reports, without changing retry/timeout/transport policy. [SessionTraceGuide.md](SessionTraceGuide.md). The old intermittent timeout remains unconfirmed/unfixed; this records stages for a recurrence.
+
 - [ ] Further feature/assembly boundaries, machine-readable test reporting and a second authored layout remain pending.
 - [x] Implement shared PvP lobby/results voice: opt-in V for all joined participants, retained round restrictions and explicit session/phase fences. 2,995 checks, normal/simulated 51-command tests and regressions pass. [LobbyVoiceGuide.md](LobbyVoiceGuide.md).
 - [ ] Physical listening/UI check for the new shared lobby/results voice, including return after monster/eliminated states. Automated delivery is verified; no microphone was opened by tools.

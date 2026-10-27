@@ -26,6 +26,8 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 | Implemented | PvP voice-panel information boundaries | Other players' role/life/location diagnostics hidden; own status/mute and station/spectator controls retained. 316 policy cases and normal/simulated four-peer lifecycle coverage; human layout/listening not newly accepted. See PvpInformationGuide.md |
 | Target selected | 1440p / 120 FPS | Host/client measured separately on current Windows PC; benchmark not yet performed. See PerformanceNotes.md |
 | Implemented | Shared lobby/results voice | All joined participants regardless of role/life/room; opt-in V/PTT/mute, round restrictions and explicit session/phase fencing. 2,995 checks and normal/simulated 51-command four-peer tests; fresh live listening pending. See LobbyVoiceGuide.md |
+| Implemented | Opt-in development connection-stage trace | Start/approval/pending/scene/player-readiness stages, balanced scene subscriptions, off by default and excluded from release. 44 parser checks in both shells, 83 flavor checks and normal/simulated/Editor coverage; no timeout fix inferred. See SessionTraceGuide.md |
+
 | Implemented | Join/rehost evidence snapshots | Automatic schema-1 failure/success reports with original error, barriers, line-linked connection history and hashes. 35 checks in both shells plus a real simulated rehost; earlier intermittent timeout remains unconfirmed/unfixed. See JoinDiagnosticsGuide.md |
 
 | Implemented | Editor Play-mode lifecycle coverage | 108 project assertions across reload on/off, station/spectator exit, launch cleanup and settings restoration; 3 Unity Search engine exceptions remain separately recorded. See EditorLifecycleGuide.md |

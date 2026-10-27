@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$ValidationProject,
     [string]$UnityPath='C:\Program Files\Unity\Hub\Editor\6000.6.6f1\Editor\Unity.exe',
-    [ValidateRange(1024,65534)][int]$Port=8150
+    [ValidateRange(1024,65534)][int]$Port=8150,
+    [switch]$SessionTrace
 )
 $ErrorActionPreference='Stop'
 $taskSource=[IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot)).TrimEnd('\','/')
@@ -19,6 +20,7 @@ $taskLog=Join-Path $taskFolder 'editor.log'
 $taskArgs=@('-batchmode','-nographics','-projectPath',('"'+$taskProject+'"'),'-executeMethod','BackroomsPvP.Editor.EditorPlayLifecycleChecks.Start',
     '-editorLifecycleChecks','-editorLifecycleFolder',('"'+$taskFolder+'"'),'-lanPort',[string]$Port,'-logFile',('"'+$taskLog+'"'))
 $taskProcess=$null;$taskSettingsRestored=$true
+if($SessionTrace){$taskArgs+='-lanTrace'}
 try{
     $taskProcess=Start-Process -FilePath $UnityPath -ArgumentList $taskArgs -WindowStyle Hidden -PassThru
     $taskDeadline=[DateTime]::UtcNow.AddSeconds(360);$taskSeen=0

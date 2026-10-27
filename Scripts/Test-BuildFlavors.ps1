@@ -56,7 +56,7 @@ foreach($taskPair in $taskPairs){
                 New-Item -ItemType Directory -Path $taskSentinel -Force | Out-Null
                 [IO.File]::WriteAllText((Join-Path $taskSentinel 'command.txt'),'0|invalid-build-flavor-sentinel')
                 # Any functional lifecycle probe would read this invalid command and fail.
-                $taskArguments+=@('-lanSmoke','-lanSim','-defenseSlot',[string]$taskSlot,
+                $taskArguments+=@('-lanSmoke','-lanSim','-lanTrace','-defenseSlot',[string]$taskSlot,
                     '-cctvLifecycleSlot',[string]$taskSlot,'-cctvLifecycleFolder',('"'+$taskSentinel+'"'))
             }
             $taskProcess=Start-Process -FilePath $taskPath -ArgumentList $taskArguments -WorkingDirectory (Split-Path -Parent $taskPath) -WindowStyle Hidden -PassThru
@@ -74,6 +74,7 @@ foreach($taskPair in $taskPairs){
                     throw ('Unexpected failure/probe activity: '+$taskEntry.Log)
                 }
                 if($taskEntry.Release -and $taskText.Contains('[BPVP-NET-CONDITIONS] DRIVER')){throw ('Release enabled network simulation: '+$taskEntry.Log)}
+                if($taskEntry.Release -and $taskText.Contains('[BPVP-SESSION]')){throw ('Release enabled session diagnostics: '+$taskEntry.Log)}
                 $taskTexts+=,$taskText
             }
             $taskConnected=$taskTexts[0].Contains('[BPVP] Connected client=1 local=0') -and $taskTexts[1].Contains('[BPVP] Connected client=1 local=1')

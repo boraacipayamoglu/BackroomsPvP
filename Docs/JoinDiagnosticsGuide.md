@@ -31,3 +31,7 @@ Process slots 0–3 identify fixture windows; NGO client IDs change after rejoin
 The preserved earlier CCTV simulated timeout remains **unconfirmed/unfixed**. Its report records `42|join-all`, four timeout observations, and host connection events for clients 5 and 7, followed by client 6 disconnecting without a host-side connected event in that attempt. This is an observation, not proof of an approval/transport/spawn cause. Passing repeats do not explain it. See [JoinDiagnosticsEvidence.txt](Verification/JoinDiagnosticsEvidence.txt).
 
 No gameplay or compiled client change was made for this tool. No additional manual check is required; the fresh physical voice-listening check remains pending independently.
+
+## Optional stage trace
+
+Use `Test-Rehost.ps1 -SessionTrace` to add development-only start/approval/pending/scene/readiness records. The additive `sessionEvents` field in each peer report carries parsed fields and raw source lines; older/no-trace runs have an empty array. [SessionTraceGuide.md](SessionTraceGuide.md) explains local counters, opt-in flags, release exclusion and evidence limits. Current parser/runner coverage is 44 cases on both shells; the earlier 35-case result above remains dated evidence.

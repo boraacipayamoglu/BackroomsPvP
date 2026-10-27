@@ -57,7 +57,8 @@ namespace BackroomsPvP.Editor
             (type.Name=="LanPlayer" && method.Name.Contains("Test")) ||
             (type.Name=="LanVoice" && method.Name.Contains("Test") && method.Name!="SetTestProfile") ||
             (type.Name=="RoomTestRun" && (method.Name=="StartTestPvpRound" || method.Name.StartsWith("Test",StringComparison.Ordinal))) ||
-            (type.Name=="LanSession" && method.Name=="StartTestSession");
+            (type.Name=="LanSession" && (method.Name=="StartTestSession" || method.Name.StartsWith("Trace",StringComparison.Ordinal) ||
+                method.Name=="get_TraceEnabled"));
         private static string[] NetworkFields(IEnumerable<TypeDefinition> types)=>types.SelectMany(t=>t.Fields
             .Where(f=>f.FieldType.FullName.StartsWith("Unity.Netcode.NetworkVariable`",StringComparison.Ordinal) ||
                 f.FieldType.FullName.StartsWith("Unity.Netcode.NetworkList`",StringComparison.Ordinal))
@@ -88,6 +89,8 @@ namespace BackroomsPvP.Editor
             bool rejected=false;try{RequireRelease(d);}catch(InvalidOperationException){rejected=true;}
             Check(rejected,"negative control: development binary rejected as release");
             RequireRelease(r);Check(true,"release has no functional probes, synthetic hooks or simulated constructor");
+            Check(dt.Single(t=>t.Name=="LanSession").Fields.Any(f=>f.Name=="traceEnabled") &&
+                !rt.Single(t=>t.Name=="LanSession").Fields.Any(f=>f.Name.StartsWith("trace",StringComparison.Ordinal)),"development-only session trace fields");
             foreach(var type in probes)
                 Check(!rt.Any(t=>t.FullName==type.FullName && HasFunctionalProbe(t)),"absent/inert release probe "+type.Name);
             foreach(var type in dt)

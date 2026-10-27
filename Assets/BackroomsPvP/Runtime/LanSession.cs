@@ -10,7 +10,7 @@ using UnityEngine;
 namespace BackroomsPvP
 {
     [RequireComponent(typeof(NetworkManager), typeof(UnityTransport))]
-    public sealed class LanSession : MonoBehaviour
+    public sealed partial class LanSession : MonoBehaviour
     {
         public Camera OverviewCamera;
         public RoomLayout Rooms;
@@ -82,6 +82,7 @@ namespace BackroomsPvP
 
         private void Update()
         {
+            TracePoll();
             double now = Time.realtimeSinceStartupAsDouble;
             double frame = now - lastFrameTime;
             lastFrameTime = now;
@@ -106,20 +107,24 @@ namespace BackroomsPvP
         private void Approve(NetworkManager.ConnectionApprovalRequest request,
             NetworkManager.ConnectionApprovalResponse response)
         {
+            TraceEvent("approval-request",request.ClientNetworkId,"");
             response.Pending = false;
             if (Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>()) != Protocol)
             {
                 response.Reason = "Prototype version differs. Use the same build on both computers.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"version");
                 return;
             }
             if (RoomTestRun.Active != null && RoomTestRun.Active.PvpRunning)
             {
                 response.Reason = "A role test is running. Join when the host returns to the lobby.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"running");
                 return;
             }
             if (slots.Count >= PlayerLimit)
             {
                 response.Reason = "Test session is full (four total players, including the host).";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"full");
                 return;
             }
             int slot = 0;
@@ -127,6 +132,7 @@ namespace BackroomsPvP
             if (!TryGetSlotSpawn(slot, out var position))
             {
                 response.Reason = "Room spawn references are missing or invalid. The host must repair the scene.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"spawn");
                 return;
             }
             slots[request.ClientNetworkId] = slot;
@@ -134,6 +140,7 @@ namespace BackroomsPvP
             response.CreatePlayerObject = true;
             response.Position = position;
             response.Rotation = Rooms != null ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
+            TraceEvent("approval-accepted",request.ClientNetworkId,"slot-"+slot);
         }
 
         internal bool TryGetSpawnPosition(ulong clientId, out Vector3 position)
@@ -152,21 +159,26 @@ namespace BackroomsPvP
 
         private void StartSession(bool host, bool pvp = false)
         {
-            if (manager.IsListening || manager.ShutdownInProgress) return;
+            TraceEvent("start-attempt",ulong.MaxValue,host?"host":"client");
+            if (manager.IsListening || manager.ShutdownInProgress)
+            { TraceEvent("start-skipped",ulong.MaxValue,"listening-or-stopping");return; }
             if (host && Rooms != null && !Rooms.TryGetSpawnPosition(0, out _))
             {
                 status = "Room spawn references are missing or invalid. Repair the scene before hosting.";
+                TraceEvent("start-skipped",ulong.MaxValue,"spawn");
                 return;
             }
             if (!ushort.TryParse(portText, out ushort port) || port == 0)
             {
                 status = "Enter a port between 1 and 65535.";
+                TraceEvent("start-skipped",ulong.MaxValue,"port");
                 return;
             }
             if (!host && (!IPAddress.TryParse(address.Trim(), out IPAddress ip) ||
                           ip.AddressFamily != AddressFamily.InterNetwork))
             {
                 status = "Enter the host computer's IPv4 address, for example 192.168.1.20.";
+                TraceEvent("start-skipped",ulong.MaxValue,"address");
                 return;
             }
             slots.Clear();
@@ -178,12 +190,15 @@ namespace BackroomsPvP
             try
             {
                 bool started = host ? manager.StartHost() : manager.StartClient();
+                TraceEvent("start-returned",ulong.MaxValue,started?"true":"false");
+                TracePoll();
                 if (!started) status = "Could not start. Check the Console or Player.log.";
                 else if (host) status = "Hosting on UDP " + port + ". Waiting for players.";
             }
             catch (Exception exception)
             {
                 status = "Start failed: " + exception.Message;
+                TraceEvent("start-threw",ulong.MaxValue,exception.GetType().Name);
                 Debug.LogException(exception);
                 manager.Shutdown();
             }
@@ -204,6 +219,7 @@ namespace BackroomsPvP
             if (manager.IsServer) readyClients.Add(clientId);
             status = manager.IsHost ? "Host active. Players may join." : "Connected to host.";
             Debug.Log("[BPVP] Connected client=" + clientId + " local=" + manager.LocalClientId);
+            TraceEvent("connected",clientId,"");
         }
 
         private void Disconnected(ulong clientId)
@@ -217,10 +233,11 @@ namespace BackroomsPvP
                     ? "Disconnected: host stopped, connection failed, or connection was lost. You can reconnect."
                     : "Disconnected: " + manager.DisconnectReason;
             Debug.Log("[BPVP] Disconnected client=" + clientId);
+            TraceEvent("disconnected",clientId,manager.DisconnectReason);
         }
 
-        private void TransportFailed() { status = "Network transport failed. Stop and retry; check the log."; }
-        private void ServerStopped(bool wasHost) { slots.Clear(); readyClients.Clear(); status = "Host stopped. Ready for a new test."; }
+        private void TransportFailed() { TraceEvent("transport-failed",ulong.MaxValue,"");status = "Network transport failed. Stop and retry; check the log."; }
+        private void ServerStopped(bool wasHost) { slots.Clear(); readyClients.Clear(); status = "Host stopped. Ready for a new test.";TraceEvent("server-stopped",ulong.MaxValue,wasHost?"host":"server"); }
 
         private void OnGUI()
         {
@@ -275,6 +292,7 @@ namespace BackroomsPvP
 
         private void OnDestroy()
         {
+            TraceDispose();
             if (manager == null) return;
             manager.ConnectionApprovalCallback = null;
             manager.OnClientConnectedCallback -= Connected;
@@ -282,5 +300,9 @@ namespace BackroomsPvP
             manager.OnTransportFailure -= TransportFailed;
             manager.OnServerStopped -= ServerStopped;
         }
+        // Calls and declarations disappear from nondevelopment IL when no implementation is compiled.
+        partial void TraceEvent(string phase,ulong id,string detail);
+        partial void TracePoll();
+        partial void TraceDispose();
     }
 }

@@ -79,3 +79,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Shared lobby/results voice](PartyVoiceEvidence.txt) — 2,995 scope/codec/parser/input checks, normal/simulated 51-command four-peer voice, retained round/station/lobby/arena behavior, old/current and release/mixed admission, repeated rehosting and real Editor cleanup. Physical listening remains pending; known engine errors and the earlier intermittent simulated join limitation remain explicit.
 
 - [Join/rehost diagnostics](JoinDiagnosticsEvidence.txt) — 35 checks on both PowerShell versions, actual nine-command simulated four-player rehost/automatic report, preserved prior failed/passed evidence and unchanged client receipt. Failure-path tests use mock processes; no root cause/fix is inferred.
+
+- [Development connection-stage trace](SessionTraceEvidence.txt) — 44 parser cases in both shells, 83 compiled flavor checks, normal/simulated traced rehosts, lobby rejections, voice/station/arena regressions and traced Editor cleanup. Original arena orchestration correction is explicit; the earlier intermittent timeout remains unresolved.

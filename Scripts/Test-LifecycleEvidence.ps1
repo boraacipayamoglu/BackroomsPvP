@@ -42,6 +42,19 @@ Check ($taskReport.peers[0].lastConnection.clientId -eq '7' -and $taskReport.pee
 Check ($taskReport.peers[1].lastConnection.localId -ceq '18446744073709551614') '64-bit IDs must remain exact strings.'
 Check ($taskReport.peers[0].networkSummary.Contains('drivers=2')) 'Preserve recorded driver data.'
 Check ($taskReport.peers[0].sha256 -eq (Get-FileHash -LiteralPath (Join-Path $taskFolder 'peer-0.log')).Hash) 'Raw log hash.'
+Check ($taskReport.peers[0].sessionEvents.Count -eq 0) 'Historical logs do not imply a session trace.'
+Put 'peer-3.log' @'
+[BPVP-SESSION] seq=10 attempt=2 time=12.500 event=snapshot id=18446744073709551615 detail=- listening=True stopping=False server=True connected=True local=0 localPlayer=1 pending=6:PendingConnection peers=0,5,7 players=0:1,5:4,7:6 slots=3 ready=3 runSpawned=True lobby=3 drivers=2
+[BPVP-SESSION] seq=11 attempt=2 time=13.100 event=disconnected id=6 detail=reason%20with%20spaces%0Aescaped listening=True pending=-
+[BPVP-SESSION] observer-disabled; networking continues unchanged.
+'@
+$taskReport=& $taskReader -EvidenceFolder $taskFolder
+Check ($taskReport.peers[3].sessionEvents.Count -eq 3) 'Trace events are independent of connected callbacks.'
+Check ($taskReport.peers[3].sessionEvents[0].state.pending -eq '6:PendingConnection') 'Preserve pending stage as observed.'
+Check ($taskReport.peers[3].sessionEvents[0].id -ceq '18446744073709551615') 'Trace IDs stay exact strings.'
+Check ($taskReport.peers[3].sessionEvents[0].attempt -eq '2' -and $taskReport.peers[3].sessionEvents[0].sequence -eq '10') 'Keep attempt and local event order.'
+Check ($taskReport.peers[3].sessionEvents[1].detail -ceq "reason with spaces`nescaped") 'Decode escaped detail without splitting source events.'
+Check (!$taskReport.peers[3].sessionEvents[2].parsed -and $taskReport.peers[3].sessionEvents[2].line -eq 3) 'Retain malformed/disabled trace lines without throwing or inventing fields.'
 Put 'peer-2.log' "[BPVP-CCTV-LIFECYCLE] FAIL step=42 slot=2 join-all: command timeout`n[BPVP] Disconnected client=7`n"
 $taskReport=& $taskReader -EvidenceFolder $taskFolder
 Check ($taskReport.observation -eq 'FailureObserved' -and $taskReport.failureLines.Count -eq 1) 'Failure observed without a results file.'
@@ -78,7 +91,7 @@ Check $taskRejected 'Missing evidence directory must fail clearly.'
 $taskFakePlayer=Join-Path $taskFolder 'fixture.exe'
 [IO.File]::WriteAllText($taskFakePlayer,'Never executed: Start-Process is mocked below.')
 foreach($taskBlockCollector in @($false,$true)){
-    $taskState=[pscustomobject]@{processes=@();folder=$null;failure=$null;warnings=@();blocked=$taskBlockCollector}
+    $taskState=[pscustomobject]@{processes=@();folder=$null;failure=$null;warnings=@();blocked=$taskBlockCollector;traceFlags=@()}
     & {
         param($State,$Player,$Runner)
         function Start-Sleep {param([int]$Seconds,[int]$Milliseconds)}
@@ -87,6 +100,7 @@ foreach($taskBlockCollector in @($false,$true)){
             $taskLogIndex=[Array]::IndexOf($ArgumentList,'-logFile')
             $taskLogPath=$ArgumentList[$taskLogIndex+1].Trim('"')
             $State.folder=Split-Path -Parent $taskLogPath
+            $State.traceFlags+=,($ArgumentList -contains '-lanTrace')
             [IO.File]::WriteAllText($taskLogPath,'')
             if($State.blocked -and $State.processes.Count -eq 0){
                 New-Item -ItemType Directory -Path (Join-Path $State.folder 'join-evidence.json') | Out-Null
@@ -100,7 +114,7 @@ foreach($taskBlockCollector in @($false,$true)){
             return $taskMock
         }
         try {
-            & $Runner -PlayerPath $Player -RehostCycles 1 3>&1 | ForEach-Object {
+            & $Runner -PlayerPath $Player -RehostCycles 1 -SessionTrace:$State.blocked 3>&1 | ForEach-Object {
                 if($_ -is [System.Management.Automation.WarningRecord]){$State.warnings+=,$_.ToString()}
             }
         }
@@ -109,6 +123,7 @@ foreach($taskBlockCollector in @($false,$true)){
     Check ($taskState.failure -like 'Lifecycle slot 0 exited before completion.*') 'Collector must preserve the original runner failure.'
     Check ($taskState.processes.Count -eq 4 -and @($taskState.processes | Where-Object disposed).Count -eq 4) 'Original fixture-owned cleanup must dispose all mock processes.'
     Check (@($taskState.processes | Where-Object killed).Count -eq 3) 'Cleanup must stop only remaining mock processes.'
+    Check (@($taskState.traceFlags | Where-Object {$_ -eq $taskState.blocked}).Count -eq 4) 'Trace argument is opt-in for all four peers.'
     if($taskBlockCollector){
         Check (($taskState.warnings -join '|') -like '*Could not write the diagnostic snapshot*') 'Collector failure must warn without replacing the original failure.'
     } else {

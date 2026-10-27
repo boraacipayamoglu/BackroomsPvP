@@ -18,6 +18,7 @@ param(
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
     [switch]$NetworkConditions,
+    [switch]$SessionTrace,
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
@@ -67,6 +68,7 @@ try {
             '-lanPort',[string]$Port,'-logFile',('"' + $log + '"'))
         if ($SpectatorPerformance) { $launchArgs += '-spectatorPerformance' } else { $launchArgs += '-batchmode' }
         if ($NetworkConditions) { $launchArgs += @('-lanSim','-lanSimCheck') }
+        if ($SessionTrace) { $launchArgs += '-lanTrace' }
         if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
         else { $launchArgs += @('-lanJoin','127.0.0.1') }
         $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden

@@ -25,11 +25,24 @@ foreach($taskSlot in 0..3){
     }
     $taskLog=Join-Path $taskFolder "peer-$taskSlot.log"
     $taskExists=Test-Path -LiteralPath $taskLog -PathType Leaf
-    $taskEvents=@();$taskLastConnection=$null;$taskPeerFailures=@();$taskPass=$false
+    $taskEvents=@();$taskSessionEvents=@();$taskLastConnection=$null;$taskPeerFailures=@();$taskPass=$false
     if($taskExists){
         $taskLineNumber=0
         foreach($taskLine in [IO.File]::ReadAllLines($taskLog)){
             $taskLineNumber++
+            if($taskLine.StartsWith('[BPVP-SESSION] ')){
+                $taskSession=[ordered]@{line=$taskLineNumber;raw=$taskLine;parsed=$false}
+                if($taskLine -match '^\[BPVP-SESSION\] seq=(\d+) attempt=(\d+) time=(\d+\.\d+) event=([a-z-]+) id=(\d+) detail=(\S+) (.+)$'){
+                    $taskFields=$Matches.Clone();$taskState=[ordered]@{}
+                    foreach($taskPair in [regex]::Matches($taskFields[7],'(?:^| )([a-zA-Z]+)=([^ ]+)')){
+                        $taskState[$taskPair.Groups[1].Value]=$taskPair.Groups[2].Value
+                    }
+                    $taskSession.parsed=$true;$taskSession.sequence=$taskFields[1];$taskSession.attempt=$taskFields[2]
+                    $taskSession.elapsedSeconds=$taskFields[3];$taskSession.event=$taskFields[4];$taskSession.id=$taskFields[5]
+                    $taskSession.detail=[Uri]::UnescapeDataString($taskFields[6]);$taskSession.state=[pscustomobject]$taskState
+                }
+                $taskSessionEvents+=,[pscustomobject]$taskSession
+            }
             $taskKind=$null
             if($taskLine -match '^\[BPVP\] Connected client=(\d+) local=(\d+)$'){
                 $taskLastConnection=[pscustomobject]@{clientId=$Matches[1];localId=$Matches[2];line=$taskLineNumber}
@@ -46,7 +59,7 @@ foreach($taskSlot in 0..3){
     $taskPeers+=,[pscustomobject][ordered]@{
         slot=$taskSlot;log="peer-$taskSlot.log";exists=$taskExists
         sha256=$(if($taskExists){(Get-FileHash -LiteralPath $taskLog -Algorithm SHA256).Hash}else{$null})
-        lastConnection=$taskLastConnection;fixturePassObserved=$taskPass;failures=$taskPeerFailures;events=$taskEvents
+        lastConnection=$taskLastConnection;fixturePassObserved=$taskPass;failures=$taskPeerFailures;events=$taskEvents;sessionEvents=$taskSessionEvents
         networkSummary=[string](Read-EvidenceText (Join-Path $taskFolder "network-sim-$taskSlot.txt"))
     }
 }
