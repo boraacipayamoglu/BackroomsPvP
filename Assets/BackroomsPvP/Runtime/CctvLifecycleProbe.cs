@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepClueBinding()) return;
             if (StepCaptureBinding()) return;
             if (StepPartyVoice()) return;
             if (StepSpectatorPerformance()) return;

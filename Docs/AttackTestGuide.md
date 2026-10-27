@@ -1,6 +1,6 @@
 # Monster attack and visibility
 
-Current room protocol: **CAPTURE-BINDING-v33**. Attacks now apply injury/capture using these same visibility rules. Use `CaptureTestGuide.md` for the current human walkthrough. The earlier ATTACK-v12 feedback-only evidence remains historical; physical attack controls/readability have not yet been accepted.
+Current room protocol: **CLUE-BINDING-v34**. Attacks now apply injury/capture using these same visibility rules. Use `CaptureTestGuide.md` for the current human walkthrough. The earlier ATTACK-v12 feedback-only evidence remains historical; physical attack controls/readability have not yet been accepted.
 
 ## Rules approved 2026-10-23
 

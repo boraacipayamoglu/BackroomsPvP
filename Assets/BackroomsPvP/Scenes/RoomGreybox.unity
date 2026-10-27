@@ -5190,6 +5190,7 @@ MonoBehaviour:
   Panel: {fileID: 592717436}
   Exit: {fileID: 122439390}
   Session: {fileID: 1025085865}
+  PrivateClues: {fileID: 1995402822}
 --- !u!1 &2098910499
 GameObject:
   m_ObjectHideFlags: 0

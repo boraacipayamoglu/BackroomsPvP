@@ -4,6 +4,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented | Explicit private-clue root | Saved root replaces runtime global-name discovery; renamed roots/old-name decoys, original renderer identity, GPU redaction, layer/shadow release and Editor setup verified. 35 isolated cases and normal/simulated 43-command four-peer runs; no new manual gate. See PrivateClueBindingGuide.md |
 | Implemented | Authored capture anchors | 66 definition/mapping checks, normal/simulated 51-command actual-owner tests, invalid capture/reset guards, marker model and offline cleanup. Existing capture/escape/defense/station/voice/Editor regressions pass. See CaptureAnchorGuide.md; no new manual gate |
 | Done | LAN, owned movement and replication | User accepted Windows–Mac test |
 | Done | Proximity/radio, roles, life restrictions and mute | User accepted original physical voice check; current life-state regressions also pass |
@@ -28,9 +29,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 | Target selected | 1440p / 120 FPS | Host/client measured separately on current Windows PC; benchmark not yet performed. See PerformanceNotes.md |
 | Implemented | Shared lobby/results voice | All joined participants regardless of role/life/room; opt-in V/PTT/mute, round restrictions and explicit session/phase fencing. 2,995 checks and normal/simulated 51-command four-peer tests; fresh live listening pending. See LobbyVoiceGuide.md |
 | Implemented | Opt-in development connection-stage trace | Start/approval/pending/scene/player-readiness stages, balanced scene subscriptions, off by default and excluded from release. 44 parser checks in both shells, 83 flavor checks and normal/simulated/Editor coverage; no timeout fix inferred. See SessionTraceGuide.md |
-
 | Implemented | Join/rehost evidence snapshots | Automatic schema-1 failure/success reports with original error, barriers, line-linked connection history and hashes. 35 checks in both shells plus a real simulated rehost; earlier intermittent timeout remains unconfirmed/unfixed. See JoinDiagnosticsGuide.md |
-
 | Implemented | Editor Play-mode lifecycle coverage | 108 project assertions across reload on/off, station/spectator exit, launch cleanup and settings restoration; 3 Unity Search engine exceptions remain separately recorded. See EditorLifecycleGuide.md |
 | Implemented | Development/nondevelopment build gate | 74 compiled-metadata checks, three release/mixed join pairs and development lifecycle/movement regressions. Full release gameplay/UI/audio/performance not inferred. See BuildFlavorGuide.md; no new manual check required |
 | Implemented | Authored defense zone binding | 157 volume/binding checks; 30-step normal/simulated four-peer relocation with real switch, attack, held repair and movement; unchanged default view. See DefenseZoneGuide.md; no new manual check required |

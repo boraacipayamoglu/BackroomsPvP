@@ -19,6 +19,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 - [x] Bind the three fixed CCTV view poses to scene anchors, preserving defaults and independent spectator privacy. See [CctvAuthoringGuide.md](CctvAuthoringGuide.md).
 - [x] Bind three capture foot points explicitly, preserving default pads/labels and capture/rescue rules. Validate before reset/life mutation, reject unknown-player fallback and verify actual moved capture/rescue/elimination and cleanup. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md).
 
+- [x] Replace CCTV private-clue global name lookup with a validated saved scene root. Preserve hidden surface ownership, renamed-root setup and GPU redaction. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md).
+
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.

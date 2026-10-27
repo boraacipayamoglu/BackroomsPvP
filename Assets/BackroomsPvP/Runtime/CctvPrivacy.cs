@@ -13,9 +13,11 @@ namespace BackroomsPvP
         public static bool Gather(RoomTestRun run, out List<Renderer> result)
         {
             result = new List<Renderer>();
-            var clues = GameObject.Find("Puzzle clue prototype");
+            var clues = run!=null?run.PrivateClues:null;
             if (run == null || run.Terminal == null || run.Terminal.Label == null || run.Terminal.TranslationLabel == null ||
-                clues == null || clues.GetComponentsInChildren<TextMesh>(true).Length != 2) return false;
+                clues == null || !clues.gameObject.activeInHierarchy || clues.gameObject.scene!=run.gameObject.scene ||
+                run.Terminal.gameObject.scene!=run.gameObject.scene || !run.Terminal.TranslationLabel.transform.IsChildOf(clues) ||
+                clues.GetComponentsInChildren<TextMesh>(true).Length != 2) return false;
             result.AddRange(clues.GetComponentsInChildren<Renderer>(true));
             foreach (var renderer in run.Terminal.GetComponentsInChildren<Renderer>(true))
                 if (!result.Contains(renderer)) result.Add(renderer);

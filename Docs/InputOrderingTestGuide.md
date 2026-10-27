@@ -1,6 +1,6 @@
 # Continuous input ordering
 
-Current protocols: **CAPTURE-BINDING-v33** for rooms and **LIGHT-v11** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
+Current protocols: **CLUE-BINDING-v34** for rooms and **LIGHT-v11** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
 
 ## What changed
 

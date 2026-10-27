@@ -12,6 +12,7 @@ namespace BackroomsPvP
         public RoomSwitch Panel;
         public RoomExitDoor Exit;
         public LanSession Session;
+        public Transform PrivateClues;
         public static RoomTestRun Active { get; private set; }
         // One atomic value: even = running, odd = complete; each transition invalidates old requests.
         private readonly NetworkVariable<uint> stamp = new NetworkVariable<uint>(2,

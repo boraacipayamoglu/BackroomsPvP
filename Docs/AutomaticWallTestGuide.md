@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **CAPTURE-BINDING-v33**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **CLUE-BINDING-v34**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

@@ -17,7 +17,13 @@ namespace BackroomsPvP.Editor
                 throw new InvalidOperationException("Exit Play mode before preparing puzzle clues.");
             if (SceneManager.GetActiveScene().path != RoomPrototypeBuilder.ScenePath)
                 throw new InvalidOperationException("Open Room Greybox first.");
-            if (GameObject.Find(RootName) != null) return; // Preserve scene edits.
+            var run=UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
+            if(run!=null && run.PrivateClues!=null)
+            {
+                if(!CctvPrivacy.Gather(run,out _))throw new InvalidOperationException("Repair the existing private-clue binding; no replacement will be created.");
+                return;
+            }
+            if (GameObject.Find(RootName) != null) return; // One-time legacy preparation; authored references take precedence.
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BackroomsPvP/Materials/WorldLabel.shader");
             if (shader == null) throw new InvalidOperationException("World label shader missing.");
             var root = new GameObject(RootName);
@@ -71,7 +77,8 @@ namespace BackroomsPvP.Editor
         public static void PrepareAndCheck()
         {
             RoomPrototypeBuilder.OpenScene();
-            var root = GameObject.Find(RootName);
+            var run=UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
+            var root = run!=null && run.PrivateClues!=null?run.PrivateClues.gameObject:null;
             if (root == null || root.GetComponentsInChildren<TextMesh>().Length != 2)
                 throw new InvalidOperationException("Expected two clue boards.");
             EnsureClues();
