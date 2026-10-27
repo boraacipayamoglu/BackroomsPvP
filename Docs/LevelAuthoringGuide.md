@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing and four player spawns use authored scene bindings. Current room protocol: **PVP-HUD-v30**; original arena **LIGHT-v10**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **CCTV-POSE-v31**; original arena **LIGHT-v10**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -59,3 +59,7 @@ Detailed selected runs and limits are recorded in `Progress.md` and `Verificatio
 Official references checked 2026-10-26: [world-to-local point conversion](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Transform.InverseTransformPoint.html), including scale, and [local gizmo matrices](https://docs.unity3d.com/6000.6/Documentation/ScriptReference/Gizmos-matrix.html).
 
 Electrical defense now has an explicit local foot-volume binding, preserving the supplied layout while proving translated use. See [DefenseZoneGuide.md](DefenseZoneGuide.md). Other room/acoustic/capture/CCTV/wall bindings remain separate work; this does not make the whole greybox relocatable.
+
+## Fixed CCTV view poses
+
+RoomLayout now binds three view anchors explicitly, preserving the default views. See [CctvAuthoringGuide.md](CctvAuthoringGuide.md) for optional authoring steps, whole-set validation, station/spectator failure boundaries and verified relocation. Other prototype map coordinates remain separate work.

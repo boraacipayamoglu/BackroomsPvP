@@ -73,3 +73,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Rules assembly](RulesAssemblyEvidence.txt) — unchanged policies/GUIDs, standard-library dependency boundary, preserved wire declarations, multi-DLL receipt and normal/simulated/Editor regressions.
 
 - [PvP information display](PvpPanelEvidence.txt) — common label policy, real normal/simulated peers across location/life/role changes, old/current room admission, voice/station regressions and checked handoffs. Presentation-only; no new physical listening or FPS acceptance.
+
+- [Authored CCTV view anchors](CctvPoseEvidence.txt) — preserved default poses, transformed/renamed actual-owner views, GPU redaction, malformed-set denial, independent first-person spectating and Editor lifecycle; includes the earlier simulated end-round fixture failure.

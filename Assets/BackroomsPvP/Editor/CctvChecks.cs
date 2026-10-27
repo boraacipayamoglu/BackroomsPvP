@@ -26,13 +26,6 @@ namespace BackroomsPvP.Editor
                 if (!operating) Check(CctvRules.SpectatorAllowed(spawned, owner, running, role, life) ==
                     (spawned && owner && running && role == VoiceRole.Survivor && life == SurvivorCondition.Eliminated), "spectator owner/role/life policy");
             }
-            for (int i = 0; i < CctvRules.CameraCount; i++)
-            {
-                Check(CctvRules.TryPose(i, out var position, out var rotation) && RoomLayout.RoomAt(position) == i + 1 && position.y < 3,
-                    "fixed pose inside room, below wall top");
-                Check((rotation * Vector3.forward).y < 0, "camera looks down into a doorway");
-            }
-            foreach (int invalid in new[] { -1, 3, int.MaxValue }) Check(!CctvRules.TryPose(invalid, out _, out _), "invalid camera index");
             Check((CctvRules.Mask(-1) & CctvRules.HiddenBit) == 0, "private layer excluded");
             Check((CctvRules.Mask(-1) | CctvRules.HiddenBit) == -1 && CctvRules.Mask(0) == 0, "other culling bits preserved");
             Check((Physics.DefaultRaycastLayers & CctvRules.HiddenBit) != 0, "camera privacy does not remove physics hits");
@@ -48,7 +41,7 @@ namespace BackroomsPvP.Editor
             using var reader = new FastBufferReader(writer, Allocator.Temp);
             reader.ReadNetworkSerializable(out CctvStationState restored);
             Check(lease.Equals(restored), "atomic operator/epoch serialization");
-            Debug.Log("[BPVP-CCTV-CHECKS] PASS checks=" + checks + "; owner/life policy, bounded fixed poses, culling mask and layer/physics separation.");
+            Debug.Log("[BPVP-CCTV-CHECKS] PASS checks=" + checks + "; owner/life policy, culling mask and layer/physics separation. Authored poses checked separately.");
         }
         public static void CheckWiring()
         {

@@ -7,6 +7,7 @@ namespace BackroomsPvP
     public sealed class RoomLayout : MonoBehaviour
     {
         public RoomSpawnSet Spawns;
+        public CctvCameraSet CctvCameras;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)
@@ -24,6 +25,13 @@ namespace BackroomsPvP
             position = default;
             return isActiveAndEnabled && Spawns != null && Spawns.transform.IsChildOf(transform) &&
                 Spawns.transform != transform && Spawns.TryGetPosition(slot, out position);
+        }
+
+        public bool TryGetCctvPose(int index, out Vector3 position, out Quaternion rotation)
+        {
+            position = default; rotation = Quaternion.identity;
+            return isActiveAndEnabled && CctvCameras != null && CctvCameras.transform != transform &&
+                CctvCameras.transform.IsChildOf(transform) && CctvCameras.TryGetPose(index,out position,out rotation);
         }
 
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);

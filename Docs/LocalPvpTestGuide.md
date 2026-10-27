@@ -34,7 +34,7 @@ Bora reported the local microphone setup, electrical defense and the three-clien
 
 Use `CctvStationTestGuide.md` for the new survivor station and first-person spectating checks. Jumpscares remain deferred. Later ideas are collected in `DeferredFeatures.md`.
 
-The current PVP-HUD-v30 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.
+The current CCTV-POSE-v31 clients also include spectator smoothing and mouse/player-list selection. Use `SpectatorViewTestGuide.md` for the short check; the CCTV console is now on Room 1's west wall, away from the symbols.
 
 ## Optional network simulation
 

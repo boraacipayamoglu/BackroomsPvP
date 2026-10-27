@@ -166,7 +166,7 @@ namespace BackroomsPvP
             lookSettingsPanel.Draw();
             GUILayout.Label("VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching PVP-HUD-v30 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CCTV-POSE-v31 builds." :
                     "Host or join first. Use matching LIGHT-v10 builds for this test.");
             else
             {

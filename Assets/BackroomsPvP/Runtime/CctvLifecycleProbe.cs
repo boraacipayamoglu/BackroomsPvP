@@ -89,6 +89,7 @@ namespace BackroomsPvP
             if (StepDefensePresentation()) return;
             if (StepDefenseBinding()) return;
             if (StepVoicePanel()) return;
+            if (StepCctvPoseBinding()) return;
             if (local != null) local.SubmitTestInput(Vector2.zero, command.Contains("rescue") && slot == 2 ? 0 : 90);
             if (StepEscapeFinale()) return;
             if (StepAutomaticWall()) return;
@@ -123,6 +124,8 @@ namespace BackroomsPvP
                 case "end-round":
                     if (!acted && slot == 0) { acted = true; Require(Run.TryEndPvpRound(), "host end"); }
                     if (Run.PvpRunning || Elapsed < 0.5) return;
+                    // A delayed lobby snapshot can arrive just before this Update, before camera/audio cleanup.
+                    if (!sampled) { sampled = true; return; } // Observe one complete presentation frame first.
                     View(false); CheckWarningLamps(false); Ack(); break;
                 case "place-attack": case "place-rescue":
                     if (!acted && slot == 0)
@@ -257,7 +260,7 @@ namespace BackroomsPvP
             Require(GameObject.Find("Shifting wall Room 1-2") == null, "shifting wall survived shutdown");
             Require(GameObject.Find("Escape warning lamps") == null, "escape lamps survived shutdown");
             var sceneRun = FindAnyObjectByType<RoomTestRun>();
-            Require(sceneRun != null && !sceneRun.CctvReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
+            Require(sceneRun != null && !sceneRun.CctvReady && !sceneRun.RemoteViewPrivacyReady && CctvPrivacy.Gather(sceneRun, out _), "scene unavailable for repeat");
             CctvPrivacy.Gather(sceneRun, out var found);
             Require(found.Count == surfaces.Count, "privacy surface count changed");
             foreach (var r in found)

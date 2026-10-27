@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **PVP-HUD-v30**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **CCTV-POSE-v31**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

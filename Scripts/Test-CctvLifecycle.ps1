@@ -13,6 +13,8 @@ param(
     [switch]$DefensePresentation,
     [switch]$DefenseBinding,
     [switch]$PvpPanel,
+    [switch]$CctvPoseBinding,
+    [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
     [switch]$NetworkConditions,
     [switch]$Baseline
@@ -34,6 +36,8 @@ if ($VoiceContinuity) { $kind = 'VoiceContinuity' + $(if ($NetworkConditions) { 
 if ($DefensePresentation) { $kind = 'DefensePresentation' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($DefenseBinding) { $kind = 'DefenseBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpPanel) { $kind = 'PvpPanel' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($CctvPoseBinding) { $kind = 'CctvPoseBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
@@ -164,6 +168,23 @@ try {
             'end-round','panel-lobby','start-host','panel-pvp','leave-client','rejoin-client','ready','panel-lobby',
             'start-client','panel-pvp','stop-host','rehost','join-all','ready','panel-lobby','start-client','panel-pvp','stop-host','finish')
     }
+    if ($CctvPoseBinding) {
+        $commands=@('ready','feed-default','start-client','station-place','station-enter1',
+            'feed-camera1','feed-camera2','feed-camera3','feed-shift','feed-camera1','feed-camera2','feed-camera3',
+            'feed-invalid','feed-restore','station-enter1','feed-camera3','station-warning1','station-exit1',
+            'place-attack','capture','place-rescue','rescue','protection-expired','place-attack','eliminate',
+            'feed-spectator','feed-spectator-invalid','feed-restore','feed-spectator','end-round','start-host','feed-retained',
+            'leave-client','rejoin-client','ready','feed-retained','start-client','station-place','station-enter1','feed-camera2',
+            'stop-host','rehost','join-all','ready','feed-retained','start-client','station-place','station-enter1','feed-camera1',
+            'station-exit1','feed-restore-default','feed-default','stop-host','finish')
+    }
+    if ($RehostCycles -gt 0) {
+        $commands=@('ready')
+        for($cycle=0;$cycle -lt $RehostCycles;$cycle++) {
+            $commands+=@('start-client','end-round','stop-host','rehost','join-all','ready')
+        }
+        $commands+=@('stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -205,7 +226,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -224,6 +245,9 @@ try {
                 throw "Slot $slot did not verify the simulated transport/delayed RTT. See $resultFolder"
             }
             $results += Get-Content -LiteralPath $report
+            if ($RehostCycles -gt 0 -and ((Get-Content -LiteralPath $report -Raw) -notmatch 'drivers=(\d+)' -or [int]$Matches[1] -lt $RehostCycles+1)) {
+                throw "Slot $slot did not exercise every recreated simulated driver. See $resultFolder"
+            }
         }
     }
     $cases = if ($Finale) { 'wrong-repeat-code,sixty-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
@@ -236,6 +260,8 @@ try {
     if ($DefensePresentation) { $cases = 'waiting-ready-active-broken-repaired,geometry-label-color-snapshots,body-renders,round-reset,rehost-cleanup' }
     if ($DefenseBinding) { $cases = 'missing-area-reset-atomicity,shared-authored-placement,owner-switch,relocated-monster-slow-survivor-normal,owner-fuse-repair,old-region-normal,round-reset,rehost' }
     if ($PvpPanel) { $cases='own-status-and-mute-identity,other-details-hidden,lobby-round-results,room-change,injury-capture-rescue-elimination,role-swap,rejoin,rehost' }
+    if ($CctvPoseBinding) { $cases='legacy-and-authored-poses,translated-rotated-renamed-set,actual-owner-view,rendered-redaction,invalid-whole-set-no-fallback,station-release,independent-masked-spectating,warning,round-rejoin-rehost' }
+    if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output

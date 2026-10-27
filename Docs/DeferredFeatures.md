@@ -14,6 +14,7 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly req
 - [x] Extract the first authored spatial binding: exit landing, with warning placement and preserved default geometry. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract four authored spawn anchors shared by admission and round reset, with invalid-data guards and relocation/rejoin/rehost verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract the first one-floor transition/reset helpers and immutable accepted result, with baseline and normal/simulated lifecycle verification. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
+- [x] Bind the three fixed CCTV view poses to scene anchors, preserving defaults and independent spectator privacy. See [CctvAuthoringGuide.md](CctvAuthoringGuide.md).
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.
@@ -24,6 +25,7 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly req
 - [x] Enforce the first engine-independent rules assembly and hash both gameplay DLLs in schema-3 launcher receipts. See [RulesAssemblyGuide.md](RulesAssemblyGuide.md).
 - [x] Hide other players' normal PvP voice-panel role/life/location diagnostics; retain own status, mute and existing station/spectator controls. Presentation-only; see [PvpInformationGuide.md](PvpInformationGuide.md).
 - [ ] Further feature/assembly boundaries, machine-readable test reporting and a second authored layout remain pending.
+- [ ] Implement shared PvP lobby/results voice selected on 2026-10-27: all joined participants regardless of role/life/room, with microphone opt-in/PTT/mute and existing active-round restrictions. Decision 048; not implemented by the CCTV slice.
 
 Bora selected separate multi-floor journeys, the same monster for the whole journey, some simultaneous station puzzles with a slower solo fallback, free and imprisoned survivors entering the next floor with full health and zero captures, and special opportunities to rescue some eliminated survivors on certain floors. These mechanics remain unimplemented. A possible optional reward for everyone surviving, canceled if anyone is imprisoned, is tentative. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Special-rescue restoration, arrival protection, reward eligibility/timing/value and final journey completion remain open; see decisions 032, 039–040.
 

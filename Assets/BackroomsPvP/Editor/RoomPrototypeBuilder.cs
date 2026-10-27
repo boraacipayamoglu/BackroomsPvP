@@ -27,6 +27,7 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.BindTerminal();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            CctvCameraAssets.Ensure();
             DefensePresentationAssets.Ensure();
         }
 
@@ -113,6 +114,9 @@ namespace BackroomsPvP.Editor
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            CctvCameraAssets.Ensure();
+            CctvCameraChecks.Run();
+            CctvCameraAssets.CheckWiring();
             DefensePresentationAssets.Ensure();
             DefensePresentationChecks.Run();
             DefenseZoneChecks.Run();

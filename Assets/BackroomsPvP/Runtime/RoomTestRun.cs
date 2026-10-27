@@ -20,7 +20,14 @@ namespace BackroomsPvP
         public bool IsComplete => IsSpawned && (Stamp & 1) != 0;
         private bool isolateExitFixture;
         private readonly CctvPrivacy cctvPrivacy = new CctvPrivacy();
-        public bool CctvReady { get; private set; }
+        private bool cctvPrivacyReady;
+        public bool RemoteViewPrivacyReady => cctvPrivacyReady;
+        public bool CctvReady => cctvPrivacyReady && TryGetCctvPose(0,out _,out _);
+        public bool TryGetCctvPose(int index,out Vector3 position,out Quaternion rotation)
+        {
+            position=default;rotation=Quaternion.identity;
+            return Session!=null && Session.Rooms!=null && Session.Rooms.TryGetCctvPose(index,out position,out rotation);
+        }
         public System.Collections.Generic.IReadOnlyList<Renderer> CctvPrivateRenderers => cctvPrivacy.Renderers;
 
         public override void OnNetworkSpawn()
@@ -32,12 +39,13 @@ namespace BackroomsPvP
             SpawnPvpLobby();
             CreateHoldingMarkers();
             CreateDefense();
-            CctvReady = cctvPrivacy.Prepare(this);
+            cctvPrivacyReady = cctvPrivacy.Prepare(this);
             CreateCctvWarning();
             CreateCctvStation();
             CreateShiftingWall();
             CreateEscapeFinale();
-            if (!CctvReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; CCTV will show no scene.");
+            if (!RemoteViewPrivacyReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; remote views will show no scene.");
+            else if (!CctvReady) Debug.LogError("[BPVP-CCTV] Camera binding unavailable; station feeds are disabled.");
 #if UNITY_EDITOR || DEBUG
             // The older collision-only fixture must walk beyond the finish point to check the end wall.
             isolateExitFixture = Debug.isDebugBuild && Array.IndexOf(Environment.GetCommandLineArgs(), "-exitSmoke") >= 0;
@@ -52,7 +60,7 @@ namespace BackroomsPvP
             DestroyCctvStation();
             DestroyShiftingWall();
             DestroyEscapeFinale();
-            CctvReady = false; cctvPrivacy.Release();
+            cctvPrivacyReady = false; cctvPrivacy.Release();
             if (holdingMarkers != null) Destroy(holdingMarkers);
             if (Active == this) Active = null;
             transitionInProgress = false;

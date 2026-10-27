@@ -29,7 +29,7 @@ namespace BackroomsPvP.Editor
             {
                 Check(state.TryTrigger(55, i, out var next) && next.Count == 2 && next.Camera == i && next.ReadyAt == 100, "all three destinations");
                 Vector3 lamp = CctvWarningState.LampPosition(i);
-                CctvRules.TryPose(i, out var eye, out var rotation);
+                CctvCameraChecks.LegacyPose(i, out var eye, out var rotation);
                 Vector3 relative = Quaternion.Inverse(rotation) * (lamp - eye);
                 float height = Mathf.Tan(CctvRules.FieldOfView * Mathf.Deg2Rad / 2) * relative.z;
                 Check(RoomLayout.RoomAt(lamp) == i + 1 && relative.z > CctvRules.NearClip && relative.z < CctvRules.FarClip &&

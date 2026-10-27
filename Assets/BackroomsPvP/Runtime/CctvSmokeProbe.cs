@@ -91,7 +91,7 @@ namespace BackroomsPvP
                     throw new InvalidOperationException("private layer/shadow mismatch");
             if (expected)
             {
-                CctvRules.TryPose(index, out var position, out var rotation);
+                if (!Run.TryGetCctvPose(index, out var position, out var rotation)) throw new InvalidOperationException("camera binding missing");
                 var cam = local.LocalCamera;
                 if (local.CctvCameraIndex != index || Vector3.Distance(cam.transform.position, position) > 0.01f ||
                     Quaternion.Angle(cam.transform.rotation, rotation) > 0.1f || cam.cullingMask != CctvRules.Mask(normalMask) ||
