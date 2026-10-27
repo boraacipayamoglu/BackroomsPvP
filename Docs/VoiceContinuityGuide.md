@@ -1,6 +1,6 @@
 # Voice continuity and the next listening check
 
-Current room protocol: **VOICE-BOUNDS-v35**; original arena: **LIGHT-v11**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
+Current room protocol: **WALL-VIEW-v36**; original arena: **LIGHT-v11**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
 
 ## What changed
 

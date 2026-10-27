@@ -32,6 +32,7 @@ namespace BackroomsPvP.Editor
             CluePrivacyAssets.Ensure();
             CctvCameraAssets.Ensure();
             DefensePresentationAssets.Ensure();
+            ShiftingWallAssets.Ensure();
         }
 
         public static void CreateAssets()
@@ -131,6 +132,7 @@ namespace BackroomsPvP.Editor
             CctvCameraChecks.Run();
             CctvCameraAssets.CheckWiring();
             DefensePresentationAssets.Ensure();
+            ShiftingWallAssets.Ensure();
             DefensePresentationChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();
@@ -141,6 +143,7 @@ namespace BackroomsPvP.Editor
             CodeTerminalAssets.CheckTerminal();
             InteractionAssets.CheckPanel();
             RoomLayoutChecks.Run();
+            ShiftingWallPresentationChecks.Run();
             ShiftingWallChecks.Run();
             AutomaticWallChecks.Run();
             InputSequenceChecks.Run();

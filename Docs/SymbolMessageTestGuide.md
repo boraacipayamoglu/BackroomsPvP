@@ -1,6 +1,6 @@
 # Symbol messages without a microphone
 
-Current room scene: **VOICE-BOUNDS-v35**; symbol messages were introduced in SYMBOLS-v10. This guide uses the ordinary **Host** technical mode, which retains diagnostic profiles. The pad and feed are hidden in Host PvP: the user now intends normal gameplay for friends using microphones. The manual pad does not read a board, translate a clue, fill the code terminal or forward a message automatically. The user confirmed that symbols work on 2026-10-23. This guide remains available for the retained technical tool, not a required production communication alternative.
+Current room scene: **WALL-VIEW-v36**; symbol messages were introduced in SYMBOLS-v10. This guide uses the ordinary **Host** technical mode, which retains diagnostic profiles. The pad and feed are hidden in Host PvP: the user now intends normal gameplay for friends using microphones. The manual pad does not read a board, translate a clue, fill the code terminal or forward a message automatically. The user confirmed that symbols work on 2026-10-23. This guide remains available for the retained technical tool, not a required production communication alternative.
 
 ## One-instance Editor check
 

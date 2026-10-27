@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **VOICE-BOUNDS-v35**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **WALL-VIEW-v36**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -75,3 +75,7 @@ RoomTestRun.PrivateClues now points to the existing clue group. CCTV preparation
 ## Communication footprint
 
 RoomLayout.VoiceBounds now supplies the three-room communication bounds, transformed from local coordinates. Default edge ownership and room/area/radio semantics are preserved. The server assigns profiles from physical feet; camera location and client author data do not grant permissions. Invalid definitions deny spatial routing and block host/admission/reset. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md). Physical RoomLayout.RoomAt validators remain tied to the original greybox; moving only communication bounds is not a coherent map relocation.
+
+## Wall mesh/collider ownership
+
+RoomTestRun.WallPrefab now points to a checked ShiftingWallPresentation prefab. Its original cube mesh/collider and panel-derived appearance are owned by one local run child and released together. Current dimensions and identity orientation remain required while wall pose/sweep/crossing data are fixed to the original doorway. Both passages are tested using the actual prefab. See [WallPresentationGuide.md](WallPresentationGuide.md); this does not complete spatial wall authoring.

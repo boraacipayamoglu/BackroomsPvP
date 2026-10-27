@@ -1,6 +1,6 @@
 # Shared lobby and results voice
 
-Current room clients use **VOICE-BOUNDS-v35**; the original diagnostic arena uses **LIGHT-v11**. Rebuild an older local client once if the launcher reports a mismatch. [LocalPvpTestGuide.md](LocalPvpTestGuide.md) explains the receipt and Editor workflow.
+Current room clients use **WALL-VIEW-v36**; the original diagnostic arena uses **LIGHT-v11**. Rebuild an older local client once if the launcher reports a mismatch. [LocalPvpTestGuide.md](LocalPvpTestGuide.md) explains the receipt and Editor workflow.
 
 In **Host PvP**, everyone who has joined can talk together in the lobby and after a round ends, regardless of room, role or life state. Hold **V** while the application is focused, including with Esc/menu open. **B** remains the active-round radio key. Group voice has no distance attenuation or microphone loopback. Normal player rows retain identity/mute controls without revealing other players' diagnostic details.
 

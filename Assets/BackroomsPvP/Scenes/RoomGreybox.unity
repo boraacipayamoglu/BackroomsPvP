@@ -5236,6 +5236,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomTestRun
   ShowTopMostFoldoutHeaderGroup: 1
   DefensePrefab: {fileID: 6447701907546645884, guid: 7fdde4f13a66df94d872e4ecec342abe, type: 3}
+  WallPrefab: {fileID: 3732793725504394482, guid: 680027c099b05554694c997d8d477b2a, type: 3}
   Terminal: {fileID: 619570202}
   Panel: {fileID: 592717436}
   Exit: {fileID: 122439390}

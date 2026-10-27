@@ -23,6 +23,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 
 - [x] Extract the three-room voice footprint into a required scene binding. Default edges/routing preserved; server-only relocation, invalid data, existing permission/lifecycle and Editor checks passed. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md). Separate acoustic partitions and a radio graph editor remain future work.
 
+- [x] Extract shifting-wall mesh/collider ownership into a required prefab. Preserve current poses, sweep and triggers; verify actual prefab passages, full-cycle GPU comparison and network/Editor cleanup. See [WallPresentationGuide.md](WallPresentationGuide.md). Spatial wall/device bindings remain separate work.
+
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
 - [ ] Required short live mic/listening check for the new voice context format: [VoiceContinuityGuide.md](VoiceContinuityGuide.md). One Editor and one local Windows client suffice.

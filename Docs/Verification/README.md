@@ -87,3 +87,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Explicit private-clue root](ClueBindingEvidence.txt) — 35 definition/ownership checks, default/renamed old-name-decoy station views and 14 normal/simulated GPU redaction checks, spectator/rejoin/rehost, current game regressions, v33/v34 admission and real Editor cleanup. Earlier harness API/scenario errors remain explicit.
 
 - [Authored voice room bounds](VoiceBoundsEvidence.txt) — 487 definition/boundary cases, 49 admission cases, normal/simulated 57-command four-peer checks, PCM routing/mute/life, failed reset/host, server-only relocation and Editor lifecycle. Fresh physical listening and performance remain separate.
+
+- [Wall mesh/collider ownership](WallPresentationEvidence.txt) â€” 29 binding/owner/model checks, 57 actual-prefab wall cases, normal/simulated 46-command runs, ten exact full-noise-cycle GPU controls, automatic triggers and Editor lifecycle. The first single-phase SSAO comparison failure is retained separately.

@@ -1,6 +1,6 @@
 # Current game rules
 
-Reviewed 2026-10-27 against `501ca0e` plus the authored voice-bounds slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-27 against `efa7d59` plus the wall presentation slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 ## Intended experience
 
@@ -68,3 +68,7 @@ Use small runnable changes, preserve behavior during foundation refactors, repor
 ## Current communication authoring boundary
 
 RoomLayout.VoiceBounds now owns the current three-room communication footprint. Server body feet determine replicated room/area profiles. The default outer faces remain inclusive; doorway planes −5 and 5 belong to the higher room. Outside/invalid data is unassigned and denies spatial voice; required invalid data blocks host/admission/reset before mutation. Existing shared PvP lobby/results voice remains independent of spatial bounds. Acoustic areas still match rooms and radio remains the adjacent 1↔2↔3 chain. This is not a second map, separate acoustic partitions or a graph editor; see [VoiceBoundsGuide.md](VoiceBoundsGuide.md).
+
+## Current wall presentation boundary
+
+RoomTestRun.WallPrefab now supplies the current wall mesh, renderer and solid collider, created/released once per run network lifetime. Required invalid data blocks round reset/start and shifts. Existing two poses, occupied sweep, automatic crossings/cooldown, cancellation and 1.5 m passages are preserved. Spatial coordinates still belong to the original wall/doorway rules; see [WallPresentationGuide.md](WallPresentationGuide.md).

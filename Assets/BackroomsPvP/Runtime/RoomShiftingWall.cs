@@ -9,7 +9,9 @@ namespace BackroomsPvP
         private readonly NetworkVariable<ShiftingWallState> shiftingWall = new NetworkVariable<ShiftingWallState>(default,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public ShiftingWallState Wall => shiftingWall.Value;
-        private GameObject wallRoot;
+        public ShiftingWallPresentation WallPrefab;
+        private ShiftingWallPresentation wallView;
+        public bool HasWallPresentation => WallPrefab!=null && WallPrefab.HasBindings && wallView!=null && wallView.IsBoundTo(this);
         private BoxCollider wallCollider;
         private readonly Dictionary<ulong, WallCrossingTracker> wallCrossings = new Dictionary<ulong, WallCrossingTracker>();
         private readonly List<ulong> staleWallCrossings = new List<ulong>(4);
@@ -18,28 +20,28 @@ namespace BackroomsPvP
             shiftingWall.OnValueChanged += WallChanged;
             ResetWallCrossings();
             if (IsServer) shiftingWall.Value = Wall.Reset();
-            wallRoot = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            wallRoot.name = "Shifting wall Room 1-2";
-            wallRoot.transform.SetParent(transform, false);
-            wallRoot.transform.localScale = ShiftingWallState.Size;
-            wallCollider = wallRoot.GetComponent<BoxCollider>();
-            if (Panel != null && Panel.Indicator != null)
-                wallRoot.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
-            var color = new MaterialPropertyBlock(); color.SetColor("_BaseColor", new Color(0.85f, 0.43f, 0.12f));
-            wallRoot.GetComponent<Renderer>().SetPropertyBlock(color);
+            if(WallPrefab==null || !WallPrefab.HasBindings)
+            { Debug.LogError("[BPVP-WALL-VIEW] Missing/invalid wall prefab; round start is blocked.");return; }
+            wallView=Instantiate(WallPrefab,transform,false);
+            if(!wallView.Bind(this,Panel!=null && Panel.Indicator!=null?Panel.Indicator.sharedMaterial:null))
+            {
+                wallView.Release();Destroy(wallView.gameObject);wallView=null;
+                Debug.LogError("[BPVP-WALL-VIEW] Wall prefab could not bind to this run; round start is blocked.");return;
+            }
+            wallView.name = "Shifting wall Room 1-2";
+            wallCollider = wallView.Solid;
             ApplyWallPose();
         }
         private void WallChanged(ShiftingWallState before, ShiftingWallState after) => ApplyWallPose();
         private void ApplyWallPose()
         {
-            if (wallRoot == null) return;
-            wallRoot.transform.position = ShiftingWallState.Position(Wall.Layout);
+            if (wallView == null || !wallView.Apply(Wall.Layout)) return;
             Physics.SyncTransforms();
         }
         public bool TryShiftWall()
         {
             if (!IsSpawned || !IsHost || !GameplayOpen || NetworkManager.ShutdownInProgress ||
-                wallCollider == null || !Wall.TryQueue(out var queued)) return false;
+                !HasWallPresentation || wallCollider == null || !Wall.TryQueue(out var queued)) return false;
             shiftingWall.Value = queued; return true;
         }
         private void FixedUpdate()
@@ -51,6 +53,7 @@ namespace BackroomsPvP
                 if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
                 return;
             }
+            if(!HasWallPresentation){ResetWallCrossings();return;}
             ObserveWallCrossings();
             if (!Wall.Pending) return;
             // Evaluate authoritative, enabled bodies immediately before changing solid geometry.
@@ -83,7 +86,7 @@ namespace BackroomsPvP
                 wallCrossings.TryGetValue(client.ClientId, out var tracker);
                 bool crossed = tracker.Observe(player.transform.position, player.RepositionEpoch, player.Life.Epoch);
                 wallCrossings[client.ClientId] = tracker; // Consume crossings even when waiting/cooling down.
-                if (crossed && wallCollider != null && Wall.TryQueueAutomatic(NetworkManager.ServerTime.Time, out var queued))
+                if (crossed && HasWallPresentation && wallCollider != null && Wall.TryQueueAutomatic(NetworkManager.ServerTime.Time, out var queued))
                 {
                     shiftingWall.Value = queued;
                     Debug.Log("[BPVP-AUTO-WALL] Queued crossing player=" + client.ClientId + " epoch=" + queued.Epoch);
@@ -107,8 +110,8 @@ namespace BackroomsPvP
         {
             shiftingWall.OnValueChanged -= WallChanged;
             ResetWallCrossings();
-            if (wallRoot != null) { wallRoot.SetActive(false); Destroy(wallRoot); }
-            wallCollider = null;
+            if (wallView != null) { wallView.Release(); Destroy(wallView.gameObject); }
+            wallView=null;wallCollider = null;
         }
     }
 }

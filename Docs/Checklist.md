@@ -4,6 +4,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented | Wall mesh/collider ownership | Required prefab with 29 ownership/model checks and 57 actual-prefab passage/rule checks. Normal/simulated 46-command four-peer runs, ten exact full-SSAO-cycle rendered comparisons, automatic-trigger and lifecycle regressions passed. See [guide](WallPresentationGuide.md); spatial wall authoring remains later |
 | Implemented | Authored voice room bounds | Preserved exact default edges; server-only renamed relocation, replicated profiles, invalid-region denial and party voice, role/life/mute and reconnect/rehost verified. 487 bounds checks and normal/simulated 57-command four-peer runs. See [guide](VoiceBoundsGuide.md); no new manual gate |
 | Implemented | Explicit private-clue root | Saved root replaces runtime global-name discovery; renamed roots/old-name decoys, original renderer identity, GPU redaction, layer/shadow release and Editor setup verified. 35 isolated cases and normal/simulated 43-command four-peer runs; no new manual gate. See PrivateClueBindingGuide.md |
 | Implemented | Authored capture anchors | 66 definition/mapping checks, normal/simulated 51-command actual-owner tests, invalid capture/reset guards, marker model and offline cleanup. Existing capture/escape/defense/station/voice/Editor regressions pass. See CaptureAnchorGuide.md; no new manual gate |

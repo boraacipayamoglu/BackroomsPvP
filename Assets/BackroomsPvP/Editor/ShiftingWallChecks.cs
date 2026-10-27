@@ -38,7 +38,9 @@ namespace BackroomsPvP.Editor
             Check(!invalid.TryQueue(out _) && !invalid.TryApply(false, 0, out _), "invalid layout rejected");
             for (byte layout = 0; layout < 2; layout++)
             {
-                var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var prefab = AssetDatabase.LoadAssetAtPath<ShiftingWallPresentation>(ShiftingWallAssets.PrefabPath);
+                if(prefab==null || !prefab.HasBindings)throw new InvalidOperationException("Bound wall prefab missing.");
+                var wall = UnityEngine.Object.Instantiate(prefab).gameObject;
                 try
                 {
                     wall.transform.position = ShiftingWallState.Position(layout); wall.transform.localScale = ShiftingWallState.Size;

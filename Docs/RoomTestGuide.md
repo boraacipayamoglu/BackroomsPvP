@@ -2,7 +2,7 @@
 
 Updated 2026-10-21.
 
-The current room is VOICE-BOUNDS-v35 and retains the E panel and accepted host smoothing. The first doorway now contains one shifting panel: use its open half (north/ROOM sign side in A, south/symbol side in B). See `ShiftingWallTestGuide.md` for the host button and waiting behavior. The room/area walkthrough below still uses those same doorway boundary planes; historical ROOMS-v4 evidence remains separate.
+The current room is WALL-VIEW-v36 and retains the E panel and accepted host smoothing. The first doorway now contains one shifting panel: use its open half (north/ROOM sign side in A, south/symbol side in B). See `ShiftingWallTestGuide.md` for the host button and waiting behavior. The room/area walkthrough below still uses those same doorway boundary planes; historical ROOMS-v4 evidence remains separate.
 
 This slice adds three connected rooms and automatic voice locations. It is still a technical prototype with neutral avatars, not a playable four-player match. There are no puzzles, assigned gameplay roles, capture/rescue, exit or elevator systems yet.
 
