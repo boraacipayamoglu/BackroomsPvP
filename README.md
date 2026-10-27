@@ -121,6 +121,8 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
 - [Shared lobby/results voice](Docs/LobbyVoiceGuide.md) — current opt-in V behavior, repeatable tests and pending physical listening.
+- [Join/rehost diagnostics](Docs/JoinDiagnosticsGuide.md) — automatic outcome/barrier/event snapshots, with the intermittent failure still unresolved.
+
 - [Progress and verification boundaries](Docs/Progress.md)
 - [Flashlight test](Docs/FlashlightTestGuide.md), [voice routing](Docs/VoiceRouting.md), [voice acceptance](Docs/VoiceAcceptance.md)
 - [Room walkthrough and automatic voice locations](Docs/RoomTestGuide.md)

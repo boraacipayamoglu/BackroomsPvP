@@ -24,6 +24,8 @@ Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly req
 - [x] Check real Editor Play-mode cleanup with domain reload on/off; retain separate Unity Search engine-error limitation. See [EditorLifecycleGuide.md](EditorLifecycleGuide.md).
 - [x] Enforce the first engine-independent rules assembly and hash both gameplay DLLs in schema-3 launcher receipts. See [RulesAssemblyGuide.md](RulesAssemblyGuide.md).
 - [x] Hide other players' normal PvP voice-panel role/life/location diagnostics; retain own status, mute and existing station/spectator controls. Presentation-only; see [PvpInformationGuide.md](PvpInformationGuide.md).
+- [x] Add the first machine-readable lifecycle join snapshot: original runner outcome, barriers, historical events and log hashes on success/failure. [JoinDiagnosticsGuide.md](JoinDiagnosticsGuide.md). This is partial reporting; full suite reports/CI and the earlier intermittent timeout cause remain pending.
+
 - [ ] Further feature/assembly boundaries, machine-readable test reporting and a second authored layout remain pending.
 - [x] Implement shared PvP lobby/results voice: opt-in V for all joined participants, retained round restrictions and explicit session/phase fences. 2,995 checks, normal/simulated 51-command tests and regressions pass. [LobbyVoiceGuide.md](LobbyVoiceGuide.md).
 - [ ] Physical listening/UI check for the new shared lobby/results voice, including return after monster/eliminated states. Automated delivery is verified; no microphone was opened by tools.

@@ -45,6 +45,8 @@ New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
 $players = @()
 $results = @()
 $hostKilled = $false
+$taskRunnerOutcome = 'Unrecorded'
+$taskRunnerFailure = ''
 function Assert-Players([bool]$AllowCompleted = $false) {
     foreach ($entry in $players) {
         if ((Test-Path -LiteralPath $entry.Log) -and
@@ -280,6 +282,12 @@ try {
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output
     Write-Output "Evidence folder: $resultFolder"
+    $taskRunnerOutcome = 'Passed'
+}
+catch {
+    $taskRunnerOutcome = 'Failed'
+    $taskRunnerFailure = $_.Exception.Message
+    throw
 }
 finally {
     foreach ($entry in $players) {
@@ -287,4 +295,11 @@ finally {
         $entry.Process.Dispose()
     }
     $results | Set-Content -LiteralPath (Join-Path $resultFolder 'results.txt') -Encoding UTF8
+    try {
+        $taskEvidencePath = Join-Path $resultFolder 'join-evidence.json'
+        & (Join-Path $PSScriptRoot 'Read-LifecycleEvidence.ps1') -EvidenceFolder $resultFolder `
+            -RunnerOutcome $taskRunnerOutcome -RunnerFailure $taskRunnerFailure -OutputPath $taskEvidencePath | Out-Null
+        Write-Output "Diagnostic snapshot: $taskEvidencePath"
+    }
+    catch { Write-Warning "Could not write the diagnostic snapshot: $($_.Exception.Message)" }
 }

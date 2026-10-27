@@ -1,0 +1,80 @@
+Lifecycle join diagnostics - 2026-10-27
+Base d8ca4ff; no Assets/Packages/ProjectSettings change. Unity6000.6.6f1; room PARTY-VOICE-v32 / arena LIGHT-v11 retained.
+Scripts only: preserve coordinator exception/outcome and existing scoped process cleanup; collect after cleanup on success/failure. Report-writing error warns without masking original failure. No retry, timeout, connection order, runtime hook or transport modification.
+Schema1 JSON: command/barriers, slot-scoped historical connection/disconnection/driver/fixture events with source lines, failure lines, original runner result/error, simulation summaries and per-log SHA256. Default reader does not modify source evidence. Exact client IDs remain strings; no current-admission/root-cause inference from history or missing barriers.
+First parser trial omitted an explicit empty-string return for missing files; the missing-evidence check caught a null Trim call. Corrected before acceptance. A later negative collector-destination assertion used an ineffective WarningVariable capture on a nonadvanced script; corrected the test to observe the warning stream. Original runner failure and cleanup were preserved. No gameplay diagnosis or change was made for these tool/test failures.
+Final 35 checks passed on PowerShell7.6.5 and Windows PowerShell5.1.26100.9711. Parser cases include empty/missing/malformed/out-of-range indices, hashes/read-only inspection, exact UInt64 JSON strings, array shape, conflicting pass/fail markers and runner-only failure. Actual common-runner catch/finally exercised with mock processes and deliberately blocked JSON destination; no executable is launched by these unit cases.
+join-evidence-checks.txt
+PASS lifecycle evidence checks=35; parser fixtures only, no Unity/microphone/process/network action
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\TestResults\JoinEvidenceChecks\09a40e15f6954e86bec82d2ab997d0aa\fixture with spaces
+
+join-evidence-windows-powershell-checks.txt
+PASS lifecycle evidence checks=35; parser fixtures only, no Unity/microphone/process/network action
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\TestResults\JoinEvidenceChecks\22764241ace041b48a63c03194ae3d96\fixture with spaces
+
+New actual four-player simulated run:
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 start-client passed
+CCTV lifecycle step=2 end-round passed
+CCTV lifecycle step=3 stop-host passed
+CCTV lifecycle step=4 rehost passed
+CCTV lifecycle step=5 join-all passed
+CCTV lifecycle step=6 ready passed
+CCTV lifecycle step=7 stop-host passed
+CCTV lifecycle step=8 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=126 rttMeanMs=259.8 rttMinMs=253 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=123 rttMeanMs=242.4 rttMinMs=234 rttMaxMs=301
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=122 rttMeanMs=254.3 rttMinMs=241 rttMaxMs=299
+PASS commands=9 cases=repeated-start-end-stop-rehost-join; cycles=1; no automatic join retry or timeout change
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\TestResults\RehostSoak1-NetworkConditions\d5e9d2028bf4480e86c5ec27742c83a7
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\Backrooms\TestResults\RehostSoak1-NetworkConditions\d5e9d2028bf4480e86c5ec27742c83a7\join-evidence.json
+
+Automatic report verified: schema1/Passed/finish8/all four barriers/no failure lines; all four log hashes and actual fixture PASS markers match; each simulation summary drivers2.
+Preserved historical failure report:
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvPoseBinding-NetworkConditions\18ebff760e3c4153841d1836a8446025
+Final command 42|join-all; missing barrier slots [0, 1, 2, 3]; four fixture timeouts.
+slot=0 logHash=27BC959B71562D05ADF71CCEC9933DB752E606242E75A2BA0D5B5719FCE9164D lastConnection={'clientId': '7', 'localId': '0', 'line': 1581}
+line=1394 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=2
+line=1455 [BPVP] Connected client=0 local=0
+line=1525 [BPVP] Connected client=5 local=0
+line=1581 [BPVP] Connected client=7 local=0
+line=1615 [BPVP] Disconnected client=6
+line=1637 [BPVP-CCTV-LIFECYCLE] FAIL step=42 slot=0 join-all: command timeout
+line=1649 [BPVP] Disconnected client=5
+line=1667 [BPVP] Disconnected client=7
+line=1701 [BPVP] Disconnected client=0
+slot=1 logHash=75EB6FCEBD97200BE99721B9CF47FE1CCFE9FDFABE4130554D0DD6CD12450A09 lastConnection={'clientId': '5', 'localId': '5', 'line': 1268}
+line=52 [BPVP] Connected client=1 local=1
+line=946 [BPVP] Disconnected client=1
+line=980 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=2
+line=1011 [BPVP] Connected client=4 local=4
+line=1202 [BPVP] Disconnected client=4
+line=1249 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=3
+line=1268 [BPVP] Connected client=5 local=5
+line=1368 [BPVP-CCTV-LIFECYCLE] FAIL step=42 slot=1 join-all: command timeout
+line=1380 [BPVP] Disconnected client=5
+slot=2 logHash=2381454A80FD7892EE7669370B2D9DC23F86B202E3A1E71B3E2C36FB76C220A4 lastConnection={'clientId': '7', 'localId': '7', 'line': 972}
+line=35 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=1
+line=52 [BPVP] Connected client=2 local=2
+line=906 [BPVP] Disconnected client=2
+line=953 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=2
+line=972 [BPVP] Connected client=7 local=7
+line=1072 [BPVP-CCTV-LIFECYCLE] FAIL step=42 slot=2 join-all: command timeout
+line=1084 [BPVP] Disconnected client=7
+slot=3 logHash=2282F7A00AA44A6418A58E62D2DB160CA244EF76909841CF4CA11EF0AA24BAC7 lastConnection={'clientId': '3', 'localId': '3', 'line': 52}
+line=35 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=1
+line=52 [BPVP] Connected client=3 local=3
+line=868 [BPVP] Disconnected client=3
+line=915 [BPVP-NET-CONDITIONS] DRIVER configured delay=100 jitter=20 sendLoss=1 driver=2
+line=934 [BPVP-CCTV-LIFECYCLE] FAIL step=42 slot=3 join-all: command timeout
+Host records clients5 and7 connected after rehost, then client6 disconnected without a matching host connected event in that attempt. Process slot3 has no new connected event after its driver2 initialization. These are observations only; approval/transport/spawn cause remains unconfirmed/unfixed. Later disconnects can be cleanup.
+Existing successful five-rehost report:
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RehostSoak5-NetworkConditions\9731c3bcd9f24e83876c89fd956401f4
+Observation RunnerPassRecorded; command 32|finish; no failure lines; raw log hashes verified. This is existing evidence, not a newly repeated five-cycle test.
+442 source/config/script files now match the validation copy. Runtime inputs and both supplied gameplay DLLs still match schema3/297 inputs; no client rebuild needed for these scripts. Earlier voice compilation2995/9/74/18 and34 exits0 remain historical checked acceptance, not rerun counts in this slice.
+Fresh actual run: nine commands/four game exits0. Diagnostic unit mocks are not game runs. No hardware microphone, new Mac/ZIP, Unity compilation, shipping QA, performance baseline, or gameplay acceptance claimed. Existing live-listening/UI checks and known Unity Search indexing exceptions remain pending/separate.
