@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **WALL-VIEW-v36**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **COMM-DEFINITION-v37**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 

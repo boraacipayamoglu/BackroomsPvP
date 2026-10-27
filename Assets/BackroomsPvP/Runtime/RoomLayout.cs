@@ -19,7 +19,7 @@ namespace BackroomsPvP
             return position.x < -5 ? 1 : position.x < 5 ? 2 : 3;
         }
 
-        public static int AreaForRoom(int room) => room >= 1 && room <= 3 ? room : -1;
+        public static int AreaForRoom(int room) => FloorCommunicationDefinition.ThreeRoomPrototype.TryGetSingleAcousticArea(room,out int area) ? area : -1;
 
         private bool OwnsVoiceBounds => isActiveAndEnabled && VoiceBounds != null &&
             VoiceBounds.transform != transform && VoiceBounds.transform.IsChildOf(transform);

@@ -88,4 +88,6 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 
 - [Authored voice room bounds](VoiceBoundsEvidence.txt) — 487 definition/boundary cases, 49 admission cases, normal/simulated 57-command four-peer checks, PCM routing/mute/life, failed reset/host, server-only relocation and Editor lifecycle. Fresh physical listening and performance remain separate.
 
-- [Wall mesh/collider ownership](WallPresentationEvidence.txt) â€” 29 binding/owner/model checks, 57 actual-prefab wall cases, normal/simulated 46-command runs, ten exact full-noise-cycle GPU controls, automatic triggers and Editor lifecycle. The first single-phase SSAO comparison failure is retained separately.
+- [Wall mesh/collider ownership](WallPresentationEvidence.txt) — 29 binding/owner/model checks, 57 actual-prefab wall cases, normal/simulated 46-command runs, ten exact full-noise-cycle GPU controls, automatic triggers and Editor lifecycle. The first single-phase SSAO comparison failure is retained separately.
+
+- [Floor communication definition](FloorCommunicationEvidence.txt) - 554 immutable room/acoustic/link cases, unchanged default packet routing, normal/simulated spatial voice, continuity/party/arena and Editor lifecycle checks. Custom live floor integration remains pending.

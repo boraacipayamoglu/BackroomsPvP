@@ -41,8 +41,8 @@ namespace BackroomsPvP
 
             if (channel == VoiceChannel.Radio)
             {
-                return IsSpeakingSurvivor(recipient) && ValidRoom(sender.Room) && ValidRoom(recipient.Room) &&
-                       Mathf.Abs(sender.Room - recipient.Room) == 1;
+                return IsSpeakingSurvivor(recipient) &&
+                       FloorCommunicationDefinition.ThreeRoomPrototype.HasRadioLink(sender.Room,recipient.Room);
             }
             if (channel != VoiceChannel.Proximity) return false;
 
@@ -64,7 +64,6 @@ namespace BackroomsPvP
                     participant.LifeState == VoiceLifeState.Imprisoned);
         }
 
-        private static bool ValidRoom(int room) { return room >= 1 && room <= 3; }
         private static bool Finite(float value) { return !float.IsNaN(value) && !float.IsInfinity(value); }
         private static bool Finite(Vector3 value) { return Finite(value.x) && Finite(value.y) && Finite(value.z); }
     }

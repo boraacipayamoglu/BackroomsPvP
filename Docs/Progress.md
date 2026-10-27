@@ -1,8 +1,8 @@
 # Progress and acceptance status
 
-Updated 2026-10-24. Current task: user-approved view-only CCTV; earlier human mic/defense checks and jumpscares remain deferred.
+Current status, 2026-10-28: the immutable communication-definition foundation is compiled and automatically verified. Current default routing and layout are preserved; custom live floors/graphs are not implemented. See [Checkpoint.md](Checkpoint.md), [Checklist.md](Checklist.md) and [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Important checked changes are committed/pushed; verify publication through git log and remote HEAD. Physical listening, play feel, four-friend balance and 1440p/120 FPS remain separate pending checks.
 
-**Status: view-only CCTV is implemented, compiled and tested on actual networked players with rendered privacy comparisons. The user approved three fixed doorway views for eliminated survivors, with hidden puzzle displays and no normal voice/audio. Earlier mic/defense human checks, the Editor-menu walkthrough and the new CCTV human checks remain pending. Jumpscares, CCTV warning interactions and next-floor revival remain deferred.**
+The entries below preserve chronological implementation evidence and its acceptance status at the time. Later decisions supersede old rules, including eliminated-player CCTV and pauses at every manual check. Use [CurrentRules.md](CurrentRules.md) for current behavior. The original implementation summary follows; its requested Transport 2.6.0 was later corrected to resolved 6.6.0 builtin.
 
 ## What was implemented
 
@@ -915,7 +915,7 @@ Real traced Editor passed **4 cycles / 108 assertions / exit 0**, with **3 known
 
 This is one communication seam, not complete map/floor support. Static physical-template validators remain; separate acoustic areas/radio graphs and device/wall bindings remain future slices. No manual gate was added. Fresh physical listening, UI feel, four-friend balance and **1440p/120 FPS** remain pending. Earlier independent intermittent simulated rejoin timeout remains unconfirmed/unfixed. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md) and [VoiceBoundsEvidence.txt](Verification/VoiceBoundsEvidence.txt).
 
-# Wall mesh/collider ownership â€” 2026-10-27
+# Wall mesh/collider ownership — 2026-10-27
 
 Replaced runtime primitive construction with a required ShiftingWallPresentation prefab bound to the current run. One local child owns mesh/renderer/solid collision; release clears owner and deactivates collision before destruction. Panel material/orange, both existing poses and dimensions are preserved. Missing/invalid required data blocks reset and shifts; crossing history clears while invalid. ShiftingWallState, WallCrossingTracker and the authoritative occupied-area/apply loop remain unchanged. No spatial-wall authoring or new trigger/layout was added.
 
@@ -926,3 +926,11 @@ The first native comparator failed: **713 floor pixels**, maximum RGB delta **2*
 Real traced Editor **4 cycles / 108 assertions / exit 0**, with **3 exact known Unity Search indexing exceptions** separately retained/unresolved. **482 mirrored files**, unique GUIDs; packages/settings/rules and existing player/defense prefabs unchanged. Scene one reference, zero new objects/geometry, **249 other original blocks preserved**. Four NetworkBehaviour identities / 14 fields / nine RPCs unchanged. Both supplied Windows handoffs copied/hash verified; schema 3 / **317 runtime inputs / two game/rules DLLs**. Room **WALL-VIEW-v36**, arena **LIGHT-v11**.
 
 No new manual acceptance gate. Fresh physical voice/listening, UI feel, four-human balance and **1440p/120 FPS** remain pending independently. Earlier intermittent simulated rejoin timeout remains unconfirmed/unfixed; passing repeats do not establish a fix. See [WallPresentationGuide.md](WallPresentationGuide.md) and [WallPresentationEvidence.txt](Verification/WallPresentationEvidence.txt).
+
+# Floor communication definition - 2026-10-28
+
+Implemented Bora's selected per-floor foundation as immutable room IDs, independent acoustic memberships and direct bidirectional links in the engine-independent rules DLL. Current radio/default-area lookup consumes ThreeRoomPrototype, preserving the existing 1-2-3 chain. Partitioned rooms/shared areas, sparse IDs, unknowns, no-radio/no-coverage definitions and immutable copied inputs are verified. The first one-area-per-room draft was revised before publication; its earlier passing build log is retained separately and excluded from final evidence.
+
+**554 definition / 9 architecture / 2,995 voice-scope / 84 flavor / 18 receipt checks passed.** Normal/simulated spatial voice each **57 commands**, continuity **48**, party voice **51**, neutral-room restart and original-arena voice normal/simulated: **22 game exits 0**. Old v36 rejected/new v37 admitted; three release/mixed joins observed separately. Real traced Editor **4 cycles / 108 assertions / exit 0**, with **3 known Search indexing errors** retained/unresolved. **486 mirrored source/config/script files**, unchanged settings/packages/scenes/prefabs/physical layout; four NetworkBehaviour identities / 14 fields / nine RPCs unchanged. Both Windows handoffs copied/hash verified; schema3/**319 runtime inputs / two DLLs**. Room COMM-DEFINITION-v37, arena LIGHT-v11.
+
+Alternate topologies are data-only checks; runtime scene selection, arbitrary spatial regions and wire-parser limits are still pending. No new Inspector setup or manual gate. Physical listening, UI feel, four-friend balance and 1440p/120 FPS remain pending independently. The older intermittent simulated rejoin timeout remains unconfirmed/unfixed. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md) and [evidence](Verification/FloorCommunicationEvidence.txt).

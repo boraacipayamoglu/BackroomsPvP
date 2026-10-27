@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-27: the shifting wall now has an explicit mesh/collider prefab and local owner, preserving both poses, sweep, queue/cooldown and trigger rules. Actual-prefab passages, exact full-noise-cycle rendered controls, normal/simulated owners and Editor cleanup are verified. Spatial wall bindings remain a separate step. See [WallPresentationGuide.md](WallPresentationGuide.md).
+Implementation update, 2026-10-28: engine-independent immutable floor communication data now separates rooms, acoustic membership and direct radio links. Current adapters preserve exact routing; alternate data topologies are verified. Runtime floor selection/spatial coverage/wire limits remain separate. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
+
+Earlier implementation update, 2026-10-27: the shifting wall now has an explicit mesh/collider prefab and local owner, preserving both poses, sweep, queue/cooldown and trigger rules. Actual-prefab passages, exact full-noise-cycle rendered controls, normal/simulated owners and Editor cleanup are verified. Spatial wall bindings remain a separate step. See [WallPresentationGuide.md](WallPresentationGuide.md).
 
 Earlier implementation update, 2026-10-27: live voice room assignment now uses a required authored footprint with exact default edge ownership and server-authoritative replicated profiles. Transformed definitions, invalid-set denial, unchanged party/round permissions and Editor/network lifecycle are verified. Other physical template validators remain fixed; this does not complete second-layout support. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md).
 
@@ -35,6 +37,8 @@ Earlier implementation update, 2026-10-26: the first one-floor lifecycle/reset h
 Earlier implementation update, 2026-10-26: authored spawn references now share admission/reset lookup, with 48 checks and normal/simulated four-process verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 
 Earlier implementation update, 2026-10-26: the first code slice now adds sequence protection to the existing continuous-input RPC. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md) and the recorded verification. The review findings below retain their inspected baseline; the first authored exit-landing binding is now also implemented/verified (see [LevelAuthoringGuide.md](LevelAuthoringGuide.md)). Other spatial bindings and the remaining ownership extractions are still pending. No other proposed extraction is implied complete.
+
+Selected direction, 2026-10-27: future floors have their own room count/layout and radio links. The three-room chain is the current prototype adapter. Start with validated immutable communication data, then migrate scene selection and spatial/wire limits in separate verified slices. See decision 056.
 
 ## Recommendation
 
@@ -148,7 +152,7 @@ flowchart LR
     JourneyResults --> Lobby
 ```
 
-This diagram is a target, not current behavior. Failure/disconnect exits must be defined alongside it: current disconnect interrupts without a winner; current one-floor timeout defeats everyone. Whether failure ends a multi-floor journey and the exact recovery/reward rules are still pending. Preserve the monster assignment across a floor transition. Do not turn every FloorCleared into a final match victory or apply the current full-reset method between floors by default.
+This diagram is a target, not current behavior. Failure/disconnect exits must be defined alongside it: current disconnect interrupts without a winner; current one-floor timeout defeats everyone. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Free and imprisoned survivors reset to full health and zero captures at a new floor; special eliminated-player recovery and reward details remain unresolved. Preserve the monster assignment across a floor transition. Do not turn every FloorCleared into a final match victory or apply the current full-reset method between floors by default.
 
 - A connection ID identifies a network connection, not a permanent Steam player or saved-run participant. Keep platform identity mapped at the session boundary. Persistent account identity is not needed for the current LAN refactor.
 - Each action carries the necessary run/floor/life generation. Derive the sender from the validated connection/NGO RPC receive context and a server-owned participant mapping, never trust a player identity claimed in a client payload. Continuous inputs also need monotonic ordering; one-shot actions need duplicate/rate handling appropriate to their effect. Reject old actions rather than applying them to a new floor or rescued body.

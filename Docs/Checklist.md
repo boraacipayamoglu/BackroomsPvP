@@ -1,9 +1,10 @@
 # Current prototype checklist
 
-Updated 2026-10-27. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
+Updated 2026-10-28. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented | Floor communication definition | Immutable rooms, independent acoustic memberships and direct radio links; current routing unchanged. 554 definition cases, normal/simulated spatial voice and existing lifecycle/compatibility checks passed. Alternate graphs are data only; see [guide](FloorCommunicationGuide.md) |
 | Implemented | Wall mesh/collider ownership | Required prefab with 29 ownership/model checks and 57 actual-prefab passage/rule checks. Normal/simulated 46-command four-peer runs, ten exact full-SSAO-cycle rendered comparisons, automatic-trigger and lifecycle regressions passed. See [guide](WallPresentationGuide.md); spatial wall authoring remains later |
 | Implemented | Authored voice room bounds | Preserved exact default edges; server-only renamed relocation, replicated profiles, invalid-region denial and party voice, role/life/mute and reconnect/rehost verified. 487 bounds checks and normal/simulated 57-command four-peer runs. See [guide](VoiceBoundsGuide.md); no new manual gate |
 | Implemented | Explicit private-clue root | Saved root replaces runtime global-name discovery; renamed roots/old-name decoys, original renderer identity, GPU redaction, layer/shadow release and Editor setup verified. 35 isolated cases and normal/simulated 43-command four-peer runs; no new manual gate. See PrivateClueBindingGuide.md |
@@ -33,7 +34,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 | Implemented | Opt-in development connection-stage trace | Start/approval/pending/scene/player-readiness stages, balanced scene subscriptions, off by default and excluded from release. 44 parser checks in both shells, 83 flavor checks and normal/simulated/Editor coverage; no timeout fix inferred. See SessionTraceGuide.md |
 | Implemented | Join/rehost evidence snapshots | Automatic schema-1 failure/success reports with original error, barriers, line-linked connection history and hashes. 35 checks in both shells plus a real simulated rehost; earlier intermittent timeout remains unconfirmed/unfixed. See JoinDiagnosticsGuide.md |
 | Implemented | Editor Play-mode lifecycle coverage | 108 project assertions across reload on/off, station/spectator exit, launch cleanup and settings restoration; 3 Unity Search engine exceptions remain separately recorded. See EditorLifecycleGuide.md |
-| Implemented | Development/nondevelopment build gate | 74 compiled-metadata checks, three release/mixed join pairs and development lifecycle/movement regressions. Full release gameplay/UI/audio/performance not inferred. See BuildFlavorGuide.md; no new manual check required |
+| Implemented | Development/nondevelopment build gate | 84 compiled-metadata checks, three release/mixed join pairs and development lifecycle/movement regressions. Full release gameplay/UI/audio/performance not inferred. See BuildFlavorGuide.md; no new manual check required |
 | Implemented | Authored defense zone binding | 157 volume/binding checks; 30-step normal/simulated four-peer relocation with real switch, attack, held repair and movement; unchanged default view. See DefenseZoneGuide.md; no new manual check required |
 | Implemented | Electrical defense prefab/presentation boundary | 27 binding/render-model checks, exact before/after data, rendered comparison, normal/simulated view and real owner defense/reset regressions. See DefensePresentationGuide.md; no new manual check required |
 | Implemented | Scoped voice context and continuity | 96 revision checks, 48-step normal/simulated continuity/privacy runs and related voice/life/station regressions. **Required local live mic/listening check pending**; see VoiceContinuityGuide.md |
@@ -46,7 +47,7 @@ Updated 2026-10-27. Checked items are implemented; the evidence column preserves
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
-| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Future direction selected; same monster throughout. Exact recovery/failure rules remain open; no floor transition implemented |
+| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Future direction selected; same monster throughout. Floor-entry health/captures and journey-failure scope selected; special rescue/final completion remain open; no floor transition implemented |
 | Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
 | Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 

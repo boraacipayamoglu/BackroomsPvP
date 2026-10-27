@@ -11,7 +11,8 @@ namespace BackroomsPvP.Editor
     {
         public const string Name="BackroomsPvP.Rules";
         public const string FileName=Name+".dll";
-        private static readonly string[] TypeNames={"BackroomsPvP.InputSequenceGate","BackroomsPvP.VoiceRevisionPolicy"};
+        private static readonly string[] TypeNames={"BackroomsPvP.InputSequenceGate","BackroomsPvP.VoiceRevisionPolicy",
+            "BackroomsPvP.FloorAcousticRegion","BackroomsPvP.FloorRadioLink","BackroomsPvP.FloorCommunicationDefinition"};
         [Serializable] private sealed class Definition
         {
             public string name="";public string[] references=Array.Empty<string>(),precompiledReferences=Array.Empty<string>();
@@ -31,12 +32,14 @@ namespace BackroomsPvP.Editor
             Check(definition.name==Name && definition.noEngineReferences && definition.overrideReferences && definition.autoReferenced,"explicit engine-independent definition");
             Check(definition.references.Length==0 && definition.precompiledReferences.Length==0,"no project/plugin dependencies allowed");
             var assembly=typeof(InputSequenceGate).Assembly;
-            Check(assembly.GetName().Name==Name && typeof(VoiceRevisionPolicy).Assembly==assembly,"both existing policies owned by rules assembly");
+            Check(assembly.GetName().Name==Name && typeof(VoiceRevisionPolicy).Assembly==assembly &&
+                typeof(FloorCommunicationDefinition).Assembly==assembly && typeof(FloorAcousticRegion).Assembly==assembly && typeof(FloorRadioLink).Assembly==assembly,
+                "existing policies and immutable communication values owned by rules assembly");
             Check(assembly.GetReferencedAssemblies().All(a=>Standard(a.Name)),"compiled rules depend only on standard library");
-            Check(assembly.GetTypes().Where(t=>!Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)),"only the two selected authored policy types moved");
+            Check(assembly.GetTypes().Where(t=>!Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)),"only selected policies and communication definition types");
             var runtime=typeof(LanPlayer).Assembly;
             Check(runtime.GetName().Name=="Assembly-CSharp" && typeof(RoomTestRun).Assembly==runtime,"network behaviors retain their original assembly");
-            Check(runtime.GetType(TypeNames[0])==null && runtime.GetType(TypeNames[1])==null,"no duplicate fallback policy types");
+            Check(TypeNames.All(name=>runtime.GetType(name)==null),"no duplicate fallback policy/definition types");
             Check(runtime.GetReferencedAssemblies().Any(a=>a.Name==Name),"game explicitly consumes rules DLL");
             Check(!typeof(InputSequenceGate).IsSerializable && !typeof(VoiceRevisionPolicy).IsSerializable,"no serialized asset/network snapshots moved");
             Debug.Log("[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks="+checks+"; dependency boundary, selected types and unchanged network assembly identities.");

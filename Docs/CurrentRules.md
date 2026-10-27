@@ -1,6 +1,8 @@
 # Current game rules
 
-Reviewed 2026-10-27 against `efa7d59` plus the wall presentation slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-28 against `a65e58f` plus the communication-definition slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+
+Bora selected floor-specific room counts/layouts and radio links on 2026-10-27. The current three-room chain remains the playable prototype while the definition foundation is migrated.
 
 ## Intended experience
 
@@ -72,3 +74,7 @@ RoomLayout.VoiceBounds now owns the current three-room communication footprint. 
 ## Current wall presentation boundary
 
 RoomTestRun.WallPrefab now supplies the current wall mesh, renderer and solid collider, created/released once per run network lifetime. Required invalid data blocks round reset/start and shifts. Existing two poses, occupied sweep, automatic crossings/cooldown, cancellation and 1.5 m passages are preserved. Spatial coordinates still belong to the original wall/doorway rules; see [WallPresentationGuide.md](WallPresentationGuide.md).
+
+## Current communication definition boundary
+
+The current radio policy/default room-to-area lookup now use an immutable three-room definition. Rooms, acoustic memberships and direct radio edges are independent in the data model; this preserves the current chain and one-area-per-room behavior. Alternative graphs and partitioned/shared areas are data tests only. Runtime floor selection, arbitrary spatial coverage and wire-parser generalization remain future steps. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).

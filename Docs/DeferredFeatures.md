@@ -1,6 +1,6 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-27. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-28. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
@@ -24,6 +24,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 - [x] Extract the three-room voice footprint into a required scene binding. Default edges/routing preserved; server-only relocation, invalid data, existing permission/lifecycle and Editor checks passed. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md). Separate acoustic partitions and a radio graph editor remain future work.
 
 - [x] Extract shifting-wall mesh/collider ownership into a required prefab. Preserve current poses, sweep and triggers; verify actual prefab passages, full-cycle GPU comparison and network/Editor cleanup. See [WallPresentationGuide.md](WallPresentationGuide.md). Spatial wall/device bindings remain separate work.
+
+- [x] Add immutable floor communication data and route current default radio/area lookup through it; 554 checks plus real multiplayer/Editor regressions. [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Custom scene selection, spatial regions and wire limits still need integration.
 
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.
@@ -111,3 +113,5 @@ These come from the design reference, rather than a new request to implement the
 The current foundation includes continuous input ordering and authored exit-landing and spawn bindings, initial lifecycle helpers, immutable round results and automatically verified scoped voice continuity (live listening pending), a first engine-independent rules assembly and PvP voice-panel information hiding. The approved automatic crossing trigger remains part of the existing two-layout doorway wall. Its host button remains a diagnostic override; additional triggers/layouts and animated movement remain later. Eliminated players have no station/CCTV or warning control. Security cards, remote doors and traps are recorded above for later. See `Checklist.md` for implementation/acceptance status and `Progress.md` for verification.
 
 Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.
+
+- [ ] Selected future foundation: each floor may define its own room count/layout and radio links. Preserve the current prototype during migration; selecting this does not implement additional floors or one-way radio. See decision 056.

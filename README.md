@@ -2,7 +2,7 @@
 
 Unity/URP prototype for a four-player asymmetric horror-puzzle game: **one human-controlled monster and three survivors**. AI monsters and PvE are outside the current scope.
 
-The intended game is for friends communicating through microphones. The current scene is a technical prototype, not a complete playable PvP match.
+The intended game is for friends communicating through microphones. The current scene is a technical greybox with a functional four-player PvP loop; multi-floor journeys and production content remain future work.
 
 ## Open the project
 
@@ -18,14 +18,11 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 | Feature | State |
 | --- | --- |
+| Floor communication definition | Immutable room/area/link data; current routing preserved and verified. Custom graphs remain data only. See [guide](Docs/FloorCommunicationGuide.md) |
 | Wall mesh/collider prefab | Explicit local owner and teardown; original geometry, rendered model, both passages, occupied queue and automatic triggers verified. See [guide](Docs/WallPresentationGuide.md) |
-
 | Authored voice room bounds | Saved communication footprint, exact default edges, server-only relocation and replicated profiles; routing, life/mute and lifecycle regressions passed. See [guide](Docs/VoiceBoundsGuide.md) |
-
 | Explicit private-clue root | No runtime object-name dependency; renamed-root setup, identical private surfaces, rendered redaction and layer/shadow cleanup verified. See [guide](Docs/PrivateClueBindingGuide.md) |
-
 | Authored capture positions | Three validated scene foot anchors, preserved pads/capture/rescue rules, rejected invalid capture/reset and verified relocation/cleanup. See [guide](Docs/CaptureAnchorGuide.md) |
-
 | Authored exit landing | Scene volume owns the finish region; exact legacy bounds preserved, relocation/invalid-data checks and four-peer owner-walk victory verified. See `Docs/LevelAuthoringGuide.md` |
 | Ordered continuous input | Newer valid movement/aim/held-action packets supersede older input; duplicate/reordered input cannot refresh freshness or restore a canceled hold. See `Docs/InputOrderingTestGuide.md` |
 | LAN host/join and server-simulated owned movement | User accepted Windows–Apple Silicon Mac connection, movement and repeat tests |
@@ -59,7 +56,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-WALL-VIEW-v36**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-COMM-DEFINITION-v37**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -133,7 +130,9 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.
 - [Specification](Docs/Specification.md), [design](Docs/Design.md), [plan](Docs/Plan.md), [decisions](Docs/Decisions.md)
 - [Shared lobby/results voice](Docs/LobbyVoiceGuide.md) — current opt-in V behavior, repeatable tests and pending physical listening.
-- [Wall presentation](Docs/WallPresentationGuide.md) â€” mesh/collider ownership, retained spatial rules and rendered original-model controls.
+- [Floor communication definition](Docs/FloorCommunicationGuide.md) - selected per-floor data foundation and current integration limits.
+
+- [Wall presentation](Docs/WallPresentationGuide.md) — mesh/collider ownership, retained spatial rules and rendered original-model controls.
 
 - [Voice room bounds](Docs/VoiceBoundsGuide.md) — current footprint, server profile ownership and invalid-data behavior.
 
