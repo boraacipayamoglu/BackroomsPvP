@@ -10,6 +10,7 @@ namespace BackroomsPvP
         public RoomCaptureSet Captures;
         public RoomVoiceBounds VoiceBounds;
         public FloorCommunicationAsset Communication;
+        public PrototypeLevelLayout Level;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)

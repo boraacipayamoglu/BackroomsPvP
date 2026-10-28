@@ -1,6 +1,6 @@
 # Authored capture positions
 
-Current room content uses **COMM-ASSET-v38**; the original arena remains **LIGHT-v11**. Three explicit scene foot anchors replace the fixed capture coordinates. Default positions, orange markers, labels, heading and capture/rescue rules are preserved. The supplied scene needs no new Inspector setup or manual acceptance gate.
+Current room content uses **LEVEL-BLOCKOUT-v39**; the original arena remains **LIGHT-v11**. Three explicit scene foot anchors replace the fixed capture coordinates. Default positions, orange markers, labels, heading and capture/rescue rules are preserved. The supplied scene needs no new Inspector setup or manual acceptance gate.
 
 Survivor roster order assigns the three points, skipping the monster. Unknown players and invalid/incomplete rosters have no destination. Every point must be valid before any is returned. Reset checks the binding before mutating players/world; capture checks its destination before life, teleport or station release. Rejected captures report a miss. The normal missed-swing cooldown still applies. See [CurrentRules.md](CurrentRules.md) for unchanged injury, rescue, protection and outcome rules.
 

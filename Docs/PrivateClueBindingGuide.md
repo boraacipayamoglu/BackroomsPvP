@@ -1,6 +1,6 @@
 # Explicit private-clue binding
 
-Current room content uses **COMM-ASSET-v38**; original arena **LIGHT-v11**. CCTV privacy now follows a saved scene reference instead of finding a globally named clue object. Default boards, terminal, hidden surfaces, feed controls, spectator rules and voice permissions are preserved. The supplied scene needs no new Inspector setup or manual acceptance gate.
+Current room content uses **LEVEL-BLOCKOUT-v39**; original arena **LIGHT-v11**. CCTV privacy now follows a saved scene reference instead of finding a globally named clue object. Default boards, terminal, hidden surfaces, feed controls, spectator rules and voice permissions are preserved. The supplied scene needs no new Inspector setup or manual acceptance gate.
 
 The RoomTestRun's **Private Clues** reference identifies the current two-text clue group. The terminal's translation label must belong to that group, and both group and terminal must belong to the run's scene. Privacy includes descendant renderers from the bound group and terminal, as before. Missing/inactive/foreign/incomplete data fails preparation without an old-name fallback. Release restores each owned renderer's previous layer and shadow state.
 

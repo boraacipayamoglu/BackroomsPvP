@@ -1,6 +1,6 @@
 # Shifting wall mesh and collider ownership
 
-Current room content: **COMM-ASSET-v38**. Original arena: **LIGHT-v11**. The supplied scene already points to the required wall prefab; no new manual setup is required.
+Current room content: **LEVEL-BLOCKOUT-v39**. Original arena: **LIGHT-v11**. The supplied scene already points to the required wall prefab; no new manual setup is required.
 
 RoomTestRun.WallPrefab owns the local cube mesh, renderer and solid box collider. Each network-spawned run creates one ShiftingWallPresentation child and releases/deactivates it on despawn. The run still owns the network snapshot, host override, survivor crossing history, occupancy sweep, cooldown, pending queue, cancellation and reset. The presenter receives layout snapshots and cannot queue a change or decide whether the passage is clear.
 

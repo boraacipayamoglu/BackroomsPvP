@@ -1,6 +1,6 @@
 # Join and rehost evidence
 
-Current room **COMM-ASSET-v38**, original arena **LIGHT-v11**. This is test tooling; no new Unity setup, build, player action, retry or timing change is needed.
+Current room **LEVEL-BLOCKOUT-v39**, original arena **LIGHT-v11**. This is test tooling; no new Unity setup, build, player action, retry or timing change is needed.
 
 `Test-CctvLifecycle.ps1` and its wrappers now save **join-evidence.json** beside their raw logs on success and failure, after the fixture's existing process cleanup. It contains the coordinator's original outcome/error, final command, acknowledged/missing process slots, selected connection/disconnection/driver/failure events with raw log line numbers, simulation summaries and log hashes. The evidence folder is printed on success; a failure also prints the diagnostic path. A report-writing failure warns without replacing the original test failure.
 

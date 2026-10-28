@@ -1,6 +1,6 @@
 # Opt-in connection-stage trace
 
-Room **COMM-ASSET-v38** and original arena **LIGHT-v11** are unchanged. This adds development diagnostics to the existing session path. It does not change approval rules, retries, timeout settings, transport settings or gameplay. No new Unity Inspector setup or manual acceptance check is required.
+Room **LEVEL-BLOCKOUT-v39** and original arena **LIGHT-v11** are unchanged. This adds development diagnostics to the existing session path. It does not change approval rules, retries, timeout settings, transport settings or gameplay. No new Unity Inspector setup or manual acceptance check is required.
 
 ## Repeat a traced rehost check
 

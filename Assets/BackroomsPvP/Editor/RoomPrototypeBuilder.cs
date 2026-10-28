@@ -34,6 +34,7 @@ namespace BackroomsPvP.Editor
             CctvCameraAssets.Ensure();
             DefensePresentationAssets.Ensure();
             ShiftingWallAssets.Ensure();
+            LevelBlockoutAssets.Ensure();
         }
 
         public static void CreateAssets()
@@ -137,6 +138,8 @@ namespace BackroomsPvP.Editor
             DefensePresentationAssets.Ensure();
             ShiftingWallAssets.Ensure();
             DefensePresentationChecks.Run();
+            LevelBlockoutAssets.Ensure();
+            LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();
             CctvChecks.Run(); CctvChecks.CheckWiring();

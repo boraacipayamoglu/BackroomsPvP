@@ -19,6 +19,7 @@ param(
     [switch]$ClueBinding,
     [switch]$VoiceBounds,
     [switch]$WallPresentation,
+    [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
     [switch]$NetworkConditions,
@@ -48,6 +49,7 @@ if ($CaptureBinding) { $kind = 'CaptureBinding' + $(if ($NetworkConditions) { '-
 if ($ClueBinding) { $kind = 'ClueBinding' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($VoiceBounds) { $kind = 'VoiceBounds' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
@@ -247,6 +249,13 @@ try {
             'wv-check-b','start-host','wall-reset','stop-host','rehost','join-all','ready','wv-default','start-client','wall-reset',
             'wv-check-a','stop-host','finish')
     }
+    if ($LevelLayout) {
+        $walk = @('level-place','level-main','level-north-place','level-north')
+        $commands = @('ready','start-client','level-audit') + $walk +
+            @('level-code-place','level-solve','level-exit','end-round','start-client',
+              'station-place','station-enter1','station-camera1','station-camera2','station-camera3','station-exit1',
+              'end-round','start-host') + $walk + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -288,7 +297,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -329,6 +338,7 @@ try {
     if ($VoiceBounds) { $cases='authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost' }
     if ($WallPresentation) { $cases='owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup' }
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
+    if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-route-walks,north-detour,code-unlocks-physical-exit,three-private-CCTV-feeds,rendered-level,rehost' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output

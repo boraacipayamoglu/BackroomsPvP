@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **COMM-ASSET-v38**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **LEVEL-BLOCKOUT-v39**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

@@ -4,6 +4,8 @@ Updated 2026-10-28. This is our shared record of completed work, checks still to
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
+The current playable environment is the integrated Records / Relay / Power blockout in RoomGreybox; see [IntegratedLevelGuide.md](IntegratedLevelGuide.md). Existing gameplay is connected there, with session-owned devices appearing after hosting. This is the first designed blockout of the current map, not another floor or final art. The deferred mechanics below remain deferred. Human layout/chase/rescue balance and the 1440p/120 FPS target remain unverified.
+
 ## Foundation review and selected direction
 
 Current verified checkpoint: [Checkpoint.md](Checkpoint.md). Bora explicitly requests continuation even when a manual check is needed or pending. Preserve its unverified status, continue resolved work, and ask about consequential unresolved decisions.

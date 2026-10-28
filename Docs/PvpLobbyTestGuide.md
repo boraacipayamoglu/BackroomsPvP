@@ -1,6 +1,6 @@
 # Four-player lobby and random roles
 
-Current room protocol: **COMM-ASSET-v38**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor-team escape is now available; see `EscapeTestGuide.md`. All characters still use the test capsule and movement controller.
+Current room protocol: **LEVEL-BLOCKOUT-v39**. The user accepted the lobby walkthrough on 2026-10-23. This is the lobby/role foundation for PvP. Attack, injury, capture, held rescue and a no-free-survivors monster win are now available; see `CaptureTestGuide.md`. Survivor-team escape is now available; see `EscapeTestGuide.md`. All characters still use the test capsule and movement controller.
 
 ## Quick Editor check, alone
 

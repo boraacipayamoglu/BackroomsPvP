@@ -1,6 +1,6 @@
 # Continuous input ordering
 
-Current protocols: **COMM-ASSET-v38** for rooms and **LIGHT-v11** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
+Current protocols: **LEVEL-BLOCKOUT-v39** for rooms and **LIGHT-v11** for the original arena. Use matching clients; earlier versions cannot join. The room launcher uses the existing build receipt. No Inspector setup or Mac build is needed.
 
 ## What changed
 

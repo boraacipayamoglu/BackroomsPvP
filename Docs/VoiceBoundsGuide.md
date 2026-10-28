@@ -1,6 +1,6 @@
 # Authored voice room bounds
 
-Current room content: **COMM-ASSET-v38**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
+Current room content: **LEVEL-BLOCKOUT-v39**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
 
 Live room assignment now uses **RoomLayout.VoiceBounds**, a child RoomVoiceBounds component. Its local minimum/maximum and two X boundaries describe the current three-room communication footprint. Server-owned player feet are transformed into this frame; the server sends the resulting room/area profiles to clients. Clients do not assign permissions from their own camera or local bounds.
 

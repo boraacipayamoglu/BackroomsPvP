@@ -28,7 +28,10 @@ namespace BackroomsPvP.Editor
                 Check(rooms != null && rooms.TryGetSpawnPosition(slot, out var point) && RoomLayout.RoomAt(point) == 1,
                     "authored spawn room " + slot, ref passed);
             Physics.SyncTransforms();
-            Check(!Physics.Linecast(new Vector3(-14, 1, 0), new Vector3(14, 1, 0)), "connected open door route", ref passed);
+            if(rooms.Level==null)
+                Check(!Physics.Linecast(new Vector3(-14,1,0),new Vector3(14,1,0)),"legacy open door route",ref passed);
+            else
+                Check(Physics.Linecast(new Vector3(-14,1,0),new Vector3(14,1,0)),"designed level breaks old sight axis; capsule routes checked separately",ref passed);
             foreach (float x in new[] { -5f, 5f })
             {
                 Check(Physics.Linecast(new Vector3(x - 1, 1, 3), new Vector3(x + 1, 1, 3)), "partition blocks " + x, ref passed);

@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented | Integrated Records / Relay / Power level: all existing gameplay connected in RoomGreybox, sparse cover, two Relay paths, ceiling fixtures and landmarks; final art and human layout balance remain pending |
 | Implemented | Four-player LAN lobby, random monster, owned movement, smoothing, disconnect/results/restart; Windows-Mac LAN accepted earlier |
 | Implemented | Proximity/acoustic/radio voice, role/life/mute rules, microphone setup and shared lobby/results voice |
 | Implemented | Flashlight/E interaction, variable symbol-code puzzle, gate/landing, survivor/monster outcomes and timed escape |
@@ -23,6 +24,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented | Cohesive integrated level blockout | Saved level geometry and full implemented-feature inventory; 397 supported-capsule/reference/connectivity assertions and actual owner-driven route/CCTV/exit/rehost checks. See [IntegratedLevelGuide.md](IntegratedLevelGuide.md) and its evidence for final run status. A solo Editor walk is useful; four-human chase/rescue balance and FPS remain pending |
 | Implemented | Authored communication asset | Saved scene reference, immutable cached copy, preserved default routing; missing/unsupported-data denial, restored packets, reset/host/admission and Editor checks passed. 40 asset cases and normal/simulated 75-command runs. See [guide](FloorCommunicationAssetGuide.md) |
 | Implemented | Floor communication definition | Immutable rooms, independent acoustic memberships and direct radio links; current routing unchanged. 554 definition cases, normal/simulated spatial voice and existing lifecycle/compatibility checks passed. Alternate graphs are data only; see [guide](FloorCommunicationGuide.md) |
 | Implemented | Wall mesh/collider ownership | Required prefab with 29 ownership/model checks and 57 actual-prefab passage/rule checks. Normal/simulated 46-command four-peer runs, ten exact full-SSAO-cycle rendered comparisons, automatic-trigger and lifecycle regressions passed. See [guide](WallPresentationGuide.md); spatial wall authoring remains later |

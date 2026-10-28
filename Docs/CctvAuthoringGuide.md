@@ -1,6 +1,6 @@
 # Authored CCTV view anchors
 
-Current room **COMM-ASSET-v38**; original arena **LIGHT-v11**. The supplied Room Greybox already contains the three view anchors, preserving the previous positions/orientations, 50-degree FOV, clip distances and 1–3 controls. Use matching current room clients; the older PVP-HUD-v30 client is rejected. Current Windows development handoffs and schema-3 receipts are supplied. No new Inspector setup, Mac build or required manual acceptance step is needed for ordinary testing.
+Current room **LEVEL-BLOCKOUT-v39**; original arena **LIGHT-v11**. The supplied Room Greybox already contains the three view anchors, preserving the previous positions/orientations, 50-degree FOV, clip distances and 1–3 controls. Use matching current room clients; the older PVP-HUD-v30 client is rejected. Current Windows development handoffs and schema-3 receipts are supplied. No new Inspector setup, Mac build or required manual acceptance step is needed for ordinary testing.
 
 `RoomLayout.CctvCameras` explicitly references a child `CctvCameraSet`. Its Room1/Room2/Room3 transforms provide the fixed feed poses. They are authoring data, not extra cameras, audio listeners or network objects. Runtime lookups use these references, not object names or default-coordinate fallbacks. The one-time Editor migration only supplies the legacy poses for recognized original room geometry; existing/custom bindings are validated and preserved, with malformed or unbound existing sets refused.
 
