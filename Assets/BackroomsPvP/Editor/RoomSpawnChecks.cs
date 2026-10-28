@@ -17,6 +17,7 @@ namespace BackroomsPvP.Editor
             void Check(bool value, string name) { checks++; if (!value) throw new InvalidOperationException("Spawn binding: " + name); }
             var root = new GameObject("Temporary spawn binding checks");
             var outside = new GameObject("Temporary outside anchor");
+            var communication=ScriptableObject.CreateInstance<FloorCommunicationAsset>();
             try
             {
                 var rooms = root.AddComponent<RoomLayout>();
@@ -79,6 +80,14 @@ namespace BackroomsPvP.Editor
                 var voiceBounds = voiceRoot.AddComponent<RoomVoiceBounds>(); rooms.VoiceBounds=voiceBounds;
                 voiceBounds.LocalMin=new Vector3(-15,-1,-5); voiceBounds.LocalMax=new Vector3(15,4,5);
                 voiceBounds.FirstBoundary=-5; voiceBounds.SecondBoundary=5;
+                var missingAsset=Admit(42,LanSession.RoomProtocol);
+                Check(!missingAsset.Approved && !missingAsset.CreatePlayerObject && missingAsset.Reason.Contains("communication data") && slots.Count==0,
+                    "missing authored topology leaves allocation untouched");
+                rooms.Communication=communication;
+                var invalidAsset=Admit(42,LanSession.RoomProtocol);
+                Check(!invalidAsset.Approved && !invalidAsset.CreatePlayerObject && invalidAsset.Reason.Contains("communication data") && slots.Count==0,
+                    "invalid authored topology leaves allocation untouched");
+                JsonUtility.FromJsonOverwrite(FloorCommunicationAssets.DefaultJson,communication);communication.OnAfterDeserialize();
                 set.Slot3 = null;
                 var denied = Admit(42,LanSession.RoomProtocol);
                 Check(!denied.Approved && !denied.CreatePlayerObject && denied.Reason.Contains("spawn") && slots.Count == 0,
@@ -106,7 +115,7 @@ namespace BackroomsPvP.Editor
                 var arena = Admit(100,"BackroomsPvP-LAN-LIGHT-v11");
                 Check(arena.Approved && arena.Position == new Vector3(-2,0.1f,-2),"original arena admission preserved");
             }
-            finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(outside); }
+            finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(outside);UnityEngine.Object.DestroyImmediate(communication); }
             Debug.Log("[BPVP-SPAWN-CHECKS] PASS checks=" + checks + "; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.");
         }
     }

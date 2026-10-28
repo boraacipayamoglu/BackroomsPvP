@@ -36,13 +36,17 @@ namespace BackroomsPvP
 
         public static bool CanReceive(VoiceParticipant sender, VoiceParticipant recipient,
             VoiceChannel channel, float proximityRange = DefaultProximityRange)
+            => CanReceive(sender,recipient,channel,FloorCommunicationDefinition.ThreeRoomPrototype,proximityRange);
+
+        public static bool CanReceive(VoiceParticipant sender,VoiceParticipant recipient,VoiceChannel channel,
+            FloorCommunicationDefinition definition,float proximityRange=DefaultProximityRange)
         {
-            if (sender.ClientId == recipient.ClientId || !IsSpeakingSurvivor(sender)) return false;
+            if (definition==null || sender.ClientId == recipient.ClientId || !IsSpeakingSurvivor(sender)) return false;
 
             if (channel == VoiceChannel.Radio)
             {
                 return IsSpeakingSurvivor(recipient) &&
-                       FloorCommunicationDefinition.ThreeRoomPrototype.HasRadioLink(sender.Room,recipient.Room);
+                       definition.HasRadioLink(sender.Room,recipient.Room);
             }
             if (channel != VoiceChannel.Proximity) return false;
 

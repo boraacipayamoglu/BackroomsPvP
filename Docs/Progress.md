@@ -1,6 +1,6 @@
 # Progress and acceptance status
 
-Current status, 2026-10-28: the immutable communication-definition foundation is compiled and automatically verified. Current default routing and layout are preserved; custom live floors/graphs are not implemented. See [Checkpoint.md](Checkpoint.md), [Checklist.md](Checklist.md) and [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Important checked changes are committed/pushed; verify publication through git log and remote HEAD. Physical listening, play feel, four-friend balance and 1440p/120 FPS remain separate pending checks.
+Current status, 2026-10-28: the authored communication-asset binding is compiled and automatically verified. Current topology/layout and voice rules are preserved. Custom playable floors/graphs are not implemented. See [Checkpoint.md](Checkpoint.md), [Checklist.md](Checklist.md) and [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md). Verify publication through git log and remote HEAD. Physical listening, play feel, four-friend balance and 1440p/120 FPS remain separate pending checks.
 
 The entries below preserve chronological implementation evidence and its acceptance status at the time. Later decisions supersede old rules, including eliminated-player CCTV and pauses at every manual check. Use [CurrentRules.md](CurrentRules.md) for current behavior. The original implementation summary follows; its requested Transport 2.6.0 was later corrected to resolved 6.6.0 builtin.
 
@@ -232,11 +232,11 @@ Rendered visual quality beyond the functional movement report, Mac hosting, a se
 
 Monster/survivor gameplay role assignment, life-state transitions, Steam, Internet relay, attacks, captures, final PvP victory/defeat and the rest of the roadmap are not implemented. Variable symbol-to-digit mappings and technical test completion/restart are covered by the later entries below. Role/life profiles are diagnostic inputs, not gameplay systems. Room/area assignment is automatic only in the Room Greybox scene. Four simultaneous voice participants/lights, Mac hosting, packet-loss/Internet conditions, measured audio quality/latency, device-switching/permission-denial recovery, focus-loss voice behavior, echo/noise processing and a microphone-free communication UI remain unverified or deferred. The relay trusts the host; it does not conceal packets from a modified host or network interception.
 
-## Editor testing setup follow-up — 2026-10-21
+## Editor testing setup follow-up â€” 2026-10-21
 
 The user requested Editor-first local gameplay testing. Updated the interaction guide accordingly, including the Netcode scene-registration popup. Unity has saved RoomGreybox in EditorBuildSettings and corrected the LAN scene GUID; both entries match their scene metadata. Preserve these Editor changes. No gameplay code changed, no new build was made, and the manual panel checks remain pending explicit results. Open room access with persistent station clues is proposed for the first puzzle, not yet confirmed.
 
-## Panel acceptance and first clues — 2026-10-21
+## Panel acceptance and first clues â€” 2026-10-21
 
 The user explicitly confirmed that E toggles, holding E does not repeat, and stopping/rehosting resets OFF. These are user-performed Editor results. They also approved provisional open access, no room assignments, station takeover and persistent clues/progress when survivors become unavailable.
 
@@ -244,7 +244,7 @@ Added an idempotent Editor setup for two static clue boards in the existing room
 
 Validation: Unity 6000.6.6f1 Editor batch execution of `PuzzleClueAssets.PrepareAndCheck` exited 0. Compilation completed; two-board setup, repeat/idempotent setup and the existing panel wiring/front-reach/partition checks passed. Log: ignored `TestResults/clue-editor.log`. No C# compiler warnings/errors were reported. In-game readability, visual occlusion and the human translation walkthrough remain unverified. These Editor checks do not constitute multiplayer or full puzzle acceptance.
 
-## Room 3 code submission — 2026-10-21
+## Room 3 code submission â€” 2026-10-21
 
 The user confirmed both clue boards were checked and authorized proceeding. Recorded their acceptance; the provisional open-access/station-takeover rules remain unchanged.
 
@@ -254,7 +254,7 @@ Compilation and Editor validation: Unity 6000.6.6f1 Windows room build exited 0,
 
 Runtime validation: both Code-suite processes exited 0. All 14 phases passed, including wrong/short/non-digit codes, distance, actual wall obstruction, look-away, non-owner local guard, wrong target, non-finite aim, rate limit, correct solution, preservation after wrong resubmission, new-ID reconnect and private replies. The host additionally restarted the session, verified unsolved reset and solved again through the normal RPC/feedback path. Both Interaction regression processes also exited 0 with all 10 panel phases passing after the shared reach-validation change. Filtered evidence and the tested runtime hash are in `Verification/CodeTestEvidence.txt`. This is targeted validation, not a complete hostile-client audit. Physical typing, held keys, Backspace, aim/focus clearing, prompt readability and visible indicator feedback remain pending the one-instance Editor check in `CodeTerminalTestGuide.md`.
 
-## Terminal acceptance and basic exit — 2026-10-22
+## Terminal acceptance and basic exit â€” 2026-10-22
 
 The user reported that everything in the supplied code-terminal test works and authorized proceeding. This records general functional acceptance; it does not invent separate measurements or four-player test results. The preceding CODE-v6 evidence remains a historical snapshot.
 
@@ -268,7 +268,7 @@ Runtime: both Exit-suite processes exited 0 with all 8 phases passing. Server-dr
 
 Regression: both Code-suite processes also exited 0 with all 14 submission/feedback/reconnect/reset phases passing against EXIT-v7. Filtered build and runtime output plus the tested assembly hash are retained in `Verification/ExitTestEvidence.txt`. Structural scene comparison confirmed no original serialized objects were removed; only the old east wall's active flag and the root list changed, with the new exit objects added. Asset metadata and GUID uniqueness checks passed. Human exit acceptance remains pending.
 
-## Shared test completion and host restart — 2026-10-22
+## Shared test completion and host restart â€” 2026-10-22
 
 The user explicitly deferred the exit walkthrough and authorized the next step before that manual check. They chose the proposed temporary rule: the first player reaching the exit finishes the test for everyone. Exit acceptance remains pending; this permission is not evidence that the exit was manually tested.
 
@@ -292,11 +292,11 @@ Regressions: **14 Code phases**, **8 Exit phases**, original-arena owned movemen
 | Physical controls, readable result screen, clickable restart and cursor usability | Pending combined one-instance Editor check |
 | Four-player gameplay, final victory/defeat, Internet conditions and Mac build | Not implemented/verified by this slice |
 
-## Exit/completion acceptance and changing puzzle mappings — 2026-10-22
+## Exit/completion acceptance and changing puzzle mappings â€” 2026-10-22
 
 The user reported "everything works" after the combined RUN-v8 walkthrough and authorized continuing. Record general functional acceptance of the previously deferred exit gate and completion/restart flow. This is a user-performed result, not a new four-player, microphone or Mac test. Earlier evidence snapshots retain their original handoff status.
 
-Implemented the next small Stage 3 slice: `PuzzleMapping.cs` enumerates 720 mappings of three distinct digits (0–9), keeping Room 1's + X = + sequence. The existing `RoomCodeTerminal` now replicates the mapping ID and solved flag together, updates the existing Room 2 label, and validates the corresponding four-digit answer. Leading zeros remain intact. An in-session restart chooses a different mapping/code; reconnect preserves the current mapping and solved state. Normal rehosting creates a new mapping; debug `-puzzleId N` reproduces a logged initial mapping. The room protocol is PUZZLE-v9; original-arena LIGHT-v4 and player RPC signatures are unchanged. No new network object, geometry, roles, combat, victory rule or microphone alternative was added.
+Implemented the next small Stage 3 slice: `PuzzleMapping.cs` enumerates 720 mappings of three distinct digits (0â€“9), keeping Room 1's + X = + sequence. The existing `RoomCodeTerminal` now replicates the mapping ID and solved flag together, updates the existing Room 2 label, and validates the corresponding four-digit answer. Leading zeros remain intact. An in-session restart chooses a different mapping/code; reconnect preserves the current mapping and solved state. Normal rehosting creates a new mapping; debug `-puzzleId N` reproduces a logged initial mapping. The room protocol is PUZZLE-v9; original-arena LIGHT-v4 and player RPC signatures are unchanged. No new network object, geometry, roles, combat, victory rule or microphone alternative was added.
 
 Compilation: the Windows room build succeeded with exit 0, without C# compiler/analyzer warnings or shader errors. `PuzzleMappingChecks` independently decoded every displayed key and passed all 720 unique answers, including 72 leading-zero answers, seven known vectors, determinism and eight invalid-ID calls. Existing scene wiring, gate/terminal/panel/layout, view, voice-policy and audio-buffer checks also passed. The serialized scene changed only the terminal's translation-label reference and the Room 2 waiting text; no objects were added or removed. Metadata checks passed. The local Windows executable is for networking verification; no download package or Mac build was prepared.
 
@@ -304,7 +304,7 @@ The 12-phase Run suite passed on both peers (exits 0): forced initial ID 0 decod
 
 Manual readability and the human read/translate/restart flow for changing keys remain pending. Automated solvability and synchronization do not establish challenge, cooperation or replayability. The displayed key is replicated to clients; this is not a secret protected against modified clients. Voice, movement and flashlight implementation were not changed, and unrelated physical tests were not repeated.
 
-## Variable-mapping acceptance and microphone-free messages — 2026-10-22
+## Variable-mapping acceptance and microphone-free messages â€” 2026-10-22
 
 The user reported **"nice job you can continue i tested everything"** after the changing-puzzle handoff. This records general acceptance of the supplied Editor walkthrough; it does not add independent platform, four-player or replayability measurements. `Verification/PuzzleMappingEvidence.txt` remains the unchanged historical handoff snapshot.
 
@@ -324,7 +324,7 @@ Regressions: the final room player passed all **12 Run phases** (real puzzle com
 
 Manual button input, fifth-character limit, Erase/Clear, feed readability/expiry and cursor behavior remain pending the one-instance walkthrough in `SymbolMessageTestGuide.md`. Four human participants, real communication challenge, complete accessibility, Mac behavior and final PvP roles are not established by these automated checks.
 
-## Deferred symbol check and four-player lobby — 2026-10-23
+## Deferred symbol check and four-player lobby â€” 2026-10-23
 
 The user said they would test the symbol pad later and then authorized continuing. Its manual control/readability check remains deferred, not passed. When asked about provisional lobby rules, the user selected **"Choose the monster randomly instead"** of host selection. Exactly four players are required to start, and a disconnect during a role round ends it with a clear reason. This authorizes the next small foundation without claiming Stage 3 or a complete PvP match is accepted.
 
@@ -344,7 +344,7 @@ The ordinary Host room mode also passed the **12-phase Run** regression and **16
 
 The original LAN scene was rebuilt for shared player/voice changes. Its movement regression passed independent ownership, about 8 m of movement per active player, zero movement for the inactive peer, rejected direct client transforms and host-disconnect handling. Its **12-phase Voice** regression passed synthetic routing, role/life restrictions, mute, rate limits and audio-buffer consumption. Both processes in each suite exited 0. In total, all **14 test processes** passed across the four-player lobby/rejection probes and four regression suites. Both Windows builds exited 0 with no C# compiler/analyzer warnings or shader errors. No scene, prefab or package changed; no download package or Mac build was made. Filtered logs and runtime hashes are in `Verification/PvpLobbyEvidence.txt`.
 
-## Lobby/symbol acceptance and revised communication direction — 2026-10-23
+## Lobby/symbol acceptance and revised communication direction â€” 2026-10-23
 
 The user said **"everything works very nice, you can continue"** after the lobby handoff and then explicitly **"symbols work too"**. Record general acceptance of those supplied walkthroughs; this does not claim a new physical-platform test or a complete four-human match. These confirmations supersede the pending manual statuses in the historical entries and evidence snapshots above.
 
@@ -352,7 +352,7 @@ The user approved the proposed first attack rules: left click, 2 m reach, 1-seco
 
 During implementation the user clarified that every player should use a microphone and that the game should be played with friends, referencing Big Walk as inspiration. This supersedes the original requirement for a production microphone-free alternative. Hide the symbol pad and feed in PvP, retaining the accepted technical tool in ordinary Host. Microphone hardware enforcement and friend invitations are not included. Decisions 016/017 and Specification.md record the change.
 
-## Attack feedback implementation — 2026-10-23
+## Attack feedback implementation â€” 2026-10-23
 
 New AttackGeometry and LanPlayerAttack files extend the existing player without a new scene component. Requests carry only aim and run stamp; the server validates sender ownership, monster role, active phase, finite aim, first-hit target, eye-to-eye range and cooldown. Misses consume cooldown. The survivor's latest accepted yaw/pitch, a fixed cone and an unobstructed sight ray determine seen/unseen. Camera FOV and flashlight status do not decide the result. Only attacker and target get temporary feedback; round changes clear it and reject stale requests/replies. Mouse capture and attack are separate clicks; holding the button does not repeat.
 
@@ -360,7 +360,7 @@ No health or capture state exists in this slice. Everyone stays Free, so repeate
 
 Room protocol is ATTACK-v12; original arena is LIGHT-v5 because the shared player RPC list changed. Matching builds are required. Packages and scenes remain unchanged. The existing player prefab records only the three approved attack defaults (2, 1, 100); no manual Inspector setup is needed. New AttackGeometryChecks, AttackSmokeProbe and Test-Attack.ps1 make the checks reproducible; the opt-in development fixture selects host and remote monster paths, while ordinary lobby starts stay random.
 
-## Attack compilation and verification — 2026-10-23
+## Attack compilation and verification â€” 2026-10-23
 
 The user's Unity Editor was open. A direct batch attempt exited before compilation because the project was already in use; testing moved to an isolated source copy without closing that Editor. The first compile of the new fixture found an int/ulong expression error and an obsolete FindObjectsByType overload; both were corrected. Final Windows room and original-arena builds succeeded with no C# compiler/analyzer warnings or shader errors. The source/configuration comparison in `Verification/AttackEvidence.txt` links the tested copy back to this checkout.
 
@@ -494,9 +494,9 @@ A single completion follow-up is configured in this chat to remind the user abou
 
 ## First view-only CCTV - 2026-10-24
 
-The user authorized continuing while deferring the manual checks, then approved **three fixed doorway views selected with 1–3, normal voice/audio unavailable, and puzzle/terminal information hidden**. Warning lights and other interactions remain later. The previous one-time mic/defense reminder was delivered and deleted; it is not an ongoing repeated reminder or evidence that the user tested those features.
+The user authorized continuing while deferring the manual checks, then approved **three fixed doorway views selected with 1â€“3, normal voice/audio unavailable, and puzzle/terminal information hidden**. Warning lights and other interactions remain later. The previous one-time mic/defense reminder was delivered and deleted; it is not an ongoing repeated reminder or evidence that the user tested those features.
 
-Implemented `CctvRules`, `CctvPrivacy` and the `LanPlayerCctv` partial. Eligibility uses the existing authoritative round/role/life state and local ownership. Only an eliminated survivor in a running round can select indices 0–2. Reuse the existing owner camera with fixed poses, 50-degree vertical field of view and 12 m far plane. The player's networked transform remains unchanged. The left panel supplies camera buttons and the 1–3 keyboard controls; the voice panel suppresses diagnostic locations. Normal gameplay input/voice permissions remain unchanged.
+Implemented `CctvRules`, `CctvPrivacy` and the `LanPlayerCctv` partial. Eligibility uses the existing authoritative round/role/life state and local ownership. Only an eliminated survivor in a running round can select indices 0â€“2. Reuse the existing owner camera with fixed poses, 50-degree vertical field of view and 12 m far plane. The player's networked transform remains unchanged. The left panel supplies camera buttons and the 1â€“3 keyboard controls; the voice panel suppresses diagnostic locations. Normal gameplay input/voice permissions remain unchanged.
 
 Reserved previously empty project layer **30, CCTVHidden**, in `ProjectSettings/TagManager.asset`. Seven existing clue/terminal renderers are assigned to it at session spawn, with private shadows disabled; their previous layer/shadow settings return on despawn. Live cameras retain the layer and CCTV excludes it. Physics ray masks still include it. A missing privacy setup fails closed to no scene. This is normal-client render/UI redaction, not network secrecy. No scene/prefab geometry or package change was needed; there is no manual Inspector setup.
 
@@ -519,7 +519,7 @@ The current room protocol is **CCTV-v16**, requiring matching room capabilities.
 
 ### Remaining human checks and next small step
 
-Use `CctvTestGuide.md` later for 1–3/button usability, framing, audible restoration and active-CCTV shutdown/rehost. Earlier mic hardware, defense controls and camping/balance checks remain deferred. The automated CCTV run checks round-end/reset restoration; the specific active-CCTV disconnect/shutdown case remains a manual check. This step adds no warning interaction, camera tracking, jumpscare or next floor. Continue in small resolved slices without claiming pending human checks passed.
+Use `CctvTestGuide.md` later for 1â€“3/button usability, framing, audible restoration and active-CCTV shutdown/rehost. Earlier mic hardware, defense controls and camping/balance checks remain deferred. The automated CCTV run checks round-end/reset restoration; the specific active-CCTV disconnect/shutdown case remains a manual check. This step adds no warning interaction, camera tracking, jumpscare or next floor. Continue in small resolved slices without claiming pending human checks passed.
 
 ## CCTV disconnect and host-loss follow-up - 2026-10-24
 
@@ -529,7 +529,7 @@ Added the opt-in development-only `CctvLifecycleProbe` and `Scripts/Test-CctvLif
 
 The **34-step lifecycle test passed**. It checks an eliminated client disconnecting/rejoining with a new identity, the remaining roster returning to `PlayerLeft` without awarding a win, an eliminated host stopping and hosting again in the same process, all clients joining again and starting a fresh round, then abrupt termination of the fixture-owned host while a remote survivor is viewing CCTV. The three remaining clients detect the lost host and return to the overview. Deliberate host termination is expected; those three clients exited **0** with PASS markers.
 
-Each process starts with a different non-default volume (0.37–0.67). Checks cover restoration of that exact prior volume and camera settings, one active camera/listener, cleared voice/diagnostic state, removed player objects, retained scene objects, and restoration of all seven private renderers' original layer/shadow settings. This covers normal-client cleanup on the local transport, not Internet reliability or physical audible output.
+Each process starts with a different non-default volume (0.37â€“0.67). Checks cover restoration of that exact prior volume and camera settings, one active camera/listener, cleared voice/diagnostic state, removed player objects, retained scene objects, and restoration of all seven private renderers' original layer/shadow settings. This covers normal-client cleanup on the local transport, not Internet reliability or physical audible output.
 
 The first lifecycle attempt passed the 33 setup/lifecycle barriers, then its final finish check rejected its own newly reset half-second settling delay. This was a **test fixture timing error**; the logs already showed restored audio after host loss. The finish step now waits for the same offline predicate before reporting completion. The full fixture was rebuilt and rerun successfully. No gameplay fix was needed.
 
@@ -605,7 +605,7 @@ See `SpectatorViewTestGuide.md` for numbered Editor steps and `Verification/Spec
 
 ## First controlled shifting wall - 2026-10-25
 
-Bora approved one wall near the Room 1–2 doorway, a host-only button switching two layouts, at least 1.5 m passage in both, postponing changes while a player occupies the moving area, and reset each round. Automatic triggers remain later. Implemented only that prototype slice; the enhanced escape finale, more configurations and visual sliding are separate work.
+Bora approved one wall near the Room 1â€“2 doorway, a host-only button switching two layouts, at least 1.5 m passage in both, postponing changes while a player occupies the moving area, and reset each round. Automatic triggers remain later. Implemented only that prototype slice; the enhanced escape finale, more configurations and visual sliding are separate work.
 
 The orange panel fills one half of the existing three-metre aperture below the lintel. A leaves the north/ROOM-sign half open; B leaves the south/symbol-board half open. The host's Shift wall button is in the connection panel and works in ordinary neutral Host for solo Editor checks, or during a running PvP round. It is a temporary host test control independent of their character's role/life. Other clients see current state and cannot request changes.
 
@@ -665,7 +665,7 @@ The first simulated movement run passed both movement and ownership guards, then
 
 A subsequent lifecycle run reached step 28 before a transient Windows command-file replacement failure stopped the coordinator. The writer now atomically replaces the command file and retries brief sharing violations every 20 ms for up to five seconds. The first replacement attempt exposed PowerShell's null backup-path conversion; NullString corrected it. An independent file check passed replacement, catching an actual reader lock, and retry after the reader closed. Stopped harness attempts are not counted as passing gameplay runs.
 
-Final simulated two-player movement/ownership passed. The four-peer **34-step life/lifecycle fixture** passed real attacks, two-second held rescue, protection, elimination, client rejoin, eliminated-host stop/rehost and abrupt host loss. Client transport RTT reports averaged **243.8–288.7 ms** in that run, with driver counters proving the preset was recreated across reconnect/rehost. The four-peer **35-step finale fixture** passed wrong/repeated code replies, the real sixty-second everyone-defeat timeout, unchanged monster speed, on-time victory, reset, exact retained deadline, disconnect and rehost. Client reported RTT means were **248.3–269.1 ms** in that run. These are samples of the transport estimator, not independent per-packet latency measurements or a guaranteed internet profile.
+Final simulated two-player movement/ownership passed. The four-peer **34-step life/lifecycle fixture** passed real attacks, two-second held rescue, protection, elimination, client rejoin, eliminated-host stop/rehost and abrupt host loss. Client transport RTT reports averaged **243.8â€“288.7 ms** in that run, with driver counters proving the preset was recreated across reconnect/rehost. The four-peer **35-step finale fixture** passed wrong/repeated code replies, the real sixty-second everyone-defeat timeout, unchanged monster speed, on-time victory, reset, exact retained deadline, disconnect and rehost. Client reported RTT means were **248.3â€“269.1 ms** in that run. These are samples of the transport estimator, not independent per-packet latency measurements or a guaranteed internet profile.
 
 The full **35-step finale and two-player movement tests also passed with simulation off**, with no simulated-driver construction marker. Final selected runs total **15 normal player exits 0 plus the intentional fixture-host termination**. No microphone device was opened. Both Windows scenes compiled with their existing rule/wiring checks; a fresh isolated Editor passed **10 build-receipt checks**.
 
@@ -673,7 +673,7 @@ All **322 source/config/script files** match the validation copy. Handoff copied
 
 ## Local mouse settings - 2026-10-25
 
-Bora authorized the next step after the network-simulation explanation, without reporting the pending finale/menu checks. Advance the existing settings roadmap with a small local-control slice: a 0.25x–3.00x mouse sensitivity multiplier (default 1.00x) and optional vertical inversion (default off). An expandable Mouse controls section sits at the top of the existing right-hand panel, before its voice controls and restricted spectator text. No scene/Inspector setup is required. It is available before connection and while connected.
+Bora authorized the next step after the network-simulation explanation, without reporting the pending finale/menu checks. Advance the existing settings roadmap with a small local-control slice: a 0.25xâ€“3.00x mouse sensitivity multiplier (default 1.00x) and optional vertical inversion (default off). An expandable Mouse controls section sits at the top of the existing right-hand panel, before its voice controls and restricted spectator text. No scene/Inspector setup is required. It is available before connection and while connected.
 
 The slider/toggle are a draft until Apply. Closing the section discards the draft; Reset immediately saves mouse defaults. Two namespaced PlayerPrefs values persist locally, with bounded finite sensitivity and cached reads. Play startup reloads preferences even without domain reload. Windows Editor and standalone stores differ; each running process keeps its own loaded/applied setting, while a later standalone launch on this PC uses the most recently saved standalone defaults. No preference RPC or microphone activation is added. The existing prefab sensitivity remains the 1x baseline. Only owning-player physical mouse delta is scaled; FOV, attack cone, pitch clamp, movement/collision, server validation and gameplay outcomes are unchanged. Protocols remain FINALE-v21/LIGHT-v8.
 
@@ -691,7 +691,7 @@ All **324 source/config/script files** match the isolated validation copy. Both 
 
 Bora explicitly deferred the mouse-controls check, selected automatic shifting-wall triggers from the next-feature choices, then approved bidirectional free-survivor crossings, existing occupancy-safe waiting, one shared five-second cooldown from application, ignored busy crossings, no monster triggers, A reset and the host diagnostic button. Ordinary Host supports a solo Editor check. This brings only the first automatic trigger forward; additional layouts/triggers and animation remain later in DeferredFeatures.md.
 
-The server samples continuous authoritative movement through the Room 1–2 aperture with a +/-0.25 m dead band. Initial observations, invalid/discontinuous movement, life transitions and explicit reposition generations rebaseline without firing. Free survivors qualify in running PvP; neutral technical avatars qualify in ordinary Host. Station/spectator camera motion does not qualify. Trackers still consume ignored crossings during pending/cooldown. The existing full-body swept-volume clearance remains immediately before applying geometry. AutoReadyAt joins the atomic wall state; the HUD shows WAIT or a bounded 1–5 second cooldown. New round clears history/cooldown and resets A after safe spawns; end/disconnect cancels pending movement. The host button remains an explicit diagnostic override of automatic cooldown, retaining occupancy guards. Room protocol is AUTO-WALL-v22; original arena LIGHT-v8 and packages are unchanged.
+The server samples continuous authoritative movement through the Room 1â€“2 aperture with a +/-0.25 m dead band. Initial observations, invalid/discontinuous movement, life transitions and explicit reposition generations rebaseline without firing. Free survivors qualify in running PvP; neutral technical avatars qualify in ordinary Host. Station/spectator camera motion does not qualify. Trackers still consume ignored crossings during pending/cooldown. The existing full-body swept-volume clearance remains immediately before applying geometry. AutoReadyAt joins the atomic wall state; the HUD shows WAIT or a bounded 1â€“5 second cooldown. New round clears history/cooldown and resets A after safe spawns; end/disconnect cancels pending movement. The host button remains an explicit diagnostic override of automatic cooldown, retaining occupancy guards. Room protocol is AUTO-WALL-v22; original arena LIGHT-v8 and packages are unchanged.
 
 ### Actual verification and corrections
 
@@ -745,7 +745,7 @@ The auxiliary original-arena rebuild failed at Unity IL Post Processor runner st
 
 Bora then requested a stopping checkpoint before shutting down the computer. Stop here after commit/push; no further implementation was started. Resume from `Checkpoint.md`: remaining authored spatial bindings, starting with spawn positions. Existing deferred human checks remain pending; this exit-binding slice requires no new manual check.
 
-## Authored player spawn binding — 2026-10-26
+## Authored player spawn binding â€” 2026-10-26
 
 Bora resumed after the shutdown checkpoint and authorized continuing through automatically verifiable foundation steps. The pending auxiliary arena/Editor receipt checks from the exit slice passed outside the restricted sandbox; its sandbox retry failed during Unity startup before compilation. The exit checkpoint was committed/pushed as 8585fd0 before this slice began.
 
@@ -759,7 +759,7 @@ Final-source **12-phase neutral Run**, **24-phase capture/rescue**, **12-phase l
 
 All **356 source/config/script files** matched validation; listed core movement/life/combat/lobby/outcome/timer/wall/voice code stayed identical to 8585fd0. Both tested builds were copied back/hash verified; **248 room receipt inputs** and the actual runtime hash match this workspace. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md), decision 035 and [evidence](Verification/SpawnBindingEvidence.txt). Next small foundation work: characterize reset/result/disconnect ownership before extracting the one-floor lifecycle coordinator; other authored room/acoustic/device bindings remain pending. No new floor/recovery/reward rule has been inferred.
 
-## Round lifecycle ownership and immutable results — 2026-10-26
+## Round lifecycle ownership and immutable results â€” 2026-10-26
 
 Bora explicitly requested no automatic stopping between resolved, automatically verifiable steps. Recorded a **30-command four-process baseline** on SPAWN-BINDING-v25 before production extraction: four exits 0; fingerprint and runtime in [evidence](Verification/RoundLifecycleEvidence.txt). Extracted RoundLifecycleRules, a once-applied RoomResetPlan and RoomRoundLifecycle while retaining existing network adapters and feature reset order. Required spawned references and every player/owner/authored position are validated before changes. A server-local transition guard blocks callback reentry and closes gameplay during apply; this is synchronous preflight, not general rollback.
 
@@ -771,7 +771,7 @@ Final-source neutral Run, 24-phase Capture, lobby with two rejected joins, 26-ph
 
 All **369 source/config/script files** matched validation; listed player/combat/life/lobby-rule/outcome/device/voice sources and scene geometry were preserved. Both tested builds were copied/hash verified; **258 room receipt inputs** match this workspace/runtime. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md), decision 036 and [evidence](Verification/RoundLifecycleEvidence.txt). Continue to voice continuity without an approval pause; scoped routing/flush changes will need an actual listening/mic check after synthetic tests.
 
-## Scoped voice context and continuity — 2026-10-26
+## Scoped voice context and continuity â€” 2026-10-26
 
 Continued automatically after lifecycle checkpoint be96a08 was committed/pushed. Replaced global audio invalidation with per-participant minimum permission revisions and scoped stream cleanup. A third player changing room/life no longer discards unrelated conversations; local recipient changes and full round/session/global mute still flush the relevant audio. Upstream rejects former contexts/future client claims; downstream checks NGO server origin, known participants and both observed minima, allowing server frames to precede their separately delivered state message. Current policy/rate/sequence checks remain. Full state replacements are parsed/validated before apply. Speaker mute is scoped. PCM, device/capture controls and background-stop behavior are unchanged.
 
@@ -783,7 +783,7 @@ All **378 source/config/script files** match validation. Listed gameplay/lifecyc
 
 Now stop for the **required short actual microphone/listening check** using one Editor and one local Windows client: nearby V, adjacent-room B, mute/unmute and normal sound. Re-enable capture after focus changes as before. Earlier microphone setup remains accepted; this is fresh end-to-end acceptance after changing audio buffering/context. Existing deferred gameplay feel/group checks remain pending. No other audio/routing slice should proceed before this check or an explicit further user deferral.
 
-## Electrical defense presentation boundary — 2026-10-26
+## Electrical defense presentation boundary â€” 2026-10-26
 
 Bora requested continuation without reporting the new listening result. Continued independent presentation work; microphone/listening acceptance remains pending. Recorded future floor-entry choices: free and imprisoned survivors regain full health/reset captures to zero; eliminated survivors require special rescue. No floor transition/reset implementation was added.
 
@@ -793,9 +793,9 @@ Recorded a clean 20-command/four-peer procedural baseline before extraction. Fir
 
 Final builds and **27 view checks**, prior rule checks and **10 Editor receipt checks** passed. **21-command normal/simulated four-peer view runs** cover all visual states, missing-reference/atomic-reset rejection, reset and rehost. Each mode matches **24 baseline geometry/collider/style/normalized-label snapshots exactly**; 18 body captures stay within measured old-renderer repeat variance allowance (max 8/255 and channel mean 0.5/255). Baseline repetition measured max 4/255 and mean 0.247132/255; images are not claimed byte-identical. Exact labels/countdowns/colors also have independent fake-clock checks. Details in [evidence](Verification/DefensePresentationEvidence.txt).
 
-The corrected **26-phase owner-input defense**, neutral Run, round lifecycle, station and original arena movement regressions passed. Selected final matrix: **24 exits 0**; baseline/first runs separate. Both Windows builds were copied/hash verified; **389 source/config/script files** match validation and **270 receipt inputs/runtime** match this workspace. No Mac/ZIP/release build, fresh mic/human balance/performance or new manual acceptance is claimed. This slice adds no required manual test. See [DefensePresentationGuide.md](DefensePresentationGuide.md), decisions 038–039. Continue foundation work within resolved scope; floor failure/completion and special rescue details remain open.
+The corrected **26-phase owner-input defense**, neutral Run, round lifecycle, station and original arena movement regressions passed. Selected final matrix: **24 exits 0**; baseline/first runs separate. Both Windows builds were copied/hash verified; **389 source/config/script files** match validation and **270 receipt inputs/runtime** match this workspace. No Mac/ZIP/release build, fresh mic/human balance/performance or new manual acceptance is claimed. This slice adds no required manual test. See [DefensePresentationGuide.md](DefensePresentationGuide.md), decisions 038â€“039. Continue foundation work within resolved scope; floor failure/completion and special rescue details remain open.
 
-## Authored electrical defense zone — 2026-10-26
+## Authored electrical defense zone â€” 2026-10-26
 
 Continued the independent foundation work after pushing the presentation extraction (`7096fd1`). Bora also selected future escape timeout/no-free-survivors failure as ending the whole journey/returning everyone to the lobby (decision 040). Full-health/zero-capture floor entry for free/prisoner survivors stays a future rule; eliminated survivors still need special rescue. No floors/revival/rewards were implemented.
 
@@ -803,7 +803,7 @@ Added an explicit local foot volume on the defense root, removed fixed world coo
 
 Compilation and **18 state-policy, 27 view, 157 volume/binding and 10 receipt checks** passed. Eleven old geometry cases moved out of the state-policy suite and are covered by the volume suite, including an independent 125-point legacy grid. **30-command normal and simulated four-peer relocation** passed real owner switch, new-region slowdown, survivor exemption, fuse attack, two-second repair, old-region full speed, connected reset and rehost. Default presentation again matches 24 exact data snapshots and 18 body renders within the prior noise allowance. The existing 26-phase defense, Run, RoundLifecycle and original arena movement regressions passed. **24 final process exits 0**, **396 source/config/script files** and **274 receipt inputs/runtime** matched. Both local Windows builds were copied/hash verified; no Mac/release build or new physical/human performance/audio acceptance is claimed. This extraction requires no new manual test. See [guide](DefenseZoneGuide.md) and [evidence](Verification/DefenseZoneEvidence.txt).
 
-## Compiled build-flavor gate — 2026-10-26
+## Compiled build-flavor gate â€” 2026-10-26
 
 Verified that the token/usage interruption did not apply the proposed first edit: tree was clean at pushed `e4f018e`. Resumed the independent build-engineering slice. Added an Editor-only dual development/nondevelopment build and metadata validator, plus an external release/mixed admission runner. The only runtime change moves the existing conditional guard above dynamic probe installation. Original 69 guard symbols, all gameplay/network definitions, packages/settings/scene/prefab data and current room DEFENSE-ZONE-v29/arena LIGHT-v10 remain unchanged.
 
@@ -811,7 +811,7 @@ The first checker falsely rejected the existing release LanSmokeProbe Awake meth
 
 Final development/nondevelopment room and original development arena builds passed, alongside **72 metadata and 10 receipt checks**. Compiled outputs retain matching **14 declared network fields and 9 gameplay RPC signatures**; the nondevelopment binary excludes functional test helpers/synthetic hooks/simulated transport. **Three two-process join pairs** passed release/release and both mixed host directions, including ignored probe/simulation flags and four-second connected observations. Those six processes were deliberately terminated after observation and are not counted as exit-0 tests. Existing **12-phase Room Run, 30-command RoundLifecycle and arena ownership/movement** passed with **8 selected exits 0**. **399 source/config/script files** and **274 receipt inputs/runtime** matched; current development Windows handoffs copied/hash verified. Separate nondevelopment artifact remains in validation. No full release gameplay/UI/audio/FPS or fresh human/microphone acceptance is claimed. No new manual test required for these engineering changes. See [BuildFlavorGuide.md](BuildFlavorGuide.md) and [evidence](Verification/BuildFlavorEvidence.txt).
 
-## Editor lifecycle and continuation agreement — 2026-10-26
+## Editor lifecycle and continuation agreement â€” 2026-10-26
 
 Bora explicitly directed continuation even if a manual check is needed. Updated the current agreement/checklist/listening guide/plan; no pending check is promoted to passed. Added a batch-only real Editor lifecycle fixture and shared structured launcher entry with hidden test mode. The normal menu still launches visible clients. No runtime source, player binary, package/settings/scene/prefab or protocol change. Current development receipt with 274 inputs remains valid.
 
@@ -819,7 +819,7 @@ Selected **four real Play cycles / 108 project assertions** passed: reload on/of
 
 Earlier fixture attempts corrected output path-separator comparison, an invalid arbitrary in-Play volume expectation, and deprecated API warnings. Final run uses the pre-Play volume baseline and no deprecated sort calls, with no C# warnings/errors. See [guide](EditorLifecycleGuide.md) and [evidence](Verification/EditorPlayLifecycleEvidence.txt). Manual listening/feel/group checks remain pending; continue resolved foundation work, next an engine-independent rules assembly while preserving network identities.
 
-## Engine-independent rules and required-library receipts — 2026-10-26
+## Engine-independent rules and required-library receipts â€” 2026-10-26
 
 After pushing Editor lifecycle coverage (`c86414b`), moved two unchanged policies and their metadata into BackroomsPvP.Rules with engine/project/plugin references disabled. Verified both sources/metas byte-for-byte against the old checked input hashes. All four NetworkBehaviours remain in Assembly-CSharp; all fourteen declared network fields and nine RPC signatures match the baseline. No package/settings/scene/prefab or wire-policy change. Room DEFENSE-ZONE-v29 and arena LIGHT-v10 stay current.
 
@@ -829,7 +829,7 @@ Schema-3 client receipts now hash the new rules DLL as well as Assembly-CSharp.d
 
 Bora selected **1440p/120 FPS** as the initial host/client reference target; it is unmeasured. Read-only CPU/GPU/memory/driver snapshot is in [PerformanceNotes.md](PerformanceNotes.md); no system/graphics/tick setting changed. Bora also approved hiding other players' normal PvP diagnostic role/life/location details while preserving own role/life, mute and existing CCTV/spectator controls. That UI change is next and not part of this assembly implementation. Manual checks remain pending, not continuation blockers.
 
-## PvP voice-panel information boundary — 2026-10-26
+## PvP voice-panel information boundary â€” 2026-10-26
 
 Following pushed `7016da8`, implemented Bora's selected normal PvP information policy. Other player rows show identity/mute only; own normal role/life remains and location numbers are hidden. Shared label projection preserves neutral Host diagnostics and existing station/spectator control paths. Received profiles, voice routing/wire and gameplay rules remain unchanged. Room content capability is PVP-HUD-v30; arena LIGHT-v10 is unchanged.
 
@@ -837,29 +837,29 @@ Development/nondevelopment room and original development arena compiled without 
 
 **415 source/config/script files** match validation; metadata GUIDs are unique. Schema-3 **281 source inputs and both DLL hashes** match the copied/hash-verified Windows development handoffs. No package/settings/scene/prefab changes, Mac/ZIP or shipping-release QA. An unnecessary resume attempt collided with the still-running original runner's open output file; it was refused, and the original run completed. No gameplay change was made for that runner mistake. Known earlier Unity Search indexing errors remain unresolved; a new Editor lifecycle run is not claimed for this UI-only slice. Physical listening/rendered UI feel and performance remain unverified, and do not block resolved work. See [guide](PvpInformationGuide.md) and [evidence](Verification/PvpPanelEvidence.txt).
 
-## Authored fixed CCTV poses — 2026-10-27
+## Authored fixed CCTV poses â€” 2026-10-27
 
-After pushed `c0ec43a`, moved the three fixed CCTV poses into a required RoomLayout/CctvCameraSet binding. Defaults and FOV/clips/keys are preserved; runtime no longer falls back to camera coordinates. Separate prepared privacy readiness keeps first-person spectating independent of malformed fixed feeds. Invalid camera sets release/deny station use and warning control. Scene migration adds **9 nonnetworked blocks**, one binding and one child entry; **227 other original blocks** are unchanged after serializer whitespace normalization. No camera/listener/collider/renderer or NetworkObject added. Packages/settings/prefabs/rules and the listed authority/life/voice sources are unchanged. Room **CCTV-POSE-v31**, arena **LIGHT-v10**; compiled 4 NetworkBehaviour identities/14 fields/9 RPC signatures match v30.
+After pushed `c0ec43a`, moved the three fixed CCTV poses into a required RoomLayout/CctvCameraSet binding. Defaults and FOV/clips/keys are preserved; runtime no longer falls back to camera coordinates. Separate prepared privacy readiness keeps first-person spectating independent of malformed fixed feeds. Invalid camera sets release/deny station use and warning control. Scene migration adds **9 nonnetworked blocks**, one binding and one child entry; **227 other original blocks** are unchanged after serializer whitespace normalization. No camera/listener/collider/renderer or NetworkObject added. Packages/settings/prefabs/rules and the listed authority/life/voice sources are unchanged. Room **CCTV-POSE-v31**, arena **LIGHT-v10**; compiled 4 NetworkBehaviour identities/ 14 fields/9 RPC signatures match v30.
 
 Initial development/nondevelopment builds and normal fixture passed before readiness refinement; the first simulated fixture failed the end-round audio assertion at step29/slot1. Kept that attempt and excluded it from final acceptance. The test now observes one presentation frame after local lobby state arrives before checking cleanup. Review separately removed the unnecessary fixed-feed dependency from first-person spectating. Game audio restoration code was not changed. Scene trailing whitespace was normalized before the final dual build and receipt generation. A subsequent simulated rehost/join timed out with one client missing; cause unconfirmed. Preserved it and reran the unchanged scenario successfully. Added a repeatable five-rehost simulated check, which also passed; no connection retry, timeout or transport change was used, and the intermittent failure is not claimed fixed.
 
-Final **52 pose / 9 architecture / 74 flavor / 18 receipt checks** pass. Normal/simulated **54-command four-peer** fixtures verify default and translated/rotated/renamed actual-owner camera poses, GPU clue redaction, malformed whole-set denial, operator release, independent masked/muted spectating, warnings and round/rejoin/rehost. Existing station56, voice48 and arena ownership/movement regressions plus the **33-command/five-rehost simulated check** pass: **22 game exits 0**. Old v30 room rejected/current v31 admitted; three release/mixed join pairs pass as deliberately terminated observations, not full-round/exit0 tests.
+Final **52 pose / 9 architecture / 74 flavor / 18 receipt checks** pass. Normal/simulated **54-command four-peer** fixtures verify default and translated/rotated/renamed actual-owner camera poses, GPU clue redaction, malformed whole-set denial, operator release, independent masked/muted spectating, warnings and round/rejoin/rehost. Existing station56, voice48 and arena ownership/movement regressions plus the **33-command/five-rehost simulated check** pass: **22 game exits 0**. Old v30 room rejected/current v31 admitted; three release/mixed join pairs pass as deliberately terminated observations, not full-round/exit 0 tests.
 
-Real Editor repeated **4 Play cycles / 108 project assertions / exit0**, reload on/off and station/spectator shutdown, process/view/audio/static cleanup and settings restoration. **3 exact Unity Search indexing exceptions** remain separately recorded and unresolved; no other logged errors accepted. **425 source/config/script files**, **285 receipt inputs and both DLL hashes** match validation. Current development Windows folders copied/hash verified; no Mac/ZIP/shipping-release QA. No new required manual check; earlier listening/feel/group checks and 1440p/120 FPS remain pending/unmeasured and do not block resolved work. See [guide](CctvAuthoringGuide.md) and [evidence](Verification/CctvPoseEvidence.txt).
+Real Editor repeated **4 Play cycles / 108 project assertions / exit 0**, reload on/off and station/spectator shutdown, process/view/audio/static cleanup and settings restoration. **3 exact Unity Search indexing exceptions** remain separately recorded and unresolved; no other logged errors accepted. **425 source/config/script files**, **285 receipt inputs and both DLL hashes** match validation. Current development Windows folders copied/hash verified; no Mac/ZIP/shipping-release QA. No new required manual check; earlier listening/feel/group checks and 1440p/120 FPS remain pending/unmeasured and do not block resolved work. See [guide](CctvAuthoringGuide.md) and [evidence](Verification/CctvPoseEvidence.txt).
 
-# Shared lobby/results voice — 2026-10-27
+# Shared lobby/results voice â€” 2026-10-27
 
 Decision 048 is implemented on base e82f752: every joined PvP participant can explicitly enable a microphone and hold V in the lobby/results, regardless of role/life/room. B remains round radio. Group voice is nonspatial and works with the focused menu open; normal diagnostics remain hidden. Active-round and ordinary Host spatial policies are preserved. Explicit session/scope/run context fences both audio directions, with atomic state parsing, endpoint revisions, bounded rates/sequences and capture/playback cleanup at permission changes.
 
-Final development/nondevelopment compilation passed 2,995 voice-scope/codec/parser/input, 9 architecture and 74 flavor checks; fresh receipt checks passed 18. Normal and native simulated four-peer party runs each passed 51 commands. Retained 48-command voice continuity (normal/simulated), 56-command station, lobby, original arena voice/movement and five simulated rehosts passed. Selected game processes: **34 exits 0**. Old v31/v10 clients were rejected; v32/v11 and three release/mixed admission pairs were observed, then intentionally terminated separately from exit0 tests.
+Final development/nondevelopment compilation passed 2,995 voice-scope/codec/parser/input, 9 architecture and 74 flavor checks; fresh receipt checks passed 18. Normal and native simulated four-peer party runs each passed 51 commands. Retained 48-command voice continuity (normal/simulated), 56-command station, lobby, original arena voice/movement and five simulated rehosts passed. Selected game processes: **34 exits 0**. Old v31/v10 clients were rejected; v32/v11 and three release/mixed admission pairs were observed, then intentionally terminated separately from exit 0 tests.
 
 Real Editor reload on/off and station/spectator lifecycle: **4 cycles, 108 assertions, exit 0**; **3 exact known Unity Search indexing exceptions** are separately recorded, unresolved. No claim of an engine-error-free run. A version observer's empty-log/null handling was reproduced/fixed; only remaining stages resumed. Earlier intermittent simulated rehost admission failure from the CCTV slice remains unconfirmed/unfixed despite new passing rehost coverage; no retry/timeout/transport change was made.
 
-**440 source/config/script files** mirror validation; compiled 4 NetworkBehaviour identities/14 fields/9 RPC signatures preserved. Packages/settings/rules/scenes/prefabs unchanged. Both Windows development handoffs are supplied/hash verified; room schema-3 receipt covers **297 inputs and both gameplay DLLs**. See [PartyVoiceEvidence.txt](Verification/PartyVoiceEvidence.txt) for exact filtered evidence and [LobbyVoiceGuide.md](LobbyVoiceGuide.md) for numbered Editor instructions.
+**440 source/config/script files** mirror validation; compiled 4 NetworkBehaviour identities/ 14 fields/9 RPC signatures preserved. Packages/settings/rules/scenes/prefabs unchanged. Both Windows development handoffs are supplied/hash verified; room schema-3 receipt covers **297 inputs and both gameplay DLLs**. See [PartyVoiceEvidence.txt](Verification/PartyVoiceEvidence.txt) for exact filtered evidence and [LobbyVoiceGuide.md](LobbyVoiceGuide.md) for numbered Editor instructions.
 
 No hardware microphone opened or speech recorded by tools. Physical microphone/listening/UI feel and four-human balance remain pending; 1440p/120 FPS remains unmeasured. Earlier accepted checks stay accepted. No Mac build, ZIP, full shipping-release QA, floors, Steam, cards/traps or deferred mechanic implementation. Continue resolved work across pending manual checks; next foundation priority is focused session/admission diagnostics for the intermittent rehost timeout before further ownership extraction.
 
-# Lifecycle join diagnostics — 2026-10-27
+# Lifecycle join diagnostics â€” 2026-10-27
 
 Added a schema-1 join-evidence.json to the common lifecycle runner's success/failure cleanup, with the original coordinator outcome/error, command/barriers, line-linked connection/driver/failure events, simulation summaries and raw log hashes. Offline inspection is read-only unless an output path is supplied. Collection failures warn without hiding the original failure or replacing existing scoped process cleanup. No runtime instrumentation, retry, timeout, connection-order or transport change.
 
@@ -869,19 +869,19 @@ The earlier simulated CCTV timeout remains unconfirmed/unfixed: command42 join-a
 
 All 442 source/config/scripts match validation. Assets/packages/settings and compiled clients are unchanged from d8ca4ff; schema-3/297 runtime inputs and both gameplay DLLs still match. No Unity compilation or client rebuild was necessary for these scripts. Earlier voice build/regression results remain recorded separately. No new manual check is required; fresh listening/UI feel, group balance, 1440p/120 FPS and known engine Search errors keep their separate pending/unresolved status. See [JoinDiagnosticsGuide.md](JoinDiagnosticsGuide.md) and [JoinDiagnosticsEvidence.txt](Verification/JoinDiagnosticsEvidence.txt).
 
-# Opt-in session-stage diagnostics — 2026-10-27
+# Opt-in session-stage diagnostics â€” 2026-10-27
 
 Added read-only start/approval/scene/readiness events and bounded sampled state to a development-only LanSession partial, enabled only by -lanTrace. Ordinary development play stays off; private partial fields/methods/calls are absent from release. Existing rules, serialized identity, protocol and network declarations are unchanged. Reports retain parsed sessionEvents, raw lines and exact ID strings; test wrappers can opt in. No runtime scene/approval mutation, transport payload or microphone recording.
 
 Final dual compilation passed **83 flavor checks** (including trace exclusion), **9 architecture**, **2,995 voice-scope** and **18 receipt** checks; no C# warnings/errors in selected build logs. Parser/runner checks passed **44 cases on PowerShell7 and Windows5.1**. Actual four-player traces passed initial one simulated rehost, two normal and five simulated rehosts, six-process lobby/rejection coverage and 51-command party voice; default station56 and current original arena voice/movement also passed. Selected final game processes: **30 exits 0**. Trace event sequences and scene bindings balance for every successful local start; default/release runs produce no trace. Three mixed/release admission observations are intentionally terminated separately.
 
-Real traced Editor cleanup passed **4 cycles/108 assertions/exit0**, with four balanced scene subscriptions and **3 known exact Unity Search indexing exceptions** recorded separately. A receipt command first named a nonexistent Editor method; corrected without a game change. Final handoff hashes caught the original arena being built to its default LanPrototype directory while two checks used the older Windows copy. Those two checks are excluded and preserved; corrected with the normal explicit-output build wrapper, repeated on the current arena, then verified both managed DLLs against the room. No gameplay bug was diagnosed from these orchestration errors.
+Real traced Editor cleanup passed **4 cycles/ 108 assertions/exit 0**, with four balanced scene subscriptions and **3 known exact Unity Search indexing exceptions** recorded separately. A receipt command first named a nonexistent Editor method; corrected without a game change. Final handoff hashes caught the original arena being built to its default LanPrototype directory while two checks used the older Windows copy. Those two checks are excluded and preserved; corrected with the normal explicit-output build wrapper, repeated on the current arena, then verified both managed DLLs against the room. No gameplay bug was diagnosed from these orchestration errors.
 
 **444 source/config/scripts** mirror validation. Removing observer calls/declarations from the session source yields the baseline logic after inert-brace/comment/whitespace normalization; other existing runtime source is unchanged. Packages/settings/rules/scenes/prefabs unchanged. Supplied Windows development handoffs match exact copied files; schema3 receipt covers **299 source inputs and both gameplay DLLs**. Room remains **PARTY-VOICE-v32**, arena **LIGHT-v11**.
 
 The earlier intermittent simulated rejoin timeout did not recur; its cause remains unconfirmed/unfixed. No retry or timing/transport change was made. No new manual acceptance gate; listening/UI feel/group balance and 1440p/120 FPS remain pending independently. See [SessionTraceGuide.md](SessionTraceGuide.md) and [SessionTraceEvidence.txt](Verification/SessionTraceEvidence.txt). Next resolved foundation slice: authored capture foot anchors, preserving current capture/rescue behavior and layout.
 
-# Authored capture anchors — 2026-10-27
+# Authored capture anchors â€” 2026-10-27
 
 Resumed the saved WIP at Bora's request. Three required scene foot anchors replace fixed holding coordinates. Whole-set and assigned-survivor guards remove unknown-player fallback. Invalid reset/capture is rejected before player/world/life/lease mutation; attack feedback reports acceptance. Marker/text model and default positions remain, with explicit spawned lifetime and cleanup. Current injury/capture/rescue/protection/escape rules are preserved.
 
@@ -889,11 +889,11 @@ Final compilation passed **66 binding, 9 architecture, 2,995 voice-scope, 84 fla
 
 Early trials are excluded: WIP AttackRpc read an unassigned target before acceptance; the first actual hit found it, and the view read now uses candidate. Review found marker recreation while unspawned and added guards plus offline root assertions. The initial simulated eliminated-host leave checked audio before presentation LateUpdate; fixture now observes a complete frame, production audio unchanged. Raw failure/passing pre-final trials remain retained. No earlier acceptance is inferred from the paused 66-check checkpoint.
 
-**455 mirrored source/config/scripts**, unique GUIDs; no packages/settings/prefab/rules changes. Scene adds9 nonnetworked blocks and2 binding/tree edits, with **236 other original blocks preserved**. Compiled 4 NetworkBehaviour identities/14 fields/9 RPC signatures unchanged. Both supplied Windows development handoffs hash verified; schema3/**305 source inputs/two DLLs**. Room **CAPTURE-BINDING-v33**, arena **LIGHT-v11**. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md) and [CaptureBindingEvidence.txt](Verification/CaptureBindingEvidence.txt).
+**455 mirrored source/config/scripts**, unique GUIDs; no packages/settings/prefab/rules changes. Scene adds9 nonnetworked blocks and2 binding/tree edits, with **236 other original blocks preserved**. Compiled 4 NetworkBehaviour identities/ 14 fields/9 RPC signatures unchanged. Both supplied Windows development handoffs hash verified; schema3/**305 source inputs/ two DLLs**. Room **CAPTURE-BINDING-v33**, arena **LIGHT-v11**. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md) and [CaptureBindingEvidence.txt](Verification/CaptureBindingEvidence.txt).
 
 No new manual acceptance gate, Mac/ZIP, shipping QA or floor/cell mechanic. Fresh physical listening/UI feel/group balance and 1440p/120 FPS remain separate/pending. The earlier intermittent simulated rejoin timeout remains unconfirmed/unfixed; passing repeats do not establish a fix. Continue with the next behavior-preserving authoring seam, especially private-clue discovery, without implicitly selecting deferred mechanics.
 
-# Explicit private-clue root — 2026-10-27
+# Explicit private-clue root â€” 2026-10-27
 
 CCTV preparation now uses RoomTestRun.PrivateClues instead of global GameObject.Find. Same-scene/active/translation ownership and the existing two-text/minimum-renderer definition are validated. Default surface membership and CctvPrivacy.Prepare/Release bodies are preserved; viewer/spectator/life, capture, round and voice policy sources remain unchanged. Editor setup honors existing bindings and preserves root renaming without duplicates. Scene diff is one serialized reference, no objects/geometry.
 
@@ -901,11 +901,11 @@ CCTV preparation now uses RoomTestRun.PrivateClues instead of global GameObject.
 
 Real traced Editor **4 cycles / 108 assertions / exit 0**, with **3 known exact Unity Search indexing exceptions** separately recorded/unresolved. The first foreign-scene unit used an API unavailable in Edit mode; corrected to EditorSceneManager.NewScene with active-scene restoration. The first native scenario ended its round before using an interruption assertion; inserted a fresh round before departure. Earlier logs retained/excluded; no core game or transport/timing/retry change for either harness correction.
 
-**462 mirrored source/config/scripts**, unique GUIDs; packages/settings/rules/prefabs unchanged. Scene changes one reference with **246 other original blocks preserved**. Compiled 4 NetworkBehaviour identities/14 fields/9 RPCs unchanged. Both supplied Windows development handoffs hash verified; schema3/**307 source inputs/two DLLs**. Room **CLUE-BINDING-v34**, arena **LIGHT-v11**. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md) and [ClueBindingEvidence.txt](Verification/ClueBindingEvidence.txt).
+**462 mirrored source/config/scripts**, unique GUIDs; packages/settings/rules/prefabs unchanged. Scene changes one reference with **246 other original blocks preserved**. Compiled 4 NetworkBehaviour identities/ 14 fields/ 9 RPCs unchanged. Both supplied Windows development handoffs hash verified; schema3/**307 source inputs/ two DLLs**. Room **CLUE-BINDING-v34**, arena **LIGHT-v11**. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md) and [ClueBindingEvidence.txt](Verification/ClueBindingEvidence.txt).
 
 No new manual acceptance gate, Mac/ZIP, shipping QA or gameplay mechanic. Physical voice/UI feel/group balance and 1440p/120 FPS remain pending independently. Earlier independent simulated rejoin timeout remains unconfirmed/unfixed. Remaining foundation seams include room/acoustic bounds and device/wall data; preserve current one-floor rules and selected deferred-feature boundaries.
 
-# Authored voice room bounds — 2026-10-27
+# Authored voice room bounds â€” 2026-10-27
 
 Live voice assignment now uses RoomLayout.VoiceBounds, a required scene child with local finite limits, two ordered interior splits and a nonsingular frame. Default footprint/edge ownership are preserved. Server body feet produce replicated profiles; clients' own unchanged bounds do not override a renamed/translated server region. Unknown/invalid data denies spatial voice. Required invalid data blocks host/admission/reset before allocation/world mutation, while approved shared lobby/results voice remains independent of regions.
 
@@ -915,7 +915,7 @@ Real traced Editor passed **4 cycles / 108 assertions / exit 0**, with **3 known
 
 This is one communication seam, not complete map/floor support. Static physical-template validators remain; separate acoustic areas/radio graphs and device/wall bindings remain future slices. No manual gate was added. Fresh physical listening, UI feel, four-friend balance and **1440p/120 FPS** remain pending. Earlier independent intermittent simulated rejoin timeout remains unconfirmed/unfixed. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md) and [VoiceBoundsEvidence.txt](Verification/VoiceBoundsEvidence.txt).
 
-# Wall mesh/collider ownership — 2026-10-27
+# Wall mesh/collider ownership â€” 2026-10-27
 
 Replaced runtime primitive construction with a required ShiftingWallPresentation prefab bound to the current run. One local child owns mesh/renderer/solid collision; release clears owner and deactivates collision before destruction. Panel material/orange, both existing poses and dimensions are preserved. Missing/invalid required data blocks reset and shifts; crossing history clears while invalid. ShiftingWallState, WallCrossingTracker and the authoritative occupied-area/apply loop remain unchanged. No spatial-wall authoring or new trigger/layout was added.
 
@@ -934,3 +934,15 @@ Implemented Bora's selected per-floor foundation as immutable room IDs, independ
 **554 definition / 9 architecture / 2,995 voice-scope / 84 flavor / 18 receipt checks passed.** Normal/simulated spatial voice each **57 commands**, continuity **48**, party voice **51**, neutral-room restart and original-arena voice normal/simulated: **22 game exits 0**. Old v36 rejected/new v37 admitted; three release/mixed joins observed separately. Real traced Editor **4 cycles / 108 assertions / exit 0**, with **3 known Search indexing errors** retained/unresolved. **486 mirrored source/config/script files**, unchanged settings/packages/scenes/prefabs/physical layout; four NetworkBehaviour identities / 14 fields / nine RPCs unchanged. Both Windows handoffs copied/hash verified; schema3/**319 runtime inputs / two DLLs**. Room COMM-DEFINITION-v37, arena LIGHT-v11.
 
 Alternate topologies are data-only checks; runtime scene selection, arbitrary spatial regions and wire-parser limits are still pending. No new Inspector setup or manual gate. Physical listening, UI feel, four-friend balance and 1440p/120 FPS remain pending independently. The older intermittent simulated rejoin timeout remains unconfirmed/unfixed. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md) and [evidence](Verification/FloorCommunicationEvidence.txt).
+
+# Authored communication asset - 2026-10-28
+
+RoomLayout now explicitly binds a saved communication asset; private serialized data supplies cached immutable snapshots to actual profiles/radio and retained technical symbols. Current capability requires the original topology; missing/unsupported data denies host/admission/reset and spatial voice, while lobby/results voice remains available. No new playable graph/floor or physical layout change.
+
+Both Windows flavors compile. **40 asset / 554 definition / 51 admission / 9 architecture / 2,995 voice-scope / 84 flavor / 18 receipt checks pass.** Normal/simulated four-peer runs pass **75 commands each**; continuity 48, party 51, round 30, symbols, neutral-room and original-arena voice normal/simulated: **28 selected game exits 0**. Old v37 rejected/new v38 admitted; three release/mixed joins observed separately. Real Editor **4 cycles / 108 assertions /exit 0**, **3 known Search indexing errors** retained/unresolved. **495 mirrored files**, **324 receipt inputs / both DLLs**; both Windows handoffs copied/hash verified. One scene reference / 0 objects / 249 other blocks unchanged; settings/packages/old prefabs/Rules sources and DLL unchanged. Four NetworkBehaviour identities / 14 fields / 9 RPCs preserved.
+
+Initial isolated fixture used an invalid odd voice stamp; fixed the fixture and added a usability assertion. Existing admission checks exposed loss of the bounds-specific reason and needed the newly required asset in their standalone setup; kept the old reason, added a distinct asset reason and two negative admission checks. The first native admission probe used slot3 although leave-client disconnects slot1; trace showed start-skipped/listening. Corrected to the departed client with an offline precondition. A second native assertion also overlooked the Offline helper existing 0.5-second per-command gate; now await that helper before one join attempt. Both native failures/reports are retained/excluded. Final Editor-only review prevents replacement of occupied/unimportable asset paths; three extra cases raise 37 to 40 in the later arena build with all 324 runtime inputs and both game DLLs unchanged. The old arena simulated diagnostic also missed its shared-clock phase9 window. Replaced only that explicitly enabled diagnostic with host-owned filesystem phase/profile/baseline/sending/check barriers and 25 paced attempts; packet thresholds and 60-second timeout are unchanged. Final normal/simulated arena and the whole remaining matrix rerun on final builds. Raw clock-window logs are preserved in CommAssetReview/arena-clock-window; exact scheduling/clock cause remains unconfirmed. Original logs/native reports retained/excluded from the final passing matrix. No retry/timeout/transport change.
+
+The first Editor run completed 1 cycle/34 assertions, then a simulated-startup client never reached approval. Raw host/child logs are retained at EditorPlayLifecycle/2206c2ddc1984ae29449b5e20a114bb6. Added only opt-in child trace forwarding; the fresh 4-cycle/108 recheck passed without retry/timeout/transport changes. The original stall remains unconfirmed/unfixed; similarity to the older connection issue does not establish a shared cause.
+
+Manual checks retain their pending status and do not gate independent work. See [guide](FloorCommunicationAssetGuide.md), [evidence](Verification/FloorCommunicationAssetEvidence.txt) and the new completed/upcoming overview in [Checklist.md](Checklist.md).

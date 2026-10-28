@@ -2617,6 +2617,7 @@ MonoBehaviour:
   CctvCameras: {fileID: 151068462}
   Captures: {fileID: 1833412673}
   VoiceBounds: {fileID: 1017287659}
+  Communication: {fileID: 11400000, guid: 3c37fdee324460a4a8d311194ed0221b, type: 2}
 --- !u!4 &1025085869
 Transform:
   m_ObjectHideFlags: 0

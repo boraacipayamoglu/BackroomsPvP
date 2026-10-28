@@ -9,6 +9,7 @@ namespace BackroomsPvP
         public CctvCameraSet CctvCameras;
         public RoomCaptureSet Captures;
         public RoomVoiceBounds VoiceBounds;
+        public FloorCommunicationAsset Communication;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
         public static int RoomAt(Vector3 position)
@@ -20,6 +21,21 @@ namespace BackroomsPvP
         }
 
         public static int AreaForRoom(int room) => FloorCommunicationDefinition.ThreeRoomPrototype.TryGetSingleAcousticArea(room,out int area) ? area : -1;
+
+        public bool HasValidCommunication => TryGetCommunication(out _);
+        public bool TryGetCommunication(out FloorCommunicationDefinition definition)
+        {
+            definition=null;
+            return isActiveAndEnabled && Communication!=null && Communication.TryGetPrototypeDefinition(out definition);
+        }
+        public bool TryGetVoiceProfile(Vector3 feet,out int room,out int area)
+        {
+            room=0;area=-1;
+            if(!TryGetCommunication(out var definition) || !TryGetVoiceRoom(feet,out int found))return false;
+            if(found==0)return true;
+            if(!definition.TryGetSingleAcousticArea(found,out area))return false;
+            room=found;return true;
+        }
 
         private bool OwnsVoiceBounds => isActiveAndEnabled && VoiceBounds != null &&
             VoiceBounds.transform != transform && VoiceBounds.transform.IsChildOf(transform);

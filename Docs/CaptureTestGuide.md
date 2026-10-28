@@ -1,6 +1,6 @@
 # Injury, capture and held rescue
 
-Current room protocol: **COMM-DEFINITION-v37**. Original arena: **LIGHT-v11**. Use matching builds for multiplayer. No Mac build is required for this test.
+Current room protocol: **COMM-ASSET-v38**. Original arena: **LIGHT-v11**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 

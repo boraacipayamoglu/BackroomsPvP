@@ -117,7 +117,7 @@ namespace BackroomsPvP
             {
                 // Self echo confirms server acceptance only; it never reveals whether anyone received it.
                 if (id != from && (!Snapshot(id, out var recipient) ||
-                    !VoiceRoutingPolicy.CanReceive(sender, recipient, message.Channel))) continue;
+                    !VoiceRoutingPolicy.CanReceive(sender,recipient,message.Channel,SpatialCommunication))) continue;
                 messaging.SendNamedMessage(SymbolDown, id, writer, NetworkDelivery.ReliableSequenced);
             }
         }

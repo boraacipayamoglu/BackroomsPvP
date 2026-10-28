@@ -7,14 +7,25 @@ namespace BackroomsPvP
     public sealed partial class CctvLifecycleProbe
     {
 #if UNITY_EDITOR || DEBUG
-        private bool boundsWatching, boundsShifted, boundsInvalid, boundsMuted;
+        private bool boundsWatching, boundsShifted, boundsInvalid, boundsMuted, boundsCommunicationInvalid;
+        private FloorCommunicationAsset boundsSavedCommunication,boundsUnsupportedCommunication;
         private double nextBoundsFrame;
         private readonly byte[] boundsPcm = new byte[VoiceAudioBuffer.FrameBytes];
         private readonly long[] boundsHeard = new long[4], boundsBefore = new long[4];
         private void BoundsReceived(ulong speaker, VoiceChannel channel)
         { for (int i=0;i<4;i++) if (ids[i]==speaker) boundsHeard[i]++; }
         private void DetachVoiceBounds()
-        { if (boundsWatching && voice!=null) voice.PacketReceived-=BoundsReceived; }
+        {
+            if (boundsWatching && voice!=null) voice.PacketReceived-=BoundsReceived;
+            RestoreBoundsCommunication();
+        }
+        private void RestoreBoundsCommunication()
+        {
+            if(boundsSavedCommunication!=null && session!=null && session.Rooms!=null)session.Rooms.Communication=boundsSavedCommunication;
+            boundsSavedCommunication=null;
+            if(boundsUnsupportedCommunication!=null)Destroy(boundsUnsupportedCommunication);
+            boundsUnsupportedCommunication=null;
+        }
         private bool BoundsBarrier(string suffix)
         {
             for(int i=0;i<4;i++) if(!File.Exists(Path.Combine(folder,sequence+"-"+i+suffix)))return false;
@@ -23,13 +34,47 @@ namespace BackroomsPvP
         private bool StepVoiceBounds()
         {
             if (!command.StartsWith("bounds-",StringComparison.Ordinal)) return false;
-            if(command=="bounds-invalid-host")
+            if(command=="bounds-comm-deny-admission")
+            {
+                string armed=Path.Combine(folder,sequence+".comm-denial-armed"),rejected=Path.Combine(folder,sequence+".comm-join-rejected");
+                if(slot==0 && !acted)
+                {
+                    acted=true;boundsSavedCommunication=session.Rooms.Communication;session.Rooms.Communication=null;
+                    File.WriteAllText(armed,"invalid server data");
+                }
+                if(!File.Exists(armed))return true;
+                if(slot==1)
+                {
+                    if(!acted)
+                    {
+                        // Offline also includes the existing per-command settling/readiness gate.
+                        if(!Offline())return true;
+                        acted=true;
+                        Require(session.StartTestSession(false),"denied admission did not attempt connection");
+                    }
+                    if(!Offline() || Elapsed<1)return true;
+                    Require(!string.IsNullOrEmpty(manager.DisconnectReason) && manager.DisconnectReason.Contains("communication data"),"join failed without authored-data rejection");
+                    File.WriteAllText(rejected,"explicit communication-data rejection");Ack();return true;
+                }
+                if(!File.Exists(rejected))return true;
+                if(slot==0)
+                {
+                    Require(manager.ConnectedClientsIds.Count==3 && Run.Lobby.Count==3,"rejected admission changed joined roster");
+                    RestoreBoundsCommunication();
+                }
+                Ack();return true;
+            }
+            if(command=="bounds-invalid-host" || command=="bounds-comm-invalid-host")
             {
                 if(slot==0 && !acted)
                 {
-                    acted=true;var saved=session.Rooms.VoiceBounds;
-                    try { session.Rooms.VoiceBounds=null;Require(!session.StartTestSession(true),"invalid voice bounds hosted"); }
-                    finally { session.Rooms.VoiceBounds=saved; }
+                    acted=true;var saved=session.Rooms.VoiceBounds;var communication=session.Rooms.Communication;
+                    try
+                    {
+                        if(command=="bounds-invalid-host")session.Rooms.VoiceBounds=null;else session.Rooms.Communication=null;
+                        Require(!session.StartTestSession(true),"invalid communication hosted");
+                    }
+                    finally { session.Rooms.VoiceBounds=saved;session.Rooms.Communication=communication; }
                 }
                 if(Elapsed>0.8){Require(Offline(),"invalid host left session state");Ack();}return true;
             }
@@ -48,8 +93,23 @@ namespace BackroomsPvP
                 if(command=="bounds-default") boundsShifted=false;
                 if(command=="bounds-invalidate") boundsInvalid=true;
                 if(command=="bounds-restore") boundsInvalid=false;
+                if(command=="bounds-comm-invalidate" || command=="bounds-comm-unsupported") boundsCommunicationInvalid=true;
+                if(command=="bounds-comm-restore") boundsCommunicationInvalid=false;
                 if(slot==0)
                 {
+                    if(command=="bounds-comm-invalidate" || command=="bounds-comm-unsupported")
+                    {
+                        Require(boundsSavedCommunication==null,"overlapping communication fixture fault");
+                        boundsSavedCommunication=session.Rooms.Communication;
+                        if(command=="bounds-comm-unsupported")
+                        {
+                            boundsUnsupportedCommunication=Instantiate(boundsSavedCommunication);
+                            JsonUtility.FromJsonOverwrite("{\"radioLinks\":[]}",boundsUnsupportedCommunication);boundsUnsupportedCommunication.OnAfterDeserialize();
+                            Require(boundsUnsupportedCommunication.TryGetDefinition(out _,out _) && !boundsUnsupportedCommunication.TryGetPrototypeDefinition(out _),"unsupported graph fixture invalid");
+                        }
+                        session.Rooms.Communication=boundsUnsupportedCommunication;
+                    }
+                    if(command=="bounds-comm-restore")RestoreBoundsCommunication();
                     if(command=="bounds-shift" || command=="bounds-default")
                     { definition.transform.position=boundsShifted?Vector3.right*10:Vector3.zero;definition.name="Authored voice footprint"; }
                     if(command=="bounds-invalidate" || command=="bounds-restore") definition.SecondBoundary=boundsInvalid?-5:5;
@@ -60,18 +120,19 @@ namespace BackroomsPvP
                     if(command=="bounds-boundaries")
                     { Player(1).ResetForRunOnServer(new Vector3(-5,0.1f,0));Player(2).ResetForRunOnServer(new Vector3(5,0.1f,0)); }
                     if(command=="bounds-outside")Player(1).ResetForRunOnServer(new Vector3(-10,0.1f,6));
-                    if(command=="bounds-invalid-reset")
+                    if(command=="bounds-invalid-reset" || command=="bounds-comm-invalid-reset")
                     {
-                        var saved=session.Rooms.VoiceBounds;var lobby=Run.Lobby;uint stamp=Run.Stamp;int puzzle=Run.Terminal.PuzzleId;
+                        var saved=session.Rooms.VoiceBounds;var communication=session.Rooms.Communication;var lobby=Run.Lobby;uint stamp=Run.Stamp;int puzzle=Run.Terminal.PuzzleId;
                         var lives=new SurvivorState[4];var positions=new Vector3[4];
                         for(int i=0;i<4;i++){lives[i]=Player(i).Life;positions[i]=Player(i).transform.position;}
                         try
                         {
-                            session.Rooms.VoiceBounds=null;Require(!Run.StartTestPvpRound(0),"missing voice definition started round");
+                            if(command=="bounds-invalid-reset")session.Rooms.VoiceBounds=null;else session.Rooms.Communication=null;
+                            Require(!Run.StartTestPvpRound(0),"missing communication definition started round");
                             Require(Run.Stamp==stamp && Run.Lobby.Equals(lobby) && Run.Terminal.PuzzleId==puzzle,"failed reset changed round/puzzle");
                             for(int i=0;i<4;i++)Require(Player(i).Life.Equals(lives[i]) && Player(i).transform.position.Equals(positions[i]),"failed reset changed player");
                         }
-                        finally { session.Rooms.VoiceBounds=saved; }
+                        finally { session.Rooms.VoiceBounds=saved;session.Rooms.Communication=communication; }
                     }
                 }
                 if(slot==2 && (command=="bounds-mute" || command=="bounds-unmute"))
@@ -91,7 +152,8 @@ namespace BackroomsPvP
                     Require(definition.transform.position==(slot==0 && boundsShifted?Vector3.right*10:Vector3.zero),"client region fixture unexpectedly moved its own geometry");
                 if(command=="bounds-boundaries")Require(voice.Profiles[ids[1]].Room==2 && voice.Profiles[ids[2]].Room==3,"exact doorway ownership changed");
                 if(command=="bounds-outside")Require(voice.Profiles[ids[1]].Room==0 && voice.Profiles[ids[1]].Area==-1,"outside region not unassigned");
-                if(command=="bounds-invalidate")foreach(var p in voice.Profiles.Values)Require(p.Room==0 && p.Area==-1,"invalid whole set retained spatial permission");
+                if(command=="bounds-invalidate" || command=="bounds-comm-invalidate" || command=="bounds-comm-unsupported")
+                    foreach(var p in voice.Profiles.Values)Require(p.Room==0 && p.Area==-1,"invalid whole set retained spatial permission");
                 Ack();return true;
             }
             if(!sampled && Elapsed>=0.8)
@@ -107,8 +169,8 @@ namespace BackroomsPvP
             {
                 var source=voice.Profiles[ids[i]];var recipient=voice.Profiles[ids[slot]];
                 bool expected=party?i!=slot:VoiceRoutingPolicy.CanReceive(
-                    new VoiceParticipant(ids[i],Run.AssignedRole(ids[i]),Player(i).Life.VoiceLife,boundsInvalid?0:source.Room,boundsInvalid?-1:source.Area,Player(i).transform.position),
-                    new VoiceParticipant(ids[slot],Run.AssignedRole(ids[slot]),Local.Life.VoiceLife,boundsInvalid?0:recipient.Room,boundsInvalid?-1:recipient.Area,Local.transform.position),channel);
+                    new VoiceParticipant(ids[i],Run.AssignedRole(ids[i]),Player(i).Life.VoiceLife,boundsInvalid || boundsCommunicationInvalid?0:source.Room,boundsInvalid || boundsCommunicationInvalid?-1:source.Area,Player(i).transform.position),
+                    new VoiceParticipant(ids[slot],Run.AssignedRole(ids[slot]),Local.Life.VoiceLife,boundsInvalid || boundsCommunicationInvalid?0:recipient.Room,boundsInvalid || boundsCommunicationInvalid?-1:recipient.Area,Local.transform.position),channel);
                 Require(expected?boundsHeard[i]>boundsBefore[i]+5:boundsHeard[i]==boundsBefore[i],"voice audience changed for source "+i+" in "+command);
                 bool audible=expected && !(slot==2 && boundsMuted && i==1);
                 Require(voice.TestPlaybackExists(ids[i],channel)==audible,"playback/mute ownership changed for source "+i);

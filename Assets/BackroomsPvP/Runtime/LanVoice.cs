@@ -122,11 +122,10 @@ namespace BackroomsPvP
 
         private bool AssignSpatialProfile(TestProfile profile)
         {
-            int room = 0;
+            int room = 0,area=-1;
             if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) &&
                 client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                roomLayout.TryGetVoiceRoom(client.PlayerObject.transform.position, out room);
-            int area = RoomLayout.AreaForRoom(room);
+                roomLayout.TryGetVoiceProfile(client.PlayerObject.transform.position,out room,out area);
             bool changed = profile.Room != room || profile.Area != area;
             profile.Room = room; profile.Area = area;
             return changed;
@@ -267,9 +266,10 @@ namespace BackroomsPvP
             VoiceWire.WriteFrameHeader(writer,revision,communicationContext,channel,sequence);
             writer.WriteValueSafe(from); writer.WriteBytesSafe(pcm);
             bool allowed = false;
+            var definition=SpatialCommunication;
             foreach (ulong id in manager.ConnectedClientsIds)
             {
-                if (!Snapshot(id, out var recipient) || !VoiceCommunicationPolicy.CanReceive(communicationContext,sender,recipient,channel)) continue;
+                if (!Snapshot(id, out var recipient) || !VoiceCommunicationPolicy.CanReceive(communicationContext,sender,recipient,channel,definition)) continue;
                 // Includes host playback only when the host is an allowed listener.
                 messaging.SendNamedMessage(Down, id, writer, NetworkDelivery.Unreliable);
                 ForwardedPackets++; allowed = true;

@@ -1,6 +1,6 @@
 # First shifting-wall test
 
-Current room protocol: **COMM-DEFINITION-v37**. Matching local Windows clients are supplied for the Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed. Use the Editor alone for steps 1–4; extra players are needed only for the networking check.
+Current room protocol: **COMM-ASSET-v38**. Matching local Windows clients are supplied for the Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed. Use the Editor alone for steps 1–4; extra players are needed only for the networking check.
 
 1. Open **BackroomsPvP > Open Room Greybox**, enter Play mode and choose ordinary **Host**. Walk to the Room 1–2 doorway. The orange wall starts in **A**: the open half is toward the **ROOM 1 sign** (north), away from the symbols. Walk through the gap.
 2. Step at least one metre clear of the doorway into either room. Press **Esc** and click **Shift wall** at the bottom of the upper-left connection panel. **B** opens the half toward the **symbol board** (south). Click the world, then walk through that gap. The solid half should block you in both layouts. Each open passage is 1.5 m wide.

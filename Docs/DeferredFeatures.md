@@ -25,6 +25,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 
 - [x] Extract shifting-wall mesh/collider ownership into a required prefab. Preserve current poses, sweep and triggers; verify actual prefab passages, full-cycle GPU comparison and network/Editor cleanup. See [WallPresentationGuide.md](WallPresentationGuide.md). Spatial wall/device bindings remain separate work.
 
+- [x] Bind a saved floor communication asset to the current scene. Cache immutable copies; deny missing/unsupported topology before host/admission/reset and spatial voice. Verify restored packets, party independence and actual rejected admission. [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
+
 - [x] Add immutable floor communication data and route current default radio/area lookup through it; 554 checks plus real multiplayer/Editor regressions. [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Custom scene selection, spatial regions and wire limits still need integration.
 
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.

@@ -10,6 +10,7 @@ namespace BackroomsPvP.Editor
         public static void Run()
         {
             FloorCommunicationChecks.Run();
+            FloorCommunicationAssetChecks.Run();
             VoiceRoutingChecks.Run();
             var frame = new float[VoiceAudioBuffer.FrameSamples];
             var pcm = new byte[VoiceAudioBuffer.FrameBytes];

@@ -1,6 +1,8 @@
 # Floor communication definition
 
-Current room content: **COMM-DEFINITION-v37**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
+Current room content: **COMM-ASSET-v38**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
+
+Current integration update: [the saved communication asset](FloorCommunicationAssetGuide.md) now supplies live room/area/radio data. The static prototype remains a legacy/technical adapter. The first model slice below preserves its original scope; custom live graphs remain unsupported.
 
 Bora selected floor-specific rooms, layouts and radio links. This first foundation slice separates room IDs, acoustic-area membership and direct radio links in an immutable engine-independent FloorCommunicationDefinition. Current radio eligibility and RoomLayout.AreaForRoom consume its named ThreeRoomPrototype adapter: rooms 1, 2, 3; areas 1, 2, 3; direct bidirectional links 1-2 and 2-3. Existing proximity range, roles, life restrictions, party voice, mute and physical positions are preserved.
 
@@ -23,4 +25,4 @@ No new manual acceptance gate was introduced. The separate pending microphone/li
 - **Editor:** four real Play-mode reload/cleanup cycles, 108 assertions, exit 0. Known Unity Search indexing errors remain separately recorded; this is not an engine-error-free claim.
 - **Not verified or implemented:** physical listening quality, four-friend balance, 1440p/120 FPS, custom live graphs/regions, additional floors and procedural generation. The earlier independent intermittent simulated rejoin timeout remains unconfirmed/unfixed.
 
-See [FloorCommunicationEvidence.txt](Verification/FloorCommunicationEvidence.txt), [CurrentRules.md](CurrentRules.md) and decision 056. Next: add explicit authored floor communication selection and then integrate spatial/packet limits in separately checked steps, preserving the current prototype.
+See [FloorCommunicationEvidence.txt](Verification/FloorCommunicationEvidence.txt), [CurrentRules.md](CurrentRules.md) and decision 056. The explicit saved binding is now implemented; spatial/packet expansion remains the next checked step.

@@ -2,8 +2,28 @@
 
 Updated 2026-10-28. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
+## Completed and upcoming work at a glance
+
+The detailed rows below distinguish user acceptance, automated verification and checks still pending.
+
+| State | Work |
+| --- | --- |
+| Implemented | Four-player LAN lobby, random monster, owned movement, smoothing, disconnect/results/restart; Windows-Mac LAN accepted earlier |
+| Implemented | Proximity/acoustic/radio voice, role/life/mute rules, microphone setup and shared lobby/results voice |
+| Implemented | Flashlight/E interaction, variable symbol-code puzzle, gate/landing, survivor/monster outcomes and timed escape |
+| Implemented | Attacks, injury, capture, held rescue, protection and elimination; electrical defense; survivor CCTV station/lamp and eliminated first-person spectating |
+| Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
+| Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
+| Next foundation | Variable spatial room/area coverage and packet validation; remaining wall/device coordinates; coherent second layout; clearer session/run/floor ownership |
+| Next gameplay after design | Some simultaneous station puzzles with slower solo fallback, then selected multi-floor journey/recovery behavior |
+| Pending checks | Fresh physical listening/UI feel, remaining timed-escape/mouse/automatic-wall feel, four-friend balance and 1440p/120 FPS measurement; these do not stop independent work |
+| Later or tentative | Steam, elevator/final presentation, jumpscares, CCTV security cards/remote doors/traps, special eliminated-player rescue and optional survival reward; resolve their remaining rules before implementation |
+
+## Detailed evidence and acceptance
+
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented | Authored communication asset | Saved scene reference, immutable cached copy, preserved default routing; missing/unsupported-data denial, restored packets, reset/host/admission and Editor checks passed. 40 asset cases and normal/simulated 75-command runs. See [guide](FloorCommunicationAssetGuide.md) |
 | Implemented | Floor communication definition | Immutable rooms, independent acoustic memberships and direct radio links; current routing unchanged. 554 definition cases, normal/simulated spatial voice and existing lifecycle/compatibility checks passed. Alternate graphs are data only; see [guide](FloorCommunicationGuide.md) |
 | Implemented | Wall mesh/collider ownership | Required prefab with 29 ownership/model checks and 57 actual-prefab passage/rule checks. Normal/simulated 46-command four-peer runs, ten exact full-SSAO-cycle rendered comparisons, automatic-trigger and lifecycle regressions passed. See [guide](WallPresentationGuide.md); spatial wall authoring remains later |
 | Implemented | Authored voice room bounds | Preserved exact default edges; server-only renamed relocation, replicated profiles, invalid-region denial and party voice, role/life/mute and reconnect/rehost verified. 487 bounds checks and normal/simulated 57-command four-peer runs. See [guide](VoiceBoundsGuide.md); no new manual gate |
@@ -26,7 +46,7 @@ Updated 2026-10-28. Checked items are implemented; the evidence column preserves
 | Done | One controlled shifting wall | User explicitly accepted walls on 2026-10-25 after reporting all supplied tests passed. Two presets, 1.5 m passage, occupancy wait and reset; automated evidence in ShiftingWallEvidence.txt |
 | Implemented | Timed escape and shared defeat | Correct code starts 60 seconds, red beacons and shared countdown; no speed boost; expiry defeats everyone. Automated evidence in EscapeFinaleEvidence.txt; new manual check pending |
 | Implemented | Development network-condition preset | Opt-in 100 ms send delay, +/-20 ms jitter and 1% configured send loss; measured transport RTT and repeatable movement/life/finale checks. Evidence in NetworkConditionsEvidence.txt; menu UI check optional/pending |
-| Implemented | First enforced rules assembly and multi-DLL receipt | Two unchanged policies, no engine/project/plugin dependencies; preserved network identities, schema-3 receipt and normal/simulated input/voice plus Editor checks. See RulesAssemblyGuide.md |
+| Implemented | First enforced rules assembly and multi-DLL receipt | Five authored rules types (two unchanged algorithms plus communication data), no engine/project/plugin dependencies; preserved network identities, schema-3 receipt and normal/simulated input/voice plus Editor checks. See RulesAssemblyGuide.md |
 | Implemented | Authored fixed CCTV view anchors | 52 binding checks, default and transformed/renamed actual-owner views, GPU redaction and invalid-set denial; independent masked spectating, round/rejoin/rehost and Editor lifecycle verified. See CctvAuthoringGuide.md; no new required manual check |
 | Implemented | PvP voice-panel information boundaries | Other players' role/life/location diagnostics hidden; own status/mute and station/spectator controls retained. 316 policy cases and normal/simulated four-peer lifecycle coverage; human layout/listening not newly accepted. See PvpInformationGuide.md |
 | Target selected | 1440p / 120 FPS | Host/client measured separately on current Windows PC; benchmark not yet performed. See PerformanceNotes.md |

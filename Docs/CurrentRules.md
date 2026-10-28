@@ -1,6 +1,6 @@
 # Current game rules
 
-Reviewed 2026-10-28 against `a65e58f` plus the communication-definition slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-28 against `9c481cf` plus the authored communication-asset slice and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 Bora selected floor-specific room counts/layouts and radio links on 2026-10-27. The current three-room chain remains the playable prototype while the definition foundation is migrated.
 
@@ -78,3 +78,7 @@ RoomTestRun.WallPrefab now supplies the current wall mesh, renderer and solid co
 ## Current communication definition boundary
 
 The current radio policy/default room-to-area lookup now use an immutable three-room definition. Rooms, acoustic memberships and direct radio edges are independent in the data model; this preserves the current chain and one-area-per-room behavior. Alternative graphs and partitioned/shared areas are data tests only. Runtime floor selection, arbitrary spatial coverage and wire-parser generalization remain future steps. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
+
+## Current saved communication binding
+
+RoomLayout.Communication now supplies an explicit saved asset and cached immutable copy to live spatial profiles and routing. Missing/invalid/unsupported data blocks hosting, admission, reset and spatial voice; party voice remains available. Current capability requires the original three-room topology until spatial/packet integration expands. Arbitrary authored graphs remain data only. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).

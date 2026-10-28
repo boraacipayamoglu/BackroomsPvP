@@ -1,6 +1,6 @@
 # First enforced rules assembly
 
-Current room **COMM-DEFINITION-v37**, original arena **LIGHT-v11**. The supplied Windows development builds and schema-3 receipt include the new rules DLL. No Inspector migration, new manual check or Mac build is required. Pending human checks are not continuation gates.
+Current room **COMM-ASSET-v38**, original arena **LIGHT-v11**. The supplied Windows development builds and schema-3 receipt include the new rules DLL. No Inspector migration, new manual check or Mac build is required. Pending human checks are not continuation gates.
 
 `Assets/BackroomsPvP/Rules/BackroomsPvP.Rules.asmdef` owns the unchanged InputSequenceGate and VoiceRevisionPolicy algorithms plus FloorAcousticRegion, FloorRadioLink and FloorCommunicationDefinition. The communication definition was added in a later checked slice; see [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Their file GUIDs, namespaces and type names are preserved. No NetworkBehaviour, RPC, network snapshot or serialized scene/prefab component moves. Four network behavior identities, fourteen declared network fields and nine RPC signatures match the pre-move baseline.
 

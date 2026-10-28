@@ -41,7 +41,8 @@ namespace BackroomsPvP
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
                 Exit == null || !Exit.HasValidLanding || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
-                Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
+                Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
+                !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
             transitionInProgress = true;
             try
             {

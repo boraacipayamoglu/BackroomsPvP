@@ -49,6 +49,13 @@ foreach ($test in $suites) {
     }
     $clientArgs = @('-batchmode','-screen-fullscreen','0','-lanJoin','127.0.0.1',$test.Flag,
         '-lanPort',$port,'-logFile',('"' + $clientLog + '"'))
+    if ($test.Name -eq 'Voice') {
+        $voiceFolder = Join-Path $resultFolder ('VoiceSmoke/' + [Guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $voiceFolder -Force | Out-Null
+        $hostArgs += @('-voiceSmokeFolder',('"' + $voiceFolder + '"'))
+        $clientArgs += @('-voiceSmokeFolder',('"' + $voiceFolder + '"'))
+        Write-Output ('Voice coordination folder: ' + $voiceFolder)
+    }
     if ($NetworkConditions) { $hostArgs += '-lanSim'; $clientArgs += '-lanSim' }
     $hostProcess = Start-Process -FilePath $PlayerPath -ArgumentList $hostArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
     $clientProcess = $null

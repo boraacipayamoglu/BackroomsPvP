@@ -7,6 +7,8 @@ namespace BackroomsPvP
         private bool hasCommunicationContext;
         public VoiceContext CommunicationContext => communicationContext;
         public bool PartyVoice => HasCurrentVoiceContext && communicationContext.Scope==VoiceScope.Party;
+        private FloorCommunicationDefinition SpatialCommunication => !AutomaticRooms?FloorCommunicationDefinition.ThreeRoomPrototype:
+            roomLayout.TryGetCommunication(out var definition)?definition:null;
         private bool HasCurrentVoiceContext => hasCommunicationContext && communicationContext.IsUsable && communicationContext.Equals(LiveVoiceContext);
         private VoiceContext LiveVoiceContext
         {

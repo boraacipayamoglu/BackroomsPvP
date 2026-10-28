@@ -1,6 +1,6 @@
 # Authored level bindings
 
-The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **COMM-DEFINITION-v37**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **COMM-ASSET-v38**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 ## Exit landing
 
@@ -79,3 +79,7 @@ RoomLayout.VoiceBounds now supplies the three-room communication bounds, transfo
 ## Wall mesh/collider ownership
 
 RoomTestRun.WallPrefab now points to a checked ShiftingWallPresentation prefab. Its original cube mesh/collider and panel-derived appearance are owned by one local run child and released together. Current dimensions and identity orientation remain required while wall pose/sweep/crossing data are fixed to the original doorway. Both passages are tested using the actual prefab. See [WallPresentationGuide.md](WallPresentationGuide.md); this does not complete spatial wall authoring.
+
+## Saved communication data
+
+RoomLayout.Communication now explicitly points to ThreeRoomCommunication.asset. Editor setup preserves valid saved data; runtime has no missing-asset default. The current spatial/wire capability guard requires the original topology, while generic alternative data can be authored/checked independently. No geometry moves. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).

@@ -91,3 +91,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Wall mesh/collider ownership](WallPresentationEvidence.txt) — 29 binding/owner/model checks, 57 actual-prefab wall cases, normal/simulated 46-command runs, ten exact full-noise-cycle GPU controls, automatic triggers and Editor lifecycle. The first single-phase SSAO comparison failure is retained separately.
 
 - [Floor communication definition](FloorCommunicationEvidence.txt) - 554 immutable room/acoustic/link cases, unchanged default packet routing, normal/simulated spatial voice, continuity/party/arena and Editor lifecycle checks. Custom live floor integration remains pending.
+
+- [Authored floor communication binding](FloorCommunicationAssetEvidence.txt) - 40 asset/51 admission checks, normal/simulated75-command four-peer coverage, actual missing-data rejection, restoration, existing voice/symbol/round and Editor lifecycle regressions. Initial fixture failures are retained separately.

@@ -228,12 +228,15 @@ try {
             'start-client','station-place','station-enter1','clue-camera2','station-exit1','stop-host','finish')
     }
     if ($VoiceBounds) {
-        $commands=@('ready','bounds-invalid-reset','start-client','bounds-default','bounds-place','bounds-proximity','bounds-radio',
+        $commands=@('ready','bounds-invalid-reset','bounds-comm-invalid-reset','start-client',
+            'leave-client','bounds-comm-deny-admission','rejoin-client','ready','start-client','bounds-default','bounds-place','bounds-proximity','bounds-radio',
             'bounds-boundaries','bounds-outside','bounds-place','bounds-shift','bounds-place','bounds-proximity','bounds-radio',
             'bounds-invalidate','bounds-denied','bounds-denied-radio','bounds-restore','bounds-place','bounds-proximity','bounds-mute','bounds-unmute',
+            'bounds-comm-invalidate','bounds-denied','bounds-denied-radio','bounds-comm-restore','bounds-proximity','bounds-radio',
+            'bounds-comm-unsupported','bounds-denied','bounds-denied-radio','bounds-comm-restore','bounds-proximity','bounds-radio',
             'bounds-default','bounds-place','place-attack','capture','bounds-place','bounds-proximity','place-rescue','rescue','protection-expired',
-            'place-attack','eliminate','bounds-place','bounds-proximity','end-round','bounds-invalidate','bounds-party','bounds-restore',
-            'start-client','leave-client','rejoin-client','ready','bounds-place','bounds-proximity','stop-host','bounds-invalid-host',
+            'place-attack','eliminate','bounds-place','bounds-proximity','end-round','bounds-invalidate','bounds-comm-invalidate','bounds-party','bounds-comm-restore','bounds-restore',
+            'start-client','bounds-place','bounds-proximity','stop-host','bounds-invalid-host','bounds-comm-invalid-host',
             'rehost','join-all','ready','start-host','bounds-default','bounds-place','bounds-proximity','bounds-radio','stop-host','finish')
     }
     if ($WallPresentation) {
@@ -323,7 +326,7 @@ try {
     if ($PartyVoice) { $cases='all-joined-party,2D-playback,no-self-echo,movement-continuity,malformed-state-atomicity,mute,existing-round-permissions,prisoner-eliminated-results,old-future-round-and-session-fences,partial-roster,rejoin,rehost,host-client-role-swap' }
     if ($CaptureBinding) { $cases='default-and-relocated-anchors,invalid-reset-atomicity,station-capture-denial,owner-capture-rescue-elimination,marker-model,host-client-role-swap,rejoin-rehost,restored-default' }
     if ($ClueBinding) { $cases='explicit-private-root,old-name-decoy,renamed-root-GPU-redaction,station-and-spectator,layer-shadow-ownership,rejoin-rehost' }
-    if ($VoiceBounds) { $cases='authored-server-footprint,exact-boundaries,outside-unassigned,server-only-relocation,invalid-round-denial,party-sharing,role-life-mute,failed-reset-host,rejoin-rehost' }
+    if ($VoiceBounds) { $cases='authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost' }
     if ($WallPresentation) { $cases='owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup' }
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
     $results += "PASS commands=$($commands.Count) cases=$cases"

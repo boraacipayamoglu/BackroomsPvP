@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-28: engine-independent immutable floor communication data now separates rooms, acoustic membership and direct radio links. Current adapters preserve exact routing; alternate data topologies are verified. Runtime floor selection/spatial coverage/wire limits remain separate. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
+Implementation update, 2026-10-28: the scene now binds a saved communication asset; cached immutable snapshots supply live profiles/routing, with explicit missing/unsupported capability denial and preserved party voice. Default topology and physical layout are unchanged. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
+
+Earlier implementation update, 2026-10-28: engine-independent immutable floor communication data now separates rooms, acoustic membership and direct radio links. Current adapters preserve exact routing; alternate data topologies are verified. Runtime floor selection/spatial coverage/wire limits remain separate. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
 
 Earlier implementation update, 2026-10-27: the shifting wall now has an explicit mesh/collider prefab and local owner, preserving both poses, sweep, queue/cooldown and trigger rules. Actual-prefab passages, exact full-noise-cycle rendered controls, normal/simulated owners and Editor cleanup are verified. Spatial wall bindings remain a separate step. See [WallPresentationGuide.md](WallPresentationGuide.md).
 
@@ -257,3 +259,5 @@ Do not begin cards/traps, new monster types, jumpscares, permanent progression o
 | Broad rewrite vs risk-first stabilization | Input ordering, map bindings and lifecycle characterization first | Evidence shows a cheaper verified path; do not use a line count alone to justify replacement |
 
 The design remains reviewable, not certified mistake-free. The protection against mistakes is explicit ownership, recorded decisions, small changes, adversarial boundary checks and honest playtest evidence.
+
+Future communication integration must fence floor/topology changes with an explicit permission context even when room IDs/participant profiles stay the same. Do not rely only on room/area changes to discard old radio frames. The present exact-topology capability guard avoids partially enabling that unsupported case.

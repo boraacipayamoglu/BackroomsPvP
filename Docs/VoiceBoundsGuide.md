@@ -1,6 +1,6 @@
 # Authored voice room bounds
 
-Current room content: **COMM-DEFINITION-v37**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
+Current room content: **COMM-ASSET-v38**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
 
 Live room assignment now uses **RoomLayout.VoiceBounds**, a child RoomVoiceBounds component. Its local minimum/maximum and two X boundaries describe the current three-room communication footprint. Server-owned player feet are transformed into this frame; the server sends the resulting room/area profiles to clients. Clients do not assign permissions from their own camera or local bounds.
 
@@ -27,3 +27,7 @@ This is a communication binding. The static RoomLayout.RoomAt method remains a p
 The four-process fixture checks doorway edges, outside assignment, a renamed server-only translation, replicated profiles, actual synthetic proximity/radio packets, mute, missing/invalid data, shared results voice, capture/rescue/elimination, rejected reset/host, reconnect and rehost. Synthetic PCM does not open microphones or establish listening quality. Run suites sequentially with matching development players.
 
 See [VoiceBoundsEvidence.txt](Verification/VoiceBoundsEvidence.txt) for compilation, selected process tests and limitations. Physical listening, four-friend balance and 1440p/120 FPS remain separate acceptance work.
+
+## Required topology binding
+
+The current scene additionally binds RoomLayout.Communication to its saved three-room asset. Live profiles combine this explicit definition with the existing spatial frame. Missing/unsupported topology denies spatial voice and startup/reset; shared lobby/results voice is preserved. The spatial footprint still has three rooms. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md). Its 75-command fixture extends the earlier 57-command evidence with asset, restoration and actual admission checks.
