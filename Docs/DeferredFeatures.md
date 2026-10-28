@@ -8,7 +8,7 @@ The current playable environment is the integrated Records / Relay / Power block
 
 ## Working rhythm and next expansion
 
-After important verified coding blocks, expand the game together with Bora. Continue independent work when no manual check or unresolved design decision blocks it. The next selected expansion is a deeper version of the current map: Archives, Maintenance and Generator Gallery with a connecting service loop and **30 m total depth**. Preserve the current puzzle, exit, three communication zones and radio chain; the new loop gives a longer bypass of the shifting doorway. This selection does not implement another floor or deferred mechanic.
+After important verified coding blocks, expand the game together with Bora. Continue independent work when no manual check or unresolved design decision blocks it. The latest selected expansion is now a compiled and automatically verified deeper version of the current map: Archives, Maintenance and Generator Gallery with a connecting service loop and **30 m total depth**. Preserve the current puzzle, exit, three communication zones and radio chain; the new loop gives a longer bypass of the shifting doorway. The blockout implements this route expansion; see [ServiceLoopGuide.md](ServiceLoopGuide.md). Another floor and the deferred mechanics below remain separate.
 
 ## Foundation review and selected direction
 

@@ -23,7 +23,10 @@ namespace BackroomsPvP.Editor
             Check((run.Session.OverviewCamera.cullingMask & (1<<PrototypeLevelLayout.RoofLayer))==0 &&
                 LayerMask.LayerToName(PrototypeLevelLayout.RoofLayer)=="LevelCeiling","overview cutaway isolated from private clue layer");
             Check(PrototypeLevelLayout.RoofLayer!=CctvRules.HiddenLayer,"roof and information privacy use distinct layers");
-            Check(level.GetComponentsInChildren<Light>().Length==3 && level.GetComponentsInChildren<Light>().All(l=>l.shadows==LightShadows.None),"three unshadowed environment lights");
+            Check(level.GetComponentsInChildren<Light>().Length==9 && level.GetComponentsInChildren<Light>().All(l=>l.shadows==LightShadows.None),"nine unshadowed environment lights");
+            Check(rooms.VoiceBounds.LocalMax==new Vector3(15,4,25),"voice footprint includes the complete 30m map depth");
+            foreach(var point in new[]{new Vector3(-10.5f,0.1f,17),new Vector3(-3,0.1f,20),new Vector3(9.8f,0.1f,20)})
+                Check(rooms.TryGetVoiceProfile(point,out int room,out int area) && room==(point.x<-5?1:point.x<5?2:3) && area==room,"annex voice region "+point);
             Physics.SyncTransforms();
             Check(Physics.Linecast(new Vector3(-14,1.65f,0),new Vector3(14,1.65f,0)),"old uninterrupted cross-map sightline broken");
             bool Clear(Vector3 feet) => !Physics.CheckCapsule(feet+Vector3.up*0.35f,feet+Vector3.up*1.45f,0.35f,
@@ -35,17 +38,22 @@ namespace BackroomsPvP.Editor
             try
             {
                 leaf.SetActive(false);Physics.SyncTransforms();
-                foreach(var route in new[]{level.MainRoute,level.NorthRoute})
+                foreach(var route in level.Routes)
                     for(int i=1;i<route.Length;i++)
                     {
                         float length=Vector3.Distance(route[i-1].position,route[i].position);int steps=Mathf.CeilToInt(length/0.15f);
                         for(int s=0;s<=steps;s++)Check(Clear(Vector3.Lerp(route[i-1].position,route[i].position,s/(float)steps)),"full capsule route "+route[i].name+" sample "+s);
                     }
                 foreach(var stop in level.ObjectiveVisits)Check(Clear(stop.position),"objective standing space "+stop.name);
-                const float step=0.25f;const int width=135,depth=37;var open=new bool[width,depth];var visited=new bool[width,depth];
-                Vector3 Point(int x,int z)=>new Vector3(-14.5f+x*step,0.1f,-4.5f+z*step);
+                const float step=0.25f;
+                var stops=level.Routes.SelectMany(route=>route).Concat(level.ObjectiveVisits).Select(node=>node.position).ToArray();
+                float minX=Mathf.Floor((stops.Min(p=>p.x)-0.5f)/step)*step,minZ=Mathf.Floor((stops.Min(p=>p.z)-0.5f)/step)*step;
+                int width=Mathf.CeilToInt((stops.Max(p=>p.x)+0.5f-minX)/step)+1,depth=Mathf.CeilToInt((stops.Max(p=>p.z)+0.5f-minZ)/step)+1;
+                Check((long)width*depth<=40000,"bounded authored-route connectivity grid");
+                var open=new bool[width,depth];var visited=new bool[width,depth];
+                Vector3 Point(int x,int z)=>new Vector3(minX+x*step,0.1f,minZ+z*step);
                 for(int x=0;x<width;x++)for(int z=0;z<depth;z++)open[x,z]=Clear(Point(x,z));
-                Vector2Int Cell(Vector3 p)=>new Vector2Int(Mathf.RoundToInt((p.x+14.5f)/step),Mathf.RoundToInt((p.z+4.5f)/step));
+                Vector2Int Cell(Vector3 p)=>new Vector2Int(Mathf.RoundToInt((p.x-minX)/step),Mathf.RoundToInt((p.z-minZ)/step));
                 var queue=new Queue<Vector2Int>();var start=Cell(level.MainRoute[0].position);queue.Enqueue(start);visited[start.x,start.y]=true;
                 var directions=new[]{Vector2Int.left,Vector2Int.right,Vector2Int.up,Vector2Int.down};
                 while(queue.Count>0)
@@ -58,6 +66,8 @@ namespace BackroomsPvP.Editor
                     }
                 }
                 foreach(var stop in level.ObjectiveVisits){var cell=Cell(stop.position);Check(visited[cell.x,cell.y],"reachable objective "+stop.name);}
+                foreach(var route in level.Routes)foreach(var stop in route)
+                {var cell=Cell(stop.position);Check(visited[cell.x,cell.y],"connected route waypoint "+stop.name);}
             }
             finally { leaf.SetActive(wasActive);Physics.SyncTransforms(); }
             Directory.CreateDirectory("TestResults");
@@ -66,7 +76,7 @@ namespace BackroomsPvP.Editor
                 "Host-spawned: players, holding visuals, defense switch/fuse/zone, survivor CCTV console, camera warning lamps, shifting wall, escape warning lamps.",
                 "Systems: lobby/random roles, owned movement, flashlight, voice/mute/mic, puzzle/exit, attacks/injury/capture/rescue/elimination, electrical defense, station/spectating, wall trigger, results/restart.",
                 "Deferred: Steam, additional floors/revival/rewards, simultaneous puzzles, cards/remote doors/traps, jumpscares. No scene actor exists for an unimplemented feature.",
-                "All twelve objective standing points reachable on 0.25m grid with a 0.7m-wide/1.8m-high capsule; explicit routes sampled every0.15m with exit leaf temporarily open and restored.",
+                "All fifteen objective standing points and all six authored routes connected on a bounded 0.25m grid with a 0.7m-wide/1.8m-high capsule; explicit routes sampled every0.15m with exit leaf temporarily open and restored. Full footprint30x30m, same three voice zones.",
                 "Checks="+count
             })+"\n");
             Debug.Log("[BPVP-LEVEL-CHECKS] PASS checks="+count+"; integrated bindings, supported capsule routes, objective connectivity, sightline break and roof/private-layer separation.");

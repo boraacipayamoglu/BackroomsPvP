@@ -251,10 +251,13 @@ try {
     }
     if ($LevelLayout) {
         $walk = @('level-place','level-main','level-north-place','level-north')
-        $commands = @('ready','start-client','level-audit') + $walk +
+        $rear=@('level-service-place','level-service','level-archive-place','level-archive',
+            'level-utility-place','level-utility','level-generator-place','level-generator')
+        $commands = @('ready','start-client','level-audit') + $walk + $rear +
+            @('bounds-annex-place','bounds-proximity','bounds-radio') +
             @('level-code-place','level-solve','level-exit','end-round','start-client',
               'station-place','station-enter1','station-camera1','station-camera2','station-camera3','station-exit1',
-              'end-round','start-host') + $walk + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
+              'end-round','start-host') + $walk + $rear + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
     }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
@@ -338,7 +341,7 @@ try {
     if ($VoiceBounds) { $cases='authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost' }
     if ($WallPresentation) { $cases='owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup' }
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
-    if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-route-walks,north-detour,code-unlocks-physical-exit,three-private-CCTV-feeds,rendered-level,rehost' }
+    if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-alternate-walks,replicated-rear-voice-zones,rear-proximity-radio,no-rear-wall-trigger,code-unlocks-physical-exit,three-private-CCTV-feeds,rendered-level,rehost' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }
     $results | Write-Output

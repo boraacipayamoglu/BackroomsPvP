@@ -1,6 +1,6 @@
 # Floor-aware voice-state validation
 
-Current room protocol: **VOICE-PROFILES-v40**. Original arena: **LIGHT-v11**. No new gameplay key or Inspector setup is required. This coding step prepares the receiver for future room layouts while preserving the current map and permission rules.
+Current room protocol: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. No new gameplay key or Inspector setup is required. This coding step prepares the receiver for future room layouts while preserving the current map and permission rules.
 
 Previously, the voice-state receiver accepted room/area numbers through fixed upper bounds of three. For a room scene it now reads the bound communication asset and validates the **pair**: a known room with an acoustic area belonging to that room, or a known room with area -1 when no acoustic region is assigned. Outside coverage is room0/area-1. Room255 is reserved; room IDs1-254 and area IDs0-254 fit the existing byte format. Area255 on the wire still means -1.
 

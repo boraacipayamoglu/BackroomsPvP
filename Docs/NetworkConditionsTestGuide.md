@@ -1,6 +1,6 @@
 # Optional local network-condition test
 
-This is a development test on **one PC**. The normal game starts with simulation **off**. Room protocol remains **VOICE-PROFILES-v40** and the original arena remains **LIGHT-v11**. Matching local Windows clients are supplied; no download, Inspector change, package install or Mac build is needed.
+This is a development test on **one PC**. The normal game starts with simulation **off**. Room protocol remains **SERVICE-LOOP-v41** and the original arena remains **LIGHT-v11**. Matching local Windows clients are supplied; no download, Inspector change, package install or Mac build is needed.
 
 The preset adds **100 ms outbound delay**, **+/-20 ms jitter** and **1% configured outbound packet loss** on each participating process. Transport RTT is measured separately and can exceed twice the configured send delay because of scheduling/reliable delivery. Randomized loss/jitter is not a deterministic replay. Steam/internet/platform quality and human voice sound quality are outside this local check.
 

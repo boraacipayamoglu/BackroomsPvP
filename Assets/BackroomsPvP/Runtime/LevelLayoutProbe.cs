@@ -9,6 +9,7 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
         private int levelWaypoint;
         private double levelNextTrace;
+        private byte levelWallBefore;
 
         private bool StepLevelLayout()
         {
@@ -16,23 +17,31 @@ namespace BackroomsPvP
             if (Local == null || Run == null || !Run.IsSpawned) return true;
             var layout = session.Rooms.Level;
             Require(layout != null && layout.HasBindings, "authored level missing");
+            var selectedRoute=command.StartsWith("level-service",StringComparison.Ordinal)?layout.ServiceRoute:
+                command.StartsWith("level-archive",StringComparison.Ordinal)?layout.ArchiveRoute:
+                command.StartsWith("level-utility",StringComparison.Ordinal)?layout.UtilityRoute:
+                command.StartsWith("level-generator",StringComparison.Ordinal)?layout.GeneratorRoute:
+                command.StartsWith("level-north",StringComparison.Ordinal)?layout.NorthRoute:layout.MainRoute;
+            bool rear=selectedRoute==layout.ServiceRoute || selectedRoute==layout.ArchiveRoute ||
+                selectedRoute==layout.UtilityRoute || selectedRoute==layout.GeneratorRoute;
             Local.SubmitTestInput(Vector2.zero, 90);
             if (!acted)
             {
-                acted = true; levelWaypoint = 0; levelNextTrace = 0;
-                if (slot == 0 && (command == "level-place" || command == "level-north-place" || command == "level-code-place"))
+                acted = true; levelWaypoint = 0; levelNextTrace = 0;levelWallBefore=Run.Wall.Layout;
+                if (slot == 0 && (command == "level-place" || command.EndsWith("-place",StringComparison.Ordinal)))
                 {
                     Player(0).ResetForRunOnServer(new Vector3(-13, 0.1f, 0));
                     Player(2).ResetForRunOnServer(new Vector3(-10, 0.1f, 3.7f));
                     Player(3).ResetForRunOnServer(new Vector3(-7, 0.1f, 3.7f));
                     Player(1).ResetForRunOnServer(command == "level-code-place" ? new Vector3(10, 0.1f, -3) :
-                        (command == "level-place" ? layout.MainRoute[0] : layout.NorthRoute[0]).position);
+                        selectedRoute[0].position);
                 }
             }
-            if (command == "level-main" || command == "level-north" || command == "level-exit")
+            if (command == "level-main" || command == "level-north" || command == "level-exit" ||
+                command=="level-service" || command=="level-archive" || command=="level-utility" || command=="level-generator")
             {
                 if (slot != 1) { if (Elapsed > 0.5) Ack(); return true; }
-                var route = command == "level-main" ? layout.MainRoute : layout.NorthRoute;
+                var route = selectedRoute;
                 int length = command == "level-exit" ? 1 : route.Length;
                 Vector3 goal = command == "level-exit" ? new Vector3(18, 0.1f, 0) : route[levelWaypoint].position;
                 Vector3 delta = goal - Local.transform.position; delta.y = 0;
@@ -44,8 +53,16 @@ namespace BackroomsPvP
                 }
                 if (delta.magnitude < 0.22f)
                 {
+                    if(rear)
+                    {
+                        // Let the authoritative profile settle too; a missing/wrong footprint cannot pass a walk.
+                        if(!session.Rooms.TryGetVoiceProfile(Local.transform.position,out int room,out int area) ||
+                            !voice.Profiles.TryGetValue(manager.LocalClientId,out var profile) || profile.Room!=room || profile.Area!=area)return true;
+                        Require(room>=1 && room<=3 && area==room,"rear path lost its communication zone");
+                    }
                     if (++levelWaypoint == length)
                     {
+                        if(rear)Require(Run.Wall.Layout==levelWallBefore && !Run.Wall.Pending,"rear bypass triggered the front-door wall");
                         Debug.Log("[BPVP-LEVEL-WALK] PASS route=" + command + " waypoints=" + length +
                             " role=" + Run.AssignedRole(manager.LocalClientId) + " seconds=" + Elapsed.ToString("F2"));
                         Ack(); return true;
@@ -85,6 +102,13 @@ namespace BackroomsPvP
                         {
                             Local.LocalCamera.transform.SetPositionAndRotation(new Vector3(-13.5f + room * 10, 1.65f, -3.5f), Quaternion.Euler(0, 55, 0));
                             LevelCapture(Local.LocalCamera, "player-room" + (room + 1));
+                        }
+                        var positions=new[]{new Vector3(-13.7f,1.65f,6.5f),new Vector3(-3.7f,1.65f,19.7f),new Vector3(6.5f,1.65f,23.5f)};
+                        var targets=new[]{new Vector3(-9,1.65f,17),new Vector3(2,1.65f,20),new Vector3(12,1.65f,10)};
+                        for(int i=0;i<positions.Length;i++)
+                        {
+                            Local.LocalCamera.transform.position=positions[i];Local.LocalCamera.transform.LookAt(targets[i]);
+                            LevelCapture(Local.LocalCamera,new[]{"archives","maintenance","generators"}[i]);
                         }
                     }
                     finally { Local.LocalCamera.transform.SetPositionAndRotation(position, rotation); }

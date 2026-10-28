@@ -1,6 +1,6 @@
 # Opt-in connection-stage trace
 
-Room **VOICE-PROFILES-v40** and original arena **LIGHT-v11** are unchanged. This adds development diagnostics to the existing session path. It does not change approval rules, retries, timeout settings, transport settings or gameplay. No new Unity Inspector setup or manual acceptance check is required.
+Room **SERVICE-LOOP-v41** and original arena **LIGHT-v11** are unchanged. This adds development diagnostics to the existing session path. It does not change approval rules, retries, timeout settings, transport settings or gameplay. No new Unity Inspector setup or manual acceptance check is required.
 
 ## Repeat a traced rehost check
 

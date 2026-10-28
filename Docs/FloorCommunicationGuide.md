@@ -1,6 +1,6 @@
 # Floor communication definition
 
-Current room content: **VOICE-PROFILES-v40**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
+Current room content: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
 
 Current integration update: [the saved communication asset](FloorCommunicationAssetGuide.md) now supplies live room/area/radio data. The static prototype remains a legacy/technical adapter. The first model slice below preserves its original scope; custom live graphs remain unsupported.
 

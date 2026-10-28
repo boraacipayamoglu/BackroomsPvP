@@ -9,7 +9,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | State | Work |
 | --- | --- |
 | Implemented foundation | Floor-aware voice-state validation:351 decoder/policy checks, current/default routing preserved; see [VoiceProfileGuide.md](VoiceProfileGuide.md) |
-| Selected next expansion |30m-deep Archives / Maintenance / Generator Gallery service loop, approved with Bora; preserves current puzzle, exit and three communication zones. [Plan](ServiceLoopPlan.md) |
+| Implemented |30m-deep Archives / Maintenance / Generator Gallery service loop:1,459 geometry/reference/voice checks, normal/simulated51-command route runs and gameplay/Editor regressions passed. Human balance/readability/FPS remain pending. [Guide](ServiceLoopGuide.md) |
 | Implemented | Integrated Records / Relay / Power level: all existing gameplay connected in RoomGreybox, sparse cover, two Relay paths, ceiling fixtures and landmarks; final art and human layout balance remain pending |
 | Implemented | Four-player LAN lobby, random monster, owned movement, smoothing, disconnect/results/restart; Windows-Mac LAN accepted earlier |
 | Implemented | Proximity/acoustic/radio voice, role/life/mute rules, microphone setup and shared lobby/results voice |
@@ -26,6 +26,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented |30x30m rear service loop | Archives/utility bays/generator gallery, four rear routes, unchanged devices/puzzle/exit/three zones.1,459 checks,13 actual route completions per normal/simulated run, deep voice delivery,46 selected native exits0 and Editor4/108 passed. [Guide](ServiceLoopGuide.md); human balance pending |
 | Implemented | Configured voice-state profile validation |351 actual-parser/policy cases, normal/simulated50-command live-stream continuity and75-command bounds, party51, legacy arena,38 selected normal native exits and Editor4cycles/108 passed. [Guide](VoiceProfileGuide.md). No new required manual gate |
 | Implemented | Cohesive integrated level blockout | Saved level geometry and full implemented-feature inventory; 397 supported-capsule/reference/connectivity assertions and actual owner-driven route/CCTV/exit/rehost checks. See [IntegratedLevelGuide.md](IntegratedLevelGuide.md) and its evidence for final run status. A solo Editor walk is useful; four-human chase/rescue balance and FPS remain pending |
 | Implemented | Authored communication asset | Saved scene reference, immutable cached copy, preserved default routing; missing/unsupported-data denial, restored packets, reset/host/admission and Editor checks passed. 40 asset cases and normal/simulated 75-command runs. See [guide](FloorCommunicationAssetGuide.md) |

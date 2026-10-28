@@ -1,6 +1,6 @@
 # Round lifecycle foundation
 
-Current room protocol: **VOICE-PROFILES-v40**; original arena: **LIGHT-v11**. Existing scene/prefab references and the player RPC payloads are preserved. This slice changes internal ownership and adds a result snapshot; the current one-floor gameplay rules stay the same. No Editor setup or new manual checklist is required.
+Current room protocol: **SERVICE-LOOP-v41**; original arena: **LIGHT-v11**. Existing scene/prefab references and the player RPC payloads are preserved. This slice changes internal ownership and adds a result snapshot; the current one-floor gameplay rules stay the same. No Editor setup or new manual checklist is required.
 
 | Boundary | Responsibility |
 | --- | --- |

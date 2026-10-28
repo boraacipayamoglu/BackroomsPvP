@@ -119,7 +119,14 @@ namespace BackroomsPvP
                             (boundsShifted?Vector3.right*10:Vector3.zero));
                     if(command=="bounds-boundaries")
                     { Player(1).ResetForRunOnServer(new Vector3(-5,0.1f,0));Player(2).ResetForRunOnServer(new Vector3(5,0.1f,0)); }
-                    if(command=="bounds-outside")Player(1).ResetForRunOnServer(new Vector3(-10,0.1f,6));
+                    if(command=="bounds-outside")Player(1).ResetForRunOnServer(definition.transform.TransformPoint(new Vector3(-10,0.1f,definition.LocalMax.z+1)));
+                    if(command=="bounds-annex-place")
+                    {
+                        Player(0).ResetForRunOnServer(new Vector3(-12,0.1f,3));
+                        Player(1).ResetForRunOnServer(new Vector3(-10.5f,0.1f,17));
+                        Player(2).ResetForRunOnServer(new Vector3(-10.5f,0.1f,19));
+                        Player(3).ResetForRunOnServer(new Vector3(-3.7f,0.1f,20));
+                    }
                     if(command=="bounds-invalid-reset" || command=="bounds-comm-invalid-reset")
                     {
                         var saved=session.Rooms.VoiceBounds;var communication=session.Rooms.Communication;var lobby=Run.Lobby;uint stamp=Run.Stamp;int puzzle=Run.Terminal.PuzzleId;

@@ -1,6 +1,6 @@
 # Local microphone setup
 
-Use matching VOICE-PROFILES-v40 clients. [LobbyVoiceGuide.md](LobbyVoiceGuide.md) covers shared lobby/results speech; [VoiceContinuityGuide.md](VoiceContinuityGuide.md) covers retained round routing. Fresh physical listening acceptance remains pending.
+Use matching SERVICE-LOOP-v41 clients. [LobbyVoiceGuide.md](LobbyVoiceGuide.md) covers shared lobby/results speech; [VoiceContinuityGuide.md](VoiceContinuityGuide.md) covers retained round routing. Fresh physical listening acceptance remains pending.
 
 Bora reported this functional test working on 2026-10-24. New station microphone behavior and group balance are separate checks.
 1. Open Room Greybox in the Editor, enter Play mode and select **Host PvP**. One instance is enough for this setup check; you can stay at 1/4 in the lobby.

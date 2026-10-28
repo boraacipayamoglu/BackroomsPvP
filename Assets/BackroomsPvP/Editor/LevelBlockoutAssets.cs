@@ -21,7 +21,7 @@ namespace BackroomsPvP.Editor
             var run=UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
             if(rooms==null || run==null || run.Panel==null)throw new InvalidOperationException("Prepare existing game bindings first.");
             if(rooms.Level!=null)
-            { if(!rooms.Level.HasBindings)throw new InvalidOperationException("Repair authored level data; it will not be replaced.");return; }
+            { if(!rooms.Level.HasBaseBindings)throw new InvalidOperationException("Repair authored level data; it will not be replaced.");return; }
             if(UnityEngine.Object.FindAnyObjectByType<PrototypeLevelLayout>()!=null)
                 throw new InvalidOperationException("Bind the existing level root explicitly; do not duplicate it.");
             var tags=new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]);

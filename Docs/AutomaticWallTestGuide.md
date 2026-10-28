@@ -1,6 +1,6 @@
 # Automatic doorway wall
 
-Current room protocol: **VOICE-PROFILES-v40**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Current room protocol: **SERVICE-LOOP-v41**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
 
 ## Solo Editor check
 

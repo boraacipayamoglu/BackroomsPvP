@@ -124,7 +124,11 @@ namespace BackroomsPvP
             if (phase == 0 && !RoomTestRun.Active.TryShiftWall()) { Fail("neutral Host wall shift rejected"); return; }
             if (phase == 5) { a.x = -12; b.z = ShiftingWallState.PassageCenter(RoomTestRun.Active.Wall.Layout); }
             if (phase == 6) { a.z = b.z = 3; }
-            if (phase == 7) b = new Vector3(10, 0.1f, 6);
+            if (phase == 7)
+            {
+                var bounds=GetComponent<LanSession>().Rooms.VoiceBounds;
+                b=bounds.transform.TransformPoint(new Vector3(10,0.1f,bounds.LocalMax.z+1));
+            }
             if (phase == 9) { a.x = -2; b.x = 2; }
             Place(hostPlayer, a); Place(client.PlayerObject, b);
             if (phase == 6) voice.SetTestProfile(peer, VoiceRole.Survivor, VoiceLifeState.Free, 3, 1);

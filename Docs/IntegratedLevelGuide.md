@@ -1,6 +1,6 @@
 # Integrated Records / Relay / Power blockout
 
-Current room protocol: **VOICE-PROFILES-v40**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the existing playable three-room map with a designed environment around its implemented systems. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
+Current room protocol: **SERVICE-LOOP-v41**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the expanded30x30m playable map, with the implemented systems in the front rooms and Archives/Maintenance/Generator Gallery behind them. See [ServiceLoopGuide.md](ServiceLoopGuide.md) for the new routes and current verification. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
 
 ## What is in the scene
 
@@ -23,11 +23,11 @@ Steam, elevator travel, additional floors, prisoner-return/revival/reward mechan
 
 Records → Relay → Power → exit is still the information and escape progression. Each room has a recognizable name/color and public landmark so friends can describe their position. The relay baffle gives both pursuer and survivor a route decision and removes the old 30 m sight axis. Cover is deliberately sparse enough to observe the first chase tests and avoid hiding interaction stations behind prop clutter.
 
-Rooms keep their original 10 m width/depth and device positions. Ceilings are 3 m above the floor; six fluorescent fixtures and a simple tile grid make the space enclosed. Only three new environment point lights are used, without additional real-time shadows. Their presence is not a 120 FPS performance result. Overview camera excludes layer 29 `LevelCeiling` for a cutaway; live players/CCTV still see the ceiling. Layer 30 remains exclusively the private CCTV clue filter.
+The front rooms keep their original10m width/depth and device positions. The rear spaces extend each zone to30m total depth. Ceilings are3m above the floor;18 fluorescent fixtures and a tile grid enclose the space. Nine total environment point lights are used, without additional real-time shadows. Their presence is not a 120 FPS performance result. Overview camera excludes layer 29 `LevelCeiling` for a cutaway; live players/CCTV still see the ceiling. Layer 30 remains exclusively the private CCTV clue filter.
 
 ![Rendered player-height view of Relay](Verification/IntegratedLevelPlayerView.png)
 
-Main and north route Transform markers are editor/test data, not AI or a navigation system. Selecting `Prototype level - Records Relay Power` with Scene Gizmos enabled shows the cyan main path and yellow Relay detour. The main path finishes before the locked gate; the separately tested landing path is available after solving the code. The shifting wall retains its two 1.5 m passages, occupancy wait and five-second automatic cooldown.
+Main, north, service-circuit and three rear-alternative Transform paths are editor/test data. Selecting `Prototype level - Records Relay Power` with Scene Gizmos enabled shows the cyan main path/yellow Relay detour, orange rear circuit and green/magenta/red alternatives. The main path finishes before the locked gate; the separately tested landing path is available after solving the code. The shifting wall retains its two 1.5 m passages, occupancy wait and five-second automatic cooldown.
 
 ## Open and use it in Unity
 
@@ -46,8 +46,8 @@ After **Build Windows Room Test**, run:
 .\Scripts\Test-LevelLayout.ps1 -NetworkConditions -Port 8171
 ```
 
-This explicitly enabled development fixture launches four actual processes. A client-controlled survivor and then a client-controlled monster walk the saved main/north paths using ordinary owner input and server CharacterController movement. It solves the code through the owner request, walks through the unlocked exit, inspects all three real station feeds/private redaction and repeats presentation after rehosting. Test teleports only arrange the starting positions between independent cases; they do not substitute for walking the tested routes. It does not open microphones.
+This explicitly enabled development fixture launches four actual processes. A client-controlled survivor and then a client-controlled monster walk all six saved paths using ordinary owner input and server CharacterController movement. It solves the code through the owner request, walks through the unlocked exit, inspects all three real station feeds/private redaction and repeats presentation after rehosting. Test teleports only arrange the starting positions between independent cases; they do not substitute for walking the tested routes. It does not open microphones.
 
-The build also checks all four spawn/three capture capsules, continuous supported main/detour paths, connectivity from Records to all twelve objective standing points, integrated references, sightline break and ceiling/private-layer separation. The exit leaf is temporarily opened for the offline connectivity audit and restored in `finally`; native tests separately verify code-controlled opening.
+The build also checks all four spawn/three capture capsules, continuous supported main/detour paths, connectivity from Records to all fifteen objective standing points, integrated references, sightline break and ceiling/private-layer separation. The exit leaf is temporarily opened for the offline connectivity audit and restored in `finally`; native tests separately verify code-controlled opening.
 
 Current verification and original failure records: [Verification/IntegratedLevelEvidence.txt](Verification/IntegratedLevelEvidence.txt). Human chase/rescue balance, ambiance, listening and 1440p/120 FPS remain pending. A solo Editor walk is the next useful human check; only multiplayer behavior needs multiple players.

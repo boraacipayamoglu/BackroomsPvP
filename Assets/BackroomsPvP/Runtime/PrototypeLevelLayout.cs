@@ -7,8 +7,13 @@ namespace BackroomsPvP
     {
         public const int RoofLayer=29;
         public Transform Geometry,Roof;
+        public Transform Service;
         public Transform[] MainRoute,NorthRoute,ObjectiveVisits;
-        public bool HasBindings => Owns(Geometry) && Owns(Roof) && Valid(MainRoute,2) && Valid(NorthRoute,2) && Valid(ObjectiveVisits,10);
+        public Transform[] ServiceRoute,ArchiveRoute,UtilityRoute,GeneratorRoute;
+        public bool HasBaseBindings => Owns(Geometry) && Owns(Roof) && Valid(MainRoute,2) && Valid(NorthRoute,2) && Valid(ObjectiveVisits,10);
+        public bool HasBindings => HasBaseBindings && Owns(Service) && Valid(ServiceRoute,2) &&
+            Valid(ArchiveRoute,2) && Valid(UtilityRoute,2) && Valid(GeneratorRoute,2);
+        public Transform[][] Routes => new[]{MainRoute,NorthRoute,ServiceRoute,ArchiveRoute,UtilityRoute,GeneratorRoute};
         private bool Owns(Transform value) => value!=null && value!=transform && value.IsChildOf(transform);
         private bool Valid(Transform[] points,int minimum)
         {
@@ -31,6 +36,8 @@ namespace BackroomsPvP
                 }
             }
             Draw(MainRoute,Color.cyan);Draw(NorthRoute,Color.yellow);
+            Draw(ServiceRoute,new Color(1,0.5f,0));Draw(ArchiveRoute,Color.green);
+            Draw(UtilityRoute,Color.magenta);Draw(GeneratorRoute,Color.red);
         }
     }
 }
