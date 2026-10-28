@@ -1,12 +1,12 @@
 # Authored floor communication binding
 
-Current room: **LEVEL-BLOCKOUT-v39**. Original arena: **LIGHT-v11**. The supplied scene already references the saved asset; no manual migration is required.
+Current room: **VOICE-PROFILES-v40**. Original arena: **LIGHT-v11**. The supplied scene already references the saved asset; no manual migration is required.
 
 RoomLayout.Communication points to Settings/ThreeRoomCommunication.asset. Its private serialized room IDs, acoustic memberships and direct links create a cached immutable FloorCommunicationDefinition. Runtime room/area lookup, audio radio routing and the retained technical symbol channel use this explicit data. The original standalone arena keeps its named legacy adapter. Missing room-scene data has no runtime prototype fallback.
 
 Inspector edits or deserialization invalidate the cached copy. Unchanged reads reuse it; old snapshots remain immutable. Editor setup preserves valid saved references and refuses malformed/transient assets without overwriting them. New default setup assigns the checked prototype asset explicitly. The scene gains one reference and no geometry or new objects.
 
-The current spatial footprint and packet parser still support the original three rooms and areas. Therefore the live capability guard requires semantic equivalence to rooms/areas 1,2,3 and direct links 1-2,2-3; array order and link direction do not matter. Other valid graphs can be authored and checked as data, but cannot partly run in the current scene. Variable live spatial regions, packet limits and additional floors remain later integration steps.
+The packet receiver now validates profiles using the generic bound definition; see [VoiceProfileGuide.md](VoiceProfileGuide.md). Current spatial producers and playable capability still use the original three rooms and areas. The live capability guard therefore requires semantic equivalence to rooms/areas 1,2,3 and direct links 1-2,2-3; array order and link direction do not matter. Other valid graphs can be authored and checked as data, but cannot partly run in the current scene. Variable live spatial regions, packet limits and additional floors remain later integration steps.
 
 Missing, malformed or unsupported topology denies hosting, admission and round reset before player/world mutation. Spatial profiles become room0/area-1, and proximity/radio are denied. Restoring the valid reference restores profiles through the existing revision fences. Shared lobby/results voice remains available. Existing voice-bounds errors keep their specific reason/trace; the asset has a separate communication-asset diagnostic. When the Editor is explicitly launched with -lanTrace, its local clients now inherit that opt-in diagnostic flag too; normal launching stays quiet.
 
@@ -15,7 +15,7 @@ Missing, malformed or unsupported topology denies hosting, admission and round r
 1. Open the project in Unity 6000.6.6f1 and wait for compilation/imports.
 2. Choose **BackroomsPvP > Open Room Greybox**. Select **Room Session** and inspect **Room Layout > Communication**. It already points to **ThreeRoomCommunication**; no assignment is needed.
 3. Outside Play mode, choose **BackroomsPvP > Run Floor Communication Asset Checks** for the **40-case** check. The existing definition menu still runs 554 data cases. Room/arena builds run both automatically.
-4. Use the usual Play/Host or Host PvP flow. There is no new gameplay key. Matching local clients carry LEVEL-BLOCKOUT-v39; rebuild only when the Editor launcher reports a stale receipt.
+4. Use the usual Play/Host or Host PvP flow. There is no new gameplay key. Matching local clients carry VOICE-PROFILES-v40; rebuild only when the Editor launcher reports a stale receipt.
 
 ## Coordinated engineering voice check
 

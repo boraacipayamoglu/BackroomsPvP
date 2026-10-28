@@ -1,6 +1,6 @@
 # Survivor station and first-person spectating
 
-Current room protocol: **LEVEL-BLOCKOUT-v39**. Original arena: **LIGHT-v11**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
+Current room protocol: **VOICE-PROFILES-v40**. Original arena: **LIGHT-v11**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
 
 ## Station check in the Editor and local clients
 

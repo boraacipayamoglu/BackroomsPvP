@@ -1,6 +1,6 @@
 # First timed escape test
 
-Current room protocol: **LEVEL-BLOCKOUT-v39**. Matching local Windows clients are supplied for the Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed. This check involves PvP round outcomes, so use the Editor plus three local clients on one PC. Ordinary **Host** keeps its untimed solo technical test.
+Current room protocol: **VOICE-PROFILES-v40**. Matching local Windows clients are supplied for the Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed. This check involves PvP round outcomes, so use the Editor plus three local clients on one PC. Ordinary **Host** keeps its untimed solo technical test.
 
 1. Open **Room Greybox**, enter Play mode, choose **Host PvP**, then **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Start at 4/4. The timer should be absent before the puzzle is solved. Keep a free survivor outside the exit while testing timeout.
 2. Solve the normal symbol/key puzzle and enter the correct code at Room 3. All windows should show **ESCAPE: 60 s** counting down at the bottom of the upper-left connection panel. Two red lights beside the exit flash once per second. The gate opens as before. A wrong code must not start it; the solved terminal cannot restart or extend it. There is no siren or speed boost; existing electrical slowing still applies.

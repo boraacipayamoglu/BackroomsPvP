@@ -1,6 +1,6 @@
 # Editor Play-mode lifecycle checks
 
-Current room **LEVEL-BLOCKOUT-v39**, original arena **LIGHT-v11**. No new human test or game build is required for this Editor-only slice. Current player receipts remain valid. Bora explicitly permits continued work while manual checks remain pending; they are not marked passed.
+Current room **VOICE-PROFILES-v40**, original arena **LIGHT-v11**. No new human test or game build is required for this Editor-only slice. Current player receipts remain valid. Bora explicitly permits continued work while manual checks remain pending; they are not marked passed.
 
 The repeatable batch fixture enters/exits real Play mode four times: domain reload on and off, leaving both a survivor CCTV view and eliminated first-person spectating active. Scene reload remains enabled. Spectator cycles additionally use the delayed transport preset. The fixture launches three hidden clients through the menu's shared guarded launcher, refuses duplicates, and checks one camera/listener/owner/world/voice context. It checks process cleanup, static run/network cleanup, driver-constructor reset and pre-Play volume/pointer restoration. It never enables a microphone.
 

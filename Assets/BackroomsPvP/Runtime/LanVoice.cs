@@ -195,7 +195,7 @@ namespace BackroomsPvP
                 reader.ReadValueSafe(out byte room); reader.ReadValueSafe(out byte area);
                 reader.ReadValueSafe(out uint since);
                 if (id == ulong.MaxValue || next.ContainsKey(id) || role > (byte)VoiceRole.Monster || life < (byte)VoiceLifeState.Free ||
-                    life > (byte)VoiceLifeState.Eliminated || room > 3 || area != byte.MaxValue && area > 3 ||
+                    life > (byte)VoiceLifeState.Eliminated || !AcceptsStateLocation(nextContext.Scope,room,area==byte.MaxValue?-1:area) ||
                     !VoiceRevisionPolicy.AcceptUp(since,nextRevision,since)) return;
                 next[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life,
                     Room = room, Area = area == byte.MaxValue ? -1 : area, Since = since };
@@ -210,6 +210,18 @@ namespace BackroomsPvP
             revision = nextRevision;
             voiceSession=nextContext.Session;communicationContext=nextContext;hasCommunicationContext=true;
             Debug.Log("[BPVP-VOICE] Received state revision=" + revision + " players=" + profiles.Count);
+        }
+
+        private bool AcceptsStateLocation(VoiceScope scope,int room,int area)
+        {
+            // Preserve the original arena's independent diagnostic profile contract.
+            if(!AutomaticRooms)return room<=3 && area<=3;
+            if(room>FloorCommunicationDefinition.MaximumId || area>FloorCommunicationDefinition.MaximumId)return false;
+            // Session voice must not depend on a playable/available floor definition.
+            if(scope==VoiceScope.Party || scope==VoiceScope.Unavailable)return true;
+            if(room==0)return area==-1;
+            return roomLayout.isActiveAndEnabled && roomLayout.Communication!=null &&
+                roomLayout.Communication.TryGetDefinition(out var definition,out _) && definition.AcceptsSpatialProfile(room,area);
         }
 
         private bool Snapshot(ulong id, out VoiceParticipant participant)

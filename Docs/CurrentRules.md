@@ -1,8 +1,10 @@
 # Current game rules
 
-Reviewed 2026-10-28 against `ef8b806` plus the integrated level blockout and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
+Reviewed 2026-10-28 against `2185449` plus floor-aware packet validation and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 Bora selected floor-specific room counts/layouts and radio links on 2026-10-27. The current three-room chain remains the playable prototype while the definition foundation is migrated.
+
+Working rhythm confirmed 2026-10-28: continue resolved work without stopping at every coding or manual-test boundary, keep pending checks explicit, and commit/push important verified changes. After each important coding block, design and expand the game together with Bora. Ask about consequential gameplay choices. Bora selected expansion of the current level with more routes and distinct spaces: a service loop behind the three zones, preserving puzzle/exit/radio rules, and then explicitly allowed **30 m total map depth** (superseding the initial 16 m proposal). This is selected work; implementation/verification is tracked separately in Checkpoint.md.
 
 ## Intended experience
 

@@ -156,13 +156,13 @@ try {
             'start-host','round-running','round-reentrant-end','round-ended','stop-host','finish')
     }
     if ($VoiceContinuity) {
-        $commands = @('ready','start-client','voice-place','voice-prime','voice-invalid-state','voice-move-third','voice-unaffected',
+        $commands = @('ready','start-client','voice-place','voice-prime','voice-invalid-state','voice-invalid-profiles','voice-move-third','voice-unaffected',
             'voice-reject-third','voice-current-third','voice-mute-third','voice-unmute-third','voice-local-change','voice-old-down',
             'voice-return','voice-radio-place','voice-prime','voice-move-third','voice-unaffected','voice-place','voice-prime',
             'target-client3','place-attack','capture','voice-life-unaffected',
             'place-rescue','rescue','protection-expired','place-attack','eliminate','voice-eliminated',
             'end-round','voice-stopped','start-client','voice-place','voice-prime','end-round','voice-stopped',
-            'stop-host','rehost','join-all','ready','start-client','voice-place','voice-prime','end-round','voice-stopped','stop-host','finish')
+            'stop-host','rehost','join-all','ready','start-client','voice-place','voice-prime','voice-invalid-profiles','end-round','voice-stopped','stop-host','finish')
     }
     if ($DefensePresentation) {
         $commands = @('ready','defview-waiting','defview-invalid','start-client','defview-ready','defview-active','defview-broken','defview-repaired',
@@ -327,7 +327,7 @@ try {
     if ($ExitBinding) { $cases = 'missing-binding-start-denied,relocated-exit,locked-no-win,owner-code,old-location-no-win,new-location-owner-walk-win,round-reset-preserves-placement,warning-parent,rehost' }
     if ($SpawnBinding) { $cases = 'default-spawns,invalid-reset-atomicity,relocated-reset,relocated-rejoin,host-start-guard,rehost-preserves-authoring,slot-reuse,fixed-heading,restore' }
     if ($RoundLifecycle) { $cases = 'invalid-reset-atomicity,host-start-end,duplicate-start-end,client-denial,disconnect-rejoin,reason-context-retention,rehost' }
-    if ($VoiceContinuity) { $cases = 'unrelated-proximity-radio-stream-continuity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost' }
+    if ($VoiceContinuity) { $cases = 'unrelated-proximity-radio-stream-continuity,malformed-floor-profile-atomicity,old-source-rejected,fresh-radio,speaker-mute-scope,recipient-context-fence,capture-rescue-elimination,round-rehost' }
     if ($DefensePresentation) { $cases = 'waiting-ready-active-broken-repaired,geometry-label-color-snapshots,body-renders,round-reset,rehost-cleanup' }
     if ($DefenseBinding) { $cases = 'missing-area-reset-atomicity,shared-authored-placement,owner-switch,relocated-monster-slow-survivor-normal,owner-fuse-repair,old-region-normal,round-reset,rehost' }
     if ($PvpPanel) { $cases='own-status-and-mute-identity,other-details-hidden,lobby-round-results,room-change,injury-capture-rescue-elimination,role-swap,rejoin,rehost' }

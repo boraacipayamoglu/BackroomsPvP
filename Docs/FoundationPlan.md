@@ -2,7 +2,9 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update, 2026-10-28: the scene now binds a saved communication asset; cached immutable snapshots supply live profiles/routing, with explicit missing/unsupported capability denial and preserved party voice. Default topology and physical layout are unchanged. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
+Implementation update, 2026-10-28: floor-aware voice-state parsing validates configured room/area pairs while retaining party independence and the legacy arena. Generic sparse/shared/partitioned decoder data passes351 checks; live topology capability remains guarded. See [VoiceProfileGuide.md](VoiceProfileGuide.md). Following this important coding block, Bora selected a30m-deep expansion of the current map; see [ServiceLoopPlan.md](ServiceLoopPlan.md).
+
+Earlier implementation update, 2026-10-28: the scene now binds a saved communication asset; cached immutable snapshots supply live profiles/routing, with explicit missing/unsupported capability denial and preserved party voice. Default topology and physical layout are unchanged. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
 
 Earlier implementation update, 2026-10-28: engine-independent immutable floor communication data now separates rooms, acoustic membership and direct radio links. Current adapters preserve exact routing; alternate data topologies are verified. Runtime floor selection/spatial coverage/wire limits remain separate. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
 

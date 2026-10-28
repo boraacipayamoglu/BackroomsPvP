@@ -2,7 +2,7 @@
 
 The current PvP test adds a **60-second countdown after the correct code**, with no monster speed boost. All currently free survivors must arrive at or before the server deadline; expiry defeats everyone. This guide retains the landing/life-state walkthrough; use [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md) for the timer and red warning check. Ordinary neutral Host retains its untimed technical completion.
 
-Current room protocol: **LEVEL-BLOCKOUT-v39**. Use the Editor and matching local Windows clients. Original arena protocol remains **LIGHT-v11**. No Mac build or download ZIP is required.
+Current room protocol: **VOICE-PROFILES-v40**. Use the Editor and matching local Windows clients. Original arena protocol remains **LIGHT-v11**. No Mac build or download ZIP is required.
 
 ## Rule being tested
 

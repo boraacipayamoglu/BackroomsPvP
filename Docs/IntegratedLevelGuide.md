@@ -1,6 +1,6 @@
 # Integrated Records / Relay / Power blockout
 
-Current room protocol: **LEVEL-BLOCKOUT-v39**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the existing playable three-room map with a designed environment around its implemented systems. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
+Current room protocol: **VOICE-PROFILES-v40**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the existing playable three-room map with a designed environment around its implemented systems. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
 
 ## What is in the scene
 

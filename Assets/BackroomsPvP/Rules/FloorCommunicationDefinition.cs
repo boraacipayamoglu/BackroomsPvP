@@ -33,6 +33,10 @@ namespace BackroomsPvP
         public bool ContainsRoom(int id) => rooms.Contains(id);
         public bool ContainsAcousticArea(int id) => areas.Contains(id);
         public bool ContainsRegion(int room,int area) => regions.TryGetValue(room,out var known) && known.Contains(area);
+        // Room 0/area -1 is outside coverage. A known room may have no acoustic assignment,
+        // so radio can remain available where proximity has no authored region.
+        public bool AcceptsSpatialProfile(int room,int area) => room==0 ? area==-1 :
+            ContainsRoom(room) && (area==-1 || ContainsRegion(room,area));
         // Compatibility adapter only: spatial selection must supply the area when a room has partitions.
         public bool TryGetSingleAcousticArea(int room,out int area)
         {

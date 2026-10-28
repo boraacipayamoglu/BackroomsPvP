@@ -103,7 +103,13 @@ namespace BackroomsPvP
             {
                 // Header mutations have an otherwise-valid single entry; duplication is an independent case.
                 writer.WriteValueSafe(p.Id); writer.WriteValueSafe((byte)p.Role); writer.WriteValueSafe((byte)p.Life);
-                writer.WriteValueSafe((byte)p.Room); writer.WriteValueSafe(p.Area<0?byte.MaxValue:(byte)p.Area);
+                byte room=(byte)p.Room,area=p.Area<0?byte.MaxValue:(byte)p.Area;
+                if(mutation==5){room=4;area=1;}
+                if(mutation==6){room=1;area=2;}
+                if(mutation==7){room=0;area=1;}
+                if(mutation==8){room=byte.MaxValue;area=1;}
+                if(mutation==9){room=1;area=4;}
+                writer.WriteValueSafe(room); writer.WriteValueSafe(area);
                 writer.WriteValueSafe(p.Since);
             }
             messaging.SendNamedMessage(State,recipient,writer,Unity.Netcode.NetworkDelivery.ReliableSequenced);

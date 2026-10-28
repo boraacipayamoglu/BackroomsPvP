@@ -63,6 +63,8 @@ namespace BackroomsPvP
                     if (command=="voice-return") Player(2).ResetForRunOnServer(new Vector3(-9,0.1f,-1));
                     if (command=="voice-old-down") voice.SendTestOldDown(ids[2],ids[1],continuityRevision,continuityPcm);
                     if (command=="voice-invalid-state") voice.SendTestBrokenState(ids[2]);
+                    if (command=="voice-invalid-profiles")
+                        for(int mutation=5;mutation<=9;mutation++)voice.SendTestBrokenState(ids[2],mutation);
                 }
                 if (command=="voice-mute-third" && slot==2) voice.SetSpeakerMuted(ids[3],true);
                 if (command=="voice-unmute-third" && slot==2) voice.SetSpeakerMuted(ids[3],false);
@@ -77,7 +79,7 @@ namespace BackroomsPvP
             if (Elapsed < 2) return true;
             switch (command)
             {
-                case "voice-invalid-state":
+                case "voice-invalid-state": case "voice-invalid-profiles":
                     Require(voice.Revision==continuityStateBefore && voice.Profiles.Count==4,"malformed state partially applied");
                     if (slot==1 || slot==2) Require(ReferenceEquals(continuityStream,voice.TestStreamIdentity(ids[partner],heardChannel)) &&
                         continuityHeard[partner]>continuityBefore+5,"malformed state interrupted live stream"); break;

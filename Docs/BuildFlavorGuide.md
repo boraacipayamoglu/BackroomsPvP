@@ -1,6 +1,6 @@
 # Development and nondevelopment build validation
 
-Current room: **LEVEL-BLOCKOUT-v39**; original arena: **LIGHT-v11**. Normal iteration remains in the Unity Editor and supplied development clients. This engineering gate adds no required player test, Mac build or shipping release.
+Current room: **VOICE-PROFILES-v40**; original arena: **LIGHT-v11**. Normal iteration remains in the Unity Editor and supplied development clients. This engineering gate adds no required player test, Mac build or shipping release.
 
 The Editor-only validator builds the current room twice: the regular development client in `Builds/Rooms`, and a separate nondevelopment artifact in `Builds/BuildFlavorValidation/Rooms`. Mono.Cecil 0.11.5 is already installed as an Editor package dependency; no package/version was added. The current gate also inspects and hashes the engine-independent rules DLL in both flavors. The validator reads built metadata without loading a duplicate game assembly into Unity's app domain.
 
