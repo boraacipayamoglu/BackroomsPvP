@@ -8,7 +8,7 @@ Bora also selected distributing the existing puzzle/support stations, a dedicate
 
 ## Spatial structure
 
-The original entrance rooms, automatic shifting doorway and exit remain the southern anchor. Three passages connect the older service spaces to the larger facility. A western Records/Security wing, a central Relay/Maintenance spine and an eastern Control/Loading wing provide different destinations. The central spine is narrower than the outer wings; the three communication sectors retain the original boundary planes and 1↔2↔3 radio chain. Room names do not implicitly add acoustic zones.
+The original entrance rooms, automatic shifting doorway and exit remain the southern anchor. Three passages connect the older service spaces to the larger facility. A western Records/Security wing, a central Relay/Maintenance spine and an eastern Control/Loading wing provide different destinations. The central spine is narrower than the outer wings; the three communication sectors retain the original boundary planes. The later same-sector-only radio decision supersedes the original 1↔2↔3 chain; see [SameSectorRadioGuide.md](SameSectorRadioGuide.md). Room names do not implicitly add acoustic zones.
 
 The overall envelope is x[-45,45], z[-5,85]. This is a bounding footprint, not a claim that every square metre is walkable. Selected rooms and corridors occupy it; inaccessible space is enclosed. The map is built from explicitly authored modules and connections. It is not runtime procedural generation and contains no AI.
 

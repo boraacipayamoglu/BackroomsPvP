@@ -8,7 +8,7 @@ The current playable environment is the 90 m facility blockout in RoomGreybox; s
 
 ## Working rhythm and next expansion
 
-After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
+After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are approved next steps, not implemented by the radio change; see [FloorEntryAndNavigationPlan.md](FloorEntryAndNavigationPlan.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
 
 ## Foundation review and selected direction
 
@@ -59,7 +59,7 @@ Bora selected separate multi-floor journeys, the same monster for the whole jour
 Checked items below have been implemented and accepted in the supplied user checks. This does not imply final art, balance or a complete four-friend playtest. Detailed evidence stays in [Checklist.md](Checklist.md) and [Progress.md](Progress.md).
 
 - [x] Windows–Mac LAN joining, independent player control, replicated movement, disconnect/rejoin and host restart.
-- [x] Proximity voice, acoustic room separation, adjacent-room radio, role/life restrictions and mute.
+- [x] Proximity voice, acoustic separation, role/life restrictions and mute. The original adjacent-room radio rule is superseded by provisional same-sector-only radio; automated verification is complete; physical listening remains pending. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
 - [x] Local microphone setup and input meter; launch three local Windows clients from Unity.
 - [x] Flashlight F toggle, three-room greybox, host camera smoothing and E-operated test panel.
 - [x] In-world symbol clues, changing symbol-to-number mapping, code terminal and exit gate. Microphone communication remains the PvP direction.

@@ -1,6 +1,8 @@
 # Ten-camera facility coverage
 
-Room protocol **CCTV-COVERAGE-v43**, original arena **LIGHT-v11**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; v42 room clients are rejected. The existing Security station remains the only CCTV access point. No card is required.
+> Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
+
+Room protocol **SECTOR-RADIO-v44**, original arena **LIGHT-v11**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; older room clients, including v43, are rejected. The existing Security station remains the only CCTV access point. No card is required.
 
 | Feed / key | View | Purpose |
 | --- | --- | --- |
@@ -38,7 +40,7 @@ The isolated Unity build checks every lens and lamp for clearance, each warning 
 See [CctvAuthoringGuide.md](CctvAuthoringGuide.md) for editing and [Verification/CctvCoverageEvidence.txt](Verification/CctvCoverageEvidence.txt) for final measured status, exact provenance and retained failures. Original acceptance of three-camera/lamp behavior does not establish human acceptance of these ten placements.
 
 
-## Verified checkpoint
+## Historical v43 coverage checkpoint
 
 Final development/release builds and the selected ten-stage matrix pass: **120 binding checks, 27 warning checks, 5,557 retained level checks and 84 build-flavor checks**. Normal and verified simulated station suites each pass **63 commands** and all ten actual actor/private-display comparisons. The transformed/invalid-binding suite passes 71 commands, with separate round/compatibility/arena regressions. Eighteen selected normal game processes exit 0. The isolated Editor passes four Play cycles / 108 assertions, retaining the same three known Search indexing errors separately. Full release gameplay, physical audio, keyboard feel and FPS are not inferred.
 

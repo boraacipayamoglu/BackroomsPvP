@@ -179,7 +179,7 @@ namespace BackroomsPvP
             GUILayout.Label(PartyVoice?"VOICE SETUP | V talk to everyone | Esc releases mouse":
                 "VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CCTV-COVERAGE-v43 builds." :
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching SECTOR-RADIO-v44 builds." :
                     "Host or join first. Use matching LIGHT-v11 builds for this test.");
             else
             {
@@ -195,7 +195,7 @@ namespace BackroomsPvP
                     GUILayout.Label(VoicePanelText.LocalStatus(local.Role,local.Life,local.Room,local.Area,assigned));
                 if (PartyVoice) GUILayout.Label("Lobby/results: V talks to everyone. B radio is available during rounds.");
                 else if (CctvUiRestricted) GUILayout.Label("Station voice/hearing uses your physical position. Hold V nearby or B radio.");
-                else if (AutomaticRooms) GUILayout.Label("Rooms follow your position. V: same room, within 8 units. B: adjacent rooms.");
+                else if (AutomaticRooms) GUILayout.Label("V: nearby within your sector (8 m). B: survivors in the same sector, any distance.");
                 DrawSymbolPad();
                 if (GUILayout.Button(microphone == null ? "Enable microphone" : "Disable microphone"))
                 { if (microphone == null) StartCapture(); else StopCapture(); }

@@ -1,6 +1,8 @@
 # Station-controlled CCTV warning lamps
 
-Current room protocol: **CCTV-COVERAGE-v43**. Bora accepted the original lamp behavior on 2026-10-24. The current **free-survivor station operator** uses R/button to flash the selected feed's paired lamp for three seconds. Anyone with sight of the lamp, including the monster, can see it. All operators share the 45-second cooldown; leaving/reentering or changing operator does not clear it. A new round resets it.
+> Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
+
+Current room protocol: **SECTOR-RADIO-v44**. Bora accepted the original lamp behavior on 2026-10-24. The current **free-survivor station operator** uses R/button to flash the selected feed's paired lamp for three seconds. Anyone with sight of the lamp, including the monster, can see it. All operators share the 45-second cooldown; leaving/reentering or changing operator does not clear it. A new round resets it.
 
 Eliminated players spectate characters and cannot use this control. Station access requires no security card in this slice. There is no warning sound or automatic monster tracking.
 

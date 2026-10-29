@@ -1,5 +1,7 @@
 # Game foundation review and migration plan
 
+Current radio update, 2026-10-29: Bora selected same-sector-only radio for the current facility, superseding the historical adjacent chain. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md). The technical arena retains its legacy adapter.
+
 Implementation update, 2026-10-29: the shared 90 m facility expansion is saved/compiled/automatically verified. CCTV/switch/fuse placements now use required owned scene anchors, and capture destinations use authored local bounds. This enables the agreed distributed stations and holding area. Generic spatial/acoustic regions, topology fences and other floor ownership remain future foundation. See [FacilityLevelGuide.md](FacilityLevelGuide.md).
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.

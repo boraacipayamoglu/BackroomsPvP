@@ -22,6 +22,8 @@ MonoBehaviour:
     area: 3
   radioLinks:
   - first: 1
-    second: 2
+    second: 1
   - first: 2
+    second: 2
+  - first: 3
     second: 3

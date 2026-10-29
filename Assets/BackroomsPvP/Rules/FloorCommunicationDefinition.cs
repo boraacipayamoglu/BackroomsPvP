@@ -19,6 +19,7 @@ namespace BackroomsPvP
     {
         // Current byte-based voice capacity, not a permanent game-size rule. Room 0/area -1 are unknown.
         public const int MaximumId=254;
+        public const int MaximumRadioLinks=MaximumId*(MaximumId+1)/2;
         private readonly HashSet<int> rooms,areas;
         private readonly Dictionary<int,HashSet<int>> regions;
         private readonly HashSet<ulong> links;
@@ -45,7 +46,7 @@ namespace BackroomsPvP
             foreach(int id in known){area=id;return true;}
             return false;
         }
-        public bool HasRadioLink(int first,int second) => first!=second && ContainsRoom(first) && ContainsRoom(second) &&
+        public bool HasRadioLink(int first,int second) => ContainsRoom(first) && ContainsRoom(second) &&
             links.Contains(Key(first,second));
         private static ulong Key(int first,int second) => ((ulong)(uint)Math.Min(first,second)<<32)|(uint)Math.Max(first,second);
 
@@ -57,7 +58,7 @@ namespace BackroomsPvP
             { error="A playable communication definition needs 1-254 unique rooms.";return false; }
             if(acousticRegions==null || acousticRegions.Length>MaximumId*(MaximumId+1))
             { error="Provide an explicit bounded acoustic-region list; an empty list has no proximity coverage.";return false; }
-            if(radioLinks==null || radioLinks.Length>MaximumId*(MaximumId-1)/2)
+            if(radioLinks==null || radioLinks.Length>MaximumRadioLinks)
             { error="Provide an explicit bounded radio-link list; an empty list disables radio.";return false; }
             var rooms=new HashSet<int>();var areas=new HashSet<int>();var regions=new Dictionary<int,HashSet<int>>();
             foreach(int id in roomIds)
@@ -77,15 +78,15 @@ namespace BackroomsPvP
             var links=new HashSet<ulong>();
             foreach(var link in radioLinks)
             {
-                if(link.First==link.Second || !rooms.Contains(link.First) || !rooms.Contains(link.Second))
-                { error="Each radio link needs two different rooms from this definition.";return false; }
+                if(!rooms.Contains(link.First) || !rooms.Contains(link.Second))
+                { error="Each radio link needs two known room endpoints; equal endpoints explicitly enable radio within that room.";return false; }
                 if(!links.Add(Key(link.First,link.Second)))
                 { error="Duplicate radio links, including reversed pairs, are invalid.";return false; }
             }
             definition=new FloorCommunicationDefinition(rooms,areas,regions,links,acousticRegions.Length);return true;
         }
 
-        // Current floor/legacy technical arena adapter. Runtime selection of another floor comes later.
+        // Legacy technical-arena adapter. Authored floors supply their own explicit graph, including self-links.
         public static FloorCommunicationDefinition ThreeRoomPrototype { get; } = CreatePrototype();
         private static FloorCommunicationDefinition CreatePrototype()
         {

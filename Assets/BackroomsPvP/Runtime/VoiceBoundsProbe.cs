@@ -177,7 +177,7 @@ namespace BackroomsPvP
                 var source=voice.Profiles[ids[i]];var recipient=voice.Profiles[ids[slot]];
                 bool expected=party?i!=slot:VoiceRoutingPolicy.CanReceive(
                     new VoiceParticipant(ids[i],Run.AssignedRole(ids[i]),Player(i).Life.VoiceLife,boundsInvalid || boundsCommunicationInvalid?0:source.Room,boundsInvalid || boundsCommunicationInvalid?-1:source.Area,Player(i).transform.position),
-                    new VoiceParticipant(ids[slot],Run.AssignedRole(ids[slot]),Local.Life.VoiceLife,boundsInvalid || boundsCommunicationInvalid?0:recipient.Room,boundsInvalid || boundsCommunicationInvalid?-1:recipient.Area,Local.transform.position),channel);
+                    new VoiceParticipant(ids[slot],Run.AssignedRole(ids[slot]),Local.Life.VoiceLife,boundsInvalid || boundsCommunicationInvalid?0:recipient.Room,boundsInvalid || boundsCommunicationInvalid?-1:recipient.Area,Local.transform.position),channel,session.Rooms.TryGetCommunication(out var communication)?communication:null);
                 Require(expected?boundsHeard[i]>boundsBefore[i]+5:boundsHeard[i]==boundsBefore[i],"voice audience changed for source "+i+" in "+command);
                 bool audible=expected && !(slot==2 && boundsMuted && i==1);
                 Require(voice.TestPlaybackExists(ids[i],channel)==audible,"playback/mute ownership changed for source "+i);

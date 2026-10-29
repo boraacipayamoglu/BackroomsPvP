@@ -1,12 +1,14 @@
+> Current floor update: same-sector-only radio (1→1, 2→2, 3→3), with all cross-sector radio disabled. The technical arena retains its old chain. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) for current behavior and verification; earlier numbers/results below are historical foundation evidence.
+
 # Floor communication definition
 
-Current room content: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
+Current room content: **SECTOR-RADIO-v44**. Original arena: **LIGHT-v11**. No new Inspector reference or manual migration is required.
 
 Current integration update: [the saved communication asset](FloorCommunicationAssetGuide.md) now supplies live room/area/radio data. The static prototype remains a legacy/technical adapter. The first model slice below preserves its original scope; custom live graphs remain unsupported.
 
-Bora selected floor-specific rooms, layouts and radio links. This first foundation slice separates room IDs, acoustic-area membership and direct radio links in an immutable engine-independent FloorCommunicationDefinition. Current radio eligibility and RoomLayout.AreaForRoom consume its named ThreeRoomPrototype adapter: rooms 1, 2, 3; areas 1, 2, 3; direct bidirectional links 1-2 and 2-3. Existing proximity range, roles, life restrictions, party voice, mute and physical positions are preserved.
+Bora selected floor-specific rooms, layouts and radio links. This first foundation slice separates room IDs, acoustic-area membership and direct radio links in an immutable engine-independent FloorCommunicationDefinition. In that original slice, radio eligibility and RoomLayout.AreaForRoom consumed the named ThreeRoomPrototype adapter: rooms 1, 2, 3; areas 1, 2, 3; direct bidirectional links 1-2 and 2-3. Existing proximity range, roles, life restrictions, party voice, mute and physical positions are preserved.
 
-The definition accepts sparse room IDs, multiple acoustic areas in a room, and areas shared by rooms. It copies inputs into private collections. Invalid IDs, unknown endpoints/membership, duplicate/reversed links and self links are rejected. An explicit empty link list means no radio; an explicit empty area list means no proximity coverage. There is no automatic multi-hop relay or numeric-adjacency rule. A room with multiple areas has no arbitrary single-area fallback.
+The definition accepts sparse room IDs, multiple acoustic areas in a room, and areas shared by rooms. It copies inputs into private collections. Invalid IDs, unknown endpoints/membership, duplicate/reversed links are rejected; explicitly authored same-endpoint links enable within-sector radio. An explicit empty link list means no radio; an explicit empty area list means no proximity coverage. There is no automatic multi-hop relay or numeric-adjacency rule. A room with multiple areas has no arbitrary single-area fallback.
 
 The current definition format bounds room IDs to 1-254 and area IDs to 0-254. Room 0 and area -1 mean unassigned. These are technical data bounds, not a promise of playable map size. The live spatial component and wire parser still implement the three-room prototype. Alternate graphs are verified as data only. Selecting another floor, authoring arbitrary spatial regions, and transmitting their IDs require separate integration steps. No new floor, radio editor, map, revival, reward, keycard, trap or Steam feature is added.
 

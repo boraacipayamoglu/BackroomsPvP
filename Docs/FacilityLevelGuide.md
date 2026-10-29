@@ -1,8 +1,8 @@
-> The facility geometry below is retained. Its three front CCTV views have since been replaced by ten distributed feeds: [CctvCoverageGuide.md](CctvCoverageGuide.md). Current room protocol is **CCTV-COVERAGE-v43**; use matching clients.
+> The facility geometry below is retained. Its three front CCTV views have since been replaced by ten distributed feeds: [CctvCoverageGuide.md](CctvCoverageGuide.md). Current room protocol is **SECTOR-RADIO-v44**; radio is now same-sector-only. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) and use matching clients.
 
 # 90 m facility blockout
 
-Current room capability: **FACILITY-v42**. Open the existing **RoomGreybox** scene. It now contains the approved **90 × 90 m overall envelope**, connected rooms/corridors, distributed existing stations and a holding room with two rescue approaches. The original entrance/service rooms and exit remain connected at the south. No Inspector setup or manual actor placement is needed.
+This geometry was introduced in **FACILITY-v42**; use the current protocol above. Open the existing **RoomGreybox** scene. It now contains the approved **90 × 90 m overall envelope**, connected rooms/corridors, distributed existing stations and a holding room with two rescue approaches. The original entrance/service rooms and exit remain connected at the south. No Inspector setup or manual actor placement is needed.
 
 [FacilityLevelPlan.md](FacilityLevelPlan.md) records Bora's selections. This remains one floor, with prototype visuals. The next visual redesign is explicitly deferred while level design is developed.
 
@@ -27,7 +27,7 @@ The map envelope spans x −45…45 and z −5…85. Enclosed rooms and corridor
 
 Security's two holding approaches diverge through different corridors and meet inside Holding. Its north/south walls are closed; the two side entrances stay open. Rescue still uses the existing two-second E hold, reach and clear line of sight. There are no new keys, locked cell doors or rescue rules.
 
-The existing three communication sectors remain; radio is still 1↔2↔3, with no same-sector radio. Physical rooms within a sector share its current acoustic area and eight-metre proximity range. This pass does not add acoustic occlusion at every interior wall. CCTV still uses the three original front-doorway views and warning lamps; the expanded wings are blind spots. Eliminated players retain first-person player spectating and cannot use CCTV.
+The existing three communication sectors remain. Radio now reaches only survivors in the same sector, with no cross-sector links. Physical rooms within a sector share its current acoustic area and eight-metre proximity range; this does not add acoustic occlusion at every interior wall. Ten distributed CCTV views and paired warning lamps cover selected junctions, retaining blind spots. Eliminated players retain first-person player spectating and cannot use CCTV.
 
 ## Unity walkthrough
 

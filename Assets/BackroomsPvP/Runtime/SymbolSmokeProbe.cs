@@ -11,8 +11,8 @@ namespace BackroomsPvP
     public sealed class SymbolSmokeProbe : MonoBehaviour
     {
 #if UNITY_EDITOR || DEBUG
-        private static readonly string[] Names = { "nearby", "room boundary", "radio 1-2", "radio 1-3 blocked",
-            "radio 2-3", "nearby distance", "monster hears nearby", "monster radio blocked", "prisoner radio",
+        private static readonly string[] Names = { "nearby", "room boundary", "same-sector 1 radio", "radio 1-3 blocked",
+            "same-sector 3 radio", "nearby distance", "monster hears nearby", "monster radio blocked", "prisoner radio",
             "eliminated blocked", "mute all", "bounded validated traffic", "outside map", "rejoin and individual mute",
             "completion clears messages", "restart rejects old run and accepts fresh messages" };
         private NetworkManager manager;
@@ -124,11 +124,15 @@ namespace BackroomsPvP
             { Fail("missing client"); return; }
             if (phase == 0) originalPeer = peer;
             Vector3 a = new Vector3(-12, 0.1f, -2), b = new Vector3(-9, 0.1f, -2);
-            if (phase == 1 || phase == 2 || phase == 7 || phase == 8) { a.x = -6; b.x = -4; }
+            if (phase == 1 || phase == 7) { a.x = -6; b.x = -4; }
             if (phase == 3) b.x = 10;
-            if (phase == 4) { a.x = 4; b.x = 6; }
+            if (phase == 4) { a.x = 6; b.x = 10; }
             if (phase == 5) { a = new Vector3(-14, 0.1f, -4); b = new Vector3(-6, 0.1f, 4); }
-            if (phase == 12) b = new Vector3(10, 0.1f, 6);
+            if (phase == 12)
+            {
+                var bounds=RoomTestRun.Active.Session.Rooms.VoiceBounds;
+                b=bounds.transform.TransformPoint(new Vector3(10,0.1f,bounds.LocalMax.z+1));
+            }
             if (phase == 14)
             {
                 var terminal = FindAnyObjectByType<RoomCodeTerminal>();

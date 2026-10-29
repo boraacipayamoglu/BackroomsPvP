@@ -50,17 +50,18 @@ namespace BackroomsPvP.Editor
                 var serialized=new SerializedObject(asset);serialized.FindProperty("roomIds").GetArrayElementAtIndex(0).intValue=3;
                 serialized.ApplyModifiedPropertiesWithoutUndo();
                 Check(!asset.TryGetDefinition(out _,out error) && !string.IsNullOrEmpty(error) && !rooms.HasValidCommunication,"Inspector edits invalidate cached valid data");
-                Check(original.ContainsRoom(1) && original.HasRadioLink(1,2),"previous copied snapshot unaffected by author edit");
+                Check(original.ContainsRoom(1) && original.HasRadioLink(1,1),"previous copied snapshot unaffected by author edit");
                 serialized.Update();serialized.FindProperty("roomIds").GetArrayElementAtIndex(0).intValue=1;serialized.ApplyModifiedPropertiesWithoutUndo();
                 Check(asset.TryGetDefinition(out var repaired,out _) && !ReferenceEquals(original,repaired) && rooms.HasValidCommunication,"Inspector repair builds a fresh valid snapshot");
                 string roundTrip=JsonUtility.ToJson(asset);var copy=ScriptableObject.CreateInstance<FloorCommunicationAsset>();
                 try
                 {
                     JsonUtility.FromJsonOverwrite(roundTrip,copy);copy.OnAfterDeserialize();
-                    Check(copy.TryGetPrototypeDefinition(out var copied) && !ReferenceEquals(repaired,copied) && copied.HasRadioLink(2,3),"serialized round trip independently rebuilds runtime copy");
+                    Check(copy.TryGetPrototypeDefinition(out var copied) && !ReferenceEquals(repaired,copied) && copied.HasRadioLink(2,2),"serialized round trip independently rebuilds runtime copy");
                 }
                 finally { UnityEngine.Object.DestroyImmediate(copy); }
                 foreach(string json in new[]{
+                    "{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[{\"first\":1,\"second\":2},{\"first\":2,\"second\":3}]}",
                     "{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[]}",
                     "{\"roomIds\":[10,42],\"acousticRegions\":[{\"room\":10,\"area\":7},{\"room\":10,\"area\":9},{\"room\":42,\"area\":7}],\"radioLinks\":[{\"first\":10,\"second\":42}]}",
                     "{\"roomIds\":[1,2,3],\"acousticRegions\":[],\"radioLinks\":[{\"first\":1,\"second\":2},{\"first\":2,\"second\":3}]}"})
@@ -69,7 +70,7 @@ namespace BackroomsPvP.Editor
                     Check(asset.TryGetDefinition(out _,out _) && !asset.TryGetPrototypeDefinition(out var denied) && denied==null,"other valid graphs remain authoring data, not partial live support");
                     Check(!rooms.TryGetVoiceProfile(Vector3.zero,out room,out area) && room==0 && area==-1,"unsupported topology denies spatial profile");
                 }
-                JsonUtility.FromJsonOverwrite("{\"roomIds\":[3,1,2],\"acousticRegions\":[{\"room\":2,\"area\":2},{\"room\":3,\"area\":3},{\"room\":1,\"area\":1}],\"radioLinks\":[{\"first\":3,\"second\":2},{\"first\":2,\"second\":1}]}",asset);asset.OnAfterDeserialize();
+                JsonUtility.FromJsonOverwrite("{\"roomIds\":[3,1,2],\"acousticRegions\":[{\"room\":2,\"area\":2},{\"room\":3,\"area\":3},{\"room\":1,\"area\":1}],\"radioLinks\":[{\"first\":3,\"second\":3},{\"first\":1,\"second\":1},{\"first\":2,\"second\":2}]}",asset);asset.OnAfterDeserialize();
                 Check(rooms.HasValidCommunication,"current shape uses semantics rather than array order or edge direction");
                 var sender=new VoiceParticipant(1,VoiceRole.Survivor,VoiceLifeState.Free,1,1,Vector3.zero);
                 var recipient=new VoiceParticipant(2,VoiceRole.Survivor,VoiceLifeState.Free,2,1,Vector3.one);

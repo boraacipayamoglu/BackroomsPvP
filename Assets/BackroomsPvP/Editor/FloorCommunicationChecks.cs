@@ -56,13 +56,14 @@ namespace BackroomsPvP.Editor
             Reject(null,emptyRegions,emptyLinks,"missing nodes");Reject(Array.Empty<int>(),emptyRegions,emptyLinks,"empty playable floor");
             Reject(new int[255],emptyRegions,emptyLinks,"room count bound");Reject(one,null,emptyLinks,"missing explicit regions");
             Reject(one,new FloorAcousticRegion[64771],emptyLinks,"region count bound");Reject(one,emptyRegions,null,"missing explicit edges");
-            Reject(one,emptyRegions,new FloorRadioLink[32132],"edge count bound");
+            Reject(one,emptyRegions,new FloorRadioLink[FloorCommunicationDefinition.MaximumRadioLinks+1],"edge count bound");
             foreach(int bad in new[]{0,255,-1})Reject(new[]{bad},emptyRegions,emptyLinks,"invalid room ID");
             foreach(int bad in new[]{-1,255})Reject(one,new[]{new FloorAcousticRegion(1,bad)},emptyLinks,"invalid area sentinel/range");
             Reject(new[]{1,1},emptyRegions,emptyLinks,"duplicate room ID");
             Reject(one,new[]{new FloorAcousticRegion(2,1)},emptyLinks,"unknown acoustic room");
             Reject(one,new[]{new FloorAcousticRegion(1,1),new FloorAcousticRegion(1,1)},emptyLinks,"duplicate acoustic membership");
-            Reject(one,emptyRegions,new[]{new FloorRadioLink(1,1)},"self edge");Reject(one,emptyRegions,new[]{new FloorRadioLink(1,2)},"unknown endpoint");
+            Check(FloorCommunicationDefinition.TryCreate(one,emptyRegions,new[]{new FloorRadioLink(1,1)},out var self,out _) && self.HasRadioLink(1,1),"explicit self edge");
+            Reject(one,emptyRegions,new[]{new FloorRadioLink(1,1),new FloorRadioLink(1,1)},"duplicate self edge");Reject(one,emptyRegions,new[]{new FloorRadioLink(1,2)},"unknown endpoint");
             var pair=new[]{1,2};
             Reject(pair,emptyRegions,new[]{new FloorRadioLink(1,2),new FloorRadioLink(1,2)},"duplicate edge");
             Reject(pair,emptyRegions,new[]{new FloorRadioLink(1,2),new FloorRadioLink(2,1)},"reversed duplicate");

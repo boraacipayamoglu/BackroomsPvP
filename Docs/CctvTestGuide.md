@@ -1,6 +1,8 @@
 # CCTV station and eliminated-player spectating
 
-Current protocols: **CCTV-COVERAGE-v43** for rooms and **LIGHT-v11** for the original arena.
+> Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
+
+Current protocols: **SECTOR-RADIO-v44** for rooms and **LIGHT-v11** for the original arena.
 
 The earlier fixed CCTV views and yellow warning lamp were accepted by Bora on 2026-10-24. Access has changed: **free survivors use the physical Security station**; eliminated players have **first-person spectating of survivors and the monster**, with no CCTV/station/warning control.
 
@@ -8,6 +10,6 @@ Use [CctvStationTestGuide.md](CctvStationTestGuide.md) for numbered Editor/local
 
 The ten distributed fixed views retain their 50-degree vertical field of view and 12 m far plane. Spectating follows a target's physical eyes and replicated look with the spectator's normal camera settings, temporarily hiding that target's capsule on that local viewer. Layer 30, CCTVHidden, excludes the private clue/terminal renderers and their shadows from remote views. Missing privacy setup shows no scene. This is normal-client render/UI filtering, not secrecy from a modified client.
 
-Historical evidence remains in `Verification/CctvEvidence.txt`, `CctvLifecycleEvidence.txt` and `CctvWarningEvidence.txt`. Current ten-view evidence is in [CctvCoverageEvidence.txt](Verification/CctvCoverageEvidence.txt); earlier station evidence is in `Verification/CctvStationEvidence.txt`. Bora generally accepted station/spectator functionality on 2026-10-25. The user subsequently reported all supplied tests passed, explicitly accepting spectator smoothness; see [SpectatorViewTestGuide.md](SpectatorViewTestGuide.md) and `Verification/SpectatorViewEvidence.txt`. Earlier microphone, launcher and electrical-defense acceptance stands.
+Historical evidence remains in `Verification/CctvEvidence.txt`, `CctvLifecycleEvidence.txt` and `CctvWarningEvidence.txt`. Historical v43 ten-view evidence is in [CctvCoverageEvidence.txt](Verification/CctvCoverageEvidence.txt); earlier station evidence is in `Verification/CctvStationEvidence.txt`. Bora generally accepted station/spectator functionality on 2026-10-25. The user subsequently reported all supplied tests passed, explicitly accepting spectator smoothness; see [SpectatorViewTestGuide.md](SpectatorViewTestGuide.md) and `Verification/SpectatorViewEvidence.txt`. Earlier microphone, launcher and electrical-defense acceptance stands.
 
 The ten-feed placement table and current verification are in [CctvCoverageGuide.md](CctvCoverageGuide.md). Earlier three-view acceptance remains historical; new human coverage usefulness is pending.

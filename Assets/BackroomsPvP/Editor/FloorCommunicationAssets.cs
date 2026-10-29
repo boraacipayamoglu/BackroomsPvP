@@ -10,7 +10,7 @@ namespace BackroomsPvP.Editor
     public static class FloorCommunicationAssets
     {
         public const string AssetPath="Assets/BackroomsPvP/Settings/ThreeRoomCommunication.asset";
-        internal const string DefaultJson="{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[{\"first\":1,\"second\":2},{\"first\":2,\"second\":3}]}";
+        internal const string DefaultJson="{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[{\"first\":1,\"second\":1},{\"first\":2,\"second\":2},{\"first\":3,\"second\":3}]}";
         internal static bool CanCreateAtPath(string path)
         {
             string full=Path.Combine(LocalPvpClients.Root,path);
@@ -29,7 +29,7 @@ namespace BackroomsPvP.Editor
             if(rooms.Communication!=null)
             {
                 if(!EditorUtility.IsPersistent(rooms.Communication) || !rooms.HasValidCommunication)
-                    throw new InvalidOperationException("Repair the saved communication asset. Existing authored data will not be replaced; current spatial/wire support requires the original three-room topology.");
+                    throw new InvalidOperationException("Repair the saved communication asset. Existing authored data will not be replaced; current spatial/wire support requires the current three-sector, same-sector-only radio definition.");
                 return;
             }
             var asset=AssetDatabase.LoadAssetAtPath<FloorCommunicationAsset>(AssetPath);

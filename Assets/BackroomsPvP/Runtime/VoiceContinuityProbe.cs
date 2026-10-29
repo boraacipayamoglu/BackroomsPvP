@@ -51,12 +51,12 @@ namespace BackroomsPvP
                         Player(0).ResetForRunOnServer(new Vector3(-12,0.1f,3));
                         Player(1).ResetForRunOnServer(new Vector3(-11,0.1f,-1));
                         Player(2).ResetForRunOnServer(new Vector3(-9,0.1f,-1));
-                        Player(3).ResetForRunOnServer(new Vector3(-8,0.1f,1));
+                        Player(3).ResetForRunOnServer(new Vector3(0,0.1f,0));
                     }
-                    if (command=="voice-move-third") Player(3).ResetForRunOnServer(new Vector3(0,0.1f,0));
+                    if (command=="voice-move-third") Player(3).ResetForRunOnServer(new Vector3(-8,0.1f,1));
                     if (command=="voice-radio-place")
                     {
-                        Player(2).ResetForRunOnServer(new Vector3(0,0.1f,-2));
+                        Player(2).ResetForRunOnServer(new Vector3(-9,0.1f,-1));
                         Player(3).ResetForRunOnServer(new Vector3(10,0.1f,0));
                     }
                     if (command=="voice-local-change") Player(2).ResetForRunOnServer(new Vector3(10,0.1f,0));
@@ -104,7 +104,7 @@ namespace BackroomsPvP
                     Require(continuityHeard[3]==continuityThirdBefore,"old source context delivered voice");
                     if (slot==0) Require(voice.DroppedPackets>continuityDropBefore+5,"server did not reject former-context source"); break;
                 case "voice-current-third":
-                    if (slot==1 || slot==2) Require(continuityHeard[3]>continuityThirdBefore+5,"fresh adjacent radio denied"); break;
+                    if (slot==1 || slot==2) Require(continuityHeard[3]>continuityThirdBefore+5,"fresh same-sector radio denied"); break;
                 case "voice-mute-third": case "voice-unmute-third":
                     if (slot==2) Require(ReferenceEquals(continuityStream,voice.TestStreamIdentity(ids[1],VoiceChannel.Proximity)) &&
                         voice.TestPlaybackExists(ids[3],VoiceChannel.Radio)==(command=="voice-unmute-third"),"speaker mute disturbed another stream or replayed muted audio");

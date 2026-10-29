@@ -27,7 +27,7 @@ namespace BackroomsPvP
         {
             if(!built)
             {
-                if(acousticRegions==null || radioLinks==null || acousticRegions.Length>64770 || radioLinks.Length>32131)
+                if(acousticRegions==null || radioLinks==null || acousticRegions.Length>64770 || radioLinks.Length>FloorCommunicationDefinition.MaximumRadioLinks)
                     problem="Provide explicit bounded acoustic-region and radio-link arrays.";
                 else
                 {
@@ -41,7 +41,7 @@ namespace BackroomsPvP
             }
             definition=snapshot;error=problem;return definition!=null;
         }
-        // Until spatial coverage and packet parsing migrate, a different topology must not partly work.
+        // Current floor supports exactly three sectors with same-sector-only radio. Other authored graphs fail closed.
         public bool TryGetPrototypeDefinition(out FloorCommunicationDefinition definition)
         {
             if(TryGetDefinition(out definition,out _) && supported)return true;
@@ -49,9 +49,8 @@ namespace BackroomsPvP
         }
         private static bool MatchesCurrentFootprint(FloorCommunicationDefinition value)
         {
-            if(value.RoomCount!=3 || value.AcousticAreaCount!=3 || value.AcousticRegionCount!=3 || value.RadioLinkCount!=2 ||
-                !value.HasRadioLink(1,2) || !value.HasRadioLink(2,3))return false;
-            for(int room=1;room<=3;room++)if(!value.ContainsRegion(room,room))return false;
+            if(value.RoomCount!=3 || value.AcousticAreaCount!=3 || value.AcousticRegionCount!=3 || value.RadioLinkCount!=3)return false;
+            for(int room=1;room<=3;room++)if(!value.ContainsRegion(room,room) || !value.HasRadioLink(room,room))return false;
             return true;
         }
     }

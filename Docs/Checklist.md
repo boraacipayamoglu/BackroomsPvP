@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Same-sector-only floor radio; all cross-sector links removed. 3,621 policy / 555 graph / 42 asset checks, normal and simulated 53-command radio runs, voice/life/mute/party/station/compatibility/Editor regressions pass. 36 selected normal exits 0; Editor 4/108 with known 3 Search errors. Physical listening remains pending. [Guide](SameSectorRadioGuide.md) |
 | Implemented and automatically verified | Ten distributed CCTV feeds with named 1-9/0 selection and paired warning anchors. 120 binding / 27 warning checks, normal/simulated 63-command station runs, 71-command pose run and Editor 4/108 pass. Human coverage usefulness remains pending. [Guide](CctvCoverageGuide.md) |
 | Implemented and automatically verified | 90 × 90 m facility with connected rooms/corridors, distributed existing stations, two holding approaches and approved 120-second escape. 5,557 level checks, normal/simulated 84-command route runs and gameplay/Editor regressions pass. Human balance/readability/FPS remain pending. [Guide](FacilityLevelGuide.md) |
 | Implemented foundation | Floor-aware voice-state validation:351 decoder/policy checks, current/default routing preserved; see [VoiceProfileGuide.md](VoiceProfileGuide.md) |
@@ -19,7 +20,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented | Attacks, injury, capture, held rescue, protection and elimination; electrical defense; survivor CCTV station/lamp and eliminated first-person spectating |
 | Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
-| Next level design | Refine junction readability, chase/rescue travel and route density; review communication on the larger floor. Human ten-camera usefulness remains pending without blocking resolved work |
+| Selected next level design | Survivors start together; monster starts separately without direct sightlines. Static map at Security plus world signs and landmarks. [Approved plan](FloorEntryAndNavigationPlan.md); implementation pending. Human camera/layout usefulness remains pending without blocking resolved work |
 | Next foundation | Variable spatial room/area coverage and topology-change voice fences; remaining wall/zone coordinates and broader spatial coverage; coherent second layout; clearer session/run/floor ownership |
 | Next gameplay after design | Some simultaneous station puzzles with slower solo fallback, then selected multi-floor journey/recovery behavior |
 | Pending checks | Fresh physical listening/UI feel, remaining timed-escape/mouse/automatic-wall feel, four-friend balance and 1440p/120 FPS measurement; these do not stop independent work |
