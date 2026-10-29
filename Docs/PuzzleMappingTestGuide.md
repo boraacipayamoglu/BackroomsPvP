@@ -1,5 +1,7 @@
 # Changing puzzle mappings
 
+**Current FACILITY-v42 layout:** Read Records symbols, translate in northern Relay and enter in Control. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **SERVICE-LOOP-v41**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
 
 Use one Unity Editor instance. No download, microphone, Mac build or second computer is needed.

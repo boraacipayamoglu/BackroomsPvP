@@ -1,5 +1,7 @@
 # First clue and translation check
 
+**Current FACILITY-v42 layout:** The symbols are in Records; the key is in northern Relay. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Historical fixed-clue handoff. The current PUZZLE-v9 scene changes the translation key each restart; 7427 is no longer a universal answer. Use [PuzzleMappingTestGuide.md](PuzzleMappingTestGuide.md) for the current check. The text below preserves the original accepted fixture.
 
 This slice adds two fixed, world-space boards. It is a readability and information-flow test, not a complete puzzle. No E interaction is needed on these boards. The old E test panel remains available.

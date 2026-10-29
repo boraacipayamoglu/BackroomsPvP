@@ -5,7 +5,7 @@ namespace BackroomsPvP
 {
     public struct EscapeFinaleState : INetworkSerializable, IEquatable<EscapeFinaleState>
     {
-        public const double Duration = 60;
+        public const double Duration = 120;
         public double StartedAt, Deadline;
         public uint Epoch;
         private static bool Valid(double time) => !double.IsNaN(time) && !double.IsInfinity(time) && time >= 0;

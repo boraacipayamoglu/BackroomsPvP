@@ -5,10 +5,10 @@ namespace BackroomsPvP
 {
     public sealed partial class RoomTestRun
     {
-        public static readonly Vector3 CctvStationPosition = new Vector3(-14.7f, 1.45f, -1.5f);
-        public static readonly Vector3 CctvStationUsePosition = new Vector3(-12.5f, 0.1f, -1.5f);
-        public static readonly Vector3 CctvStationFront = Vector3.right;
-        public const float CctvStationFacingYaw = 270;
+        public Vector3 CctvStationPosition => Devices.CctvPose.position;
+        public Vector3 CctvStationUsePosition => Devices.CctvUse.position;
+        public Vector3 CctvStationFront => Devices.CctvPose.forward;
+        public float CctvStationFacingYaw => Devices.CctvPose.eulerAngles.y+180;
         private readonly NetworkVariable<CctvStationState> station = new NetworkVariable<CctvStationState>(CctvStationState.Empty,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public CctvStationState Station => station.Value;
@@ -29,18 +29,18 @@ namespace BackroomsPvP
         private void CreateCctvStation()
         {
             if (IsServer) station.Value = Station.Change(ulong.MaxValue);
-            if (stationRoot != null || Panel == null || Panel.Label == null || Panel.Indicator == null) return;
+            if (!HasDeviceLayout || stationRoot != null || Panel == null || Panel.Label == null || Panel.Indicator == null) return;
             stationRoot = new GameObject("Survivor CCTV station"); stationRoot.transform.SetParent(transform, false);
             var screen = GameObject.CreatePrimitive(PrimitiveType.Cube);
             screen.name = "CCTV station monitor"; screen.transform.SetParent(stationRoot.transform, false);
             screen.transform.position = CctvStationPosition; screen.transform.localScale = new Vector3(1.5f, 1.25f, 0.3f);
-            screen.transform.rotation = Quaternion.Euler(0, 90, 0);
+            screen.transform.rotation = Devices.CctvPose.rotation;
             screen.AddComponent<CctvStationTarget>().Run = this;
             stationScreen = screen.GetComponent<Renderer>(); stationScreen.sharedMaterial = Panel.Indicator.sharedMaterial;
             var pedestal = GameObject.CreatePrimitive(PrimitiveType.Cube);
             pedestal.name = "CCTV station pedestal"; pedestal.transform.SetParent(stationRoot.transform, false);
             pedestal.transform.position = new Vector3(CctvStationPosition.x, 0.4f, CctvStationPosition.z);
-            pedestal.transform.localScale = new Vector3(0.8f, 0.8f, 0.4f); pedestal.transform.rotation = Quaternion.Euler(0, 90, 0);
+            pedestal.transform.localScale = new Vector3(0.8f, 0.8f, 0.4f); pedestal.transform.rotation = Devices.CctvPose.rotation;
             pedestal.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
             stationText = Instantiate(Panel.Label, stationRoot.transform);
             stationText.name = "CCTV station label"; stationText.characterSize = 0.025f;

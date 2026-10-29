@@ -13,6 +13,8 @@ namespace BackroomsPvP
         public RoomExitDoor Exit;
         public LanSession Session;
         public Transform PrivateClues;
+        public RoomDeviceLayout Devices;
+        public bool HasDeviceLayout => Devices!=null && Devices.transform!=transform && Devices.transform.IsChildOf(transform) && Devices.IsValid;
         public static RoomTestRun Active { get; private set; }
         // One atomic value: even = running, odd = complete; each transition invalidates old requests.
         private readonly NetworkVariable<uint> stamp = new NetworkVariable<uint>(2,
@@ -23,7 +25,7 @@ namespace BackroomsPvP
         private readonly CctvPrivacy cctvPrivacy = new CctvPrivacy();
         private bool cctvPrivacyReady;
         public bool RemoteViewPrivacyReady => cctvPrivacyReady;
-        public bool CctvReady => cctvPrivacyReady && TryGetCctvPose(0,out _,out _);
+        public bool CctvReady => HasDeviceLayout && cctvPrivacyReady && TryGetCctvPose(0,out _,out _);
         public bool TryGetCctvPose(int index,out Vector3 position,out Quaternion rotation)
         {
             position=default;rotation=Quaternion.identity;

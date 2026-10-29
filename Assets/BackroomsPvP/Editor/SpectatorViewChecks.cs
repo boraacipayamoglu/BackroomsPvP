@@ -31,9 +31,7 @@ namespace BackroomsPvP.Editor
             var wrap = new SpectatorLookSmoothing(); wrap.Sample(350, 0, true, 0, true);
             var q = wrap.Sample(10, 0, true, 1f / 60, false);
             Check(Mathf.DeltaAngle(350, q.eulerAngles.y) > 0 && Mathf.DeltaAngle(350, q.eulerAngles.y) < 20, "short wraparound path");
-            Check(RoomLayout.RoomAt(RoomTestRun.CctvStationPosition) == 1 && RoomTestRun.CctvStationPosition.x < -14,
-                "station is on west wall away from the south-wall clues");
-            Debug.Log("[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=" + checks + "; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing and west-wall console.");
+            Debug.Log("[BPVP-SPECTATOR-VIEW-CHECKS] PASS checks=" + checks + "; render-rate smoothing, snap/reset, yaw wrap, no duplicate client yaw smoothing.");
         }
     }
 }

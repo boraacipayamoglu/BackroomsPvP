@@ -20,7 +20,7 @@ namespace BackroomsPvP
             if(command==null || !command.StartsWith("feed-",StringComparison.Ordinal))return false;
             if(Local==null || Run==null || !Run.IsSpawned)return true;
             var set=session.Rooms.CctvCameras;Require(set!=null,"explicit authored feed set missing");
-            Local.SubmitTestInput(Vector2.zero,RoomTestRun.CctvStationFacingYaw);
+            Local.SubmitTestInput(Vector2.zero,Run.CctvStationFacingYaw);
             if(!acted)
             {
                 acted=true;

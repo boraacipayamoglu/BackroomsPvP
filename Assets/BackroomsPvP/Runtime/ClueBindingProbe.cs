@@ -14,7 +14,7 @@ namespace BackroomsPvP
         {
             if(!command.StartsWith("clue-",StringComparison.Ordinal))return false;
             if(Local==null || Run==null || !Run.IsSpawned)return true;
-            Local.SubmitTestInput(Vector2.zero,RoomTestRun.CctvStationFacingYaw);
+            Local.SubmitTestInput(Vector2.zero,Run.CctvStationFacingYaw);
             if(!acted)
             {
                 acted=true;

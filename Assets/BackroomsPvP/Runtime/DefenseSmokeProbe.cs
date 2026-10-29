@@ -19,6 +19,9 @@ namespace BackroomsPvP
         private bool completionReady;
         private uint oldStamp, oldEpoch;
         private Vector3 monsterBefore, survivorBefore;
+        private static Vector3 Feet(Vector3 p)=>new Vector3(p.x,0.1f,p.z);
+        private Vector3 SwitchNear=>Feet(Run.Devices.DefenseSwitch.position)+Vector3.forward*1.65f;
+        private Vector3 FuseNear=>Feet(Run.Devices.DefenseFuse.position)+Vector3.forward*1.65f;
         private readonly ulong[] ids = new ulong[4];
         private RoomTestRun Run => RoomTestRun.Active;
         private int MonsterSlot => phase >= 21 ? 1 : 0;
@@ -110,20 +113,20 @@ namespace BackroomsPvP
                 Vector3 position = p.Life.IsFree ? new Vector3(-9 + i, 0.1f, 2) : Run.HoldingPosition(ids[i]);
                 if (i == MonsterSlot) position = new Vector3(-11, 0.1f, 0);
                 if ((phase == 1 || phase == 4 || phase == 6 || phase == 7 || phase == 15 || phase == 20 || phase == 21) && i == 1 || phase == 0 && i == 0)
-                    position = new Vector3(-13.7f, 0.1f, -3.1f);
+                    position = SwitchNear;
                 if ((phase == 3 || phase == 11 || phase == 16 || phase == 22) && i == MonsterSlot || phase == 0 && i == 3)
-                    position = new Vector3(3, 0.1f, -3.1f);
+                    position = FuseNear;
                 if ((phase == 2 || phase == 8 || phase == 10) && i == MonsterSlot) position = new Vector3(8, 0.1f, -3.7f);
                 if ((phase == 2 || phase == 8) && i == 2) position = new Vector3(8, 0.1f, -1.5f);
                 if (phase == 9 && i == MonsterSlot) position = new Vector3(6, 0.1f, 2);
                 if ((phase == 4 || phase == 5 || phase == 13 || phase == 14 || phase == 17) && i == 2 || phase == 19 && i == 3 || phase == 24 && i == 0)
-                    position = new Vector3(3, 0.1f, -3.1f);
-                if (phase == 12 && i == 2 || phase == 23 && i == 0) position = new Vector3(3, 0.1f, -5.6f); // South wall blocks sight.
-                if (phase == 12 && i == 3) position = new Vector3(3, 0.1f, 1); // Outside reach.
-                if (phase == 12 && i == 0) position = new Vector3(3, 0.1f, -3.1f); // Monster cannot repair.
-                if (phase == 17 && i == 0) position = new Vector3(3, 0.1f, -1.6f); // Capture repairer from behind.
-                if (phase == 23 && i == 2) position = new Vector3(3, 0.1f, -3.1f);
-                if (phase == 24 && i == 3) position = new Vector3(-13.7f, 0.1f, -3.1f);
+                    position = FuseNear;
+                if (phase == 12 && i == 2 || phase == 23 && i == 0) position = Feet(Run.Devices.DefenseFuse.position)+Vector3.back*0.85f; // South wall blocks sight.
+                if (phase == 12 && i == 3) position = FuseNear+Vector3.forward*4.1f; // Outside reach.
+                if (phase == 12 && i == 0) position = FuseNear; // Monster cannot repair.
+                if (phase == 17 && i == 0) position = FuseNear+Vector3.forward*1.5f; // Capture repairer from behind.
+                if (phase == 23 && i == 2) position = FuseNear;
+                if (phase == 24 && i == 3) position = SwitchNear;
                 p.ResetForRunOnServer(position);
             }
         }

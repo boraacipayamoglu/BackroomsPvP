@@ -33,7 +33,7 @@ namespace BackroomsPvP
                     Player(0).ResetForRunOnServer(new Vector3(-13, 0.1f, 0));
                     Player(2).ResetForRunOnServer(new Vector3(-10, 0.1f, 3.7f));
                     Player(3).ResetForRunOnServer(new Vector3(-7, 0.1f, 3.7f));
-                    Player(1).ResetForRunOnServer(command == "level-code-place" ? new Vector3(10, 0.1f, -3) :
+                    Player(1).ResetForRunOnServer(command == "level-code-place" ? Run.Terminal.StandingFeet : command=="level-exit-place"?new Vector3(14,0.1f,0):
                         selectedRoute[0].position);
                 }
             }
@@ -110,6 +110,15 @@ namespace BackroomsPvP
                             Local.LocalCamera.transform.position=positions[i];Local.LocalCamera.transform.LookAt(targets[i]);
                             LevelCapture(Local.LocalCamera,new[]{"archives","maintenance","generators"}[i]);
                         }
+                        var facilityViews=new[]{
+                            ("facility-records",new Vector3(-32,1.65f,58),new Vector3(-30,1.65f,55.25f)),
+                            ("facility-security",new Vector3(-30,1.65f,39),new Vector3(-34.7f,1.45f,37)),
+                            ("facility-holding",new Vector3(-33,1.65f,48),new Vector3(-30,0.5f,53.7f)),
+                            ("facility-relay",new Vector3(0,1.65f,78),new Vector3(0,1.55f,84.75f)),
+                            ("facility-corridor",new Vector3(-20,1.65f,67),new Vector3(-20,1.65f,75)),
+                            ("facility-control",new Vector3(32,1.65f,58),new Vector3(30,1.55f,55.25f))};
+                        foreach(var shot in facilityViews)
+                        {Local.LocalCamera.transform.position=shot.Item2;Local.LocalCamera.transform.LookAt(shot.Item3);LevelCapture(Local.LocalCamera,shot.Item1);}
                     }
                     finally { Local.LocalCamera.transform.SetPositionAndRotation(position, rotation); }
                 }

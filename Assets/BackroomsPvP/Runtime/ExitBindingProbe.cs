@@ -49,7 +49,7 @@ namespace BackroomsPvP
                                 if (i != 0)
                                 {
                                     if (command == "binding-locked") point = new Vector3(17.3f,0.1f,8 + (i-2)*0.8f);
-                                    if (command == "binding-code-place" && i == 1) point = new Vector3(10,0.1f,-3);
+                                    if (command == "binding-code-place" && i == 1) point = Run.Terminal.StandingFeet;
                                     if (command == "binding-old") point = new Vector3(17.3f,0.1f,(i-2)*0.8f);
                                     if (command == "binding-approach") point = new Vector3(16.1f,0.1f,8 + (i-2)*0.8f);
                                 }

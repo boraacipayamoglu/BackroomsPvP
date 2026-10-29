@@ -129,7 +129,7 @@ namespace BackroomsPvP
                 {
                     if (i == TargetSlot) position = Run.HoldingPosition(ids[TargetSlot]);
                     if (i == 2 || phase == 4 && i == 0) position = Run.HoldingPosition(ids[TargetSlot]) + Vector3.back * 1.5f;
-                    if (i == 3) position = new Vector3(-11.5f, 0.1f, 3.7f);
+                    if (i == 3) position = Run.HoldingPosition(ids[TargetSlot])+Vector3.right*1.5f;
                     if (phase == 4 && i == 2) position += Vector3.right * 2;
                     if (phase == 5 && i == 2) position += Vector3.back * 1.5f;
                     if (phase == 6 && i == TargetSlot) position = new Vector3(-4.25f, 0.1f, 3);

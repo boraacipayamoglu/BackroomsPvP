@@ -10,6 +10,7 @@ namespace BackroomsPvP
     [RequireComponent(typeof(NetworkObject))]
     public sealed class RoomCodeTerminal : NetworkBehaviour
     {
+        public Vector3 StandingFeet => new Vector3(transform.position.x,0.1f,transform.position.z+1.75f);
         public Renderer Indicator;
         public TextMesh Label;
         public TextMesh TranslationLabel;

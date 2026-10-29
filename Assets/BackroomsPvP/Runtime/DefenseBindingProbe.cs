@@ -39,8 +39,8 @@ namespace BackroomsPvP
                         if(slot==0)for(int i=0;i<4;i++)
                         {
                             var position=new Vector3(-9+i,0.1f,2);
-                            if(command=="zone-place-switch" && i==1)position=new Vector3(-13.7f,0.1f,-2.1f);
-                            if(command=="zone-place-fuse" && i==0 || command=="zone-place-repair" && i==2)position=new Vector3(3,0.1f,-2.1f);
+                            if(command=="zone-place-switch" && i==1)position=new Vector3(Run.Devices.DefenseSwitch.position.x,0.1f,Run.Devices.DefenseSwitch.position.z+2.65f);
+                            if(command=="zone-place-fuse" && i==0 || command=="zone-place-repair" && i==2)position=new Vector3(Run.Devices.DefenseFuse.position.x,0.1f,Run.Devices.DefenseFuse.position.z+2.65f);
                             if((command=="zone-place-inside" || command=="zone-place-old") && i==0)
                                 position=new Vector3(8,0.1f,command=="zone-place-inside"?0:-4);
                             if((command=="zone-place-inside" || command=="zone-place-old") && i==2)position=new Vector3(8,0.1f,-2);
@@ -60,8 +60,8 @@ namespace BackroomsPvP
             {
                 case "zone-shift":case "zone-retained":
                     Require(area.ContainsFeet(new Vector3(10,0.1f,0)) && !area.ContainsFeet(new Vector3(10,0.1f,-4)),"new/old zone lookup");
-                    Require(view.SwitchTarget.transform.position==new Vector3(-13.7f,1.55f,-3.75f) &&
-                        view.FuseTarget.transform.position==new Vector3(3,1.55f,-3.75f),"targets did not follow authored root");
+                    Require(view.SwitchTarget.transform.position==Run.Devices.DefenseSwitch.position+Vector3.forward &&
+                        view.FuseTarget.transform.position==Run.Devices.DefenseFuse.position+Vector3.forward,"targets did not follow authored root");
                     if(command=="zone-retained")Require(!Run.Defense.Broken && Run.Defense.ReadyAt==0 && Run.Defense.ActiveUntil==0,"round reset retained defense state");
                     break;
                 case "zone-default":

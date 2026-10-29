@@ -150,7 +150,7 @@ namespace BackroomsPvP
             foreach (var item in incidental) item.Key.enabled = false;
             try
             {
-                cam.transform.SetPositionAndRotation(label.transform.position + Vector3.forward * 2.5f, Quaternion.Euler(0, 180, 0));
+                cam.transform.SetPositionAndRotation(label.transform.position-label.transform.forward*2.5f,label.transform.rotation);
                 cam.cullingMask = normalMask;
                 var live = Render(cam, Path.Combine(Folder, "private-" + index + "-live.png"));
                 cam.cullingMask = CctvRules.Mask(normalMask);

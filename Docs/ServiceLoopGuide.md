@@ -1,5 +1,7 @@
 # Archives / Maintenance / Generator Gallery expansion
 
+**Historical layout milestone:** the earlier 30 m layout described below has been expanded to the approved 90 m facility. Current station locations, 120-second escape rules and numbered Unity steps are in [FacilityLevelGuide.md](FacilityLevelGuide.md). This document retains the earlier geometry and verification scope.
+
 Current room protocol: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. The existing RoomGreybox is now approximately **30 m wide × 30 m deep**, with the current exit landing beside it. This is the approved expansion of the same floor. [ServiceLoopPlan.md](ServiceLoopPlan.md) preserves the design choice; [Verification/ServiceLoopEvidence.txt](Verification/ServiceLoopEvidence.txt) records actual verification.
 
 ## Layout

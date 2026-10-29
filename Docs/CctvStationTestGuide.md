@@ -1,11 +1,11 @@
 # Survivor station and first-person spectating
 
-Current room protocol: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
+Current room protocol: **FACILITY-v42**. Original arena: **LIGHT-v11**. Matching local Windows players and the room receipt are supplied for the Editor launcher. The station is created at runtime; no Inspector setup or scene regeneration is needed.
 
 ## Station check in the Editor and local clients
 
 1. Open **Room Greybox**, enter Play mode and choose **Host PvP**. At 1/4 choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**, then start at 4/4.
-2. As a healthy or injured survivor, go to the blue **CCTV STATION** on Room 1's west wall, facing into the room, clear of the south-wall symbol board. Click the world, face the monitor within **2.5 m**, then press **E**.
+2. As a healthy or injured survivor, go to the blue **CCTV STATION** in **Security** on its west wall; the symbol board is now in the separate Records room. Click the world, face the monitor within **2.5 m**, then press **E**.
 3. Select cameras with **1–3** or the buttons. The survivor stays at the console and cannot walk or use puzzle/rescue controls while viewing. Other players still see and can attack their body. Another survivor cannot take the occupied station.
 4. Enable your microphone explicitly if needed. Hold **V** for nearby voice or **B** for radio while viewing; your voice and hearing use the physical station position, rather than the remote feed. There is one active local listener. The normal microphone focus-loss rule still applies.
 5. Press **R** or the warning button. The selected room's yellow bulb flashes for **three seconds**; the **45-second team cooldown** survives leaving the station and another survivor using it. Both clue boards and the terminal remain hidden from feeds.

@@ -10,8 +10,8 @@ namespace BackroomsPvP
     public sealed class CodeSmokeProbe : MonoBehaviour
     {
 #if UNITY_EDITOR || DEBUG
-        private static readonly Vector3 Near = new Vector3(10, 0.1f, -3);
-        private static readonly Vector3 Away = new Vector3(10, 0.1f, 2);
+        private Vector3 Near => terminal.StandingFeet;
+        private Vector3 Away => Near+Vector3.forward*5;
         private static readonly string[] Names = { "join starts unsolved", "wrong code stays unsolved",
             "short code rejected", "letter code rejected", "distance rejected", "south wall blocks request",
             "looking away rejected", "non-owner and wrong target rejected", "non-finite aim rejected",
@@ -150,12 +150,12 @@ namespace BackroomsPvP
             {
                 // Ground outside the map only for this fixture: keep the ray at eye height behind the real south wall.
                 outsideSupport = new GameObject("Code smoke outside support");
-                outsideSupport.transform.position = new Vector3(10, -0.15f, -6);
+                outsideSupport.transform.position = new Vector3(terminal.transform.position.x,-0.15f,terminal.transform.position.z-1.25f);
                 outsideSupport.AddComponent<BoxCollider>().size = new Vector3(3, 0.3f, 2);
             }
             Place(manager.LocalClient.PlayerObject, phase == 13 ? Near : Away);
-            Place(client.PlayerObject, phase == 13 ? Away : phase == 4 ? new Vector3(10, 0.1f, 0) :
-                phase == 5 ? new Vector3(10, 0.1f, -5.8f) : Near);
+            Place(client.PlayerObject, phase == 13 ? Away : phase == 4 ? Near+Vector3.forward*3 :
+                phase == 5 ? new Vector3(terminal.transform.position.x,0.1f,terminal.transform.position.z-1.05f) : Near);
         }
 
         private void FinishAndRehost()

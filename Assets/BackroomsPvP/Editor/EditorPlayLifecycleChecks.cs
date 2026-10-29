@@ -131,7 +131,7 @@ namespace BackroomsPvP.Editor
                         Check(monster>=0 && Run.StartTestPvpRound(monster),"start with survivor host for view cleanup");
                         if((Number("cycle")&1)==0)
                         {
-                            Invoke(Local,"ResetForRunOnServer",RoomTestRun.CctvStationUsePosition);Phase("station-input");
+                            Invoke(Local,"ResetForRunOnServer",Run.CctvStationUsePosition);Phase("station-input");
                         }
                         else
                         {
@@ -142,8 +142,8 @@ namespace BackroomsPvP.Editor
                         break;
                     case "station-input":
                         if(Elapsed<0.6)return;
-                        Local.SubmitTestInput(Vector2.zero,RoomTestRun.CctvStationFacingYaw);
-                        Check(Local.SendTestInteraction(Run.NetworkObject,RoomTestRun.CctvStationFacingYaw),"owner station interaction sent");Phase("station");break;
+                        Local.SubmitTestInput(Vector2.zero,Run.CctvStationFacingYaw);
+                        Check(Local.SendTestInteraction(Run.NetworkObject,Run.CctvStationFacingYaw),"owner station interaction sent");Phase("station");break;
                     case "station":
                         if(!Local.CctvAllowed || Elapsed<0.7)return;
                         Check(Local.SelectCctvCamera(2),"CCTV camera selected before Play exit");Phase("view");break;

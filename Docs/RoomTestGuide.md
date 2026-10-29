@@ -1,5 +1,7 @@
 # Fixed-room prototype test
 
+**Current FACILITY-v42 layout:** The original three-room geometry is now the southern entrance to the larger facility. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Updated 2026-10-21.
 
 The current room is SERVICE-LOOP-v41 and retains the E panel and accepted host smoothing. The first doorway now contains one shifting panel: use its open half (north/ROOM sign side in A, south/symbol side in B). See `ShiftingWallTestGuide.md` for the host button and waiting behavior. The room/area walkthrough below still uses those same doorway boundary planes; historical ROOMS-v4 evidence remains separate.

@@ -1,14 +1,14 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-28. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-29. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
-The current playable environment is the integrated Records / Relay / Power blockout in RoomGreybox; see [IntegratedLevelGuide.md](IntegratedLevelGuide.md). Existing gameplay is connected there, with session-owned devices appearing after hosting. This is the first designed blockout of the current map, not another floor or final art. The deferred mechanics below remain deferred. Human layout/chase/rescue balance and the 1440p/120 FPS target remain unverified.
+The current playable environment is the 90 m facility blockout in RoomGreybox; see [FacilityLevelGuide.md](FacilityLevelGuide.md). Existing gameplay is connected there, with session-owned devices appearing after hosting. This is the first designed blockout of the current map, not another floor or final art. The deferred mechanics below remain deferred. Human layout/chase/rescue balance and the 1440p/120 FPS target remain unverified.
 
 ## Working rhythm and next expansion
 
-After important verified coding blocks, expand the game together with Bora. Continue independent work when no manual check or unresolved design decision blocks it. The latest selected expansion is now a compiled and automatically verified deeper version of the current map: Archives, Maintenance and Generator Gallery with a connecting service loop and **30 m total depth**. Preserve the current puzzle, exit, three communication zones and radio chain; the new loop gives a longer bypass of the shifting doorway. The blockout implements this route expansion; see [ServiceLoopGuide.md](ServiceLoopGuide.md). Another floor and the deferred mechanics below remain separate.
+After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
 
 ## Foundation review and selected direction
 
@@ -75,7 +75,7 @@ Checked items below have been implemented and accepted in the supplied user chec
 
 These features have compilation and automated verification recorded. The unchecked boxes mean the user check is still pending, not that implementation is missing. Permission to continue or praise alone does not mark a test as passed.
 
-- [ ] **Timed escape:** check the 60-second countdown, flashing exit warnings and everyone-defeated timeout. No monster speed boost. Use the Editor plus local clients for the PvP round: [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md).
+- [ ] **Timed escape:** check the 120-second countdown, flashing exit warnings and everyone-defeated timeout. No monster speed boost. Use the Editor plus local clients for the PvP round: [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md).
 - [ ] **Optional network simulation menu:** check enabling the preset, the visible indicator and clearing it when leaving Play mode. Automated delayed-network runs already passed: [NetworkConditionsTestGuide.md](NetworkConditionsTestGuide.md).
 - [ ] **Mouse controls:** choose comfortable sensitivity, check vertical inversion and confirm saving across Editor Play restarts. One Editor is enough: [MouseControlsGuide.md](MouseControlsGuide.md).
 - [ ] **Automatic doorway wall:** in ordinary Host, cross the Room 1–2 opening, step clear, wait five seconds and return through the other opening. Check the feel in one Editor. Both directions, occupied waiting, cooldown, monster exclusion and resets already have automated coverage: [AutomaticWallTestGuide.md](AutomaticWallTestGuide.md).
@@ -90,6 +90,7 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 
 | Feature | What was requested | Status / choices still needed |
 | --- | --- | --- |
+| Visual redesign | Change how the game looks after concentrating on level design | Explicitly deferred on 2026-10-29. Keep prototype geometry/materials while establishing rooms, routes, station placement and rescue/escape circulation. Art direction, lighting, models, UI and sound need a later shared pass. |
 | Security-card access at the CCTV station | Enter/use the station with a specific security card to gain extra control permissions | Later. No card item, inventory, reader or permission tier yet. Decide acquisition, transfer/consumption and when access expires. Basic CCTV currently needs no card. |
 | Remote door control | A suitably authorized station user could open/close doors | Later. Decide which doors, safety against trapping players, cooldowns and monster interactions. The current puzzle exit still follows the solved terminal. |
 | Station-controlled traps | A suitably authorized station user might set up or activate traps | Optional later idea. Trap type, placement, targets, limits, counters and cost are unresolved. |
@@ -109,7 +110,7 @@ These come from the design reference, rather than a new request to implement the
 | Item | Boundary before starting |
 | --- | --- |
 | Further shifting-wall work | Bora brought forward the first automatic Room 1–2 crossing trigger on 2026-10-25: free survivors, both directions, body-clearance wait and shared five-second cooldown. This slice is implemented; see AutomaticWallTestGuide.md. Additional triggers/layouts, visual sliding and larger map changes remain later and need access checks. |
-| Further escape/elevator presentation | The first 60-second visual escape is implemented: no speed boost, expiry defeats everyone, on-time team landing wins. Siren audio, elevator and next-floor transitions are later; do not add them implicitly. |
+| Further escape/elevator presentation | The visual escape now uses the approved 120-second duration: no speed boost, expiry defeats everyone, on-time team landing wins. Siren audio, elevator and next-floor transitions are later; do not add them implicitly. |
 | Further CCTV signals | Additional sounds or interactions need their own rules. The current yellow lamp uses a shared 45-second cooldown and three-second duration. |
 | Voice replay/deception | Optional design idea, not approved speech buffering. Requires explicit preferences and bounded capture, deletion and mute behavior. |
 | Steam identity/lobbies/transport | Separate compatibility spike, pinned dependencies, App ID and test-account access; LAN results do not verify Steam. |

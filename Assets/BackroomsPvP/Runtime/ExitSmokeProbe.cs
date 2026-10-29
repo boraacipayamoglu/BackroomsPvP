@@ -82,7 +82,7 @@ namespace BackroomsPvP
             Vector3 a = new Vector3(13.5f, 0.1f, -0.65f);
             Vector3 b = new Vector3(13.5f, 0.1f, 0.65f);
             if (phase == 1 || phase == 3)
-            { a = new Vector3(12, 0.1f, 2); b = new Vector3(10, 0.1f, -3); }
+            { a = new Vector3(12, 0.1f, 2); b = RoomTestRun.Active.Terminal.StandingFeet; }
             if (phase == 5) a.x = b.x = 17.2f;
             if (phase == 7) a.x = 17.2f;
             Place(manager.LocalClient.PlayerObject, a);

@@ -8,6 +8,7 @@ namespace BackroomsPvP
         public const int RoofLayer=29;
         public Transform Geometry,Roof;
         public Transform Service;
+        public FacilityLevelLayout Facility;
         public Transform[] MainRoute,NorthRoute,ObjectiveVisits;
         public Transform[] ServiceRoute,ArchiveRoute,UtilityRoute,GeneratorRoute;
         public bool HasBaseBindings => Owns(Geometry) && Owns(Roof) && Valid(MainRoute,2) && Valid(NorthRoute,2) && Valid(ObjectiveVisits,10);

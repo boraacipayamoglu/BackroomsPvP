@@ -1,6 +1,8 @@
 # Injury, capture and held rescue
 
-Current room protocol: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. Use matching builds for multiplayer. No Mac build is required for this test.
+**Current layout:** capture destinations are in Holding, reached through separate west/east approaches from Security. Rescue timing and capture-count rules are unchanged. See [FacilityLevelGuide.md](FacilityLevelGuide.md).
+
+Current room protocol: **FACILITY-v42**. Original arena: **LIGHT-v11**. Use matching builds for multiplayer. No Mac build is required for this test.
 
 ## Implemented rules
 

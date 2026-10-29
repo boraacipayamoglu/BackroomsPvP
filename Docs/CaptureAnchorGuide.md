@@ -1,5 +1,7 @@
 # Authored capture positions
 
+**Current FACILITY-v42 layout:** Capture anchors now belong to the dedicated Holding room, with required local min/max foot bounds; validation no longer assumes the original Room 1 rectangle. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Current room content uses **SERVICE-LOOP-v41**; the original arena remains **LIGHT-v11**. Three explicit scene foot anchors replace the fixed capture coordinates. Default positions, orange markers, labels, heading and capture/rescue rules are preserved. The supplied scene needs no new Inspector setup or manual acceptance gate.
 
 Survivor roster order assigns the three points, skipping the monster. Unknown players and invalid/incomplete rosters have no destination. Every point must be valid before any is returned. Reset checks the binding before mutating players/world; capture checks its destination before life, teleport or station release. Rejected captures report a miss. The normal missed-swing cooldown still applies. See [CurrentRules.md](CurrentRules.md) for unchanged injury, rescue, protection and outcome rules.

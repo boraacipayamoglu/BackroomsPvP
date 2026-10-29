@@ -1,5 +1,7 @@
 # Game foundation review and migration plan
 
+Implementation update, 2026-10-29: the shared 90 m facility expansion is saved/compiled/automatically verified. CCTV/switch/fuse placements now use required owned scene anchors, and capture destinations use authored local bounds. This enables the agreed distributed stations and holding area. Generic spatial/acoustic regions, topology fences and other floor ownership remain future foundation. See [FacilityLevelGuide.md](FacilityLevelGuide.md).
+
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
 Implementation update,2026-10-28: after the important voice-code checkpoint, Bora selected and approved a30m-total-depth current-map expansion. Archives/Maintenance/Generator Gallery and a longer rear bypass are now saved/compiled/automatically verified with extended voice coverage and preserved front devices/rules. See [ServiceLoopGuide.md](ServiceLoopGuide.md). This expands the current floor; generic spatial regions, topology fences and other bindings remain future foundation.

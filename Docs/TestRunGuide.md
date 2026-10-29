@@ -1,5 +1,7 @@
 # Exit, test completion and restart
 
+**Current FACILITY-v42 layout:** The code terminal is now in Control; the original exit landing remains at the southern entrance rooms. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Use one Unity Editor instance. No download, standalone build, microphone or second computer is needed for this manual check.
 
 The user accepted the exit/completion/restart walkthrough on 2026-10-22. The current PUZZLE-v9 scene adds changing mappings; use [the new puzzle checklist](PuzzleMappingTestGuide.md) to check that addition. The temporary rule remains: **the first neutral test player to reach the landing finishes the test for everyone**. This is not the final four-player PvP victory rule; gameplay roles, defeat, rescue and an elevator remain future work.

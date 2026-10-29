@@ -70,7 +70,7 @@ namespace BackroomsPvP
                     }
                 }
                 if (sequence < 0 || acknowledged) return;
-                if (Elapsed > (command == "finale-wait-timeout" ? 75 : 55)) throw new InvalidOperationException("command timeout");
+                if (Elapsed > (command == "finale-wait-timeout" ? EscapeFinaleState.Duration+15 : 55)) throw new InvalidOperationException("command timeout");
                 Step();
             }
             catch (IOException) { /* The coordinator atomically replaces a tiny control file. Retry a transient file lock. */ }
@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepFacilityLayout()) return;
             if (StepLevelLayout()) return;
             if (StepWallPresentation()) return;
             if (StepVoiceBounds()) return;

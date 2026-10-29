@@ -11,7 +11,7 @@ namespace BackroomsPvP
     {
 #if UNITY_EDITOR || DEBUG
         private static readonly Vector3 PanelPosition = new Vector3(-6.9f, 0.1f, 3);
-        private static readonly Vector3 TerminalPosition = new Vector3(10, 0.1f, -3);
+        private Vector3 TerminalPosition => terminal.StandingFeet;
         private static readonly string[] Names = { "locked landing cannot finish", "client solves terminal",
             "first client crossing finishes everyone", "completed gameplay frozen and client restart rejected",
             "host restart preserves connections and changes puzzle", "stale requests and previous answer cannot solve restarted run",

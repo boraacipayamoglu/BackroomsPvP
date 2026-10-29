@@ -1,6 +1,8 @@
 # Authored level bindings
 
-The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **SERVICE-LOOP-v41**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
+**Current FACILITY-v42 layout:** The saved facility includes explicit RoomDeviceLayout anchors for CCTV/switch/fuse positions and local holding bounds. Edit outside Play; preserve bound data. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
+The exit landing, four player spawns and three fixed CCTV view poses use authored scene bindings. Current room protocol: **FACILITY-v42**; original arena **LIGHT-v11**. The existing scene is already wired. No manual setup, download or Mac build is required to keep testing it.
 
 The playable environment now includes the Records / Relay / Power blockout. See [IntegratedLevelGuide.md](IntegratedLevelGuide.md) for the feature inventory, route intent, ceiling cutaway and Editor steps. The spatial bindings below remain in use.
 

@@ -1,5 +1,7 @@
 # Selected next level expansion
 
+**Historical layout milestone:** the earlier 30 m layout described below has been expanded to the approved 90 m facility. Current station locations, 120-second escape rules and numbered Unity steps are in [FacilityLevelGuide.md](FacilityLevelGuide.md). This document retains the earlier geometry and verification scope.
+
 Selected with Bora on2026-10-28, following the voice-profile coding checkpoint. **Implemented, compiled and automatically verified as a blockout.** Human balance/readability remain pending. See [ServiceLoopGuide.md](ServiceLoopGuide.md) and [Checkpoint.md](Checkpoint.md). The first proposal increased depth from10m to16m; Bora explicitly allowed30m, which supersedes that proposed size.
 
 Expand the existing map to approximately **30m wide ×30m deep**, retaining the current front puzzle rooms and exit. Add Archives behind Records, Maintenance behind Relay, and a Generator Gallery behind Power. These are subspaces of the same three communication zones, with the existing1↔2↔3 radio chain.

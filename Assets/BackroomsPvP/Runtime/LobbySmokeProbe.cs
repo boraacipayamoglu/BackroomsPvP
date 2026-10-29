@@ -154,7 +154,7 @@ namespace BackroomsPvP
                 ulong id = phase == 5 ? Run.Lobby.Monster : FirstSurvivor();
                 if (phase == 6) manager.ConnectedClients[Run.Lobby.Monster].PlayerObject.GetComponent<LanPlayer>()
                     .ResetForRunOnServer(new Vector3(-12, 0.1f, 2));
-                manager.ConnectedClients[id].PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(new Vector3(10, 0.1f, -3));
+                manager.ConnectedClients[id].PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(RoomTestRun.Active.Terminal.StandingFeet);
             }
         }
 

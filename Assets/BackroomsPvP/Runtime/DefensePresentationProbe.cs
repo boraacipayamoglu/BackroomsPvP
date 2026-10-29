@@ -64,8 +64,8 @@ namespace BackroomsPvP
             File.WriteAllLines(Path.Combine(folder,command+"-"+slot+".snapshot"),lines);
             if(slot==0)
             {
-                RenderDefense(root,command+"-switch",new Vector3(-13.7f,1.55f,-2.75f),Quaternion.Euler(0,180,0));
-                RenderDefense(root,command+"-fuse",new Vector3(3,1.55f,-2.75f),Quaternion.Euler(0,180,0));
+                RenderDefense(root,command+"-switch",Run.Devices.DefenseSwitch.position+Vector3.forward*2,Quaternion.Euler(0,180,0));
+                RenderDefense(root,command+"-fuse",Run.Devices.DefenseFuse.position+Vector3.forward*2,Quaternion.Euler(0,180,0));
                 RenderDefense(root,command+"-zone",new Vector3(10,6,-2.5f),Quaternion.Euler(90,0,0));
             }
             Ack();return true;

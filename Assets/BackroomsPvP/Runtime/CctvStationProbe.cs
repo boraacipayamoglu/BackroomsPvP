@@ -20,7 +20,7 @@ namespace BackroomsPvP
         {
             if (!command.StartsWith("station-", StringComparison.Ordinal)) return false;
             var local = Local; if (local == null || Run == null) return true;
-            local.SubmitTestInput(Vector2.zero, RoomTestRun.CctvStationFacingYaw);
+            local.SubmitTestInput(Vector2.zero, Run.CctvStationFacingYaw);
             if (!acted)
             {
                 acted = true; stationBefore = Run.Station; warningBefore = Run.Warning;
@@ -40,16 +40,17 @@ namespace BackroomsPvP
                         foreach (int i in new[] { 0, 1, 2, 3 })
                         {
                             if (!Player(i).Life.IsFree) continue;
-                            Vector3 position = i == 1 ? RoomTestRun.CctvStationUsePosition : i == 2 ? RoomTestRun.CctvStationUsePosition + Vector3.forward * 0.7f :
-                                i == 0 ? new Vector3(-11, 0.1f, 0) : new Vector3(-9, 0.1f, -1.5f);
-                            if (i == 1 && command == "station-far") position = RoomTestRun.CctvStationUsePosition + RoomTestRun.CctvStationFront * 2;
+                            Vector3 position = i == 1 ? Run.CctvStationUsePosition : i == 2 ? Run.CctvStationUsePosition + Vector3.forward * 0.7f :
+                                i == 0 ? Run.CctvStationUsePosition+Vector3.right*2.5f+Vector3.forward*2.5f :
+                                Run.CctvStationUsePosition+Vector3.right*3+Vector3.back;
+                            if (i == 1 && command == "station-far") position = Run.CctvStationUsePosition + Run.CctvStationFront * 2;
                             Player(i).ResetForRunOnServer(position);
                         }
                         if (command == "station-wall")
                         {
                             var blocker = GameObject.CreatePrimitive(PrimitiveType.Cube);
                             blocker.name = "Station test sight blocker"; blocker.transform.SetParent(Run.transform, false);
-                            blocker.transform.position = RoomTestRun.CctvStationPosition + RoomTestRun.CctvStationFront;
+                            blocker.transform.position = Run.CctvStationPosition + Run.CctvStationFront;
                             blocker.transform.localScale = new Vector3(0.2f, 2.5f, 1);
                             blocker.GetComponent<Renderer>().enabled = false;
                         }
@@ -59,7 +60,7 @@ namespace BackroomsPvP
                 if (command == "station-enter1" || command == "station-enter2")
                 {
                     stationOwner = command == "station-enter1" ? 1 : 2;
-                    if (slot == stationOwner) Require(local.SendTestInteraction(Run.NetworkObject, RoomTestRun.CctvStationFacingYaw), "station entry local request");
+                    if (slot == stationOwner) Require(local.SendTestInteraction(Run.NetworkObject, Run.CctvStationFacingYaw), "station entry local request");
                 }
                 if (command == "station-exit1" || command == "station-exit2")
                 {
@@ -72,7 +73,7 @@ namespace BackroomsPvP
                     Require(!local.SelectCctvCamera(0) && !local.TryTriggerCctvWarning(), "station-free control escaped");
                     local.SendTestCctvWarning(0, Run.Stamp, local.Life.Epoch);
                     if (!local.Life.IsFree || Run.AssignedRole(manager.LocalClientId) == VoiceRole.Monster)
-                        local.SendTestStaleInteraction(Run.Stamp, Run.NetworkObject, RoomTestRun.CctvStationFacingYaw);
+                        local.SendTestStaleInteraction(Run.Stamp, Run.NetworkObject, Run.CctvStationFacingYaw);
                 }
                 if (command == "station-stale-self" && slot == stationOwner)
                 {
@@ -82,7 +83,7 @@ namespace BackroomsPvP
                 }
                 if (command == "station-blocked")
                 {
-                    if (slot == 2) Require(local.SendTestInteraction(Run.NetworkObject, RoomTestRun.CctvStationFacingYaw), "contender request");
+                    if (slot == 2) Require(local.SendTestInteraction(Run.NetworkObject, Run.CctvStationFacingYaw), "contender request");
                     if (slot == stationOwner) local.SendTestLifeInput(Run.Stamp, local.Life.Epoch, Vector2.one, 90, null, 0);
                 }
                 if (command.StartsWith("station-camera", StringComparison.Ordinal) && slot == stationOwner)
@@ -104,7 +105,7 @@ namespace BackroomsPvP
                 if (command == "station-injury" || command == "station-capture")
                 {
                     if (slot == 0) Player(0).ResetForRunOnServer(Player(1).transform.position +
-                        (command == "station-injury" ? -RoomTestRun.CctvStationFront : RoomTestRun.CctvStationFront) * 1.5f);
+                        (command == "station-injury" ? -Run.CctvStationFront : Run.CctvStationFront) * 1.5f);
                 }
                 if (command.StartsWith("station-spectate", StringComparison.Ordinal) && slot == 1)
                 {
@@ -119,7 +120,7 @@ namespace BackroomsPvP
                 if (!sampled && Elapsed >= 0.8 && slot == 1)
                 {
                     sampled = true;
-                    Require(local.SendTestInteraction(Run.NetworkObject, RoomTestRun.CctvStationFacingYaw), "range/sight local request");
+                    Require(local.SendTestInteraction(Run.NetworkObject, Run.CctvStationFacingYaw), "range/sight local request");
                 }
                 if (Elapsed < 1.6) return true;
                 Require(!Run.Station.Occupied, "distance/wall entry accepted"); Ack(); return true;
@@ -152,8 +153,8 @@ namespace BackroomsPvP
             {
                 if (slot == 0)
                 {
-                    local.SubmitTestInput(Vector2.zero, command == "station-injury" ? 90 : RoomTestRun.CctvStationFacingYaw);
-                    if (!sampled && Elapsed > 0.8) { sampled = true; local.SendTestRawAttack(command == "station-injury" ? 90 : RoomTestRun.CctvStationFacingYaw, 0, Run.Stamp); }
+                    local.SubmitTestInput(Vector2.zero, command == "station-injury" ? 90 : Run.CctvStationFacingYaw);
+                    if (!sampled && Elapsed > 0.8) { sampled = true; local.SendTestRawAttack(command == "station-injury" ? 90 : Run.CctvStationFacingYaw, 0, Run.Stamp); }
                 }
                 var expected = command == "station-injury" ? SurvivorCondition.Injured : SurvivorCondition.Imprisoned;
                 if (Player(1).Life.Condition != expected || Elapsed < 1.4) return true;
@@ -174,15 +175,16 @@ namespace BackroomsPvP
                 var labels = new[] { GameObject.Find("Room 1 symbol clue text").GetComponent<TextMesh>(), Run.Terminal.TranslationLabel, Run.Terminal.Label };
                 foreach (var label in labels)
                 {
-                    Vector3 origin = label.transform.position + Vector3.forward * 2.2f;
-                    var ray = new Ray(origin, Vector3.back);
+                    Vector3 origin = label.transform.position-label.transform.forward*2.2f;
+                    var ray = new Ray(origin,label.transform.forward);
                     foreach (var collider in stationRoot.GetComponentsInChildren<Collider>())
                         Require(!collider.bounds.IntersectRay(ray, out float distance) || distance > 2.2f, "station blocks a clue reading line");
                 }
                 if (slot == 1)
                 {
                     var camera = local.LocalCamera; var position = camera.transform.position; var rotation = camera.transform.rotation;
-                    try { camera.transform.SetPositionAndRotation(new Vector3(-10, 1.65f, -2.5f), Quaternion.Euler(0, 180, 0)); RenderWarning("room1-symbol-clear.png"); }
+                    var clue=labels[0].transform;
+                    try { camera.transform.SetPositionAndRotation(clue.position-clue.forward*2.2f,clue.rotation); RenderWarning("room1-symbol-clear.png"); }
                     finally { camera.transform.SetPositionAndRotation(position, rotation); }
                 }
                 View(false); Ack(); return true;

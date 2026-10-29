@@ -1,6 +1,8 @@
 # Integrated Records / Relay / Power blockout
 
-Current room protocol: **SERVICE-LOOP-v41**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the expanded30x30m playable map, with the implemented systems in the front rooms and Archives/Maintenance/Generator Gallery behind them. See [ServiceLoopGuide.md](ServiceLoopGuide.md) for the new routes and current verification. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
+**Historical layout milestone:** the earlier 30 m layout described below has been expanded to the approved 90 m facility. Current station locations, 120-second escape rules and numbered Unity steps are in [FacilityLevelGuide.md](FacilityLevelGuide.md). This document retains the earlier geometry and verification scope.
+
+Milestone room protocol: **SERVICE-LOOP-v41**. Open `Assets/BackroomsPvP/Scenes/RoomGreybox.unity`. This is the expanded30x30m playable map, with the implemented systems in the front rooms and Archives/Maintenance/Generator Gallery behind them. See [ServiceLoopGuide.md](ServiceLoopGuide.md) for the new routes and current verification. It is a blockout for testing, with placeholder art and unchanged objective rules. It is not another floor or the final Backrooms environment.
 
 ## What is in the scene
 

@@ -1,5 +1,7 @@
 # Room 3 code entry
 
+**Current layout:** FACILITY-v42 uses the Control room terminal, the Records symbol board and the northern Relay translation board. Use [FacilityLevelGuide.md](FacilityLevelGuide.md) for their locations and the current 120-second PvP escape. Fixed-code instructions below are historical milestones.
+
 Current scene: PUZZLE-v9. Use [PuzzleMappingTestGuide.md](PuzzleMappingTestGuide.md) for changing keys and codes. The original code-entry and subsequent exit/restart checks were accepted; variable-mapping manual acceptance remains pending. Historical references to 7427 below apply to the old fixed fixture.
 
 Code entry was accepted by the user on 2026-10-21, and the exit/result/restart check was accepted on 2026-10-22. A correct code opens the exit, and the first neutral player to reach the landing finishes the test for everyone. The host can restart without disconnecting, returning players to Room 1 and resetting the terminal, panel and gate. PUZZLE-v9 also changes the translation key at restart. Flashlight choices and voice diagnostic profiles/mutes are preserved.

@@ -1,6 +1,8 @@
 # Electrical defense presentation boundary
 
-Current room protocol: **SERVICE-LOOP-v41**; original arena **LIGHT-v11**. The supplied scene already references `Assets/BackroomsPvP/Prefabs/DefensePresentation.prefab`. No new Inspector setup or manual gameplay test is required for this extraction. The separate live microphone check remains pending; this slice changes no audio/routing code.
+**Current FACILITY-v42 layout:** The prefab keeps its original default geometry, while live switch/fuse colliders and labels are placed from the saved RoomDeviceLayout anchors at spawn. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
+Current room protocol: **FACILITY-v42**; original arena **LIGHT-v11**. The supplied scene already references `Assets/BackroomsPvP/Prefabs/DefensePresentation.prefab`. No new Inspector setup or manual gameplay test is required for this extraction. The separate live microphone check remains pending; this slice changes no audio/routing code.
 
 `RoomDefense` retains the server-written DefenseState, activation/break/repair validation and speed policy. Its local `DefensePresentation` instance owns the two target meshes/colliders, zone marker, text, property-block colors and refresh throttle. The view receives a snapshot and time; it cannot change server state. Targets are bound explicitly to the owning run. End/despawn releases their owner links and deactivates the instance before destroying it.
 

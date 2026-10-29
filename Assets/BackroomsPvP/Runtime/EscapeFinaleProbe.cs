@@ -25,7 +25,7 @@ namespace BackroomsPvP
                     if (command == "finale-place")
                     {
                         for (int i = 0; i < 4; i++) Player(i).ResetForRunOnServer(new Vector3(-12 + i, 0.1f, -3));
-                        Player(codeActor).ResetForRunOnServer(new Vector3(10, 0.1f, -3));
+                        Player(codeActor).ResetForRunOnServer(Run.Terminal.StandingFeet);
                     }
                     if (command.Contains("move-"))
                     {
@@ -79,7 +79,7 @@ namespace BackroomsPvP
                 if (Run.PvpRunning) return true;
                 Require(Run.Lobby.Reason == PvpStopReason.EveryoneDefeated, "timeout awarded a team win");
                 if (slot == 0) Require(manager.ServerTime.Time > Run.Finale.Deadline &&
-                    manager.ServerTime.Time - Run.Finale.StartedAt >= 60, "timer expired early");
+                    manager.ServerTime.Time - Run.Finale.StartedAt >= EscapeFinaleState.Duration, "timer expired early");
                 Debug.Log("[BPVP-FINALE] timeout slot=" + slot + " started=" + Run.Finale.StartedAt.ToString("F4") +
                     " deadline=" + Run.Finale.Deadline.ToString("F4") + " observed=" + manager.ServerTime.Time.ToString("F4"));
             }
@@ -89,7 +89,7 @@ namespace BackroomsPvP
             if (command == "finale-solve")
             {
                 Require(Run.Finale.Started && Run.Terminal.IsSolved && Run.Exit.IsOpen &&
-                    Math.Abs(Run.Finale.Deadline - Run.Finale.StartedAt - 60) < 0.00001, "correct code did not start sixty seconds");
+                    Math.Abs(Run.Finale.Deadline - Run.Finale.StartedAt - EscapeFinaleState.Duration) < 0.00001, "correct code did not start the configured 120 seconds");
                 if (slot == codeActor) Require(local.LastCodeResult == CodeSubmitResult.Accepted, "correct-code owner reply missing");
                 finaleExpectedDeadline = Run.Finale.Deadline;
             }

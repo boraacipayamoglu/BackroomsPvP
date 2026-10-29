@@ -10,7 +10,7 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public DefenseState Defense => defense.Value;
         private DefensePresentation defenseView;
-        public bool HasDefensePresentation => DefensePrefab!=null && DefensePrefab.HasBindings &&
+        public bool HasDefensePresentation => HasDeviceLayout && DefensePrefab!=null && DefensePrefab.HasBindings &&
             defenseView!=null && defenseView.IsBoundTo(this);
         public bool DefenseActive => HasDefensePresentation && PvpRunning && Defense.Active(NetworkManager.ServerTime.Time);
         public float DefenseSpeed(LanPlayer player) => HasDefensePresentation && PvpRunning ? Defense.Speed(NetworkManager.ServerTime.Time,
@@ -34,10 +34,14 @@ namespace BackroomsPvP
         {
             if (IsServer) defense.Value = Defense.Reset();
             if (defenseView!=null) return;
-            if (DefensePrefab==null || !DefensePrefab.HasBindings)
+            if (!HasDeviceLayout || DefensePrefab==null || !DefensePrefab.HasBindings)
             { Debug.LogError("[BPVP-DEFENSE-VIEW] Missing/invalid defense prefab; PvP start is blocked."); return; }
             defenseView=Instantiate(DefensePrefab,transform,false);
             defenseView.name="Prototype electrical defense";
+            void Place(Transform body,Transform label,Vector3 destination)
+            { var delta=destination-body.position;body.position=destination;label.position+=delta; }
+            Place(defenseView.SwitchTarget.transform,defenseView.SwitchText.transform,Devices.DefenseSwitch.position);
+            Place(defenseView.FuseTarget.transform,defenseView.FuseText.transform,Devices.DefenseFuse.position);
             if (!defenseView.Bind(this))
             {
                 Destroy(defenseView.gameObject);defenseView=null;

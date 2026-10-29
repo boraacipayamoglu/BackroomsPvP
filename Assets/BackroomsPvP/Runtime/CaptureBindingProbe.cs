@@ -13,14 +13,15 @@ namespace BackroomsPvP
         private int captureFeedbackBefore;
         private bool captureMoved,captureOriginKnown;
         private RoomCaptureSet CaptureSet=>session.Rooms.Captures;
-        private static Vector3 CaptureBaseline(int index)=>new Vector3(-13+index*3,0.1f,3.7f);
+        private readonly Vector3[] captureBaseFeet=new Vector3[3];
+        private Vector3 CaptureBaseline(int index)=>captureBaseFeet[index];
 
         private bool StepCaptureBinding()
         {
             if(!command.StartsWith("cap-",StringComparison.Ordinal))return false;
             if(Local==null || Run==null)return true;
-            Local.SubmitTestInput(Vector2.zero,RoomTestRun.CctvStationFacingYaw);
-            if(!captureOriginKnown){captureOrigin=CaptureSet.transform.position;captureOriginKnown=true;}
+            Local.SubmitTestInput(Vector2.zero,Run.CctvStationFacingYaw);
+            if(!captureOriginKnown){captureOrigin=CaptureSet.transform.position;for(int i=0;i<3;i++)captureBaseFeet[i]=CaptureSet.Anchor(i).position;captureOriginKnown=true;}
             switch(command)
             {
                 case "cap-default": case "cap-retained":
@@ -82,9 +83,9 @@ namespace BackroomsPvP
                     return true;
                 case "cap-invalid-hit":
                     if(!acted && slot==0)
-                    { acted=true;Player(0).ResetForRunOnServer(Player(1).transform.position+RoomTestRun.CctvStationFront*1.5f); }
+                    { acted=true;Player(0).ResetForRunOnServer(Player(1).transform.position+Run.CctvStationFront*1.5f); }
                     if(!sampled && slot==0 && Elapsed>0.9)
-                    { sampled=true;Local.SendTestRawAttack(RoomTestRun.CctvStationFacingYaw,0,Run.Stamp); }
+                    { sampled=true;Local.SendTestRawAttack(Run.CctvStationFacingYaw,0,Run.Stamp); }
                     if(Elapsed<2)return true;
                     Require(Player(1).Life.Equals(captureVictimBefore) && Vector3.Distance(Player(1).transform.position,captureVictimPosition)<0.05f &&
                         Run.Station.Equals(captureStationBefore),"invalid capture mutated life/body/lease");

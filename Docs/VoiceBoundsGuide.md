@@ -1,5 +1,7 @@
 # Authored voice room bounds
 
+**Current FACILITY-v42 layout:** The current footprint is x[-45,45], z[-5,85], with the original x=-5/+5 sector planes and adjacent radio chain. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+
 Current room content: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
 
 Live room assignment now uses **RoomLayout.VoiceBounds**, a child RoomVoiceBounds component. Its local minimum/maximum and two X boundaries describe the current three-room communication footprint. Server-owned player feet are transformed into this frame; the server sends the resulting room/area profiles to clients. Clients do not assign permissions from their own camera or local bounds.

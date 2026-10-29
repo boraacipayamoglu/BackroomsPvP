@@ -2,7 +2,7 @@
 
 Unity/URP prototype for a four-player asymmetric horror-puzzle game: **one human-controlled monster and three survivors**. AI monsters and PvE are outside the current scope.
 
-The intended game is for friends communicating through microphones. The current scene is an approximately30x30m Records / Relay / Power blockout, with Archives, Maintenance and Generator Gallery forming a rear service loop. The implemented four-player PvP systems are integrated. Open Room Greybox in the Editor; see [the expanded level guide](Docs/ServiceLoopGuide.md). Multi-floor journeys and final art remain future work.
+The intended game is for friends communicating through microphones. The current scene is an 90 × 90 m facility blockout, with connected Records/Security, Relay/Maintenance and Control/Loading routes. The implemented four-player PvP systems are integrated. Open Room Greybox in the Editor; see [the current level guide](Docs/FacilityLevelGuide.md). Multi-floor journeys and final art remain future work.
 
 ## Open the project
 
@@ -18,6 +18,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 | Feature | State |
 | --- | --- |
+| 90 m facility level | Connected rooms/corridors, distributed stations, two holding approaches and provisional 120-second escape. [Current walkthrough](Docs/FacilityLevelGuide.md); human balance/readability remain pending |
 | Authored communication asset | Explicit saved reference and cached immutable copy; missing/unsupported-data denial and restored packet routing verified. Current three-room capability retained. See [guide](Docs/FloorCommunicationAssetGuide.md) |
 | Floor communication definition | Immutable room/area/link data; current routing preserved and verified. Custom graphs remain data only. See [guide](Docs/FloorCommunicationGuide.md) |
 | Wall mesh/collider prefab | Explicit local owner and teardown; original geometry, rendered model, both passages, occupied queue and automatic triggers verified. See [guide](Docs/WallPresentationGuide.md) |
@@ -43,9 +44,9 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 | Injury, capture and held rescue | User reports all supplied tests working on 2026-10-25; compile/network evidence in `Docs/Progress.md`; balance remains separate |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
 | Survivor-team escape victory | Implemented: every currently free survivor must gather on the unlocked landing; imprisoned/eliminated teammates do not block the win. User generally accepted the escape walkthrough; prisoner case also automated |
-| Timed escape | Correct code starts 60 seconds and red warnings; no speed boost; expiry defeats both teams; new manual check pending |
-| Electrical defense | User accepted functionality on 2026-10-24; Room 1 switch, Room 3 slow zone and Room 2 fuse/repair; group balance remains separate |
-| Survivor CCTV station | Free survivors use the Room 1 console with E; one operator, physical-location voice, fixed private-filtered feeds; generally accepted; west-wall relocation checked |
+| Timed escape | Correct code starts 120 seconds and red warnings; no speed boost; expiry defeats both teams; new manual check pending |
+| Electrical defense | User accepted functionality on 2026-10-24; relocated Auxiliary Power switch, original front Power slow zone and Maintenance fuse/repair; group balance remains separate |
+| Survivor CCTV station | Free survivors use the Security console with E; one operator, physical-location voice, fixed private-filtered feeds; generally accepted; west-wall relocation checked |
 | CCTV warning lamps | The station operator uses R/button for a three-second room signal with a shared 45-second cooldown; previous lamp behavior accepted |
 | Eliminated-player spectating | First-person survivor/monster views with host smoothing, mouse/arrows/buttons and player list; normal voice/audio off during rounds; smoothness accepted by the user on 2026-10-25 |
 | Controlled shifting wall | Host switches two doorway layouts; 1.5 m passage, occupied-area wait, round reset; accepted by the user on 2026-10-25 |
@@ -57,7 +58,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-SERVICE-LOOP-v41**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The new Room 1 switch activates an eight-second monster slow zone at the Room 3 terminal; a Room 2 fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-FACILITY-v42**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The Auxiliary Power switch activates the original front Power slow zone for eight seconds; the Maintenance fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -73,7 +74,7 @@ For four-player checks, enter Play mode, click **Host PvP**, then choose **Backr
 - **Symbol checks:** choose **Run Symbol Message Checks** for bounded wire-format validation. Actual recipient filtering is checked by the two-process Symbols suite.
 - **CCTV checks:** choose **Run CCTV Checks** for 305 station/spectator policy, lease, pose and layer checks; `Test-Cctv.ps1` checks capture and spectator cleanup; `Test-CctvLifecycle.ps1` checks disconnect/rejoin, eliminated-host restart and abrupt host loss with four real players. See `Docs/CctvTestGuide.md`.
 - **Network-condition tests:** see [the optional Editor preset](Docs/NetworkConditionsTestGuide.md). `Scripts/Test-NetworkConditions.ps1` repeats movement, life/rehost and timed escape under native transport simulation on one PC.
-- **Timed escape:** use [the Editor/local-client guide](Docs/EscapeFinaleTestGuide.md). `Run Escape Finale Checks` tests deadline boundaries; `Scripts/Test-EscapeFinale.ps1` waits a real full 60-second timeout.
+- **Timed escape:** use [the Editor/local-client guide](Docs/EscapeFinaleTestGuide.md). `Run Escape Finale Checks` tests deadline boundaries; `Scripts/Test-EscapeFinale.ps1` waits a real full 120-second timeout.
 - **Level authoring:** [authored exit and spawn bindings](Docs/LevelAuthoringGuide.md). Existing scene wiring is supplied; `Test-ExitBinding.ps1` and `Test-SpawnBinding.ps1` verify relocation and preserved behavior.
 - **Input ordering:** [guide and repeatable packet/lifecycle checks](Docs/InputOrderingTestGuide.md). `Run Input Sequence Checks` covers serial arithmetic; `Test-InputOrdering.ps1` uses four real local owners and can repeat with `-NetworkConditions`.
 - **Automatic wall:** see [the solo Editor crossing check](Docs/AutomaticWallTestGuide.md). The host button remains a diagnostic override.

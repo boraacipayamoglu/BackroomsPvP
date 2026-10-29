@@ -36,6 +36,8 @@ namespace BackroomsPvP.Editor
             ShiftingWallAssets.Ensure();
             LevelBlockoutAssets.Ensure();
             ServiceLoopAssets.Ensure();
+            RoomDeviceAssets.Ensure();
+            FacilityLevelAssets.Ensure();
         }
 
         public static void CreateAssets()
@@ -141,6 +143,8 @@ namespace BackroomsPvP.Editor
             DefensePresentationChecks.Run();
             LevelBlockoutAssets.Ensure();
             ServiceLoopAssets.Ensure();
+            RoomDeviceAssets.Ensure();
+            FacilityLevelAssets.Ensure();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();

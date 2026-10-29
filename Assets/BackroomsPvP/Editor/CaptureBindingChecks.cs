@@ -44,9 +44,15 @@ namespace BackroomsPvP.Editor
                 anchors[2].position=anchors[1].position+Vector3.right;Check(!set.IsValid,"spacing rejected");anchors[2].position=RoomCaptureAssets.LegacyFeet(2);
                 owner.transform.SetParent(foreign.transform,true);Check(!rooms.TryGetHoldingPosition(0,out _),"foreign set rejected");owner.transform.SetParent(root.transform,true);
                 foreach(var invalid in new[]{new Vector3(float.NaN,0.1f,0),new Vector3(-10,float.PositiveInfinity,0),
-                    new Vector3(-10,0.1f,float.NegativeInfinity),new Vector3(0,0.1f,0),new Vector3(-10,-0.1f,0),new Vector3(-10,0.6f,0)})
+                    new Vector3(-10,0.1f,float.NegativeInfinity),new Vector3(2049,0.1f,0),new Vector3(-10,-0.1f,0),new Vector3(-10,0.6f,0)})
                     Check(!RoomCaptureSet.ValidFeet(invalid),"invalid foot domain");
                 Check(set.IsValid,"restored valid authoring");
+                owner.transform.position=new Vector3(-20,0,50);
+                Check(set.IsValid && rooms.TryGetHoldingPosition(0,out var moved) && moved.z>50,"holding area beyond legacy Room 1");
+                anchors[2].position=new Vector3(-20,0.1f,50);Check(!set.IsValid,"outside authored local holding bounds rejected");
+                anchors[2].localPosition=RoomCaptureAssets.LegacyFeet(2);owner.transform.position=Vector3.zero;
+                set.LocalMax=set.LocalMin;Check(!set.IsValid,"empty holding volume rejected");set.LocalMax=new Vector3(-5,0.5f,5);
+                Check(set.IsValid,"restored authored holding bounds");
             }
             finally{UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(foreign);}
             for(int monster=0;monster<4;monster++)
