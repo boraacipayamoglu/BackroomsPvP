@@ -32,6 +32,13 @@ namespace BackroomsPvP
             return Session!=null && Session.Rooms!=null && Session.Rooms.TryGetCctvPose(index,out position,out rotation);
         }
         public System.Collections.Generic.IReadOnlyList<Renderer> CctvPrivateRenderers => cctvPrivacy.Renderers;
+        public bool TryGetCctvSignal(int index,out Vector3 position)
+        {
+            position=default;
+            return Session!=null && Session.Rooms!=null && Session.Rooms.TryGetCctvSignal(index,out position);
+        }
+        public string CctvFeedName(int index) => Session!=null && Session.Rooms!=null && Session.Rooms.CctvCameras!=null ?
+            Session.Rooms.CctvCameras.FeedName(index) : "Unavailable";
 
         public override void OnNetworkSpawn()
         {

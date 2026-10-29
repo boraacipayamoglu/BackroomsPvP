@@ -62,6 +62,13 @@ namespace BackroomsPvP
                 CctvCameras.transform.IsChildOf(transform) && CctvCameras.TryGetPose(index,out position,out rotation);
         }
 
+        public bool TryGetCctvSignal(int index,out Vector3 position)
+        {
+            position=default;
+            return isActiveAndEnabled && CctvCameras!=null && CctvCameras.transform!=transform &&
+                CctvCameras.transform.IsChildOf(transform) && CctvCameras.TryGetSignal(index,out position);
+        }
+
         public bool TryGetHoldingPosition(int index,out Vector3 position)
         {
             position=default;

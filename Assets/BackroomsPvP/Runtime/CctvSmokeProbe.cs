@@ -55,7 +55,7 @@ namespace BackroomsPvP
             {
                 selected = true; bodyBefore = local.transform.position;
                 if (local.SelectCctvCamera(camera) != expected) { Fail("local camera selection permission"); return; }
-                if (local.SelectCctvCamera(-1) || local.SelectCctvCamera(3)) { Fail("out-of-bounds selection"); return; }
+                if (local.SelectCctvCamera(-1) || local.SelectCctvCamera(CctvRules.CameraCount)) { Fail("out-of-bounds selection"); return; }
                 foreach (var p in FindObjectsByType<LanPlayer>())
                     if (!p.IsOwner && p.SelectCctvCamera(1)) { Fail("remote camera selection"); return; }
             }
@@ -116,6 +116,20 @@ namespace BackroomsPvP
             Render(local.LocalCamera, Path.Combine(Folder, "feed-" + (index + 1) + ".png"));
             CheckRedaction(local.LocalCamera, index);
         }
+        public void CaptureTargetEvidence(LanPlayer local,LanPlayer target,int index)
+        {
+            var renderer=target.BodyRenderer;var camera=local.LocalCamera;
+            if(renderer==null || !renderer.enabled || renderer.forceRenderingOff ||
+                !GeometryUtility.TestPlanesAABB(GeometryUtility.CalculateFrustumPlanes(camera),renderer.bounds))
+                throw new InvalidOperationException("CCTV representative actor unavailable/outside feed "+(index+1));
+            var visible=Render(camera,Path.Combine(Folder,"actor-"+(index+1)+"-visible.png"));
+            Color32[] hidden;
+            try{renderer.forceRenderingOff=true;hidden=Render(camera,Path.Combine(Folder,"actor-"+(index+1)+"-hidden.png"));}
+            finally{renderer.forceRenderingOff=false;}
+            int changed=0;for(int i=0;i<visible.Length;i++)if(Difference(visible[i],hidden[i])>12)changed++;
+            if(changed<100)throw new InvalidOperationException("CCTV actor occluded feed="+(index+1)+" pixels="+changed);
+            Debug.Log("[BPVP-CCTV-COVERAGE-RENDER] PASS feed="+(index+1)+" actorPixels="+changed+" target="+target.transform.position);
+        }
         private Color32[] Render(Camera camera, string path)
         {
             var target = new RenderTexture(320, 200, 24);
@@ -134,8 +148,8 @@ namespace BackroomsPvP
         }
         private void CheckRedaction(Camera cam, int index)
         {
-            TextMesh label = index == 0 ? GameObject.Find("Room 1 symbol clue text").GetComponent<TextMesh>() :
-                index == 1 ? Run.Terminal.TranslationLabel : Run.Terminal.Label;
+            TextMesh label = index % 3 == 0 ? GameObject.Find("Room 1 symbol clue text").GetComponent<TextMesh>() :
+                index % 3 == 1 ? Run.Terminal.TranslationLabel : Run.Terminal.Label;
             var position = cam.transform.position; var rotation = cam.transform.rotation; int mask = cam.cullingMask;
             bool[] enabled = new bool[Run.CctvPrivateRenderers.Count];
             for (int i = 0; i < enabled.Length; i++) enabled[i] = Run.CctvPrivateRenderers[i].enabled;

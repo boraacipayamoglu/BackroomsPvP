@@ -1,6 +1,5 @@
 using System;
 using Unity.Netcode;
-using UnityEngine;
 
 namespace BackroomsPvP
 {
@@ -22,7 +21,6 @@ namespace BackroomsPvP
             next.Camera = camera; next.ActiveUntil = now + Duration; next.ReadyAt = now + Cooldown; next.Count++;
             return true;
         }
-        public static Vector3 LampPosition(int camera) => new Vector3(camera == 0 ? -5.4f : camera == 1 ? 4.6f : 5.4f, 2.15f, 2.25f);
         public void NetworkSerialize<T>(BufferSerializer<T> s) where T : IReaderWriter
         { s.SerializeValue(ref Camera); s.SerializeValue(ref ActiveUntil); s.SerializeValue(ref ReadyAt); s.SerializeValue(ref Count); }
         public bool Equals(CctvWarningState other) => Camera == other.Camera && ActiveUntil == other.ActiveUntil && ReadyAt == other.ReadyAt && Count == other.Count;

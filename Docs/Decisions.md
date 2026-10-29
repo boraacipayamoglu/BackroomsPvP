@@ -640,3 +640,12 @@ The 90 m size is our selected blockout target, not a reported measurement of eit
 ## 063 - Provisional larger-floor escape time (2026-10-29)
 
 Bora explicitly selected **120 seconds** after a correct code, superseding the 60-second provisional setting. Preserve red warnings, all-remaining-free-survivors landing victory, prisoners/eliminated teammates not blocking victory, exactly-on-deadline survivor priority, everyone-defeated expiry and no monster speed boost. Use the actual production duration in native timeout verification; increase only that fixture's duration-specific observation windows. Ordinary Host remains untimed.
+
+
+## 064 - Ten distributed fixed CCTV views (2026-10-29)
+
+Bora answered the three-feed junction/puzzle coverage question with a request for approximately ten cameras across the whole map. Author ten views at Exit approach, Receiving, Security west/Holding approach, Holding east, Records, Auxiliary Power, Relay north, Maintenance, Control and Loading. These are useful local views with blind spots, not continuous map surveillance or tracking.
+
+Separate feed identity/order from the existing three voice sectors. Bind a unique name, declared sector, pose and paired local warning anchor under one explicit scene owner. Keep one owner rendering camera/listener. Reuse the existing warning snapshot/RPC shape and shared three-second/45-second timing. Use numbered named buttons and keys 1-9/0. Preserve free-survivor station-only access, exposed stationary body, physical-location voice/hearing, eliminated first-person character spectating, clue redaction and all current life/outcome rules. Cards, doors and traps stay deferred.
+
+Migrate only recognized original three-view authoring after the facility exists; preserve/reject custom or malformed bindings rather than regenerate. All ten pairs fail closed atomically, including a missing tenth signal, while spectator privacy remains independent. Check real lens/lamp/actor sightlines, actual player pixels and all ten redacted feeds on normal/delayed four-peer runs, camera 10 warning replication, lifecycle cleanup and build compatibility. Room capability CCTV-COVERAGE-v43 rejects older room layouts; arena LIGHT-v11 remains. Human usefulness/balance/listening/FPS are distinct pending checks. See CctvCoverageGuide.md and its evidence.

@@ -91,8 +91,8 @@ try {
     if ($Station) {
         $commands = @('ready','station-denied','start-client','station-reset','station-place','station-layout','station-denied',
             'station-far','station-wall','station-place','station-enter1','station-blocked',
-            'station-camera1','station-camera2','station-camera3','station-warning1','station-exit1',
-            'station-enter2','station-shared-block','station-wait-ready','station-warning2','station-exit2',
+            'station-camera1','station-camera2','station-camera3','station-camera4','station-camera5','station-camera6','station-camera7','station-camera8','station-camera9','station-camera10','station-warning1','station-exit1',
+            'station-enter2','station-shared-block','station-wait-ready','station-warning10','station-exit2',
             'station-enter1','station-injury','station-place','station-enter1','station-capture','station-denied',
             'place-rescue','rescue','protection-expired','place-attack','eliminate',
             'station-spectate-survivor','station-spectate-monster','station-place-peer2','station-enter2',
@@ -186,8 +186,8 @@ try {
     }
     if ($CctvPoseBinding) {
         $commands=@('ready','feed-default','start-client','station-place','station-enter1',
-            'feed-camera1','feed-camera2','feed-camera3','feed-shift','feed-camera1','feed-camera2','feed-camera3',
-            'feed-invalid','feed-restore','station-enter1','feed-camera3','station-warning1','station-exit1',
+            'feed-camera1','feed-camera2','feed-camera3','feed-camera4','feed-camera5','feed-camera6','feed-camera7','feed-camera8','feed-camera9','feed-camera10','feed-shift','feed-camera1','feed-camera2','feed-camera3','feed-camera4','feed-camera5','feed-camera6','feed-camera7','feed-camera8','feed-camera9','feed-camera10',
+            'feed-invalid','feed-restore','station-enter1','feed-invalid-signal','feed-restore','station-enter1','feed-camera3','station-warning1','station-exit1',
             'place-attack','capture','place-rescue','rescue','protection-expired','place-attack','eliminate',
             'feed-spectator','feed-spectator-invalid','feed-restore','feed-spectator','end-round','start-host','feed-retained',
             'leave-client','rejoin-client','ready','feed-retained','start-client','station-place','station-enter1','feed-camera2',
@@ -257,7 +257,7 @@ try {
         $commands = @('ready','start-client','level-audit') + $walk + $rear + $facility +
             @('bounds-annex-place','bounds-proximity','bounds-radio') +
             @('level-code-place','level-solve','level-exit-place','level-exit','end-round','start-client',
-              'station-place','station-enter1','station-camera1','station-camera2','station-camera3','station-exit1',
+              'station-place','station-enter1','station-camera1','station-camera2','station-camera3','station-camera4','station-camera5','station-camera6','station-camera7','station-camera8','station-camera9','station-camera10','station-exit1',
               'end-round','start-host') + $walk + $rear + $facility + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
     }
     for ($step = 0; $step -lt $commands.Count; $step++) {

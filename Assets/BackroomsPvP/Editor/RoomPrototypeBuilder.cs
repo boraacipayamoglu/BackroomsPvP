@@ -31,13 +31,13 @@ namespace BackroomsPvP.Editor
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
             CluePrivacyAssets.Ensure();
-            CctvCameraAssets.Ensure();
             DefensePresentationAssets.Ensure();
             ShiftingWallAssets.Ensure();
             LevelBlockoutAssets.Ensure();
             ServiceLoopAssets.Ensure();
             RoomDeviceAssets.Ensure();
             FacilityLevelAssets.Ensure();
+            CctvCameraAssets.Ensure();
         }
 
         public static void CreateAssets()
@@ -135,9 +135,6 @@ namespace BackroomsPvP.Editor
             CluePrivacyAssets.Ensure();
             CluePrivacyChecks.Run();
             CluePrivacyChecks.CheckSetupIdempotence();
-            CctvCameraAssets.Ensure();
-            CctvCameraChecks.Run();
-            CctvCameraAssets.CheckWiring();
             DefensePresentationAssets.Ensure();
             ShiftingWallAssets.Ensure();
             DefensePresentationChecks.Run();
@@ -145,6 +142,9 @@ namespace BackroomsPvP.Editor
             ServiceLoopAssets.Ensure();
             RoomDeviceAssets.Ensure();
             FacilityLevelAssets.Ensure();
+            CctvCameraAssets.Ensure();
+            CctvCameraChecks.Run();
+            CctvCameraAssets.CheckWiring();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();

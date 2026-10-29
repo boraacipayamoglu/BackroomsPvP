@@ -46,6 +46,13 @@ namespace BackroomsPvP
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectCctvCamera(0);
                 if (keyboard.digit2Key.wasPressedThisFrame) SelectCctvCamera(1);
                 if (keyboard.digit3Key.wasPressedThisFrame) SelectCctvCamera(2);
+                if (keyboard.digit4Key.wasPressedThisFrame) SelectCctvCamera(3);
+                if (keyboard.digit5Key.wasPressedThisFrame) SelectCctvCamera(4);
+                if (keyboard.digit6Key.wasPressedThisFrame) SelectCctvCamera(5);
+                if (keyboard.digit7Key.wasPressedThisFrame) SelectCctvCamera(6);
+                if (keyboard.digit8Key.wasPressedThisFrame) SelectCctvCamera(7);
+                if (keyboard.digit9Key.wasPressedThisFrame) SelectCctvCamera(8);
+                if (keyboard.digit0Key.wasPressedThisFrame) SelectCctvCamera(9);
                 if (keyboard.rKey.wasPressedThisFrame) TryTriggerCctvWarning();
             }
             if (!RoomTestRun.Active.TryGetCctvPose(cctvCamera, out var position, out var rotation))
@@ -82,14 +89,24 @@ namespace BackroomsPvP
         }
         internal void DrawCctvControls()
         {
-            GUILayout.Label("CCTV STATION | " + Life.Condition + " | Camera " + (cctvCamera + 1));
-            GUILayout.BeginHorizontal();
-            for (int i = 0; i < CctvRules.CameraCount; i++) if (GUILayout.Button("Camera " + (i + 1))) SelectCctvCamera(i);
-            GUILayout.EndHorizontal();
-            GUILayout.Label("1-3: cameras | V/B: voice at your station");
+            var run=RoomTestRun.Active;
+            GUILayout.Label("CCTV " + (cctvCamera+1) + " | " + run.CctvFeedName(cctvCamera));
+            for(int row=0;row<CctvRules.CameraCount/2;row++)
+            {
+                GUILayout.BeginHorizontal();
+                for(int column=0;column<2;column++)
+                {
+                    int i=row*2+column;
+                    bool enabled=GUI.enabled;GUI.enabled=enabled && i!=cctvCamera;
+                    if(GUILayout.Button((i+1)+" "+run.CctvFeedName(i),GUILayout.Width(158)))SelectCctvCamera(i);
+                    GUI.enabled=enabled;
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Label("1-9 / 0: feeds | V/B: voice at station");
             bool previous = GUI.enabled;
             GUI.enabled = previous && RoomTestRun.Active.WarningReady;
-            if (GUILayout.Button("R: Warn Room " + (cctvCamera + 1) + " (3 s)")) TryTriggerCctvWarning();
+            if (GUILayout.Button("R: Flash this feed's warning (3 s)")) TryTriggerCctvWarning();
             GUI.enabled = previous;
             double remaining = RoomTestRun.Active.Warning.ReadyAt - NetworkManager.ServerTime.Time;
             GUILayout.Label(remaining > 0 ? "Team warning ready in " + Mathf.CeilToInt((float)remaining) + " s" : "Team warning ready | Shared 45 s cooldown");

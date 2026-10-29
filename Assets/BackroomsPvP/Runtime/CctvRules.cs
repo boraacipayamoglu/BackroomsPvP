@@ -4,7 +4,7 @@ namespace BackroomsPvP
 {
     public static class CctvRules
     {
-        public const int CameraCount = 3, HiddenLayer = 30;
+        public const int CameraCount = 10, HiddenLayer = 30;
         public const string LayerName = "CCTVHidden";
         public const float FieldOfView = 50, FarClip = 12, NearClip = 0.05f;
         public const int HiddenBit = 1 << HiddenLayer;

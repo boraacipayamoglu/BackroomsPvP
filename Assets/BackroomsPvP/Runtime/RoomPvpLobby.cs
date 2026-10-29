@@ -96,7 +96,7 @@ namespace BackroomsPvP
                 var manager = Active != null ? Active.NetworkManager : null;
                 var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                     ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
-                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, 200) :
+                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, Mathf.Min(330,Screen.height-260)) :
                     player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) : new Rect(10, 395, 340, 110);
             }
         }

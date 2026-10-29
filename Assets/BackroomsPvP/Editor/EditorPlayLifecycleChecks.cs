@@ -146,7 +146,7 @@ namespace BackroomsPvP.Editor
                         Check(Local.SendTestInteraction(Run.NetworkObject,Run.CctvStationFacingYaw),"owner station interaction sent");Phase("station");break;
                     case "station":
                         if(!Local.CctvAllowed || Elapsed<0.7)return;
-                        Check(Local.SelectCctvCamera(2),"CCTV camera selected before Play exit");Phase("view");break;
+                        Check(Local.SelectCctvCamera(9),"CCTV camera selected before Play exit");Phase("view");break;
                     case "protection":
                         if(Elapsed<3.4 || Local.IsProtected)return;
                         Invoke(Local,"ReceiveHitOnServer",false);Check(Local.Life.Condition==SurvivorCondition.Eliminated,"elimination setup");Phase("spectate");break;

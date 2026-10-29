@@ -30,8 +30,8 @@ namespace BackroomsPvP
             for (int i = 0; i < CctvRules.CameraCount; i++)
             {
                 var bulb = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-                bulb.name = "Room " + (i + 1) + " CCTV warning lamp"; bulb.transform.SetParent(warningRoot.transform, false);
-                bulb.transform.position = CctvWarningState.LampPosition(i); bulb.transform.localScale = Vector3.one * 0.4f;
+                bulb.name = (i + 1) + " " + CctvFeedName(i) + " CCTV warning lamp"; bulb.transform.SetParent(warningRoot.transform, false);
+                bulb.transform.localScale = Vector3.one * 0.4f;
                 bulb.GetComponent<Collider>().enabled = false;
                 warningBulbs[i] = bulb.GetComponent<Renderer>(); warningBulbs[i].sharedMaterial = warningMaterial;
                 warningBulbs[i].shadowCastingMode = ShadowCastingMode.Off;
@@ -45,11 +45,14 @@ namespace BackroomsPvP
         private void UpdateCctvWarning()
         {
             if (warningRoot == null) return;
-            warningRoot.SetActive(PvpEnabled);
+            var set=Session!=null && Session.Rooms!=null?Session.Rooms.CctvCameras:null;
+            bool valid=set!=null && set.IsValid;
+            warningRoot.SetActive(PvpEnabled && valid);
             double now = IsSpawned ? NetworkManager.ServerTime.Time : 0;
             for (int i = 0; i < CctvRules.CameraCount; i++)
             {
-                bool lit = PvpRunning && Warning.Lit(now, i);
+                if(valid)warningBulbs[i].transform.position=set.Signal(i).position;
+                bool lit = valid && PvpRunning && Warning.Lit(now, i);
                 warningLights[i].enabled = lit;
                 warningColors.SetColor("_BaseColor", lit ? new Color(1, 0.8f, 0.03f) : new Color(0.12f, 0.12f, 0.06f));
                 warningColors.SetColor("_EmissionColor", lit ? new Color(2, 1.5f, 0.01f) : Color.black);

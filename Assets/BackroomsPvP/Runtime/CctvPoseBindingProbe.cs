@@ -8,12 +8,13 @@ namespace BackroomsPvP
     {
 #if UNITY_EDITOR || DEBUG
         private bool feedsShifted;
-        private Transform feedsThird;
-        private static void ExpectedFeedPose(int index,bool shifted,out Vector3 eye,out Quaternion rotation)
+        private Transform feedsLastPose,feedsLastSignal;
+        private Vector3[] feedPositions;
+        private Quaternion[] feedRotations;
+        private void ExpectedFeedPose(int index,bool shifted,out Vector3 eye,out Quaternion rotation)
         {
-            eye=new Vector3(index==0?-9:index==1?0:9,2.6f,4.2f);
-            rotation=Quaternion.LookRotation(new Vector3(index==0?-5:5,1.3f,0)-eye,Vector3.up);
-            if(shifted){eye=Quaternion.Euler(0,5,0)*eye+new Vector3(0,0,-0.75f);rotation=Quaternion.Euler(0,5,0)*rotation;}
+            eye=feedPositions[index];rotation=feedRotations[index];
+            if(shifted){eye=Quaternion.Euler(0,0.25f,0)*eye+new Vector3(0,0,-0.1f);rotation=Quaternion.Euler(0,0.25f,0)*rotation;}
         }
         private bool StepCctvPoseBinding()
         {
@@ -24,27 +25,33 @@ namespace BackroomsPvP
             if(!acted)
             {
                 acted=true;
-                if(feedsThird==null)feedsThird=set.Room3;
+                if(feedPositions==null)
+                {
+                    feedsLastPose=set.Feeds[9].Pose;feedsLastSignal=set.Feeds[9].Signal;
+                    feedPositions=new Vector3[10];feedRotations=new Quaternion[10];
+                    for(int i=0;i<10;i++){feedPositions[i]=set.Anchor(i).position;feedRotations[i]=set.Anchor(i).rotation;}
+                }
                 if(command=="feed-shift")
                 {
-                    set.transform.SetPositionAndRotation(new Vector3(0,0,-0.75f),Quaternion.Euler(0,5,0));feedsShifted=true;
+                    set.transform.SetPositionAndRotation(new Vector3(0,0,-0.1f),Quaternion.Euler(0,0.25f,0));feedsShifted=true;
                     set.name="Renamed authored feeds";
-                    for(int i=0;i<3;i++)set.Anchor(i).name="Renamed authored pose "+i;
+                    for(int i=0;i<CctvRules.CameraCount;i++)set.Anchor(i).name="Renamed authored pose "+i;
                 }
                 if(command=="feed-restore-default")
                 {set.transform.SetPositionAndRotation(Vector3.zero,Quaternion.identity);feedsShifted=false;}
-                if(command=="feed-invalid" || command=="feed-spectator-invalid")set.Room3=null;
-                if(command=="feed-restore")set.Room3=feedsThird;
+                if(command=="feed-invalid" || command=="feed-spectator-invalid")set.Feeds[9].Pose=null;
+                if(command=="feed-invalid-signal")set.Feeds[9].Signal=null;
+                if(command=="feed-restore"){set.Feeds[9].Pose=feedsLastPose;set.Feeds[9].Signal=feedsLastSignal;}
                 if(command.StartsWith("feed-camera",StringComparison.Ordinal) && slot==stationOwner)
                 {
-                    expectedCamera=int.Parse(command.Substring(command.Length-1))-1;
+                    expectedCamera=int.Parse(command.Substring("feed-camera".Length))-1;
                     Require(Local.SelectCctvCamera(expectedCamera),"owner authored camera selection");
                 }
             }
             if(Elapsed<0.9)return true;
-            if(command=="feed-invalid" || command=="feed-spectator-invalid")
+            if(command=="feed-invalid" || command=="feed-spectator-invalid" || command=="feed-invalid-signal")
             {
-                for(int i=0;i<3;i++)Require(!Run.TryGetCctvPose(i,out var p,out var q) && p==Vector3.zero && q==Quaternion.identity,"invalid set exposed fallback pose");
+                for(int i=0;i<CctvRules.CameraCount;i++)Require(!Run.TryGetCctvPose(i,out var p,out var q) && p==Vector3.zero && q==Quaternion.identity,"invalid set exposed fallback pose");
                 Require(!Run.CctvReady && !Local.SelectCctvCamera(0) && !Local.TryTriggerCctvWarning(),"invalid set left remote controls available");
                 if(Run.Station.Occupied)return true;
                 Require(Run.RemoteViewPrivacyReady,"camera pose failure affected the independent privacy preparation");
@@ -52,7 +59,7 @@ namespace BackroomsPvP
                 Ack();return true;
             }
             Require(Run.CctvReady,"restored valid set not ready");
-            for(int i=0;i<3;i++)
+            for(int i=0;i<CctvRules.CameraCount;i++)
             {
                 ExpectedFeedPose(i,feedsShifted,out var expected,out var orientation);
                 Require(Run.TryGetCctvPose(i,out var p,out var q) && Vector3.Distance(p,expected)<0.001f &&

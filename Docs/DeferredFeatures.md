@@ -8,7 +8,7 @@ The current playable environment is the 90 m facility blockout in RoomGreybox; s
 
 ## Working rhythm and next expansion
 
-After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
+After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
 
 ## Foundation review and selected direction
 
@@ -22,7 +22,7 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 - [x] Extract the first authored spatial binding: exit landing, with warning placement and preserved default geometry. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract four authored spawn anchors shared by admission and round reset, with invalid-data guards and relocation/rejoin/rehost verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
 - [x] Extract the first one-floor transition/reset helpers and immutable accepted result, with baseline and normal/simulated lifecycle verification. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md).
-- [x] Bind the three fixed CCTV view poses to scene anchors, preserving defaults and independent spectator privacy. See [CctvAuthoringGuide.md](CctvAuthoringGuide.md).
+- [x] Expand the original three fixed CCTV views to ten distributed facility views with paired scene warning anchors, independent declared voice sectors and named 1-9/0 selection. Preserve independent spectator privacy. Final normal/simulated four-peer, actor/privacy render, warning and Editor checks pass; human coverage usefulness remains pending. See [CctvCoverageGuide.md](CctvCoverageGuide.md) and [CctvAuthoringGuide.md](CctvAuthoringGuide.md).
 - [x] Bind three capture foot points explicitly, preserving default pads/labels and capture/rescue rules. Validate before reset/life mutation, reject unknown-player fallback and verify actual moved capture/rescue/elimination and cleanup. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md).
 
 - [x] Replace CCTV private-clue global name lookup with a validated saved scene root. Preserve hidden surface ownership, renamed-root setup and GPU redaction. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md).

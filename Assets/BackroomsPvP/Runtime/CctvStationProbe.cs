@@ -86,16 +86,24 @@ namespace BackroomsPvP
                     if (slot == 2) Require(local.SendTestInteraction(Run.NetworkObject, Run.CctvStationFacingYaw), "contender request");
                     if (slot == stationOwner) local.SendTestLifeInput(Run.Stamp, local.Life.Epoch, Vector2.one, 90, null, 0);
                 }
+                if(command.StartsWith("station-camera",StringComparison.Ordinal) && slot==0)
+                {
+                    int feed=int.Parse(command.Substring("station-camera".Length))-1;
+                    // Representative standing spaces independent of the authored eye/lamp transforms.
+                    var subjects=new Vector3[]{new(14,0.1f,0),new(-40,0.1f,20),new(-30,0.1f,40),new(-23,0.1f,50),
+                        new(-30,0.1f,60),new(-20,0.1f,80),new(0,0.1f,79),new(0,0.1f,40),new(30,0.1f,60),new(40,0.1f,20)};
+                    Player(3).ResetForRunOnServer(subjects[feed]);
+                }
                 if (command.StartsWith("station-camera", StringComparison.Ordinal) && slot == stationOwner)
                 {
-                    expectedCamera = int.Parse(command.Substring(command.Length - 1)) - 1;
+                    expectedCamera = int.Parse(command.Substring("station-camera".Length)) - 1;
                     Require(local.SelectCctvCamera(expectedCamera), "station camera selection");
                 }
-                if (command == "station-warning1" || command == "station-warning2")
+                if (command.StartsWith("station-warning", StringComparison.Ordinal))
                 {
                     if (slot == stationOwner)
                     {
-                        expectedCamera = command == "station-warning1" ? 0 : 1;
+                        expectedCamera = int.Parse(command.Substring("station-warning".Length))-1;
                         Require(local.SelectCctvCamera(expectedCamera) && local.TryTriggerCctvWarning(), "station warning request");
                         for (int i = 0; i < 5; i++) local.SendTestCctvWarning(expectedCamera, Run.Stamp, local.Life.Epoch);
                     }
@@ -129,11 +137,17 @@ namespace BackroomsPvP
             if (command == "station-enter1" || command == "station-enter2")
             {
                 if (Run.Station.Operator != ids[stationOwner] || Elapsed < 0.7) return true;
+                // A delayed lease can arrive just before this Update. Observe LateUpdate once before asserting presentation.
+                if(!sampled){sampled=true;return true;}
                 if (slot == stationOwner) expectedCamera = 0;
                 View(slot == stationOwner); Ack(); return true;
             }
             if (command == "station-exit1" || command == "station-exit2")
-            { if (!Run.Station.Occupied && Elapsed > 0.7) { View(false); Ack(); } return true; }
+            {
+                if(Run.Station.Occupied || Elapsed<=0.7)return true;
+                if(!sampled){sampled=true;return true;}
+                View(false);Ack();return true;
+            }
             if (command == "station-reset")
             {
                 if (Elapsed < 0.5) return true;
@@ -141,12 +155,12 @@ namespace BackroomsPvP
                 View(false); Ack(); return true;
             }
             if (command == "station-wait-ready") { if (Run.WarningReady) Ack(); return true; }
-            if (command == "station-warning1" || command == "station-warning2")
+            if (command.StartsWith("station-warning", StringComparison.Ordinal))
             {
                 if (Run.Warning.Count != warningBefore.Count + 1 || Elapsed < 0.6) return true;
                 double flash = (manager.ServerTime.Time - (Run.Warning.ActiveUntil - 3)) % 0.5;
                 if (flash < 0.08 || flash > 0.17) return true;
-                Require(Run.Warning.Camera == (command == "station-warning1" ? 0 : 1), "warning destination");
+                Require(Run.Warning.Camera == (int.Parse(command.Substring("station-warning".Length))-1), "warning destination");
                 CheckWarningLamps(true); View(slot == stationOwner); Ack(); return true;
             }
             if (command == "station-injury" || command == "station-capture")
@@ -198,20 +212,23 @@ namespace BackroomsPvP
                 if (slot == stationOwner) Require(Vector3.Distance(local.transform.position, stationBodyBefore) < 0.05f, "operator moved");
             }
             if (command.StartsWith("station-camera", StringComparison.Ordinal) && slot == stationOwner)
-                GetComponent<CctvSmokeProbe>().CaptureStationEvidence(local, expectedCamera, Path.Combine(folder, "CCTV"));
+            {
+                GetComponent<CctvSmokeProbe>().CaptureStationEvidence(local,expectedCamera,Path.Combine(folder,"CCTV"));
+                GetComponent<CctvSmokeProbe>().CaptureTargetEvidence(local,Player(3),expectedCamera);
+            }
             if (command.StartsWith("station-spectate", StringComparison.Ordinal) && slot == 1)
                 RenderWarning(command + ".png");
             View(Run.Station.Occupied && Run.Station.Operator == ids[slot]); Ack(); return true;
         }
         private void CheckWarningLamps(bool on)
         {
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < CctvRules.CameraCount; i++)
             {
                 var light = Run.TestWarningLight(i); var bulb = Run.TestWarningBulb(i);
                 bool expected = on && i == Run.Warning.Camera;
                 Require(light != null && bulb != null && light.enabled == expected && bulb.enabled &&
                     bulb.gameObject.activeInHierarchy && bulb.gameObject.layer != CctvRules.HiddenLayer, "warning lamp visibility");
-                Require(Vector3.Distance(bulb.transform.position, CctvWarningState.LampPosition(i)) < 0.01f &&
+                Require(Run.TryGetCctvSignal(i,out var position) && Vector3.Distance(bulb.transform.position, position) < 0.01f &&
                     !bulb.GetComponent<Collider>().enabled && bulb.GetComponentsInChildren<AudioSource>().Length == 0, "lamp position/collision/audio");
                 var colors = new MaterialPropertyBlock(); bulb.GetPropertyBlock(colors);
                 Require((colors.GetColor("_EmissionColor").maxColorComponent > 0) == expected, "warning emission");

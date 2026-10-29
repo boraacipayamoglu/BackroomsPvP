@@ -1,7 +1,9 @@
 # Station-controlled CCTV warning lamps
 
-Current room protocol: **FACILITY-v42**. Bora accepted the original lamp behavior on 2026-10-24. The current **free-survivor station operator** uses R/button to flash the selected room for three seconds. Anyone with sight of the lamp, including the monster, can see it. All operators share the 45-second cooldown; leaving/reentering or changing operator does not clear it. A new round resets it.
+Current room protocol: **CCTV-COVERAGE-v43**. Bora accepted the original lamp behavior on 2026-10-24. The current **free-survivor station operator** uses R/button to flash the selected feed's paired lamp for three seconds. Anyone with sight of the lamp, including the monster, can see it. All operators share the 45-second cooldown; leaving/reentering or changing operator does not clear it. A new round resets it.
 
 Eliminated players spectate characters and cannot use this control. Station access requires no security card in this slice. There is no warning sound or automatic monster tracking.
 
-Follow [CctvStationTestGuide.md](CctvStationTestGuide.md) for the current numbered Editor/local-client check and `Scripts/Test-CctvStation.ps1` for the automatic station/warning/spectator test. The old `-Warnings` switch is retained as an alias for the revised station suite. Historical warning evidence remains in `Verification/CctvWarningEvidence.txt`; current results are in `Verification/CctvStationEvidence.txt`.
+Follow [CctvStationTestGuide.md](CctvStationTestGuide.md) for the current numbered Editor/local-client check and `Scripts/Test-CctvStation.ps1` for the automatic station/warning/spectator test. The old `-Warnings` switch is retained as an alias for the revised station suite. Historical warning evidence remains in `Verification/CctvWarningEvidence.txt`; current ten-view results are in [CctvCoverageEvidence.txt](Verification/CctvCoverageEvidence.txt).
+
+The ten-feed placement table and current verification are in [CctvCoverageGuide.md](CctvCoverageGuide.md). Earlier three-view acceptance remains historical; new human coverage usefulness is pending.

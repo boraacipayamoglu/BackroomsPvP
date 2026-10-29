@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- `CctvCoverageEvidence.txt`: ten distributed views/paired warning anchors; 120 binding/27 warning/5,557 retained level/84 flavor checks; normal and verified simulated 63-command station suites with all ten actor/private-display renders; 71-command transformed/invalid-pair suite and lifecycle/compatibility/arena/Editor regressions. Eighteen selected normal game exits 0; Editor 4/108 with known 3 Search errors. Retains shelf clipping, ignored wrapper option and same-frame fixture failure. Human usefulness/listening/FPS remain pending. Ten native images are saved as CctvCoverage01–10.png.
+
 - `AutomaticWallEvidence.txt`: AUTO-WALL-v22 build, continuous bidirectional doorway rules, cooldown/snapshot/teleport checks, real four-player crossings and safety waits, selected regressions and matching local-client receipts. New manual feel and four-human balance remain separate checks.
 
 - `MouseControlsEvidence.txt`: local sensitivity/inversion, standalone UI apply/restart/reset observations, Windows builds, single-host camera and local two-process movement/ownership regressions, and matching launcher receipts. Editor physical-input feel remains a manual check.
