@@ -1,5 +1,7 @@
 # Authored floor and layout identity
 
+Current layout and CCTV behavior are updated by the reversible [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Earlier counts/screenshots below describe their dated checkpoints. Use matching LABYRINTH-CCTV-v47 / LIGHT-v12 clients now.
+
 Started 2026-10-30 from `5ff155a`. **Implemented, compiled and automatically verified.** Current room capability is **CONTENT-ID-v46**. The original technical arena remains **LIGHT-v11**.
 
 The current floor now has an explicit saved identity, separate from its scene path, Unity asset name and public room labels. The server captures an immutable copy when a PvP round starts. Completed results use that accepted identity, so editing or removing the asset during a round cannot rewrite its result or prevent returning to the lobby.

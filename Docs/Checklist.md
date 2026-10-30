@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-10-29. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
+Updated 2026-10-31. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Reversible continuous 90 m labyrinth, Sector A/B/C and Camera 01–10, corrected CCTV distance clipping and replicated active-camera blink. 5,595 level checks; 29 actual walks; normal/simulated 63-command camera suites; 26 normal exits; Editor 4/108 with known 3 Search errors. Human layout preference/balance/FPS pending. [Guide](LabyrinthTrialGuide.md) |
 | Implemented and automatically verified | Explicit floor/layout identity asset and immutable accepted-round identity; current result tag/wire retained. 157 content / 84 flavor checks, normal/simulated 49-command suites and selected regressions pass. 28 normal exits 0; Editor4/108/known3Search. [Guide](FloorContentGuide.md) |
 | Implemented and automatically verified | Survivors together / separate Loading monster start, static Security map and retained signs. 135 entry / 69 map / 84 flavor checks; normal/simulated 32-command entry runs and selected regressions pass. 32 normal exits 0; Editor 4/108, known 3 Search errors retained. Human readability/balance pending. [Guide](FloorEntryAndNavigationGuide.md) |
 | Implemented and automatically verified | Same-sector-only floor radio; all cross-sector links removed. 3,621 policy / 555 graph / 42 asset checks, normal and simulated 53-command radio runs, voice/life/mute/party/station/compatibility/Editor regressions pass. 36 selected normal exits 0; Editor 4/108 with known 3 Search errors. Physical listening remains pending. [Guide](SameSectorRadioGuide.md) |

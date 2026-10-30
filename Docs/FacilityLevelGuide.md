@@ -1,4 +1,6 @@
-> The facility geometry below is retained. Its three front CCTV views have since been replaced by ten distributed feeds: [CctvCoverageGuide.md](CctvCoverageGuide.md). Current room protocol is **CONTENT-ID-v46**; radio is now same-sector-only. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) and use matching clients.
+> Historical square-room facility checkpoint. Its geometry is replaced by the reversible [continuous labyrinth trial](LabyrinthTrialGuide.md). The original scene/map remain at tag `layout-facility-rooms-2026-10-30`. Current room LABYRINTH-CCTV-v47 / technical arena LIGHT-v12; same-sector-only radio remains.
+
+Current layout and CCTV behavior are updated by the reversible [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Earlier counts/screenshots below describe their dated checkpoints. Use matching LABYRINTH-CCTV-v47 / LIGHT-v12 clients now.
 
 # 90 m facility blockout
 

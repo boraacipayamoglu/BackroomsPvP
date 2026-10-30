@@ -8,6 +8,7 @@ namespace BackroomsPvP
     {
         [Serializable] public sealed class Walk { public string Name; public Transform[] Points; }
         public SecurityFloorMap SecurityMap;
+        public bool IsLabyrinth;
         public Transform[] Circuit;
         public Walk[] Walks;
         public Transform SymbolsFeet,TranslationFeet,CodeFeet,SwitchFeet,FuseFeet,SecurityFeet;

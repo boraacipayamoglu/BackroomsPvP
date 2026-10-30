@@ -6,7 +6,7 @@ namespace BackroomsPvP
     public static class PuzzleMapping
     {
         public const int Count = 720;
-        public const string SymbolText = "SYMBOL SEQUENCE\n\n+    X    =    +\n\nRead left to right.\nAsk Room 2 for the digits.";
+        public const string SymbolText = "SYMBOL SEQUENCE\n\n+    X    =    +\n\nRead left to right.\nAsk Sector B for the digits.";
         public const string WaitingText = "TRANSLATION KEY\n\nHost or join to reveal\nthis test's mapping.\n\nKeep the symbol order.";
 
         public static string Answer(int id)

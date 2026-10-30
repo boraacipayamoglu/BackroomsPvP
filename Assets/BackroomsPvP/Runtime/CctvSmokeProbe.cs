@@ -130,6 +130,20 @@ namespace BackroomsPvP
             if(changed<100)throw new InvalidOperationException("CCTV actor occluded feed="+(index+1)+" pixels="+changed);
             Debug.Log("[BPVP-CCTV-COVERAGE-RENDER] PASS feed="+(index+1)+" actorPixels="+changed+" target="+target.transform.position);
         }
+        public void CaptureClipEvidence(LanPlayer local, int index)
+        {
+            var camera=local.LocalCamera;float saved=camera.farClipPlane;
+            try
+            {
+                if(saved!=150)throw new InvalidOperationException("CCTV floor-scale far clipping missing");
+                var full=Render(camera,Path.Combine(Folder,"clip-"+(index+1)+"-150m.png"));
+                camera.farClipPlane=12;
+                var old=Render(camera,Path.Combine(Folder,"clip-"+(index+1)+"-12m.png"));
+                int changed=0;for(int i=0;i<full.Length;i++)if(Difference(full[i],old[i])>12)changed++;
+                Debug.Log("[BPVP-CCTV-CLIP-RENDER] feed="+(index+1)+" restoredPixels="+changed+" far=150 old=12");
+            }
+            finally{camera.farClipPlane=saved;}
+        }
         private Color32[] Render(Camera camera, string path)
         {
             var target = new RenderTexture(320, 200, 24);

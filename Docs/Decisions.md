@@ -672,3 +672,11 @@ Bora selected a fixed sequence of floors ending in a final escape, rather than e
 ## 069 - Shared between-floor voice (2026-10-30)
 
 Bora selected shared communication for all four joined friends during future floor transitions, including the monster and eliminated survivors, like current lobby/results voice. Active-floor proximity/radio/role/life restrictions resume on arrival. Microphone opt-in, push-to-talk and local mute remain. There is no transition phase or floor loader yet; preserve this requirement when that lifecycle is implemented.
+
+## 070 - Reversible continuous labyrinth trial (2026-10-30)
+
+Bora dislikes the facility's square rooms and names and requested one very big room with a labyrinth-like layout. Try it on the current 90 m floor; preserve the previous layout so it can be restored if the trial is not liked. This supersedes the current square-room blockout, not the agreed game rules or future authored-variant pool. No new floor, procedural runtime generator or final art is implied. The baseline is preserved at tag `layout-facility-rooms-2026-10-30` (`02864f5`). Human acceptance remains pending.
+
+## 071 - Neutral signs and visible CCTV activity (2026-10-30)
+
+Bora chose Sector A/B/C plus Camera 01–10 and requested cameras blinking when used by the CCTV operator. The prototype uses a red LED on the server-selected camera; the existing yellow warning remains independent. The 12 m feed clipping issue is addressed at floor scale. This deliberately adds selected-feed replication/validation; old clients must be rejected. Security-card doors/traps remain deferred.

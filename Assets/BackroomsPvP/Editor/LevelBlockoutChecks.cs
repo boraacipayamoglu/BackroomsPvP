@@ -27,7 +27,7 @@ namespace BackroomsPvP.Editor
             Check((run.Session.OverviewCamera.cullingMask & (1<<PrototypeLevelLayout.RoofLayer))==0 &&
                 LayerMask.LayerToName(PrototypeLevelLayout.RoofLayer)=="LevelCeiling","overview cutaway isolated from private clue layer");
             Check(PrototypeLevelLayout.RoofLayer!=CctvRules.HiddenLayer,"roof and information privacy use distinct layers");
-            Check(level.GetComponentsInChildren<Light>().Length==9+facility.Cells.Length-1 && level.GetComponentsInChildren<Light>().All(l=>l.shadows==LightShadows.None),"bounded module lighting, all unshadowed");
+            Check(level.GetComponentsInChildren<Light>().Length==(facility.IsLabyrinth?36:9+facility.Cells.Length-1) && level.GetComponentsInChildren<Light>().All(l=>l.shadows==LightShadows.None),"bounded authored lighting, all unshadowed");
             Check(rooms.VoiceBounds.LocalMin==new Vector3(-45,-1,-5) && rooms.VoiceBounds.LocalMax==new Vector3(45,4,85),"90x90m communication footprint");
             foreach(var point in new[]{new Vector3(-10.5f,0.1f,17),new Vector3(-3,0.1f,20),new Vector3(9.8f,0.1f,20)})
                 Check(rooms.TryGetVoiceProfile(point,out int room,out int area) && room==(point.x<-5?1:point.x<5?2:3) && area==room,"annex voice region "+point);

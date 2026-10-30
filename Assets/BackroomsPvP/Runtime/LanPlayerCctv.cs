@@ -16,7 +16,8 @@ namespace BackroomsPvP
         public bool SelectCctvCamera(int index)
         {
             if (!CctvAllowed || !RoomTestRun.Active.CctvReady || !RoomTestRun.Active.TryGetCctvPose(index, out _, out _)) return false;
-            cctvCamera = index; return true;
+            var run = RoomTestRun.Active;
+            SelectCctvCameraRpc(index, run.Stamp, Life.Epoch, run.Station.Epoch); return true;
         }
         private bool UpdateCctvView()
         {
@@ -40,6 +41,7 @@ namespace BackroomsPvP
             { LocalCamera.cullingMask = 0; return true; }
             LocalCamera.cullingMask = CctvRules.Mask(savedCctvMask);
             if (remoteViewMode == 2) { UpdateSpectatorView(); return true; }
+            cctvCamera = RoomTestRun.Active.Station.Camera;
             var keyboard = Keyboard.current;
             if (Application.isFocused && keyboard != null)
             {

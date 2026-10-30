@@ -38,6 +38,14 @@ namespace BackroomsPvP
                 epoch != Life.Epoch || !run.Station.Matches(OwnerClientId, stationEpoch)) return;
             run.ReleaseCctvStationOnServer(OwnerClientId);
         }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void SelectCctvCameraRpc(int camera, uint stamp, uint epoch, uint stationEpoch, RpcParams rpcParams = default)
+        {
+            var run = RoomTestRun.Active;
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || run == null || stamp != run.Stamp ||
+                epoch != Life.Epoch || !UsingCctvStation || !run.Station.Matches(OwnerClientId, stationEpoch)) return;
+            run.SelectCctvCameraOnServer(camera);
+        }
         private void DrawCctvStationPrompt()
         {
             if (lookedAtStation == null || !PuzzleInteractionAllowed) return;
@@ -47,6 +55,8 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
         public void SendTestStationLeave(uint stamp, uint epoch, uint stationEpoch)
         { if (Debug.isDebugBuild && IsOwner && IsSpawned) LeaveCctvStationRpc(stamp, epoch, stationEpoch); }
+        public void SendTestCameraSelection(int camera, uint stamp, uint epoch, uint stationEpoch)
+        { if (Debug.isDebugBuild && IsOwner && IsSpawned) SelectCctvCameraRpc(camera, stamp, epoch, stationEpoch); }
 #endif
     }
 }

@@ -53,6 +53,7 @@ namespace BackroomsPvP
             cctvPrivacyReady = cctvPrivacy.Prepare(this);
             CreateCctvWarning();
             CreateCctvStation();
+            CreateCctvCameraIndicators();
             CreateShiftingWall();
             CreateEscapeFinale();
             if (!RemoteViewPrivacyReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; remote views will show no scene.");
@@ -69,6 +70,7 @@ namespace BackroomsPvP
             DestroyDefense();
             DestroyCctvWarning();
             DestroyCctvStation();
+            DestroyCctvCameraIndicators();
             DestroyShiftingWall();
             DestroyEscapeFinale();
             cctvPrivacyReady = false; cctvPrivacy.Release();
@@ -84,6 +86,7 @@ namespace BackroomsPvP
             UpdateDefenseView();
             UpdateCctvWarning();
             UpdateCctvStation();
+            UpdateCctvCameraIndicators();
             UpdateEscapeFinale();
             if (PvpEnabled) { CheckPvpOutcome(); return; }
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||

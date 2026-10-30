@@ -16,6 +16,7 @@ namespace BackroomsPvP
         private long stationVoiceBefore;
         private double stationNextVoice;
         private int stationOwner;
+        private bool cameraSawOn, cameraSawOff;
         private bool StepStationCommand()
         {
             if (!command.StartsWith("station-", StringComparison.Ordinal)) return false;
@@ -24,6 +25,7 @@ namespace BackroomsPvP
             if (!acted)
             {
                 acted = true; stationBefore = Run.Station; warningBefore = Run.Warning;
+                cameraSawOn = cameraSawOff = false;
                 stationBodyBefore = local.transform.position; stationVoiceBefore = voice.ReceivedPackets;
                 File.WriteAllText(Path.Combine(folder, sequence + "-" + slot + ".armed"), "ready");
             }
@@ -72,6 +74,7 @@ namespace BackroomsPvP
                 {
                     Require(!local.SelectCctvCamera(0) && !local.TryTriggerCctvWarning(), "station-free control escaped");
                     local.SendTestCctvWarning(0, Run.Stamp, local.Life.Epoch);
+                    local.SendTestCameraSelection(9, Run.Stamp, local.Life.Epoch, Run.Station.Epoch);
                     if (!local.Life.IsFree || Run.AssignedRole(manager.LocalClientId) == VoiceRole.Monster)
                         local.SendTestStaleInteraction(Run.Stamp, Run.NetworkObject, Run.CctvStationFacingYaw);
                 }
@@ -80,10 +83,12 @@ namespace BackroomsPvP
                     Require(Run.WarningReady, "stale warning must be checked while ready");
                     local.SendTestStationLeave(Run.Stamp, local.Life.Epoch, releasedLease);
                     local.SendTestCctvWarning(0, Run.Stamp, local.Life.Epoch, releasedLease);
+                    local.SendTestCameraSelection(9, Run.Stamp, local.Life.Epoch, releasedLease);
                 }
                 if (command == "station-blocked")
                 {
                     if (slot == 2) Require(local.SendTestInteraction(Run.NetworkObject, Run.CctvStationFacingYaw), "contender request");
+                    if (slot == 2) local.SendTestCameraSelection(9, Run.Stamp, local.Life.Epoch, Run.Station.Epoch);
                     if (slot == stationOwner) local.SendTestLifeInput(Run.Stamp, local.Life.Epoch, Vector2.one, 90, null, 0);
                 }
                 if(command.StartsWith("station-camera",StringComparison.Ordinal) && slot==0)
@@ -104,8 +109,7 @@ namespace BackroomsPvP
                     if (slot == stationOwner)
                     {
                         expectedCamera = int.Parse(command.Substring("station-warning".Length))-1;
-                        Require(local.SelectCctvCamera(expectedCamera) && local.TryTriggerCctvWarning(), "station warning request");
-                        for (int i = 0; i < 5; i++) local.SendTestCctvWarning(expectedCamera, Run.Stamp, local.Life.Epoch);
+                        Require(local.SelectCctvCamera(expectedCamera), "station warning selection request");
                     }
                 }
                 if (command == "station-shared-block" && slot == stationOwner)
@@ -157,6 +161,11 @@ namespace BackroomsPvP
             if (command == "station-wait-ready") { if (Run.WarningReady) Ack(); return true; }
             if (command.StartsWith("station-warning", StringComparison.Ordinal))
             {
+                if (slot == stationOwner && !sampled && Elapsed > 0.5 && Run.Station.Camera == expectedCamera && local.CctvCameraIndex == expectedCamera)
+                {
+                    sampled = true; Require(local.TryTriggerCctvWarning(), "station warning after acknowledged selection");
+                    for (int i = 0; i < 5; i++) local.SendTestCctvWarning(expectedCamera, Run.Stamp, local.Life.Epoch);
+                }
                 if (Run.Warning.Count != warningBefore.Count + 1 || Elapsed < 0.6) return true;
                 double flash = (manager.ServerTime.Time - (Run.Warning.ActiveUntil - 3)) % 0.5;
                 if (flash < 0.08 || flash > 0.17) return true;
@@ -204,6 +213,36 @@ namespace BackroomsPvP
                 View(false); Ack(); return true;
             }
             if (Elapsed < 0.9) return true;
+            if (command.StartsWith("station-camera", StringComparison.Ordinal))
+            {
+                int wanted = int.Parse(command.Substring("station-camera".Length)) - 1;
+                if (Run.Station.Camera != wanted) return true;
+                if (slot == stationOwner && !sampled)
+                {
+                    sampled = true;
+                    local.SendTestCameraSelection(-1, Run.Stamp, local.Life.Epoch, Run.Station.Epoch);
+                    local.SendTestCameraSelection(10, Run.Stamp, local.Life.Epoch, Run.Station.Epoch);
+                    local.SendTestCameraSelection((wanted+1)%10, Run.Stamp+2, local.Life.Epoch, Run.Station.Epoch);
+                    local.SendTestCameraSelection((wanted+1)%10, Run.Stamp, local.Life.Epoch+1, Run.Station.Epoch);
+                }
+                double phase = manager.ServerTime.Time % 1;
+                if (phase > 0.15 && phase < 0.35 || phase > 0.65 && phase < 0.85)
+                {
+                    bool lit = phase < 0.5;
+                    for (int i=0;i<CctvRules.CameraCount;i++)
+                    {
+                        var led=Run.TestCameraLed(i);Require(led!=null && led.gameObject.activeInHierarchy,"physical camera LED missing");
+                        var colors=new MaterialPropertyBlock();led.GetPropertyBlock(colors);
+                        Require((colors.GetColor("_EmissionColor").maxColorComponent>0)==(i==wanted && lit),"replicated active camera blink");
+                    }
+                    if(lit)cameraSawOn=true;else cameraSawOff=true;
+                }
+                if(!cameraSawOn || !cameraSawOff || Elapsed<2)return true;
+                Debug.Log("[BPVP-CAMERA-ACTIVITY] PASS feed="+wanted+" peer="+slot+" on/off observed; active="+Run.Station.Camera);
+            }
+            if(!Run.Station.Occupied)
+                for(int i=0;i<CctvRules.CameraCount;i++)
+                {var colors=new MaterialPropertyBlock();Run.TestCameraLed(i).GetPropertyBlock(colors);Require(colors.GetColor("_EmissionColor").maxColorComponent==0,"idle camera still blinking");}
             if (command == "station-denied" || command == "station-stale-self" || command == "station-shared-block")
                 Require(Run.Station.Equals(stationBefore) && Run.Warning.Equals(warningBefore), "denied request changed station/warning");
             if (command == "station-blocked")
@@ -215,6 +254,7 @@ namespace BackroomsPvP
             {
                 GetComponent<CctvSmokeProbe>().CaptureStationEvidence(local,expectedCamera,Path.Combine(folder,"CCTV"));
                 GetComponent<CctvSmokeProbe>().CaptureTargetEvidence(local,Player(3),expectedCamera);
+                GetComponent<CctvSmokeProbe>().CaptureClipEvidence(local, expectedCamera);
             }
             if (command.StartsWith("station-spectate", StringComparison.Ordinal) && slot == 1)
                 RenderWarning(command + ".png");

@@ -50,7 +50,7 @@ namespace BackroomsPvP.Editor
             for(int i=0;i<map.Markers.Length;i++)
             {
                 Check(Vector3.Distance(map.Markers[i].transform.localPosition,SecurityMapAssets.OnBoard(SecurityMapAssets.Positions[i])+Vector3.back*0.015f)<0.001f,"static marker projection "+i);
-                Check(map.Legend.text.Contains(SecurityMapAssets.Names[i]),"named public destination "+i);
+                Check(map.Legend.text.Contains((map.Owner.IsLabyrinth?SecurityMapAssets.LabyrinthNames:SecurityMapAssets.Names)[i]),"named public destination "+i);
             }
             Check(map.Note.text.Contains("NO PLAYER TRACKING") && map.Note.text.Contains("CHANGEABLE PASSAGE"),"static/variable limitation visible");
             Check(map.Legend.text.Contains("YOU ARE HERE") && map.Markers[1].text=="2","fixed Security marker");
@@ -71,7 +71,7 @@ namespace BackroomsPvP.Editor
             Framed(map.Legend,new Vector2(0.51f,-1.1f),new Vector2(1.83f,1.1f));
             Framed(map.Note,new Vector2(-1.83f,-1.32f),new Vector2(1.83f,-1.11f));
             foreach(var label in map.Markers)Framed(label,new Vector2(-1.80f,-1.11f),new Vector2(0.48f,1.11f));
-            foreach(string name in new[]{"RECEIVING landmark","SECURITY / CCTV landmark","HOLDING landmark","RECORDS / SYMBOLS landmark",
+            foreach(string name in map.Owner.IsLabyrinth?new[]{"SECTOR A","SECTOR B","SECTOR C"}:new[]{"RECEIVING landmark","SECURITY / CCTV landmark","HOLDING landmark","RECORDS / SYMBOLS landmark",
                 "RELAY / TRANSLATOR landmark","CONTROL / CODE landmark","LOADING landmark","West junction directions","East junction directions","Relay junction directions"})
                 Check(map.Owner.GetComponentsInChildren<TextMesh>(true).Any(label=>label.transform.parent==map.Owner.transform && label.name==name),"retained world sign "+name);
             var original=map.Owner.SecurityMap;map.Owner.SecurityMap=null;Check(!map.HasBindings,"missing owner backlink");map.Owner.SecurityMap=original;

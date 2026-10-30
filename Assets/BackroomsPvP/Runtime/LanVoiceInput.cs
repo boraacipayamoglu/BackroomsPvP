@@ -179,8 +179,8 @@ namespace BackroomsPvP
             GUILayout.Label(PartyVoice?"VOICE SETUP | V talk to everyone | Esc releases mouse":
                 "VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
-                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching CONTENT-ID-v46 builds." :
-                    "Host or join first. Use matching LIGHT-v11 builds for this test.");
+                GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching LABYRINTH-CCTV-v47 builds." :
+                    "Host or join first. Use matching LIGHT-v12 builds for this test.");
             else
             {
                 bool assigned=RoomTestRun.Active!=null && RoomTestRun.Active.PvpEnabled;

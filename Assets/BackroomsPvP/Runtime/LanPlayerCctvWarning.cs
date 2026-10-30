@@ -15,7 +15,7 @@ namespace BackroomsPvP
         {
             var run = RoomTestRun.Active;
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || run == null || stamp != run.Stamp ||
-                epoch != Life.Epoch || !UsingCctvStation || !run.Station.Matches(OwnerClientId, stationEpoch)) return;
+                epoch != Life.Epoch || !UsingCctvStation || !run.Station.Matches(OwnerClientId, stationEpoch) || camera != run.Station.Camera) return;
             run.TriggerCctvWarningOnServer(camera);
         }
 #if UNITY_EDITOR || DEBUG

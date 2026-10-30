@@ -114,7 +114,7 @@ namespace BackroomsPvP.Editor
                 object[] invalidLookup = { 42UL,default(Vector3) };
                 Check(!(bool)lookup.Invoke(session,invalidLookup) && slots.Count == 4,"invalid reset lookup preserves slots");
                 slots.Clear(); session.Rooms = null;
-                var arena = Admit(100,"BackroomsPvP-LAN-LIGHT-v11");
+                var arena = Admit(100,"BackroomsPvP-LAN-LIGHT-v12");
                 Check(arena.Approved && arena.Position == new Vector3(-2,0.1f,-2),"original arena admission preserved");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(outside);UnityEngine.Object.DestroyImmediate(communication);UnityEngine.Object.DestroyImmediate(content); }

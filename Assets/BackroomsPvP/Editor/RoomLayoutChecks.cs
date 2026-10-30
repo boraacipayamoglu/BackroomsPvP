@@ -32,7 +32,16 @@ namespace BackroomsPvP.Editor
                 Check(!Physics.Linecast(new Vector3(-14,1,0),new Vector3(14,1,0)),"legacy open door route",ref passed);
             else
                 Check(Physics.Linecast(new Vector3(-14,1,0),new Vector3(14,1,0)),"designed level breaks old sight axis; capsule routes checked separately",ref passed);
-            foreach (float x in new[] { -5f, 5f })
+            if(rooms.Level!=null && rooms.Level.Facility!=null && rooms.Level.Facility.IsLabyrinth)
+            {
+                var floor=rooms.Level.Facility.transform.Find("Continuous labyrinth partitions/One continuous 90m carpet");
+                var roof=rooms.Level.Facility.transform.Find("Continuous labyrinth partitions/One continuous ceiling");
+                Check(floor!=null && floor.GetComponent<BoxCollider>().bounds.size==new Vector3(90,0.5f,90),"one continuous 90m floor",ref passed);
+                Check(roof!=null && roof.gameObject.layer==PrototypeLevelLayout.RoofLayer && roof.localScale==new Vector3(90,0.2f,90),"continuous ceiling and cutaway",ref passed);
+                Check(Physics.Linecast(new Vector3(-6,1,3),new Vector3(-4,1,3)),"shifting junction retains side baffle",ref passed);
+                Check(!Physics.Linecast(new Vector3(4,1,3),new Vector3(6,1,3)),"obsolete second room partition removed",ref passed);
+            }
+            else foreach (float x in new[] { -5f, 5f })
             {
                 Check(Physics.Linecast(new Vector3(x - 1, 1, 3), new Vector3(x + 1, 1, 3)), "partition blocks " + x, ref passed);
                 Check(Physics.Linecast(new Vector3(x - 1, 2.8f, 0), new Vector3(x + 1, 2.8f, 0)), "lintel exists " + x, ref passed);

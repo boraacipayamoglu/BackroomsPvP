@@ -1,5 +1,7 @@
 # Progress and acceptance status
 
+2026-10-31: continuous labyrinth/CCTV trial implemented, compiled and automatically verified. 5,595 level checks, 29 actual walks, normal/simulated 63-command CCTV runs, 26 selected normal exits and Editor4/108 pass; known3Search errors retained. The source scene and map are saved. Human layout preference remains pending; previous room facility preserved at `layout-facility-rooms-2026-10-30`. See [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md).
+
 Current status, 2026-10-30: explicit floor/layout identity and an immutable accepted-round content snapshot are implemented and automatically verified. Room CONTENT-ID-v46, arena LIGHT-v11; matching Windows handoffs/receipts refreshed. 157 content / 84 flavor checks, normal/simulated 49-command content suites and selected regressions pass; 28 normal exits 0 and Editor4/108 with known3Search errors. Current gameplay/map remain. See [FloorContentGuide.md](FloorContentGuide.md), [Checkpoint.md](Checkpoint.md) and [Checklist.md](Checklist.md). Fixed journey/final escape and shared transition voice are selected future structure; floor count/details/loading remain open or unimplemented.
 
 The entries below preserve chronological implementation evidence and its acceptance status at the time. Later decisions supersede old rules, including eliminated-player CCTV and pauses at every manual check. Use [CurrentRules.md](CurrentRules.md) for current behavior. The original implementation summary follows; its requested Transport 2.6.0 was later corrected to resolved 6.6.0 builtin.

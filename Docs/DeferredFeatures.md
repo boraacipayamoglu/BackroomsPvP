@@ -1,10 +1,12 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-30. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-31. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
-The current playable environment is the 90 m facility blockout in RoomGreybox; see [FacilityLevelGuide.md](FacilityLevelGuide.md). Existing gameplay is connected there, with session-owned devices appearing after hosting. This is the first designed blockout of the current map, not another floor or final art. The deferred mechanics below remain deferred. Human layout/chase/rescue balance and the 1440p/120 FPS target remain unverified.
+The current playable environment is the reversible continuous 90 m labyrinth trial in RoomGreybox; see [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Existing gameplay is connected there, with session-owned devices appearing after hosting. The previous room facility is preserved at tag `layout-facility-rooms-2026-10-30` and documented in [FacilityLevelGuide.md](FacilityLevelGuide.md). This is a replacement blockout of the same floor. The deferred mechanics below remain deferred. Human layout/chase/rescue balance and the 1440p/120 FPS target remain unverified.
+
+Current trial requested on 2026-10-30: replace square rooms/names with one large labyrinth, Sector A/B/C and Camera 01–10. Correct CCTV distance clipping and show active use with a red camera LED. This does not bring forward cards, remote doors/traps, floors or final art. Human layout preference remains pending.
 
 ## Working rhythm and next expansion
 

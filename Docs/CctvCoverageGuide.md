@@ -1,28 +1,30 @@
 # Ten-camera facility coverage
 
+Current layout and CCTV behavior are updated by the reversible [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Earlier counts/screenshots below describe their dated checkpoints. Use matching LABYRINTH-CCTV-v47 / LIGHT-v12 clients now.
+
 > Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
 
-Room protocol **CONTENT-ID-v46**, original arena **LIGHT-v11**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; older room clients, including v45, are rejected. The existing Security station remains the only CCTV access point. No card is required.
+Room protocol **LABYRINTH-CCTV-v47**, original arena **LIGHT-v12**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; older room clients, including v45, are rejected. The physical survivor station remains the only CCTV access point. No card is required.
 
 | Feed / key | View | Purpose |
 | --- | --- | --- |
-| 1 | Exit approach | Southern exit approach and front Power route |
-| 2 | Receiving | Western outer entry junction |
-| 3 | Security west | Security junction and western approach toward Holding |
-| 4 | Holding east | Eastern approach to Holding, supporting rescues |
-| 5 | Records | Movement near the western puzzle destination |
-| 6 | Auxiliary Power | Northern western switch route |
-| 7 | Relay north | Northern central junction near the translation destination |
-| 8 | Maintenance | Central support/fuse junction |
-| 9 | Control | Eastern puzzle approach |
-| 10 / 0 | Loading | Eastern outer entry junction |
+| 1 | Camera 01 | Southern exit approach |
+| 2 | Camera 02 | Western outer entry junction |
+| 3 | Camera 03 | Console junction and western approach toward Holding |
+| 4 | Camera 04 | Eastern approach to Holding, supporting rescues |
+| 5 | Camera 05 | Movement near the western puzzle destination |
+| 6 | Camera 06 | Northern western switch route |
+| 7 | Camera 07 | Northern central junction near the translation destination |
+| 8 | Camera 08 | Central support/fuse junction |
+| 9 | Camera 09 | Eastern puzzle approach |
+| 10 / 0 | Camera 10 | Eastern outer entry junction |
 
-Coverage is distributed rather than continuous. Walls, turns, shelving and the existing 12 m far plane leave deliberate blind spots. Cameras do not track the monster. Puzzle information stays hidden even if a feed can see a display's physical location. There are ten scene pose anchors, not ten simultaneously rendering cameras.
+Coverage is distributed rather than continuous. Walls and turns leave blind spots. The far plane is now 150 m to prevent distant walls being sliced; it is not used as artificial cover. Cameras do not track the monster. Puzzle information stays hidden even if a feed can see a display's physical location. There are ten scene pose anchors, not ten simultaneously rendering cameras.
 
 ## Optional check in Unity
 
 1. Open **BackroomsPvP > Open Room Greybox**, enter Play and select **Host PvP**.
-2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Start the round at 4/4. Use a free survivor at the blue **CCTV STATION** on Security's west wall. Face the monitor within 2.5 m and press **E**.
+2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Start the round at 4/4. Use a free survivor at the blue **CCTV STATION** in Sector A beside the static map. Face the monitor within 2.5 m and press **E**.
 3. Choose a named button or press **1-9**, then **0** for feed 10. The current feed is identified above the two-column selector. Ask a friend, or use another local window, to move through the covered rooms. The operator's body stays exposed at the station.
 4. Press **R** to flash the selected feed's own yellow lamp for three seconds. This includes feed 10. A different feed/operator must wait for the same 45-second team cooldown. Everyone, including the monster, can see the lamp.
 5. Press **E**, **Esc** or **Leave station**. Return/repeat once. Eliminated survivors retain character spectating and have no CCTV/warning access.
@@ -44,6 +46,6 @@ See [CctvAuthoringGuide.md](CctvAuthoringGuide.md) for editing and [Verification
 
 Final development/release builds and the selected ten-stage matrix pass: **120 binding checks, 27 warning checks, 5,557 retained level checks and 84 build-flavor checks**. Normal and verified simulated station suites each pass **63 commands** and all ten actual actor/private-display comparisons. The transformed/invalid-binding suite passes 71 commands, with separate round/compatibility/arena regressions. Eighteen selected normal game processes exit 0. The isolated Editor passes four Play cycles / 108 assertions, retaining the same three known Search indexing errors separately. Full release gameplay, physical audio, keyboard feel and FPS are not inferred.
 
-Numbered native feed renders: [1 Exit](Verification/CctvCoverage01.png), [2 Receiving](Verification/CctvCoverage02.png), [3 Security](Verification/CctvCoverage03.png), [4 Holding east](Verification/CctvCoverage04.png), [5 Records](Verification/CctvCoverage05.png), [6 Auxiliary Power](Verification/CctvCoverage06.png), [7 Relay](Verification/CctvCoverage07.png), [8 Maintenance](Verification/CctvCoverage08.png), [9 Control](Verification/CctvCoverage09.png), [10 Loading](Verification/CctvCoverage10.png). These are 320 × 200 camera renders with a replicated test player, rather than HUD/physical-input acceptance.
+Numbered native feed renders: [1 Exit](Verification/CctvCoverage01.png), [2 Camera 02](Verification/CctvCoverage02.png), [3 Security](Verification/CctvCoverage03.png), [4 Camera 04](Verification/CctvCoverage04.png), [5 Camera 05](Verification/CctvCoverage05.png), [6 Camera 06](Verification/CctvCoverage06.png), [7 Relay](Verification/CctvCoverage07.png), [8 Camera 08](Verification/CctvCoverage08.png), [9 Camera 09](Verification/CctvCoverage09.png), [10 Camera 10](Verification/CctvCoverage10.png). These are 320 × 200 camera renders with a replicated test player, rather than HUD/physical-input acceptance.
 
-Both matching local Windows handoffs and the source/runtime receipt are refreshed and hash checked. Initial Records shelf clipping, the ignored wrapper simulation flag and the same-frame test observation failure are retained with corrections in the evidence. The final matrix was rerun after correction; initial failed/mislabeled runs are not counted as final passes.
+Both matching local Windows handoffs and the source/runtime receipt are refreshed and hash checked. Initial Camera 05 shelf clipping, the ignored wrapper simulation flag and the same-frame test observation failure are retained with corrections in the evidence. The final matrix was rerun after correction; initial failed/mislabeled runs are not counted as final passes.

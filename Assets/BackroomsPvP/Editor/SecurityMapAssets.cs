@@ -16,6 +16,7 @@ namespace BackroomsPvP.Editor
         public const string ImagePath="Assets/BackroomsPvP/Materials/SecurityFloorMap.png";
         public const string MaterialPath="Assets/BackroomsPvP/Materials/SecurityFloorMap.mat";
         public static readonly string[] Names={"RECEIVING","SECURITY / YOU ARE HERE","HOLDING","RECORDS","AUXILIARY POWER","RELAY","MAINTENANCE","CONTROL","LOADING","EXIT","ENTRANCE"};
+        public static readonly string[] LabyrinthNames={"A SOUTH","CONSOLE / YOU ARE HERE","HOLDING","A NORTH","A FAR","B NORTH","B SOUTH","C NORTH","C SOUTH","EXIT","ENTRANCE"};
         public static readonly Vector2[] Positions={new Vector2(-40,20),new Vector2(-27.2f,35.18f),new Vector2(-30,50),new Vector2(-30,60),
             new Vector2(-20,80),new Vector2(0,80),new Vector2(0,40),new Vector2(30,60),new Vector2(40,20),new Vector2(18,0),new Vector2(-10,0)};
         public static Vector3 OnBoard(Vector2 point)=>new Vector3(-0.65f+(point.x/90)*2.22f,((point.y-40)/90)*2.22f,-0.025f);

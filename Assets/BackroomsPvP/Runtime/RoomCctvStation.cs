@@ -12,6 +12,10 @@ namespace BackroomsPvP
         private readonly NetworkVariable<CctvStationState> station = new NetworkVariable<CctvStationState>(CctvStationState.Empty,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public CctvStationState Station => station.Value;
+        internal void SelectCctvCameraOnServer(int camera)
+        {
+            if (IsServer && PvpRunning && CctvReady && Station.TrySelect(camera, out var next)) station.Value = next;
+        }
         private GameObject stationRoot;
         private TextMesh stationText;
         private Renderer stationScreen;

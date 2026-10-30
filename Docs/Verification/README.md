@@ -101,3 +101,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Floor communication definition](FloorCommunicationEvidence.txt) - 554 immutable room/acoustic/link cases, unchanged default packet routing, normal/simulated spatial voice, continuity/party/arena and Editor lifecycle checks. Custom live floor integration remains pending.
 
 - [Authored floor communication binding](FloorCommunicationAssetEvidence.txt) - 40 asset/51 admission checks, normal/simulated75-command four-peer coverage, actual missing-data rejection, restoration, existing voice/symbol/round and Editor lifecycle regressions. Initial fixture failures are retained separately.
+
+- [LabyrinthTrialEvidence.txt](LabyrinthTrialEvidence.txt): reversible continuous labyrinth/CCTV47, source/receipt proofs, 29 actual walks, normal/simulated camera activity/privacy/clip renders, gameplay regressions and known Editor errors. Native images: [overview](LabyrinthOverview.png), [walk](LabyrinthWalk.png), [console](LabyrinthConsole.png), CCTV [old 12 m](LabyrinthCctvBefore.png) / [fixed 150 m](LabyrinthCctvAfter.png).

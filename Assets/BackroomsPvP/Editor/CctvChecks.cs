@@ -31,9 +31,18 @@ namespace BackroomsPvP.Editor
             Check((Physics.DefaultRaycastLayers & CctvRules.HiddenBit) != 0, "camera privacy does not remove physics hits");
             Check(LayerMask.LayerToName(CctvRules.HiddenLayer) == CctvRules.LayerName, "reserved project privacy layer");
             var lease = CctvStationState.Empty;
-            Check(!lease.Occupied, "empty station");
+            Check(!lease.Occupied && lease.Camera == -1 && !lease.TrySelect(0, out _), "empty station has no active camera");
             lease = lease.Change(12); uint old = lease.Epoch;
             Check(lease.Matches(12, old) && !lease.Matches(13, old), "owner fence");
+            Check(lease.Camera == 0, "first feed on entry");
+            for (int camera = 0; camera < CctvRules.CameraCount; camera++)
+            {
+                Check(lease.TrySelect(camera, out lease) && lease.Camera == camera && lease.Epoch == old && lease.Operator == 12, "selection retains lease");
+                Check(CctvRules.CameraLit(true, lease, camera, 10.1) && !CctvRules.CameraLit(true, lease, camera, 10.6), "one blink per second");
+                Check(!CctvRules.CameraLit(false, lease, camera, 10.1) && !CctvRules.CameraLit(true, lease, (camera + 1) % 10, 10.1), "only active feed blinks in round");
+            }
+            foreach (int invalid in new[]{-1, 10, int.MaxValue}) Check(!lease.TrySelect(invalid, out var unchanged) && unchanged.Equals(lease), "invalid selection retains state");
+            foreach (double invalid in new[]{-1, double.NaN, double.PositiveInfinity}) Check(!CctvRules.CameraLit(true, lease, lease.Camera, invalid), "invalid clock dark");
             lease = lease.Change(ulong.MaxValue).Change(12);
             Check(!lease.Matches(12, old) && lease.Matches(12, lease.Epoch), "reentry invalidates old lease");
             using var writer = new FastBufferWriter(32, Allocator.Temp);

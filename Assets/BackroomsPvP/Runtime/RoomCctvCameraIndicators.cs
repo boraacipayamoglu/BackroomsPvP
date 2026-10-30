@@ -1,0 +1,58 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace BackroomsPvP
+{
+    public sealed partial class RoomTestRun
+    {
+        private GameObject cameraIndicatorRoot;
+        private Material cameraIndicatorMaterial;
+        private MaterialPropertyBlock cameraIndicatorColors;
+        private readonly Renderer[] cameraLeds = new Renderer[CctvRules.CameraCount];
+        private void CreateCctvCameraIndicators()
+        {
+            if (cameraIndicatorRoot != null || Panel == null || Panel.Indicator == null) return;
+            cameraIndicatorRoot = new GameObject("Physical CCTV cameras"); cameraIndicatorRoot.transform.SetParent(transform, false);
+            cameraIndicatorMaterial = new Material(Panel.Indicator.sharedMaterial); cameraIndicatorMaterial.EnableKeyword("_EMISSION");
+            cameraIndicatorColors = new MaterialPropertyBlock();
+            for (int i = 0; i < CctvRules.CameraCount; i++)
+            {
+                if (!TryGetCctvPose(i, out var eye, out var rotation)) continue;
+                var housing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                housing.name = "Camera " + (i + 1).ToString("00"); housing.transform.SetParent(cameraIndicatorRoot.transform, false);
+                housing.transform.SetPositionAndRotation(eye - rotation * Vector3.forward * 0.2f, rotation);
+                housing.transform.localScale = new Vector3(0.28f, 0.18f, 0.3f); Destroy(housing.GetComponent<Collider>());
+                housing.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
+                var led = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                led.name = housing.name + " active LED"; led.transform.SetParent(cameraIndicatorRoot.transform, false);
+                led.transform.position = eye + rotation * new Vector3(0.17f, 0, -0.06f);
+                led.transform.localScale = Vector3.one * 0.09f; Destroy(led.GetComponent<Collider>());
+                cameraLeds[i] = led.GetComponent<Renderer>(); cameraLeds[i].sharedMaterial = cameraIndicatorMaterial;
+                cameraLeds[i].shadowCastingMode = ShadowCastingMode.Off;
+            }
+            UpdateCctvCameraIndicators();
+        }
+        private void UpdateCctvCameraIndicators()
+        {
+            if (cameraIndicatorRoot == null) return;
+            cameraIndicatorRoot.SetActive(PvpEnabled);
+            double now = IsSpawned ? NetworkManager.ServerTime.Time : 0;
+            for (int i = 0; i < cameraLeds.Length; i++)
+            {
+                if (cameraLeds[i] == null) continue;
+                bool lit = CctvRules.CameraLit(PvpRunning, Station, i, now);
+                cameraIndicatorColors.SetColor("_BaseColor", lit ? new Color(1, 0.04f, 0.02f) : new Color(0.08f, 0.015f, 0.01f));
+                cameraIndicatorColors.SetColor("_EmissionColor", lit ? new Color(3, 0.04f, 0.01f) : Color.black);
+                cameraLeds[i].SetPropertyBlock(cameraIndicatorColors);
+            }
+        }
+        private void DestroyCctvCameraIndicators()
+        {
+            if (cameraIndicatorRoot != null) { cameraIndicatorRoot.SetActive(false); Destroy(cameraIndicatorRoot); }
+            if (cameraIndicatorMaterial != null) Destroy(cameraIndicatorMaterial);
+        }
+#if UNITY_EDITOR || DEBUG
+        public Renderer TestCameraLed(int index) => cameraLeds[index];
+#endif
+    }
+}

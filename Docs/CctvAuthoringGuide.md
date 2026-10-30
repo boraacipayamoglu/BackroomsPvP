@@ -1,8 +1,10 @@
 # Authored CCTV coverage
 
+Current continuous labyrinth, neutral labels and server-selected red camera blink: [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). The yellow warning remains separate.
+
 > Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
 
-Current room **CONTENT-ID-v46**; original arena **LIGHT-v11**. RoomGreybox already contains ten named fixed views and ten paired warning anchors. Controls are 1-9 and 0 for feed 10. FOV remains 50 degrees vertically, near plane 0.05 m and far plane 12 m. No new Inspector setup is needed. See [CctvCoverageGuide.md](CctvCoverageGuide.md) for the coverage table and numbered gameplay steps.
+Current room **LABYRINTH-CCTV-v47**; original arena **LIGHT-v12**. RoomGreybox already contains ten named fixed views and ten paired warning anchors. Controls are 1-9 and 0 for feed 10. FOV remains 50 degrees vertically, near plane 0.05 m and far plane 150 m. No new Inspector setup is needed. See [CctvCoverageGuide.md](CctvCoverageGuide.md) for the coverage table and numbered gameplay steps.
 
 `RoomLayout.CctvCameras` and `CctvCameraSet.Owner` explicitly bind each other. The set contains ten feed records with a unique display name, a voice sector, a pose Transform and a warning-signal Transform. Feed order is independent of the three voice sectors. All twenty anchors must be distinct active owned descendants, in their declared sector, at finite heights 0.2-2.9 m with nonsingular frames. Poses need a finite normalized downward orientation. Names in the hierarchy do not control lookup; feed display names must be nonempty/unique.
 
