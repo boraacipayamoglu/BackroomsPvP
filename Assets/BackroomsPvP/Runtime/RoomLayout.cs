@@ -6,6 +6,7 @@ namespace BackroomsPvP
     public sealed class RoomLayout : MonoBehaviour
     {
         public RoomSpawnSet Spawns;
+        public PvpEntrySet PvpEntries;
         public CctvCameraSet CctvCameras;
         public RoomCaptureSet Captures;
         public RoomVoiceBounds VoiceBounds;

@@ -1,6 +1,6 @@
 # Shared project checklist and deferred ideas
 
-Updated 2026-10-29. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
+Updated 2026-10-30. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.
 
@@ -8,7 +8,9 @@ The current playable environment is the 90 m facility blockout in RoomGreybox; s
 
 ## Working rhythm and next expansion
 
-After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are approved next steps, not implemented by the radio change; see [FloorEntryAndNavigationPlan.md](FloorEntryAndNavigationPlan.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
+After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are now implemented and automatically verified in the following entry/map checkpoint; human readability and chase balance remain pending. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
+
+Future replayability direction selected on 2026-10-30: a small pool of authored layout variants, chosen at journey start. This remains unimplemented; the current facility is one layout. See decision 067.
 
 ## Foundation review and selected direction
 

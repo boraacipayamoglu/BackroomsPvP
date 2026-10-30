@@ -1,3 +1,5 @@
+Implementation update, 2026-10-30: separate accepted-role PvP entry feet and a static geometry-derived Security map are saved/compiled/automatically verified, with unchanged admission/neutral positions and current one-floor rules. Authored layout variants are selected future direction; no variant loader or new floor is implemented. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md).
+
 # Game foundation review and migration plan
 
 Current radio update, 2026-10-29: Bora selected same-sector-only radio for the current facility, superseding the historical adjacent chain. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md). The technical arena retains its legacy adapter.

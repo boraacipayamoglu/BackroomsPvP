@@ -660,3 +660,7 @@ Represent this through explicit within-room graph links 1→1, 2→2, 3→3 in t
 ## 066 - Separated floor entry and physical navigation (2026-10-29)
 
 Bora selected survivors starting together at an entrance and the monster starting in a separate area with no direct sightline. Bora also requested a static floor map at Security plus some world signs and landmarks. These are selected next steps, not implemented by the radio change. Keep a static building map separate from player tracking, live objective arrows and puzzle answers. No new floor, spawn protection, countdown or random spawn policy is inferred. See [FloorEntryAndNavigationPlan.md](FloorEntryAndNavigationPlan.md) for the first authored placement, ownership and verification boundaries.
+
+## 067 - Authored layout variants for future journeys (2026-10-30)
+
+Bora selected a small pool of deliberately authored floor layouts, chosen when a journey starts, as the future replayability structure. This is future direction. The current facility remains one authored layout; no variant selection, generator or additional floor is implemented in the entry/map step. Future floor content needs explicit layout identities and validated bindings for each variant. Selection weights, repeats and any synchronization/loading details remain to be designed before that capability is implemented.

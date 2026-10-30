@@ -70,7 +70,7 @@ namespace BackroomsPvP
             if (!IsHost || !PvpEnabled || PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
-            if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) || !ResetTestWorld()) return false;
+            if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) || !ResetTestWorld(started)) return false;
             stamp.Value = nextStamp; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
             Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
@@ -125,6 +125,8 @@ namespace BackroomsPvP
             GUILayout.BeginArea(new Rect((Screen.width - 420) * 0.5f, (Screen.height - 300) * 0.5f, 420, 300), GUI.skin.box);
             GUILayout.Label("PVP LOBBY | " + Lobby.Count + "/4 players ready");
             GUILayout.Label("One random monster and three survivors on start.");
+            bool entriesReady=Session!=null && Session.Rooms!=null && Session.Rooms.PvpEntries!=null && Session.Rooms.PvpEntries.IsValid;
+            if(IsHost && !entriesReady)GUILayout.Label("PvP start positions are missing or invalid. Repair the scene before starting.");
             if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round ended: Player " + Lobby.Departed + " disconnected.");
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
             else if (Lobby.Reason == PvpStopReason.MonsterWon) GUILayout.Label("MONSTER WINS: no survivors remain free to rescue.");
@@ -134,7 +136,7 @@ namespace BackroomsPvP
                 GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
             GUILayout.Label("Movement, puzzle input and in-game communication pause here.");
             bool previous = GUI.enabled;
-            GUI.enabled = previous && IsHost && Lobby.Count == 4;
+            GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady;
             if (GUILayout.Button("Start PvP test")) TryStartPvpRound();
             GUI.enabled = previous;
             GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");

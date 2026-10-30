@@ -1,6 +1,6 @@
 # Floor entry and navigation
 
-Selected with Bora on 2026-10-29. **Design approved; implementation pending.** This extends the current facility, without adding floors or final art.
+Selected with Bora on 2026-10-29. **Implemented, compiled and automatically verified.** See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). This extends the current facility, without adding floors or final art.
 
 - The three survivors start together at an entrance. The randomly chosen monster starts in a separate area with no direct sightline to the survivors.
 - Security has a static floor map. Keep some world signs and recognizable landmarks as well.

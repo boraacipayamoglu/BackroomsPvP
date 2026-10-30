@@ -37,12 +37,12 @@ namespace BackroomsPvP
             finally { transitionInProgress = false; }
         }
 
-        private bool ResetTestWorld()
+        private bool ResetTestWorld(PvpLobbyState? startingRoster=null)
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
                 Exit == null || !Exit.HasValidLanding || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
                 Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
-                !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan)) return false;
+                !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan,startingRoster)) return false;
             transitionInProgress = true;
             try
             {

@@ -1,6 +1,6 @@
 # BackroomsPvP
 
-> Current radio rule: survivors use B only within the same sector; cross-sector radio is disabled. See [SameSectorRadioGuide.md](Docs/SameSectorRadioGuide.md) and [Checkpoint.md](Docs/Checkpoint.md). The facility retains ten CCTV feeds. Room capability is **SECTOR-RADIO-v44**; use matching clients.
+> Current level step: survivors start together, the monster starts separately in Loading, and Security has a static floor map. See [the guide](Docs/FloorEntryAndNavigationGuide.md) and [Checkpoint.md](Docs/Checkpoint.md). Radio remains same-sector-only. Room capability is **ENTRY-MAP-v45**; use matching clients.
 
 Unity/URP prototype for a four-player asymmetric horror-puzzle game: **one human-controlled monster and three survivors**. AI monsters and PvE are outside the current scope.
 
@@ -20,6 +20,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 | Feature | State |
 | --- | --- |
+| Role starts and physical navigation | Separate validated PvP entries, static Security map, world signs/landmarks and current radio sectors. [Guide](Docs/FloorEntryAndNavigationGuide.md); human readability/chase balance pending |
 | 90 m facility level | Connected rooms/corridors, distributed stations, two holding approaches and provisional 120-second escape. [Current walkthrough](Docs/FacilityLevelGuide.md); human balance/readability remain pending |
 | Authored communication asset | Explicit saved reference and cached immutable copy; missing/unsupported-data denial and restored packet routing verified. Current three-room capability retained. See [guide](Docs/FloorCommunicationAssetGuide.md) |
 | Floor communication definition | Immutable room/area/link data; current routing preserved and verified. Custom graphs remain data only. See [guide](Docs/FloorCommunicationGuide.md) |
@@ -60,7 +61,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-SECTOR-RADIO-v44**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The Auxiliary Power switch activates the original front Power slow zone for eight seconds; the Maintenance fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-ENTRY-MAP-v45**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The Auxiliary Power switch activates the original front Power slow zone for eight seconds; the Maintenance fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v11** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 

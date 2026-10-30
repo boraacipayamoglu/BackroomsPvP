@@ -75,16 +75,31 @@ namespace BackroomsPvP
                 {
                     int anchor = int.Parse(assigned[i]);
                     Require(rooms.TryGetSpawnPosition(anchor,out var expected),"slot definition " + i);
-                    var p = Player(i); var delta = p.transform.position - expected;
+                    var p = Player(i);
+                    if (slot == 0) Require(session.TryGetSpawnPosition(p.OwnerClientId,out var admittedLookup) && admittedLookup==expected,
+                        "admission slot definition differs " + i);
+                    var accepted=Run.Lobby;
+                    bool rolePosition=Run.PvpRunning;
+                    if(!rolePosition && Run.LastResult.HasResult && Run.LastResult.RoleOf(p.OwnerClientId)!=VoiceRole.Unknown)
+                    {
+                        // Interrupted rounds do not teleport remaining players back to admission slots.
+                        // The returning participant has a new identity and still uses its admission slot.
+                        var result=Run.LastResult;
+                        accepted=new PvpLobbyState{Phase=PvpPhase.Running,Round=result.Round,Monster=result.Monster,
+                            Player0=result.PlayerAt(0),Player1=result.PlayerAt(1),Player2=result.PlayerAt(2),Player3=result.PlayerAt(3)};
+                        rolePosition=true;
+                    }
+                    if(rolePosition)Require(rooms.PvpEntries.TryGetPosition(accepted,p.OwnerClientId,out expected),"role reset position " + i);
+                    var delta = p.transform.position - expected;
                     // Gravity settles feet while x/z and heading remain the authored spawn.
                     if (Mathf.Abs(delta.y) > 0.25f || new Vector2(delta.x,delta.z).magnitude > 0.03f ||
                         Mathf.Abs(Mathf.DeltaAngle(p.transform.eulerAngles.y,90)) > 0.1f)
                     {
-                        Require(Elapsed < 5,"player " + i + " differs from admitted slot " + anchor + ": " + p.transform.position + " expected " + expected);
+                        Require(Elapsed < 5,"player " + i + " differs from selected admission/role position for slot " + anchor + ": " + p.transform.position + " expected " + expected);
                         return true;
                     }
-                    if (slot == 0) Require(session.TryGetSpawnPosition(p.OwnerClientId,out var lookup) && lookup == expected,
-                        "admission/reset slot definition differs " + i);
+                    if (slot == 0 && rolePosition) Require(rooms.PvpEntries.TryGetPosition(accepted,p.OwnerClientId,out var lookup) && lookup == expected,
+                        "role reset definition differs " + i);
                 }
             }
             Ack(); return true;
