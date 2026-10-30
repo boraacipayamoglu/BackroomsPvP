@@ -18,9 +18,11 @@ namespace BackroomsPvP.Editor
             var root = new GameObject("Temporary spawn binding checks");
             var outside = new GameObject("Temporary outside anchor");
             var communication=ScriptableObject.CreateInstance<FloorCommunicationAsset>();
+            var content=ScriptableObject.CreateInstance<FloorContentAsset>();
+            JsonUtility.FromJsonOverwrite(FloorContentAssets.DefaultJson,content);content.OnAfterDeserialize();
             try
             {
-                var rooms = root.AddComponent<RoomLayout>();
+                var rooms = root.AddComponent<RoomLayout>();rooms.Content=content;
                 var child = new GameObject("Spawn set"); child.transform.SetParent(root.transform, false);
                 var set = child.AddComponent<RoomSpawnSet>(); rooms.Spawns = set;
                 var anchors = new Transform[4];
@@ -115,7 +117,7 @@ namespace BackroomsPvP.Editor
                 var arena = Admit(100,"BackroomsPvP-LAN-LIGHT-v11");
                 Check(arena.Approved && arena.Position == new Vector3(-2,0.1f,-2),"original arena admission preserved");
             }
-            finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(outside);UnityEngine.Object.DestroyImmediate(communication); }
+            finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(outside);UnityEngine.Object.DestroyImmediate(communication);UnityEngine.Object.DestroyImmediate(content); }
             Debug.Log("[BPVP-SPAWN-CHECKS] PASS checks=" + checks + "; authored defaults/relocation, invalid whole-set guards, admission allocation and shared reset lookup.");
         }
     }

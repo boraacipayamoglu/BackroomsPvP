@@ -20,6 +20,7 @@ param(
     [switch]$VoiceBounds,
     [switch]$SameSectorRadio,
     [switch]$PvpEntry,
+    [switch]$FloorContent,
     [switch]$WallPresentation,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
@@ -29,6 +30,7 @@ param(
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
+if ($FloorContent) { $SessionTrace = $true } # Correlate real host approval denials even if a lossy client misses the reason.
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\BackroomsPvP.exe' }
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
@@ -54,6 +56,7 @@ if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) 
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($FloorContent) { $kind = 'FloorContent' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
@@ -215,6 +218,16 @@ try {
             'leave-client','rejoin-client','ready','start-client','entry-check',
             'stop-host','rehost','join-all','ready','entry-invalid','start-host','entry-check','end-round','stop-host','finish')
     }
+    if ($FloorContent) {
+        $commands=@('ready','content-default','content-invalid-reset','start-client','content-snapshot','place-attack','capture',
+            'content-edit-running','end-round','content-result-host','party-results','content-invalid-reset','content-retained','content-restore',
+            'start-host','content-snapshot','content-remove-running','leave-client',
+            'content-deny-missing','content-deny-invalid','content-deny-floor','content-deny-layout','content-restore',
+            'rejoin-client','ready','content-result-left','content-retained','start-client','content-snapshot','content-edit-running',
+            'end-round','content-result-host','party-results','content-restore','stop-host','content-invalid-host',
+            'rehost','join-all','ready','content-default','start-host','content-snapshot','content-edit-running',
+            'end-round','content-result-host','party-results','content-restore','stop-host','finish')
+    }
     if ($RehostCycles -gt 0) {
         $commands=@('ready')
         for($cycle=0;$cycle -lt $RehostCycles;$cycle++) {
@@ -322,7 +335,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -365,6 +378,7 @@ try {
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
     if ($SameSectorRadio) { $cases='same-sector-only,three-sectors,long-range,adjacent-and-nonadjacent-denial,station-physical-radio,speaker-and-listener-mute,monster-denied,prisoner-allowed,eliminated-denied,outside-denied,host-client-role-swap,round-rejoin-rehost' }
     if ($PvpEntry) { $cases='accepted-roster-role-spawns,all-four-monster-identities,healthy-reset,prisoner-reset,invalid-start-atomicity,unchanged-admission,round-rejoin-rehost' }
+    if ($FloorContent) { $cases='explicit-current-identity,malformed-missing-unsupported-start-atomicity,immutable-running-and-completed-identity,actual-admission-denial-no-slot-loss,host-start-guard,capture-reset,host-client-role-swap,round-rejoin-rehost' }
     if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

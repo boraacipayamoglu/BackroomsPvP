@@ -126,6 +126,8 @@ namespace BackroomsPvP
             GUILayout.Label("PVP LOBBY | " + Lobby.Count + "/4 players ready");
             GUILayout.Label("One random monster and three survivors on start.");
             bool entriesReady=Session!=null && Session.Rooms!=null && Session.Rooms.PvpEntries!=null && Session.Rooms.PvpEntries.IsValid;
+            bool contentReady=Session!=null && Session.Rooms!=null && Session.Rooms.TryGetContentIdentity(out _);
+            if(IsHost && !contentReady)GUILayout.Label("Floor content identity is missing, invalid or unsupported. Repair the scene before starting.");
             if(IsHost && !entriesReady)GUILayout.Label("PvP start positions are missing or invalid. Repair the scene before starting.");
             if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round ended: Player " + Lobby.Departed + " disconnected.");
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
@@ -136,7 +138,7 @@ namespace BackroomsPvP
                 GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
             GUILayout.Label("Movement, puzzle input and in-game communication pause here.");
             bool previous = GUI.enabled;
-            GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady;
+            GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady && contentReady;
             if (GUILayout.Button("Start PvP test")) TryStartPvpRound();
             GUI.enabled = previous;
             GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");

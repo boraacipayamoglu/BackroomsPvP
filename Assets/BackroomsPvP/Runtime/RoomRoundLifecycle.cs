@@ -8,19 +8,21 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone,NetworkVariableWritePermission.Server);
         public RoundResult LastResult => IsSpawned ? lastResult.Value : default;
         private bool transitionInProgress;
+        private FloorContentIdentity acceptedContent;
 
         private void InitializeRoundLifecycle()
         {
-            transitionInProgress = false;
+            transitionInProgress = false;acceptedContent=null;
             if (IsServer) lastResult.Value = default;
         }
 
         private bool EndPvpRound(PvpStopReason reason, ulong departed)
         {
             if (!IsServer || transitionInProgress || NetworkManager.ShutdownInProgress ||
+                acceptedContent==null ||
                 !RoundLifecycleRules.TryStop(Lobby,Stamp,reason,departed,out var stopped,out uint nextStamp) ||
                 !RoundResult.TryCreate(Lobby,Stamp,reason,departed,Terminal != null && Terminal.IsSpawned ? Terminal.PuzzleId : -1,
-                    LanSession.RoomProtocol,"room-greybox",out var result)) return false;
+                    LanSession.RoomProtocol,acceptedContent.ResultTag,out var result)) return false;
             transitionInProgress = true;
             try
             {
@@ -42,10 +44,12 @@ namespace BackroomsPvP
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
                 Exit == null || !Exit.HasValidLanding || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
                 Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
+                !Session.Rooms.TryGetContentIdentity(out var content) ||
                 !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan,startingRoster)) return false;
             transitionInProgress = true;
             try
             {
+                if(startingRoster.HasValue)acceptedContent=content;
                 // Preserve the characterized order: move players before closing the exit/wall.
                 plan.ApplyPlayers();
                 Terminal.ResetOnServer(); Panel.ResetOnServer();

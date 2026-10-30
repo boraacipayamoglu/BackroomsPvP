@@ -1,4 +1,4 @@
-> Current room capability: **ENTRY-MAP-v45**. The following [entry/map change](FloorEntryAndNavigationGuide.md) retains same-sector-only routing. Earlier version/count evidence below remains historical.
+> Current room capability: **CONTENT-ID-v46**. The following [entry/map change](FloorEntryAndNavigationGuide.md) retains same-sector-only routing. Earlier version/count evidence below remains historical.
 
 > Current floor update: same-sector-only radio (1→1, 2→2, 3→3), with all cross-sector radio disabled. The technical arena retains its old chain. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) for current behavior and verification; earlier numbers/results below are historical foundation evidence.
 

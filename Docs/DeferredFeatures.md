@@ -10,7 +10,11 @@ The current playable environment is the 90 m facility blockout in RoomGreybox; s
 
 After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are now implemented and automatically verified in the following entry/map checkpoint; human readability and chase balance remain pending. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
 
+Future journey structure selected on 2026-10-30: a fixed sequence ending in a final escape, and shared transition voice for all four joined friends, including the monster and eliminated survivors. Active-floor restrictions resume on arrival. These transitions/final ending remain unimplemented; floor count and detailed ending rules remain open. See decisions 068–069.
+
 Future replayability direction selected on 2026-10-30: a small pool of authored layout variants, chosen at journey start. This remains unimplemented; the current facility is one layout. See decision 067.
+
+Latest foundation, 2026-10-30: the current floor now has an explicit immutable floor/layout identity and an accepted-round content snapshot, automatically verified. This prepares authored variants while the current scene remains the only playable layout. See [FloorContentGuide.md](FloorContentGuide.md).
 
 ## Foundation review and selected direction
 

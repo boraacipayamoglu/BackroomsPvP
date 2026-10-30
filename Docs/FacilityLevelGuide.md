@@ -1,4 +1,4 @@
-> The facility geometry below is retained. Its three front CCTV views have since been replaced by ten distributed feeds: [CctvCoverageGuide.md](CctvCoverageGuide.md). Current room protocol is **ENTRY-MAP-v45**; radio is now same-sector-only. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) and use matching clients.
+> The facility geometry below is retained. Its three front CCTV views have since been replaced by ten distributed feeds: [CctvCoverageGuide.md](CctvCoverageGuide.md). Current room protocol is **CONTENT-ID-v46**; radio is now same-sector-only. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md) and use matching clients.
 
 # 90 m facility blockout
 

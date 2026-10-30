@@ -664,3 +664,11 @@ Bora selected survivors starting together at an entrance and the monster startin
 ## 067 - Authored layout variants for future journeys (2026-10-30)
 
 Bora selected a small pool of deliberately authored floor layouts, chosen when a journey starts, as the future replayability structure. This is future direction. The current facility remains one authored layout; no variant selection, generator or additional floor is implemented in the entry/map step. Future floor content needs explicit layout identities and validated bindings for each variant. Selection weights, repeats and any synchronization/loading details remain to be designed before that capability is implemented.
+
+## 068 - Fixed journey ending in a final escape (2026-10-30)
+
+Bora selected a fixed sequence of floors ending in a final escape, rather than endless descent. The floor count, sequence contents and detailed final-escape rules remain open. This selects future journey structure; the current one-floor result behavior remains. It does not implement floor transitions, additional floors or a permanent floor-count limit.
+
+## 069 - Shared between-floor voice (2026-10-30)
+
+Bora selected shared communication for all four joined friends during future floor transitions, including the monster and eliminated survivors, like current lobby/results voice. Active-floor proximity/radio/role/life restrictions resume on arrival. Microphone opt-in, push-to-talk and local mute remain. There is no transition phase or floor loader yet; preserve this requirement when that lifecycle is implemented.

@@ -1,6 +1,8 @@
 # Floor entry and the Security map
 
-Implementation started 2026-10-29; automated verification completed on 2026-10-30. **Implemented, compiled and automatically verified.** Human readability, chase balance, listening and FPS remain pending. Current room capability is **ENTRY-MAP-v45**; the original arena stays **LIGHT-v11**. Use matching local clients.
+Implementation started 2026-10-29; automated verification completed on 2026-10-30. **Implemented, compiled and automatically verified.** Human readability, chase balance, listening and FPS remain pending. Current room capability is **CONTENT-ID-v46**; the original arena stays **LIGHT-v11**. Use matching local clients.
+
+The following [content-identity foundation](FloorContentGuide.md) preserves this layout. Entry/map verification counts below describe the completed v45 checkpoint; current source/receipt validation is recorded in the content guide.
 
 ## Starting a round
 

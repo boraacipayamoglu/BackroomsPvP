@@ -1,6 +1,6 @@
 # Same-sector-only survivor radio
 
-Bora selected this provisional rule on 2026-10-29: **radio works only within the sender's current sector**. Cross-sector radio is disabled, including previously adjacent sectors. This supersedes the old 1↔2↔3 chain for RoomGreybox. Current room protocol is **ENTRY-MAP-v45**; old room clients, including v44, are rejected. The radio rule was introduced and verified in historical SECTOR-RADIO-v44; [the following entry/map step](FloorEntryAndNavigationGuide.md) preserves it. The original technical arena keeps **LIGHT-v11** and its existing routing.
+Bora selected this provisional rule on 2026-10-29: **radio works only within the sender's current sector**. Cross-sector radio is disabled, including previously adjacent sectors. This supersedes the old 1↔2↔3 chain for RoomGreybox. Current room protocol is **CONTENT-ID-v46**; old room clients, including v45, are rejected. The radio rule was introduced and verified in historical SECTOR-RADIO-v44; [the following entry/map step](FloorEntryAndNavigationGuide.md) preserves it. The original technical arena keeps **LIGHT-v11** and its existing routing.
 
 | Sender → listener | Sector 1 | Sector 2 | Sector 3 |
 | --- | --- | --- | --- |

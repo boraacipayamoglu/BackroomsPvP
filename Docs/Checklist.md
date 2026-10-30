@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Explicit floor/layout identity asset and immutable accepted-round identity; current result tag/wire retained. 157 content / 84 flavor checks, normal/simulated 49-command suites and selected regressions pass. 28 normal exits 0; Editor4/108/known3Search. [Guide](FloorContentGuide.md) |
 | Implemented and automatically verified | Survivors together / separate Loading monster start, static Security map and retained signs. 135 entry / 69 map / 84 flavor checks; normal/simulated 32-command entry runs and selected regressions pass. 32 normal exits 0; Editor 4/108, known 3 Search errors retained. Human readability/balance pending. [Guide](FloorEntryAndNavigationGuide.md) |
 | Implemented and automatically verified | Same-sector-only floor radio; all cross-sector links removed. 3,621 policy / 555 graph / 42 asset checks, normal and simulated 53-command radio runs, voice/life/mute/party/station/compatibility/Editor regressions pass. 36 selected normal exits 0; Editor 4/108 with known 3 Search errors. Physical listening remains pending. [Guide](SameSectorRadioGuide.md) |
 | Implemented and automatically verified | Ten distributed CCTV feeds with named 1-9/0 selection and paired warning anchors. 120 binding / 27 warning checks, normal/simulated 63-command station runs, 71-command pose run and Editor 4/108 pass. Human coverage usefulness remains pending. [Guide](CctvCoverageGuide.md) |
@@ -31,6 +32,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Item | Evidence / remaining check |
 | --- | --- | --- |
+| Implemented and automatically verified | Authored content identity and accepted-round snapshot | Explicit current asset, canonical bounded IDs, rejected host/admission/reset faults, immutable results after live edits/removal and preserved shared-results voice. 28 normal exits 0; no new manual acceptance gate. [Guide](FloorContentGuide.md) |
 | Implemented and automatically verified | Separated role starts and static floor map | All four monster identities, invalid start/reset guards, interrupted-round/rejoin distinction, public map renders, saved geometry/framing and warning-bulb clearance verified. 32 normal exits 0; human readability/chase balance/FPS remain pending. [Guide](FloorEntryAndNavigationGuide.md) |
 | Implemented and automatically verified | Ten-camera facility CCTV coverage | All ten actual actor/private-display renders, high-index warning sharing, invalid tenth-pair denial, transformed views, life/spectator/round/rejoin/rehost and compatibility pass. 18 selected normal game exits 0; Editor 4 cycles/108 with known 3 Search errors retained. Human usefulness/listening/FPS remain pending. [Guide](CctvCoverageGuide.md) |
 | Implemented and automatically verified | 90 m facility expansion | 5,557 geometry/reference/connectivity checks, 12 device-binding checks and 70 capture-binding checks pass. 24-stage native matrix: 70 normal exits 0, 29 route completions per normal/simulated run, actual 120-second expiry and Editor 4/108 pass; manual readability/chase balance/FPS remain pending. [Guide](FacilityLevelGuide.md) |
@@ -81,7 +83,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
-| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Future direction selected; same monster throughout. Floor-entry health/captures and journey-failure scope selected; special rescue/final completion remain open; no floor transition implemented |
+| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Fixed sequence/final escape and shared transition voice selected; same monster throughout. Floor-entry health/captures and journey-failure scope selected; special rescue/final completion remain open; no floor transition implemented |
 | Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
 | Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 

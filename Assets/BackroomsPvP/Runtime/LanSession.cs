@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-ENTRY-MAP-v45";
+        public const string RoomProtocol = "BackroomsPvP-LAN-CONTENT-ID-v46";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v11";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -139,6 +139,11 @@ namespace BackroomsPvP
                 TraceEvent("approval-rejected",request.ClientNetworkId,"communication-asset");
                 return;
             }
+            if (Rooms != null && !Rooms.TryGetContentIdentity(out _))
+            {
+                response.Reason = "Room content identity is missing, invalid or unsupported. The host must repair the scene.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"content-asset");return;
+            }
             int slot = 0;
             while (slots.ContainsValue(slot)) slot++;
             if (!TryGetSlotSpawn(slot, out var position))
@@ -185,6 +190,11 @@ namespace BackroomsPvP
                 status = "Room communication data is missing, invalid or unsupported. Repair the scene before hosting.";
                 TraceEvent("start-skipped",ulong.MaxValue,"communication-asset");
                 return;
+            }
+            if (host && Rooms != null && !Rooms.TryGetContentIdentity(out _))
+            {
+                status = "Room content identity is missing, invalid or unsupported. Repair the scene before hosting.";
+                TraceEvent("start-skipped",ulong.MaxValue,"content-asset");return;
             }
             if (host && Rooms != null && !Rooms.TryGetSpawnPosition(0, out _))
             {

@@ -2,7 +2,7 @@
 
 > Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
 
-Current protocols: **ENTRY-MAP-v45** for rooms and **LIGHT-v11** for the original arena.
+Current protocols: **CONTENT-ID-v46** for rooms and **LIGHT-v11** for the original arena.
 
 The earlier fixed CCTV views and yellow warning lamp were accepted by Bora on 2026-10-24. Access has changed: **free survivors use the physical Security station**; eliminated players have **first-person spectating of survivors and the monster**, with no CCTV/station/warning control.
 

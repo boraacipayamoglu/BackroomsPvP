@@ -74,7 +74,7 @@ namespace BackroomsPvP
             cctvPrivacyReady = false; cctvPrivacy.Release();
             DestroyHoldingMarkers();
             if (Active == this) Active = null;
-            transitionInProgress = false;
+            transitionInProgress = false;acceptedContent=null;
         }
 
         private void Update()

@@ -2,7 +2,7 @@
 
 > Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).
 
-Room protocol **ENTRY-MAP-v45**, original arena **LIGHT-v11**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; older room clients, including v44, are rejected. The existing Security station remains the only CCTV access point. No card is required.
+Room protocol **CONTENT-ID-v46**, original arena **LIGHT-v11**. The saved RoomGreybox has ten fixed views spread through the 90 x 90 m facility. Use matching current Windows clients; older room clients, including v45, are rejected. The existing Security station remains the only CCTV access point. No card is required.
 
 | Feed / key | View | Purpose |
 | --- | --- | --- |

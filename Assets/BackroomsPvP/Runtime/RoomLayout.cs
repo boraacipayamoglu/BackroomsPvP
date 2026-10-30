@@ -6,6 +6,7 @@ namespace BackroomsPvP
     public sealed class RoomLayout : MonoBehaviour
     {
         public RoomSpawnSet Spawns;
+        public FloorContentAsset Content;
         public PvpEntrySet PvpEntries;
         public CctvCameraSet CctvCameras;
         public RoomCaptureSet Captures;
@@ -23,6 +24,11 @@ namespace BackroomsPvP
         }
 
         public static int AreaForRoom(int room) => FloorCommunicationDefinition.ThreeRoomPrototype.TryGetSingleAcousticArea(room,out int area) ? area : -1;
+
+        public bool TryGetContentIdentity(out FloorContentIdentity identity)
+        {
+            identity=null;return isActiveAndEnabled && Content!=null && Content.TryGetCurrentIdentity(out identity);
+        }
 
         public bool HasValidCommunication => TryGetCommunication(out _);
         public bool TryGetCommunication(out FloorCommunicationDefinition definition)

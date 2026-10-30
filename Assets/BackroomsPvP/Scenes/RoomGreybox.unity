@@ -49770,6 +49770,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomLayout
   Spawns: {fileID: 1911569914}
+  Content: {fileID: 11400000, guid: 0376a98a8916a3c479e9a72e505d0316, type: 2}
   PvpEntries: {fileID: 422481700}
   CctvCameras: {fileID: 151068462}
   Captures: {fileID: 1833412673}
