@@ -1,28 +1,25 @@
-# Continuous labyrinth / CCTV checkpoint — 2026-10-31
+# Floor-progress foundation checkpoint - 2026-10-31
 
-**Implemented, compiled and automatically verified.** Started from `02864f5`. Current room **LABYRINTH-CCTV-v47**, technical arena **LIGHT-v12**. Matching local Windows room/arena handoffs and schema-3 receipts are refreshed and hash checked. No Mac package or ZIP.
+**Implemented, compiled and automatically verified.** Base `ad4c92e`. Current room **FLOOR-PROGRESS-v48**; technical arena **LIGHT-v12**. Matching local Windows handoffs and schema-3 receipts are refreshed and hash checked. No Mac package or ZIP.
 
-One continuous 90 × 90 m carpet/ceiling, staggered partitions, loops and open pockets replace the square-room facility. Physical labels are Sector A/B/C and Camera 01–10. Existing puzzle/support/capture/entry/exit positions and gameplay rules remain, including two holding approaches, same-sector radio and 120-second escape. The map and saved inspection paths match the new geometry. The overlapping old exit-floor renderer is disabled; its collision remains.
+Two foundation changes are complete. First, a central read-only floor-progress projection supplies exit, countdown, neutral/PvP outcome and role-panel readiness from the current terminal. Second, a successful new round captures its starting puzzle ID; a later missing terminal reference cannot rewrite the accepted result. There is no additional replicated completion state or completion RPC. The current labyrinth still has one puzzle and one exit.
 
-The previous facility is preserved at tag **`layout-facility-rooms-2026-10-30`** (`02864f5`). It can be restored without undoing the CCTV fixes. See [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md) for numbered Editor steps and restoration scope.
+Bora selected future three-puzzle count progression: all three puzzles are available to attempt from the start; each unique solve opens the next gate; the countdown starts after all three solves. Those rules are covered by the immutable policy's data tests. New puzzles, gates, labyrinth sections, items and monster variants remain deferred; Bora explicitly chose continued foundation work. See [FloorProgressGuide.md](FloorProgressGuide.md) and decisions 072-073.
 
-CCTV's far plane increases from 12 to 150 m, with real before/after renders reproducing and removing sliced distant walls. The selected physical camera blinks red while a survivor operates the station. Yellow warning lamps remain separate. The atomic station snapshot intentionally gains Camera; one owner-only selection RPC validates run/life/operator lease/range, and warnings must target the acknowledged feed. **Four NetworkBehaviours /14 NetworkVariables /10 RPCs**. Matching capabilities reject old clients.
+## Verified
 
-## Verification
+- **355 policy/binding checks**, all completion subsets/six solve orders, duplicate/invalid rejection, count gates, all-complete eligibility, immutable reset independence and required saved ownership. Development/release builds pass **86 flavor checks** and existing gates with no C# warnings/errors.
+- Normal and verified delayed/lossy four-peer progress suites each pass **35 commands**: exact invalid-start atomicity, host/client owner code, duplicate/no-clock-restart, missing owner/source closure and recovery, accepted puzzle ID retained with a null live source, disconnect/rejoin, reset and rehost.
+- The delayed 30-command round lifecycle, actual 120-second everyone-defeated timeout/on-time win, the 63-command CCTV station suite (privacy, actors, blinking, life and voice), neutral completion/restart, old47 rejection/current48 admission, three limited mixed-flavor joins and arena voice pass. **24 selected normal game exits 0**; intentionally terminated compatibility fixtures excluded.
+- Real isolated Editor **four Play cycles /108 assertions /exit 0**. The same **three known Unity Search errors** remain recorded separately, not fixed or called a clean engine run.
+- The validation copy matches **582 source/script files**. Both Windows handoffs match **372 receipt inputs and the hashes of both gameplay DLLs**. Source/built declarations retain **4 NetworkBehaviours /14 NetworkVariables /10 RPCs**. Rules DLL intentionally adds the policy value. The scene changes one exit owner reference; **1,917 of 1,918 blocks are byte-preserved**. Geometry, map, colliders, materials, prefabs, packages and project settings are unchanged.
 
-- Development/release: **5,595 level /333 CCTV /38 room /86 flavor** checks plus existing gates; no C# warnings/errors.
-- Four-peer level: **91 commands /29 route walks**, client-owned survivor/monster paths, two rescue approaches, voice, code/exit, round reset and rehost.
-- Normal and verified simulated station suites: **63 commands each**, ten actor/private-display renders and all four peers observing each camera's on/off blink; invalid/unauthorized/stale requests, warning sharing, capture/rescue/elimination, spectating, physical voice and cleanup.
-- Defense, actual 120-second everyone-defeated expiry and on-time survivor win, old46 rejection/current47 admission, three limited mixed-flavor joins, legacy arena voice and final snapshot pass. **26 selected normal game exits 0**; deliberate compatibility-fixture terminations excluded.
-- Real isolated Editor: **four Play cycles /108 assertions /exit 0**. The same **three known Unity Search indexing errors** remain recorded separately; this is not a clean engine run.
-- Source/validation/handoffs: **571 files /366 receipt inputs /both gameplay DLLs** match. Final scene has 1,918 blocks versus baseline 4,475. The final renderer-only landing refinement preserves the other 1,917 blocks, all physics, map and both DLL bytes from the complete matrix; final builds, normal station and snapshot use the final scene.
+Initial fixture failures are retained and explained in [Verification/FloorProgressEvidence.txt](Verification/FloorProgressEvidence.txt): floating-point subtraction was the wrong exact-duration assertion; a reused disconnect command required an active round. Production clock/disconnect policy was not changed by these test corrections.
 
-Full evidence, retained initial failures, hashes and native screenshots: [Verification/LabyrinthTrialEvidence.txt](Verification/LabyrinthTrialEvidence.txt). The immediate pre-Play authoring preview was invalid; published images come from real native rendering.
+## Current world and later work
 
-## Pending and next step
+The continuous 90 x 90 m labyrinth, Sector A/B/C, ten CCTV cameras with red active-use blinking, same-sector radio, separate role entries, capture/rescue, electrical defense and one shifting wall remain. The previous room layout is preserved at `layout-facility-rooms-2026-10-30` (`02864f5`). The [friend brief](GameOverview.md) keeps its PDF as an earlier design snapshot; later gate/countdown decisions are recorded in the technical reference.
 
-Bora's layout preference, human navigation/chase/rescue balance, physical listening and standalone **1440p/120 FPS** remain pending. Next: assess the labyrinth's scale, density and navigation, then tune or restore it from the saved baseline. These pending checks do not block separately resolved coding work.
+No new manual check is required by this refactor. Existing human layout/chase/rescue balance, physical listening and standalone 1440p/120 FPS remain pending. Continue resolved foundation work while keeping that distinction. Three-puzzle content, monster-specific area access, item effects/carryover, multi-floor loading/recovery, final lore/art/jumpscares and Steam need later implementation/design. AI/PvE remains outside scope.
 
-Future fixed journeys/final escape, shared transition voice, authored variant selection, extra floors, simultaneous puzzles/solo fallback, revival/rewards, cards/remote doors/traps, jumpscares, Steam and final art remain separate. AI/PvE remains outside scope. Current one-floor identity/result behavior is preserved; this is a trial replacement of its blockout, not a loader or variant selector.
-
-Shared records: [CurrentRules.md](CurrentRules.md), [Checklist.md](Checklist.md), [DeferredFeatures.md](DeferredFeatures.md). Test orchestration/evidence recorders are in the local `../work` directory; Git publication is verified after the staged scan.
+Shared records: [CurrentRules.md](CurrentRules.md), [Checklist.md](Checklist.md), [DeferredFeatures.md](DeferredFeatures.md). Local orchestration: `../work/progress48-checks.ps1`; recorder `../work/record-progress48.py`; status `../work/progress48-active-status.md`. Publication is verified separately after the staged scan.

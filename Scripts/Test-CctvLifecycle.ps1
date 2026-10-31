@@ -21,6 +21,7 @@ param(
     [switch]$SameSectorRadio,
     [switch]$PvpEntry,
     [switch]$FloorContent,
+    [switch]$FloorProgress,
     [switch]$WallPresentation,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
@@ -56,6 +57,7 @@ if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) 
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($FloorProgress) { $kind = 'FloorProgress' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($FloorContent) { $kind = 'FloorContent' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
@@ -294,6 +296,13 @@ try {
               'station-place','station-enter1','station-camera1','station-camera2','station-camera3','station-camera4','station-camera5','station-camera6','station-camera7','station-camera8','station-camera9','station-camera10','station-exit1',
               'end-round','start-host') + $walk + $rear + $facility + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
     }
+    if ($FloorProgress) {
+        $commands=@('ready','progress-guard','start-client','progress-pending','progress-place','progress-solve',
+            'progress-complete','progress-repeat','progress-missing','progress-restore','progress-missing','progress-terminal-missing','progress-end-invalid',
+            'progress-restore','progress-retained','progress-guard','start-host','progress-pending','progress-place','progress-solve',
+            'progress-complete','progress-retained','leave-client','rejoin-client','ready','progress-retained',
+            'start-client','progress-pending','stop-host','rehost','join-all','ready','progress-pending','stop-host','finish')
+    }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
         $temporary = Join-Path $resultFolder 'command.tmp'
@@ -335,7 +344,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and !$FloorProgress -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -360,6 +369,7 @@ try {
         }
     }
     $cases = if ($Finale) { 'wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    if ($FloorProgress) { $cases = 'current-one-puzzle-projection,invalid-binding-atomic-start-guards,owner-code,duplicate-no-extra-award,no-clock-restart,missing-owner-close,late-result-retention,reset-rejoin-rehost' }
     if ($AutomaticWall) { $cases = 'automatic-bidirectional,client-and-host-survivor,occupied-wait,shared-cooldown,no-delayed-replay,monster-exclusion,teleport-fences,puzzle-preservation,rejoin-reset-rehost' }
     if ($InputOrdering) { $cases = 'old-duplicate-stop-aim-hold-freshness,invalid-context-no-poison,normal-movement,held-release-replay,rescue-elimination,new-round,rejoin,rehost' }
     if ($ExitBinding) { $cases = 'missing-binding-start-denied,relocated-exit,locked-no-win,owner-code,old-location-no-win,new-location-owner-walk-win,round-reset-preserves-placement,warning-parent,rehost' }

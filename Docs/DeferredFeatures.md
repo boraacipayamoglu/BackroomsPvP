@@ -8,6 +8,8 @@ The current playable environment is the reversible continuous 90 m labyrinth tri
 
 Current trial requested on 2026-10-30: replace square rooms/names with one large labyrinth, Sector A/B/C and Camera 01–10. Correct CCTV distance clipping and show active use with a red camera LED. This does not bring forward cards, remote doors/traps, floors or final art. Human layout preference remains pending.
 
+Latest selected expansion, 2026-10-31: three puzzles available from the start; each new solve opens the next of three gates into substantial new labyrinth sections, and the countdown begins after all three solves. Items may defend, improve movement or grant special access, with exact rules undecided. Monster entry restrictions depend on type. Bora chose to keep visible features deferred and continue foundation work. See [FloorProgressGuide.md](FloorProgressGuide.md), decisions 072–073.
+
 ## Working rhythm and next expansion
 
 After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are now implemented and automatically verified in the following entry/map checkpoint; human readability and chase balance remain pending. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
@@ -42,6 +44,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 - [x] Bind a saved floor communication asset to the current scene. Cache immutable copies; deny missing/unsupported topology before host/admission/reset and spatial voice. Verify restored packets, party independence and actual rejected admission. [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
 
 - [x] Add immutable floor communication data and route current default radio/area lookup through it; 554 checks plus real multiplayer/Editor regressions. [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Custom scene selection, spatial regions and wire limits still need integration.
+
+- [x] Centralize current floor progress and preserve the accepted starting puzzle ID. 355 policy/binding checks, normal/simulated 35-command progress fixtures and selected regressions pass. Three-puzzle gates and countdown eligibility are data policies only; new world content stays deferred. See [FloorProgressGuide.md](FloorProgressGuide.md).
 
 - [ ] Extract remaining authored level bindings and explicit session/journey/floor ownership in small behavior-preserving changes.
 - [x] Implement scoped voice invalidation and verify unchanged proximity/radio streams plus former-context rejection.

@@ -680,3 +680,12 @@ Bora dislikes the facility's square rooms and names and requested one very big r
 ## 071 - Neutral signs and visible CCTV activity (2026-10-30)
 
 Bora chose Sector A/B/C plus Camera 01–10 and requested cameras blinking when used by the CCTV operator. The prototype uses a red LED on the server-selected camera; the existing yellow warning remains independent. The 12 m feed clipping issue is addressed at floor scale. This deliberately adds selected-feed replication/validation; old clients must be rejected. Security-card doors/traps remain deferred.
+
+
+## 072 - Three puzzles and expanding labyrinth sections (2026-10-31)
+
+Bora selected three puzzles per floor, all available to attempt from the beginning, with three exit doors in succession. Each opened door reveals a substantial new labyrinth section with exploration and potential progression items. Defense tools, speed/movement boosts and keys/security cards are possibilities, not selected item effects. Monster access depends on type: some can enter particular sections and others cannot. Puzzle mechanics/placement, section geometry, item limits/carryover and exact monster restrictions remain to be designed. These features stay deferred while foundation work continues; the PDF brief is a design snapshot, not an implementation contract.
+
+## 073 - Completion-count gates and final-stage escape clock (2026-10-31)
+
+Bora selected opening the next gate by completed puzzle count, not assigning each puzzle to one particular gate. Any first unique solve opens gate 1, the next opens gate 2, and the last opens gate 3. The future three-puzzle escape countdown begins only after all three are solved. No new timer duration was selected. The current one-puzzle prototype retains its current one-solve exit and 120-second escape until the expanded content is implemented.

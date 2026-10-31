@@ -2656,6 +2656,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomExitDoor
   Terminal: {fileID: 619570202}
+  Run: {fileID: 2085138720}
   DoorLeaf: {fileID: 238199073}
   Label: {fileID: 1358803317}
   Indicator: {fileID: 1121098999}

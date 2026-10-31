@@ -87,6 +87,7 @@ namespace BackroomsPvP
             if (StepSectorRadio()) return;
             if (StepPvpEntry()) return;
             if (StepFloorContent()) return;
+            if (StepFloorProgress()) return;
             if (StepClueBinding()) return;
             if (StepCaptureBinding()) return;
             if (StepPartyVoice()) return;

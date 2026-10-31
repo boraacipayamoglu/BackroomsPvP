@@ -1,5 +1,7 @@
 # Continuous labyrinth trial
 
+Latest foundation/current room capability: **FLOOR-PROGRESS-v48**, arena **LIGHT-v12**. [Floor progress](FloorProgressGuide.md) preserves the current one-puzzle world; earlier evidence/version counts below are dated checkpoints. Use matching current clients.
+
 Started 2026-10-30, completed 2026-10-31, based on commit `02864f5`. Implemented, compiled and automatically verified. See [Checkpoint.md](Checkpoint.md) for the final status.
 
 Bora requested a very large continuous room with a labyrinth-like layout instead of the repeated square-room facility. This is a reversible blockout trial of the existing floor, with neutral **Sector A/B/C** signs and **Camera 01–10** labels. It is not another floor, a runtime generator or an authored-variant selection system.

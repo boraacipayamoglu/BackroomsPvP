@@ -56,6 +56,7 @@ namespace BackroomsPvP
             CreateCctvCameraIndicators();
             CreateShiftingWall();
             CreateEscapeFinale();
+            InitializeFloorProgression();
             if (!RemoteViewPrivacyReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; remote views will show no scene.");
             else if (!CctvReady) Debug.LogError("[BPVP-CCTV] Camera binding unavailable; station feeds are disabled.");
 #if UNITY_EDITOR || DEBUG
@@ -66,6 +67,7 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
+            ClearFloorProgression();
             DespawnPvpLobby();
             DestroyDefense();
             DestroyCctvWarning();
@@ -76,7 +78,7 @@ namespace BackroomsPvP
             cctvPrivacyReady = false; cctvPrivacy.Release();
             DestroyHoldingMarkers();
             if (Active == this) Active = null;
-            transitionInProgress = false;acceptedContent=null;
+            transitionInProgress = false;acceptedContent=null;acceptedPuzzleId=-1;
         }
 
         private void Update()
@@ -90,7 +92,7 @@ namespace BackroomsPvP
             UpdateEscapeFinale();
             if (PvpEnabled) { CheckPvpOutcome(); return; }
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
-                Terminal == null || !Terminal.IsSpawned || !Terminal.IsSolved || Exit == null || !Exit.IsOpen) return;
+                !FloorExitReady || Exit == null || !Exit.IsOpen) return;
             foreach (var client in NetworkManager.ConnectedClients.Values)
             {
                 if (client.PlayerObject == null || !client.PlayerObject.IsSpawned) continue;

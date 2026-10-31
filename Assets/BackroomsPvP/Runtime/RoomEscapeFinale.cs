@@ -16,7 +16,6 @@ namespace BackroomsPvP
         private void CreateEscapeFinale()
         {
             if (IsServer) escapeFinale.Value = Finale.Reset();
-            if (Terminal != null) Terminal.SolvedStateChanged += EscapeSolved;
             if (Panel == null || Panel.Indicator == null || Exit == null) return;
             escapeLightsRoot = new GameObject("Escape warning lamps"); escapeLightsRoot.transform.SetParent(Exit.transform, false);
             escapeMaterial = new Material(Panel.Indicator.sharedMaterial); escapeMaterial.EnableKeyword("_EMISSION");
@@ -35,10 +34,9 @@ namespace BackroomsPvP
             }
             UpdateEscapeFinale();
         }
-        private void EscapeSolved(bool solved) { if (solved) EnsureEscapeStarted(); }
         private void EnsureEscapeStarted()
         {
-            if (IsServer && PvpRunning && Terminal != null && Terminal.IsSpawned && Terminal.IsSolved &&
+            if (IsServer && PvpRunning && FloorExitReady &&
                 Finale.TryStart(NetworkManager.ServerTime.Time, out var started)) escapeFinale.Value = started;
         }
         private void UpdateEscapeFinale()
@@ -61,7 +59,6 @@ namespace BackroomsPvP
         }
         private void DestroyEscapeFinale()
         {
-            if (Terminal != null) Terminal.SolvedStateChanged -= EscapeSolved;
             if (escapeLightsRoot != null) { escapeLightsRoot.SetActive(false); Destroy(escapeLightsRoot); }
             if (escapeMaterial != null) Destroy(escapeMaterial);
         }

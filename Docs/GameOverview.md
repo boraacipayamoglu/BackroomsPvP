@@ -1,6 +1,6 @@
 # BackroomsPvP - a brief for friends
 
-Design snapshot: 31 October 2026. Companion source for [the two-page PDF](output/pdf/BackroomsPvP-Game-Overview.pdf).
+Design snapshot: 31 October 2026. The PDF preserves the earlier friend-facing brief; subsequent technical decisions are tracked in [FloorProgressGuide.md](FloorProgressGuide.md). Companion source for [the two-page PDF](output/pdf/BackroomsPvP-Game-Overview.pdf).
 
 This is a player-facing overview of the current prototype and intended direction. The three-puzzle expansion, items, monster variants, multi-floor journey and jumpscare presentation are planned; this document does not authorize or implement them. The story below is a working premise, not settled lore.
 
@@ -30,7 +30,7 @@ Concept path: initial maze and all three available puzzles -> door 1 -> new laby
 
 Possible finds include defensive tools, movement/speed boosts and keys or security cards for special rooms. Exact effects, item limits and persistence remain undecided. Whether a monster can enter a particular section depends on its type: some special monsters can follow, others cannot. The roster and access rules remain to be designed. A flashlight-visible monster is another previously discussed future variant.
 
-The exact puzzle-to-door mapping, puzzle placement, item dependencies and countdown trigger for the three-puzzle version remain open. The three required puzzles must remain available to attempt from the beginning; the gate layout still needs to be reconciled with that requirement.
+Later on 31 October, Bora selected opening the next gate by unique completed-puzzle count and beginning the countdown only after all three puzzles are solved. Puzzle placement, item dependencies and section connections remain open. The three required puzzles must remain available to attempt from the beginning; the gate layout still needs to be reconciled with that requirement.
 
 ## Longer journey
 
@@ -44,4 +44,4 @@ This is the proposed clip-making and player-discovery angle, not a measured grow
 
 ## Still to design
 
-Detailed lore, the two additional puzzle mechanics, gate connections and monster access, item effects/carryover, special-room access, the three-puzzle escape timer, monster variants and jumpscare presentation/settings. No gameplay code or scene changes accompany this brief.
+Detailed lore, the two additional puzzle mechanics, gate connections and monster access, item effects/carryover, special-room access, the three-puzzle escape duration, monster variants and jumpscare presentation/settings. No gameplay code or scene changes accompany this brief.

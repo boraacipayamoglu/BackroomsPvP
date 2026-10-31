@@ -9,10 +9,11 @@ namespace BackroomsPvP
         public RoundResult LastResult => IsSpawned ? lastResult.Value : default;
         private bool transitionInProgress;
         private FloorContentIdentity acceptedContent;
+        private int acceptedPuzzleId = -1;
 
         private void InitializeRoundLifecycle()
         {
-            transitionInProgress = false;acceptedContent=null;
+            transitionInProgress = false;acceptedContent=null;acceptedPuzzleId=-1;
             if (IsServer) lastResult.Value = default;
         }
 
@@ -21,7 +22,7 @@ namespace BackroomsPvP
             if (!IsServer || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 acceptedContent==null ||
                 !RoundLifecycleRules.TryStop(Lobby,Stamp,reason,departed,out var stopped,out uint nextStamp) ||
-                !RoundResult.TryCreate(Lobby,Stamp,reason,departed,Terminal != null && Terminal.IsSpawned ? Terminal.PuzzleId : -1,
+                !RoundResult.TryCreate(Lobby,Stamp,reason,departed,acceptedPuzzleId,
                     LanSession.RoomProtocol,acceptedContent.ResultTag,out var result)) return false;
             transitionInProgress = true;
             try
@@ -42,7 +43,7 @@ namespace BackroomsPvP
         private bool ResetTestWorld(PvpLobbyState? startingRoster=null)
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
-                Exit == null || !Exit.HasValidLanding || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
+                Exit == null || !Exit.HasValidLanding || !HasValidPuzzleBindings || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
                 Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
                 !Session.Rooms.TryGetContentIdentity(out var content) ||
                 !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan,startingRoster)) return false;
@@ -57,6 +58,7 @@ namespace BackroomsPvP
                 station.Value = Station.Change(ulong.MaxValue);
                 shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
                 escapeFinale.Value = Finale.Reset();
+                if(startingRoster.HasValue)acceptedPuzzleId=Terminal.PuzzleId;
                 return true;
             }
             finally { transitionInProgress = false; }

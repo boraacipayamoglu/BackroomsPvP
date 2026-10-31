@@ -30,6 +30,7 @@ namespace BackroomsPvP.Editor
             PuzzleClueAssets.BindTerminal();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            FloorProgressAssets.Ensure();
             CluePrivacyAssets.Ensure();
             DefensePresentationAssets.Ensure();
             ShiftingWallAssets.Ensure();
@@ -135,6 +136,7 @@ namespace BackroomsPvP.Editor
             PuzzleMappingChecks.CheckWiring();
             ExitDoorAssets.EnsureExit();
             TestRunAssets.EnsureRun();
+            FloorProgressAssets.Ensure();
             CluePrivacyAssets.Ensure();
             CluePrivacyChecks.Run();
             CluePrivacyChecks.CheckSetupIdempotence();
@@ -154,6 +156,7 @@ namespace BackroomsPvP.Editor
             PvpEntryChecks.Run();
             SecurityMapChecks.Run();
             FloorContentChecks.Run();
+            FloorProgressChecks.Run();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();

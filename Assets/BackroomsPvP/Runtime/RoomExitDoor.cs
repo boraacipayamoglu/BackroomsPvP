@@ -2,10 +2,11 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Geometry derives from the terminal's replicated state; no second state or client unlock RPC.
+    // Geometry consumes coordinated floor progress; no second solved state or client unlock RPC.
     public sealed class RoomExitDoor : MonoBehaviour
     {
         public RoomCodeTerminal Terminal;
+        public RoomTestRun Run;
         public GameObject DoorLeaf;
         public TextMesh Label;
         public Renderer Indicator;
@@ -15,22 +16,31 @@ namespace BackroomsPvP
         public bool ContainsLanding(Vector3 feet) => HasValidLanding && Landing.ContainsFeet(feet);
         public bool IsOpen { get; private set; }
         private MaterialPropertyBlock colors;
+        private RoomTestRun subscribedRun;
 
         private void OnEnable()
         {
-            if (Terminal != null) Terminal.SolvedStateChanged += Refresh;
-            Refresh(Terminal != null && Terminal.IsSpawned && Terminal.IsSolved);
+            subscribedRun = Run;
+            if (subscribedRun != null) subscribedRun.FloorProgressChanged += Refresh;
+            Refresh();
         }
 
         private void OnDisable()
         {
-            if (Terminal != null) Terminal.SolvedStateChanged -= Refresh;
-            Refresh(false);
+            if (subscribedRun != null) subscribedRun.FloorProgressChanged -= Refresh;
+            subscribedRun = null;
+            Apply(false);
         }
 
-        private void Refresh(bool solved)
+        private void Update()
         {
-            IsOpen = solved && Terminal != null && Terminal.IsSpawned;
+            bool ready = Run != null && Run.Exit == this && Run.FloorExitReady;
+            if (ready != IsOpen) Apply(ready);
+        }
+        private void Refresh() => Apply(Run != null && Run.Exit == this && Run.FloorExitReady);
+        private void Apply(bool ready)
+        {
+            IsOpen = ready;
             // Deactivate only the leaf: both its renderer and blocking collider leave the doorway.
             if (DoorLeaf != null) DoorLeaf.SetActive(!IsOpen);
             if (Label != null) Label.text = IsOpen ? "EXIT - OPEN" : "EXIT - LOCKED";

@@ -1,5 +1,7 @@
 # Station-controlled CCTV warning lamps
 
+Latest foundation/current room capability: **FLOOR-PROGRESS-v48**, arena **LIGHT-v12**. [Floor progress](FloorProgressGuide.md) preserves the current one-puzzle world; earlier evidence/version counts below are dated checkpoints. Use matching current clients.
+
 Current continuous labyrinth, neutral labels and server-selected red camera blink: [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). The yellow warning remains separate.
 
 > Radio update: B reaches survivors only in the operator’s physical sector, regardless of selected feed. Cross-sector radio is disabled. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md).

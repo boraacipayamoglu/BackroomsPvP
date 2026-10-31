@@ -1,5 +1,7 @@
 # Authored floor and layout identity
 
+Latest foundation/current room capability: **FLOOR-PROGRESS-v48**, arena **LIGHT-v12**. [Floor progress](FloorProgressGuide.md) preserves the current one-puzzle world; earlier evidence/version counts below are dated checkpoints. Use matching current clients.
+
 Current layout and CCTV behavior are updated by the reversible [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Earlier counts/screenshots below describe their dated checkpoints. Use matching LABYRINTH-CCTV-v47 / LIGHT-v12 clients now.
 
 Started 2026-10-30 from `5ff155a`. **Implemented, compiled and automatically verified.** Current room capability is **CONTENT-ID-v46**. The original technical arena remains **LIGHT-v11**.
