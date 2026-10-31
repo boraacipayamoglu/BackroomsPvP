@@ -11,6 +11,7 @@ namespace BackroomsPvP
         private int progressActor;
         private RoomCodeTerminal progressSavedTerminal;
         private int progressAcceptedPuzzle;
+        private FloorPuzzleSlots progressSavedSlots;
         private void ProgressGuard()
         {
             Require(!Run.PvpRunning,"guard needs lobby");
@@ -19,13 +20,17 @@ namespace BackroomsPvP
             var positions=new Vector3[4];var epochs=new uint[4];var life=new uint[4];
             for(int i=0;i<4;i++){positions[i]=Player(i).transform.position;epochs[i]=Player(i).RepositionEpoch;life[i]=Player(i).Life.Epoch;}
             var owner=Run.Exit.Run;var terminal=Run.Exit.Terminal;
+            var slots=Run.PuzzleSlots;var entries=slots.Slots;string slotId=entries[0].Id;
             try
             {
-                for(int fault=0;fault<3;fault++)
+                for(int fault=0;fault<6;fault++)
                 {
                     if(fault==0)Run.Exit.Run=null;
                     if(fault==1)Run.Exit.Terminal=null;
                     if(fault==2)Run.Exit.enabled=false;
+                    if(fault==3)Run.PuzzleSlots=null;
+                    if(fault==4)entries[0].Id="unsupported-slot";
+                    if(fault==5)slots.Slots=new[]{entries[0],entries[0]};
                     Require(!Run.HasValidPuzzleBindings && !Run.TryGetFloorProgress(out _) && !Run.FloorExitReady,"invalid binding accepted");
                     if(slot==0)
                     {
@@ -34,9 +39,10 @@ namespace BackroomsPvP
                         for(int i=0;i<4;i++)Require(Player(i).transform.position==positions[i] && Player(i).RepositionEpoch==epochs[i] && Player(i).Life.Epoch==life[i],"invalid start mutated player");
                     }
                     Run.Exit.Run=owner;Run.Exit.Terminal=terminal;Run.Exit.enabled=true;
+                    Run.PuzzleSlots=slots;entries[0].Id=slotId;slots.Slots=entries;
                 }
             }
-            finally{Run.Exit.Run=owner;Run.Exit.Terminal=terminal;Run.Exit.enabled=true;}
+            finally{Run.Exit.Run=owner;Run.Exit.Terminal=terminal;Run.Exit.enabled=true;Run.PuzzleSlots=slots;slots.Slots=entries;entries[0].Id=slotId;}
             Require(Run.HasValidPuzzleBindings,"guard restoration failed");
         }
         private bool StepFloorProgress()
@@ -55,6 +61,9 @@ namespace BackroomsPvP
                     if(slot==0)for(int i=0;i<4;i++)Player(i).ResetForRunOnServer(i==progressActor?Run.Terminal.StandingFeet:new Vector3(-12+i*1.2f,0.1f,-2));
                 }
                 if(command=="progress-missing"){progressSavedOwner=Run.Exit.Run;progressClock=Run.Finale;Run.Exit.Run=null;}
+                if(command=="progress-slot-missing"){progressSavedSlots=Run.PuzzleSlots;progressClock=Run.Finale;Run.PuzzleSlots=null;}
+                if(command=="progress-slot-restore")Run.PuzzleSlots=progressSavedSlots;
+                if(command=="progress-presentation" && slot==0)CapturePresentation();
                 if(command=="progress-terminal-missing"){progressSavedTerminal=Run.Terminal;progressAcceptedPuzzle=Run.Terminal.PuzzleId;Run.Terminal=null;}
                 if(command=="progress-restore"){Run.Exit.Run=progressSavedOwner;if(progressSavedTerminal!=null)Run.Terminal=progressSavedTerminal;}
                 if(command=="progress-repeat"){progressClock=Run.Finale;}
@@ -71,6 +80,8 @@ namespace BackroomsPvP
             }
             if(Elapsed<0.9)return true;
             if(command=="progress-missing")Require(!Run.FloorExitReady && !Run.Exit.IsOpen && !Run.TryGetFloorProgress(out _) && Run.Finale.Equals(progressClock),"missing coordinator kept gate open/restarted clock");
+            else if(command=="progress-slot-missing")Require(!Run.FloorExitReady && !Run.Exit.IsOpen && !Run.TryGetFloorProgress(out _) && Run.Finale.Equals(progressClock),"missing inventory kept exit ready/restarted clock");
+            else if(command=="progress-slot-restore")Require(Run.FloorExitReady && Run.Exit.IsOpen && Run.Finale.Equals(progressClock),"restored inventory lost source/restarted clock");
             else if(command=="progress-terminal-missing")Require(!Run.FloorExitReady && !Run.Exit.IsOpen && Run.Finale.Equals(progressClock),"missing source kept exit ready/restarted clock");
             else if(command=="progress-end-invalid")
             {if(Run.PvpRunning)return true;Require(Run.LastResult.Reason==PvpStopReason.HostEnded && Run.LastResult.PuzzleId==progressAcceptedPuzzle,"missing binding lost accepted puzzle/result");}
@@ -80,6 +91,30 @@ namespace BackroomsPvP
                 Require(Run.TryGetFloorProgress(out var complete) && complete.RequiredCount==1 && complete.CompletedCount==1 && Run.Exit.IsOpen && Run.FloorExitReady && (command=="progress-retained" || Run.Finale.Equals(progressClock)),"solved/duplicate/retained completion diverged");
             Debug.Log("[BPVP-FLOOR-PROGRESS-NATIVE] PASS command="+command+" slot="+slot+" ready="+Run.FloorExitReady);
             Ack();return true;
+        }
+        private void CapturePresentation()
+        {
+            var camera=Local.LocalCamera;var p=camera.transform.position;var q=camera.transform.rotation;float angle=camera.fieldOfView;
+            var root=session.Rooms.Level.Facility.transform.Find("Wall signs and CCTV mounts");
+            try
+            {
+                camera.fieldOfView=65;
+                foreach(var sign in root.GetComponentsInChildren<TextMesh>())
+                {
+                    camera.transform.SetPositionAndRotation(sign.transform.position-sign.transform.forward*2-Vector3.up*0.25f,
+                        Quaternion.LookRotation(sign.transform.forward*2+Vector3.up*0.25f));
+                    RenderWarning("sign-"+sign.name.Replace(" ","-")+".png");
+                }
+                for(int i=0;i<10;i++)
+                {
+                    Require(Run.TryGetCctvPose(i,out var eye,out _),"physical camera pose");
+                    var mount=root.Find("Camera "+(i+1).ToString("00")+" mount");
+                    var observer=eye+mount.forward*1.7f-Vector3.up*0.9f;
+                    camera.transform.SetPositionAndRotation(observer,Quaternion.LookRotation((eye+Vector3.up*0.1f)-observer));
+                    RenderWarning("camera-mount-"+(i+1).ToString("00")+".png");
+                }
+            }
+            finally{camera.transform.SetPositionAndRotation(p,q);camera.fieldOfView=angle;}
         }
 #endif
     }

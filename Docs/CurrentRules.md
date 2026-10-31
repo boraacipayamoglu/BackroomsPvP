@@ -1,5 +1,7 @@
 # Current game rules
 
+Current source inventory: one explicitly owned `symbol-code` slot points to the existing terminal; other IDs/counts are unsupported. Current room capability **FLOOR-SLOTS-MOUNTS-v49**. The 90 m labyrinth has three backed sector signs and ten wall/ceiling-mounted CCTV lenses; puzzle count, voice sectors and gameplay rules are unchanged. [Guide](PuzzleSlotsAndMountsGuide.md).
+
 Reviewed 2026-10-31 against `ad4c92e` plus the floor-progress foundation and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 
 Bora selected floor-specific room counts/layouts and radio links on 2026-10-27. The current floor keeps three communication sectors; on 2026-10-29 Bora changed its radio to same-sector-only, disabling all cross-sector links for now.

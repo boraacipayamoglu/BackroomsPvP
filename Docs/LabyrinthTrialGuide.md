@@ -1,5 +1,7 @@
 # Continuous labyrinth trial
 
+Latest saved foundation/presentation: **FLOOR-SLOTS-MOUNTS-v49** / arena **LIGHT-v12**. [Authored puzzle slots and mounted signs/CCTV](PuzzleSlotsAndMountsGuide.md); earlier version counts below are dated checkpoints.
+
 Latest foundation/current room capability: **FLOOR-PROGRESS-v48**, arena **LIGHT-v12**. [Floor progress](FloorProgressGuide.md) preserves the current one-puzzle world; earlier evidence/version counts below are dated checkpoints. Use matching current clients.
 
 Started 2026-10-30, completed 2026-10-31, based on commit `02864f5`. Implemented, compiled and automatically verified. See [Checkpoint.md](Checkpoint.md) for the final status.

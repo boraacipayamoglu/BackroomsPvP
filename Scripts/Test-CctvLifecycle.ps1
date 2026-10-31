@@ -298,7 +298,7 @@ try {
     }
     if ($FloorProgress) {
         $commands=@('ready','progress-guard','start-client','progress-pending','progress-place','progress-solve',
-            'progress-complete','progress-repeat','progress-missing','progress-restore','progress-missing','progress-terminal-missing','progress-end-invalid',
+            'progress-complete','progress-repeat','progress-slot-missing','progress-slot-restore','progress-presentation','progress-missing','progress-restore','progress-missing','progress-terminal-missing','progress-end-invalid',
             'progress-restore','progress-retained','progress-guard','start-host','progress-pending','progress-place','progress-solve',
             'progress-complete','progress-retained','leave-client','rejoin-client','ready','progress-retained',
             'start-client','progress-pending','stop-host','rehost','join-all','ready','progress-pending','stop-host','finish')

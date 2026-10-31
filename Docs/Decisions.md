@@ -689,3 +689,12 @@ Bora selected three puzzles per floor, all available to attempt from the beginni
 ## 073 - Completion-count gates and final-stage escape clock (2026-10-31)
 
 Bora selected opening the next gate by completed puzzle count, not assigning each puzzle to one particular gate. Any first unique solve opens gate 1, the next opens gate 2, and the last opens gate 3. The future three-puzzle escape countdown begins only after all three are solved. No new timer duration was selected. The current one-puzzle prototype retains its current one-solve exit and 120-second escape until the expanded content is implemented.
+
+
+## 074 - Explicit current puzzle inventory (2026-10-31)
+
+Bora requested the next foundation step. Save the existing code puzzle in a required, owned source inventory with a stable `symbol-code` ID. Retain one supported source and existing replicated completion; additional puzzles, gates, items and sections remain deferred. Runtime caches the accepted inventory/source/ID and rejects changed or missing bindings until restored. This is authoring/lifecycle structure, not a three-puzzle implementation.
+
+## 075 - Backed sector signs and high CCTV mounts (2026-10-31)
+
+Bora reported writing overlapping other walls and disliked floating camera placements. Move sector signs clear of perpendicular fins and contain them on compact physical plates. Interpret the requested upper 90-degree point as the wall/ceiling junction: all ten cameras receive wall and ceiling supports, with lenses at 2.75 m. Preserve observed locations, warning visibility, ten neutral feed labels, red active-use blinking, puzzle clues and the static map. Final visual preference remains Bora's; no final art style is selected.

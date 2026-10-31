@@ -1,5 +1,7 @@
 # Floor progress and accepted puzzle context
 
+Latest saved foundation/presentation: **FLOOR-SLOTS-MOUNTS-v49** / arena **LIGHT-v12**. [Authored puzzle slots and mounted signs/CCTV](PuzzleSlotsAndMountsGuide.md); earlier version counts below are dated checkpoints.
+
 Started 2026-10-31 from `ad4c92e`. Implemented, compiled and automatically verified. Current room capability **FLOOR-PROGRESS-v48**; technical arena **LIGHT-v12**. The playable labyrinth still has one puzzle and one exit.
 
 ## Selected future rules

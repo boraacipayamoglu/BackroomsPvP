@@ -6,11 +6,15 @@ namespace BackroomsPvP
     {
         // Current capability deliberately projects one existing replicated terminal. No extra solved state.
         private RoomCodeTerminal progressTerminal;
+        private FloorPuzzleSlots progressSlots;
+        private string progressSlotId;
         private bool floorProgressActive;
         public event Action FloorProgressChanged;
-        public bool HasValidPuzzleBindings => isActiveAndEnabled && Terminal != null && Terminal.isActiveAndEnabled &&
+        public bool HasValidPuzzleBindings => isActiveAndEnabled && PuzzleSlots != null &&
+            PuzzleSlots.TryGetCurrentSource(out var slotId, out var source) && source == Terminal &&
             Exit != null && Exit.isActiveAndEnabled && Exit.Run == this && Exit.Terminal == Terminal &&
-            Terminal.gameObject.scene == gameObject.scene && Exit.gameObject.scene == gameObject.scene;
+            Exit.gameObject.scene == gameObject.scene &&
+            (!floorProgressActive || (progressSlots == PuzzleSlots && progressTerminal == source && progressSlotId == slotId));
         public bool TryGetFloorProgress(out FloorPuzzleProgress progress)
         {
             progress = default;
@@ -21,7 +25,9 @@ namespace BackroomsPvP
         public bool FloorExitReady => TryGetFloorProgress(out var progress) && progress.AllComplete;
         private void InitializeFloorProgression()
         {
-            progressTerminal = Terminal; floorProgressActive = true;
+            progressSlots = PuzzleSlots;
+            if (progressSlots != null) progressSlots.TryGetCurrentSource(out progressSlotId, out progressTerminal);
+            floorProgressActive = true;
             if (progressTerminal != null) progressTerminal.SolvedStateChanged += FloorPuzzleChanged;
             FloorPuzzleChanged(false);
         }
@@ -35,6 +41,7 @@ namespace BackroomsPvP
             floorProgressActive = false;
             if (progressTerminal != null) progressTerminal.SolvedStateChanged -= FloorPuzzleChanged;
             progressTerminal = null;
+            progressSlots = null; progressSlotId = null;
             FloorProgressChanged?.Invoke();
         }
     }

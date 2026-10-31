@@ -15,9 +15,12 @@ namespace BackroomsPvP.Editor
             var run = UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
             if (run == null || run.Exit == null || run.Terminal == null || run.Exit.Terminal != run.Terminal)
                 throw new InvalidOperationException("Repair the existing run/exit/terminal references before binding floor progress.");
+            bool hadSlots = run.PuzzleSlots != null;
+            FloorPuzzleSlotAssets.Ensure(run);
             if (run.Exit.Run != null)
             {
                 if (!run.HasValidPuzzleBindings) throw new InvalidOperationException("Repair authored floor-progress ownership; existing data is preserved.");
+                if (!hadSlots) EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
                 return;
             }
             run.Exit.Run = run;

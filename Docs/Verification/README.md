@@ -105,3 +105,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [LabyrinthTrialEvidence.txt](LabyrinthTrialEvidence.txt): reversible continuous labyrinth/CCTV47, source/receipt proofs, 29 actual walks, normal/simulated camera activity/privacy/clip renders, gameplay regressions and known Editor errors. Native images: [overview](LabyrinthOverview.png), [walk](LabyrinthWalk.png), [console](LabyrinthConsole.png), CCTV [old 12 m](LabyrinthCctvBefore.png) / [fixed 150 m](LabyrinthCctvAfter.png).
 
 - [FloorProgressEvidence.txt](FloorProgressEvidence.txt): one-puzzle coordinator and immutable accepted puzzle ID, 355 data/binding checks, normal/simulated 35-command progress fixtures, unchanged network/scene geometry proofs, refreshed source receipts and selected lifecycle/gameplay regressions.
+
+- [PuzzleSlotsAndMountsEvidence.txt](PuzzleSlotsAndMountsEvidence.txt): one-source inventory guards, backed wall signs, ten wall/ceiling camera supports, current render sheets and selected multiplayer/Editor/compatibility checks.

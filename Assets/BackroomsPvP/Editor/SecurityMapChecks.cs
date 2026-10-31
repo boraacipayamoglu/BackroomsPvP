@@ -71,9 +71,11 @@ namespace BackroomsPvP.Editor
             Framed(map.Legend,new Vector2(0.51f,-1.1f),new Vector2(1.83f,1.1f));
             Framed(map.Note,new Vector2(-1.83f,-1.32f),new Vector2(1.83f,-1.11f));
             foreach(var label in map.Markers)Framed(label,new Vector2(-1.80f,-1.11f),new Vector2(0.48f,1.11f));
+            var signOwner=map.Owner.IsLabyrinth ? map.Owner.transform.Find(LevelPresentationAssets.RootName) : null;
+            if(signOwner==null)signOwner=map.Owner.transform; // Earlier authored layouts keep their direct sign ownership.
             foreach(string name in map.Owner.IsLabyrinth?new[]{"SECTOR A","SECTOR B","SECTOR C"}:new[]{"RECEIVING landmark","SECURITY / CCTV landmark","HOLDING landmark","RECORDS / SYMBOLS landmark",
                 "RELAY / TRANSLATOR landmark","CONTROL / CODE landmark","LOADING landmark","West junction directions","East junction directions","Relay junction directions"})
-                Check(map.Owner.GetComponentsInChildren<TextMesh>(true).Any(label=>label.transform.parent==map.Owner.transform && label.name==name),"retained world sign "+name);
+                Check(map.Owner.GetComponentsInChildren<TextMesh>(true).Any(label=>label.transform.parent==signOwner && label.name==name),"retained world sign "+name);
             var original=map.Owner.SecurityMap;map.Owner.SecurityMap=null;Check(!map.HasBindings,"missing owner backlink");map.Owner.SecurityMap=original;
             var marker=map.Markers[10];map.Markers[10]=map.Markers[0];Check(!map.HasBindings,"duplicate marker rejected");map.Markers[10]=marker;
             Check(map.HasBindings,"restored map binding");

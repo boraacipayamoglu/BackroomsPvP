@@ -9,6 +9,7 @@ namespace BackroomsPvP
     public sealed partial class RoomTestRun : NetworkBehaviour
     {
         public RoomCodeTerminal Terminal;
+        public FloorPuzzleSlots PuzzleSlots;
         public RoomSwitch Panel;
         public RoomExitDoor Exit;
         public LanSession Session;

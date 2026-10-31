@@ -1,6 +1,8 @@
 # BackroomsPvP
 
-> Current foundation: [coordinated floor progress](Docs/FloorProgressGuide.md) preserves the one-puzzle floor while preparing completed-count gates and all-solved eligibility. Current room **FLOOR-PROGRESS-v48** / arena **LIGHT-v12**; matching clients required. New puzzles/sections/items remain deferred.
+> Latest foundation/presentation: [authored puzzle slots and mounted signs/CCTV](Docs/PuzzleSlotsAndMountsGuide.md). Room **FLOOR-SLOTS-MOUNTS-v49**, arena **LIGHT-v12**; matching clients required. The current scene still has one puzzle and one exit.
+
+> Earlier foundation: [coordinated floor progress](Docs/FloorProgressGuide.md) preserves the one-puzzle floor while preparing completed-count gates and all-solved eligibility. Checkpoint room **FLOOR-PROGRESS-v48** / arena **LIGHT-v12**; matching clients required. New puzzles/sections/items remain deferred.
 
 > Latest level trial: a continuous 90 × 90 m labyrinth, Sector A/B/C and Camera 01–10, with corrected CCTV distance clipping and a shared active-camera blink. The previous layout is preserved for restoration. See [LabyrinthTrialGuide.md](Docs/LabyrinthTrialGuide.md) and [Checkpoint.md](Docs/Checkpoint.md). The labyrinth/CCTV checkpoint remains preserved.
 

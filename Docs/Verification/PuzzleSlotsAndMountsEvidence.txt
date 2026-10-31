@@ -1,0 +1,630 @@
+Authored puzzle slots, backed sector signs and wall-ceiling CCTV - 2026-10-31
+Base a200e1c. Unity 6000.6.6f1. Room FLOOR-SLOTS-MOUNTS-v49; technical arena LIGHT-v12. Current floor remains one puzzle/one exit. No new puzzles/gates/items/sections/floors activated.
+One owned FloorPuzzleSlots inventory with stable symbol-code ID points to the existing code terminal. Unsupported IDs/counts, missing/foreign/disabled inventory and missing source deny readiness/start. Spawned coordinator caches accepted inventory/source/ID; restoration preserves solved state/clock and despawn detaches cached source. Existing terminal fields remain validated aliases. No extra completion state, RPC or Rules assembly source changes.
+20 slot checks and 355 existing policy/binding checks pass. Normal/simulated real four-peer progress suites each pass 38 commands: six invalid-start guards with exact world/player state retained, owner solves, duplicate/no-extra-award, missing inventory/owner/source closure and recovery, accepted result retained, disconnect/rejoin, new round and rehost.
+109 presentation checks: all 23 saved world-text footprints clear of actual collision/depth-tested; three compact signs have full wall backing and fit plates; ten high lenses have wall/ceiling support, unburied housings, original subject/paired warning visibility and same-sector bounds. Explicit Editor-only placement search; saved static supports have no collision and no extra rendering cameras. Existing red active-use blinking retained.
+Initial build failure retained in slots49-initial-sign-owner-check.log: SecurityMapChecks expected old direct-parent signs. It now requires the explicitly owned presentation group for mounted signs; old authored layouts retain their direct ownership. Required sign presence and other map checks remain. No game logic was changed to bypass a failed check.
+After selected native checks, the Editor-only puzzle-check entry gained an invalid-data/Play-mode preflight. Its new negative case verifies an invalid source remains disabled. Final slot count is 20 (initial build 19). That refresh retained both runtime DLLs exactly. A final disconnected setup message incorrectly naming v48 was then corrected to a version-independent current-build prompt. All compiled types/fields/method shapes and every method instruction were compared: only the single OnGUI string literal differs; Rules DLL is identical. A fresh final-build two-peer, 12-phase completion/reset/rejoin smoke run passes. Final receipts and DLL hashes bind the actual final source.
+Source mirror: 592 files. Receipt schema 3: 374 current-source inputs and both gameplay DLL hashes match both Windows handoffs. Compiled network declarations retain 4 behaviours / 14 variables / 10 RPCs.
+Scene proof: 1,918 original blocks retained; 1,899 byte-identical. Nineteen expected changes are ten camera transforms, three sign transforms, three TextMeshes, two parent child-lists and the run source-inventory reference. 197 cosmetic/inventory blocks added, no old block removed. All original renderer/collider blocks are byte-identical; no new colliders. Materials, map image, prefabs, settings, packages, Rules source, route/entry/capture anchors, puzzle clues and terminal positions unchanged.
+Visual QA: three actual game sign renders and all ten physical camera/support renders inspected; all ten selected CCTV feeds inspected. These are current Windows local renders, not final-art or human preference acceptance. Physical listening, human navigation/chase/rescue balance and standalone 1440p/120 FPS remain pending. Known Unity Search errors retained separately. No Mac/ZIP/AI/PvE/Steam.
+
+Build
+[BPVP-FLOOR-PROGRESS-CHECKS] PASS checks=355; all subsets/orders, duplicate rejection, count gates/all-complete timing policy and current one-puzzle bindings.
+[BPVP-PUZZLE-SLOT-CHECKS] PASS checks=19; explicit current source, ownership, unsupported IDs/counts, no future activation and restored bindings.
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=109; all world text clear/depth-tested, backed sector signs, ten supported wall-ceiling lenses/housings and retained coverage.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=86; development positive/negative controls, nondevelopment exclusion and network signatures.
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds/BuildFlavorValidation/Rooms/BackroomsPvP.exe
+PASS development/release build exit=0
+
+ProgressNormal
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 progress-guard passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 progress-pending passed
+CCTV lifecycle step=4 progress-place passed
+CCTV lifecycle step=5 progress-solve passed
+CCTV lifecycle step=6 progress-complete passed
+CCTV lifecycle step=7 progress-repeat passed
+CCTV lifecycle step=8 progress-slot-missing passed
+CCTV lifecycle step=9 progress-slot-restore passed
+CCTV lifecycle step=10 progress-presentation passed
+CCTV lifecycle step=11 progress-missing passed
+CCTV lifecycle step=12 progress-restore passed
+CCTV lifecycle step=13 progress-missing passed
+CCTV lifecycle step=14 progress-terminal-missing passed
+CCTV lifecycle step=15 progress-end-invalid passed
+CCTV lifecycle step=16 progress-restore passed
+CCTV lifecycle step=17 progress-retained passed
+CCTV lifecycle step=18 progress-guard passed
+CCTV lifecycle step=19 start-host passed
+CCTV lifecycle step=20 progress-pending passed
+CCTV lifecycle step=21 progress-place passed
+CCTV lifecycle step=22 progress-solve passed
+CCTV lifecycle step=23 progress-complete passed
+CCTV lifecycle step=24 progress-retained passed
+CCTV lifecycle step=25 leave-client passed
+CCTV lifecycle step=26 rejoin-client passed
+CCTV lifecycle step=27 ready passed
+CCTV lifecycle step=28 progress-retained passed
+CCTV lifecycle step=29 start-client passed
+CCTV lifecycle step=30 progress-pending passed
+CCTV lifecycle step=31 stop-host passed
+CCTV lifecycle step=32 rehost passed
+CCTV lifecycle step=33 join-all passed
+CCTV lifecycle step=34 ready passed
+CCTV lifecycle step=35 progress-pending passed
+CCTV lifecycle step=36 stop-host passed
+CCTV lifecycle step=37 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=38 cases=current-one-puzzle-projection,invalid-binding-atomic-start-guards,owner-code,duplicate-no-extra-award,no-clock-restart,missing-owner-close,late-result-retention,reset-rejoin-rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\FloorProgress\8cdf61e00f0f4d5aace7e1eaefd41fe1
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\FloorProgress\8cdf61e00f0f4d5aace7e1eaefd41fe1\join-evidence.json
+
+peer-0.log SHA256=79BB195B803651CB208B1BC4F71EAC5631F7A27E09F7B058BBA5617D50A97D77
+peer-1.log SHA256=A1A5AC2A81700C51207663ECA1CE806B1D54B1FEE1BEE8E4CE99A7F7D73E48A7
+peer-2.log SHA256=D9B391B1F13B6A0DA0451DA2F8BFCC12B6C8B760DF1942BE926EC9DE4F87DC3E
+peer-3.log SHA256=1D25D9A48EA763B88AF6DEDBBBCD3A4D0945FDFA0DC68BE9E9D0987F19CFE1BF
+sign-SECTOR-A.png SHA256=F856AEE6BD3A98C4858ABDCACCA231C1B5AFE3F50EE2F8FDACC45CDF935A0369
+sign-SECTOR-B.png SHA256=3C969D48517AA84C2E79A90A78B1D7EE9840A7344CEE3DDB8897F61F228706AA
+sign-SECTOR-C.png SHA256=B0859364186E5BF799C2104AFCB39920D925BDFCA5FF3F659DEE6B6E77D1614D
+camera-mount-01.png SHA256=A55AD4D5F5A53249140BB6995074DD8CB40913BF3F94D7944F80D69B8DA97086
+camera-mount-02.png SHA256=1676AD4B1DFF1F3666D072AB897CE013710A36B02B1F0B88CD41CCCB7821FC11
+camera-mount-03.png SHA256=ADDEEC3D10281DF95BAAA4A49F94FCB45144D58B9F69212DED16A83821166ED9
+camera-mount-04.png SHA256=6B5E2308A16CB3AC268ACE7DF11E056C0F1B5EE82E44FA9503E891F5AC1FDD7B
+camera-mount-05.png SHA256=7B10160DAF1973BF0C99352A8D9B83C3FCAF464B371597ECB6E347781F9CBD7E
+camera-mount-06.png SHA256=0A37D0CF038268A12D0349DFC42A674FE78C5E110C5ADA4D7FFC45F97D4C7564
+camera-mount-07.png SHA256=A9FC7F3DFBF23E17D59B05589B3C7921635EF9DAD3CBB4EA885B8E1009DEDAC4
+camera-mount-08.png SHA256=EFA543A10AB6EB6151832CE42659A40BE8A3702F2F22952A519DA430283B2D84
+camera-mount-09.png SHA256=269CA8D5B8C8BAD3C03A71D499A5ADB62ED579641EDC0105A5EB2EE8E4774F8C
+camera-mount-10.png SHA256=C942738DCE99156780C79139FB661E04BA0DBC1234FE62ED9EDEA5B90957DE7E
+ProgressSim
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 progress-guard passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 progress-pending passed
+CCTV lifecycle step=4 progress-place passed
+CCTV lifecycle step=5 progress-solve passed
+CCTV lifecycle step=6 progress-complete passed
+CCTV lifecycle step=7 progress-repeat passed
+CCTV lifecycle step=8 progress-slot-missing passed
+CCTV lifecycle step=9 progress-slot-restore passed
+CCTV lifecycle step=10 progress-presentation passed
+CCTV lifecycle step=11 progress-missing passed
+CCTV lifecycle step=12 progress-restore passed
+CCTV lifecycle step=13 progress-missing passed
+CCTV lifecycle step=14 progress-terminal-missing passed
+CCTV lifecycle step=15 progress-end-invalid passed
+CCTV lifecycle step=16 progress-restore passed
+CCTV lifecycle step=17 progress-retained passed
+CCTV lifecycle step=18 progress-guard passed
+CCTV lifecycle step=19 start-host passed
+CCTV lifecycle step=20 progress-pending passed
+CCTV lifecycle step=21 progress-place passed
+CCTV lifecycle step=22 progress-solve passed
+CCTV lifecycle step=23 progress-complete passed
+CCTV lifecycle step=24 progress-retained passed
+CCTV lifecycle step=25 leave-client passed
+CCTV lifecycle step=26 rejoin-client passed
+CCTV lifecycle step=27 ready passed
+CCTV lifecycle step=28 progress-retained passed
+CCTV lifecycle step=29 start-client passed
+CCTV lifecycle step=30 progress-pending passed
+CCTV lifecycle step=31 stop-host passed
+CCTV lifecycle step=32 rehost passed
+CCTV lifecycle step=33 join-all passed
+CCTV lifecycle step=34 ready passed
+CCTV lifecycle step=35 progress-pending passed
+CCTV lifecycle step=36 stop-host passed
+CCTV lifecycle step=37 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=185 rttMeanMs=260.0 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=241 rttMeanMs=258.1 rttMinMs=255 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=240 rttMeanMs=257.9 rttMinMs=255 rttMaxMs=267
+PASS commands=38 cases=current-one-puzzle-projection,invalid-binding-atomic-start-guards,owner-code,duplicate-no-extra-award,no-clock-restart,missing-owner-close,late-result-retention,reset-rejoin-rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\FloorProgress-NetworkConditions\14cb80ce10584653882dfea295b587ec
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\FloorProgress-NetworkConditions\14cb80ce10584653882dfea295b587ec\join-evidence.json
+
+peer-0.log SHA256=903033208CD860C6AE36B8DCCA4198FB3FE666631A54EC71D99082172EF5C90B
+peer-1.log SHA256=5BC0C05AC2B0D635D24AAE83B704EC663D5A365D5F2239DE2B58AE08E7DC953D
+peer-2.log SHA256=4C62B880FCB259969EE51C4B75312DAA4309D7FB100EEEDBC6CCA564CA8C46E1
+peer-3.log SHA256=3D4710AE0E6453A894CCB95E05D8BE2786725E794A0977E00AB8DB783AA9916A
+sign-SECTOR-A.png SHA256=9CFCBCB684776DF40B456840BE43D1F40E5A14C5CF2A56D71A2A2384DDE30285
+sign-SECTOR-B.png SHA256=D0A6CB37594117FDA874DDF6E53C4D3AB5D529C19321B12DBBC261AFC4787227
+sign-SECTOR-C.png SHA256=03EC39011A437E74C2C91B1CB5D6B71CB479BF7115C4CF8FC60ADB8D7BFEEFB3
+camera-mount-01.png SHA256=F855AD1AF25C2BA442BB3559A7EDF0BC2209F4EBB505AC250475CB3784A54C6C
+camera-mount-02.png SHA256=97403C573B54BA2C68ADE8FF40CBBB87077340C858D2A619288295144359D77B
+camera-mount-03.png SHA256=7F3E7EBB24EF1EF5EA37EAAB0918FFF4D322FC03FE3F28A02D5602FD25FD485B
+camera-mount-04.png SHA256=A225F391A7100714E3D4F70FEF5942918806609BADA67AD08ADE14AA04AD22DC
+camera-mount-05.png SHA256=1EF7439408D82BD699B40D79BFAE98A6928901D253FF895E885BE2B25DD7567F
+camera-mount-06.png SHA256=0A8AE1721E83FD4654F8868ECFFF8DB812D9AA20BF02FD5C603385A4E12FE4F2
+camera-mount-07.png SHA256=0CE2F9A27CCD8319B88A8A9468D536AF527CE60D2E6AB72821F99C07964F83A6
+camera-mount-08.png SHA256=D511AFEED63B6B97580F6EB59A9CB09B0834C556B5FE5B32C7A5D6E8E202B255
+camera-mount-09.png SHA256=3B1B6FE4EF0C21011950ACCA803FDABC26A29A3CA81E92A1227B320E8A82188C
+camera-mount-10.png SHA256=B63540B4209248A4327B6A1D9186C13707541CC0DDE8105D9071C96A9B8F52F1
+StationNormal
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 station-denied passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 station-reset passed
+CCTV lifecycle step=4 station-place passed
+CCTV lifecycle step=5 station-layout passed
+CCTV lifecycle step=6 station-denied passed
+CCTV lifecycle step=7 station-far passed
+CCTV lifecycle step=8 station-wall passed
+CCTV lifecycle step=9 station-place passed
+CCTV lifecycle step=10 station-enter1 passed
+CCTV lifecycle step=11 station-blocked passed
+CCTV lifecycle step=12 station-camera1 passed
+CCTV lifecycle step=13 station-camera2 passed
+CCTV lifecycle step=14 station-camera3 passed
+CCTV lifecycle step=15 station-camera4 passed
+CCTV lifecycle step=16 station-camera5 passed
+CCTV lifecycle step=17 station-camera6 passed
+CCTV lifecycle step=18 station-camera7 passed
+CCTV lifecycle step=19 station-camera8 passed
+CCTV lifecycle step=20 station-camera9 passed
+CCTV lifecycle step=21 station-camera10 passed
+CCTV lifecycle step=22 station-warning1 passed
+CCTV lifecycle step=23 station-exit1 passed
+CCTV lifecycle step=24 station-enter2 passed
+CCTV lifecycle step=25 station-shared-block passed
+CCTV lifecycle step=26 station-wait-ready passed
+CCTV lifecycle step=27 station-warning10 passed
+CCTV lifecycle step=28 station-exit2 passed
+CCTV lifecycle step=29 station-enter1 passed
+CCTV lifecycle step=30 station-injury passed
+CCTV lifecycle step=31 station-place passed
+CCTV lifecycle step=32 station-enter1 passed
+CCTV lifecycle step=33 station-capture passed
+CCTV lifecycle step=34 station-denied passed
+CCTV lifecycle step=35 place-rescue passed
+CCTV lifecycle step=36 rescue passed
+CCTV lifecycle step=37 protection-expired passed
+CCTV lifecycle step=38 place-attack passed
+CCTV lifecycle step=39 eliminate passed
+CCTV lifecycle step=40 station-spectate-survivor passed
+CCTV lifecycle step=41 station-spectate-monster passed
+CCTV lifecycle step=42 station-place-peer2 passed
+CCTV lifecycle step=43 station-enter2 passed
+CCTV lifecycle step=44 station-spectate-operator passed
+CCTV lifecycle step=45 station-chat passed
+CCTV lifecycle step=46 station-exit2 passed
+CCTV lifecycle step=47 end-round passed
+CCTV lifecycle step=48 start-client passed
+CCTV lifecycle step=49 station-reset passed
+CCTV lifecycle step=50 station-place passed
+CCTV lifecycle step=51 station-enter1 passed
+CCTV lifecycle step=52 station-exit1 passed
+CCTV lifecycle step=53 station-enter1 passed
+CCTV lifecycle step=54 station-stale-self passed
+CCTV lifecycle step=55 stop-host passed
+CCTV lifecycle step=56 rehost passed
+CCTV lifecycle step=57 join-all passed
+CCTV lifecycle step=58 ready passed
+CCTV lifecycle step=59 start-client passed
+CCTV lifecycle step=60 station-reset passed
+CCTV lifecycle step=61 stop-host passed
+CCTV lifecycle step=62 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=63 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\135d03554cc842bcb8908833da3fb0b8
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\135d03554cc842bcb8908833da3fb0b8\join-evidence.json
+
+peer-0.log SHA256=500F3A615C80E991A71F735B3274B0F8D49285EE383D486E339C7B4511C7793B
+peer-1.log SHA256=6D951AD7F36A6A926670051B159A73BD8FFB88187FB5F6F54C159797E5C0E41C
+peer-2.log SHA256=B02193CE3D5CF6B72BCFEA706BBDCD761CC1A121BBFD030D46A5564CA8D4D62E
+peer-3.log SHA256=F167353BD43D0AF66B1FF5CB168C5DA4D1CF4E1148A8F348CD07BA1720782D36
+StationSim
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 station-denied passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 station-reset passed
+CCTV lifecycle step=4 station-place passed
+CCTV lifecycle step=5 station-layout passed
+CCTV lifecycle step=6 station-denied passed
+CCTV lifecycle step=7 station-far passed
+CCTV lifecycle step=8 station-wall passed
+CCTV lifecycle step=9 station-place passed
+CCTV lifecycle step=10 station-enter1 passed
+CCTV lifecycle step=11 station-blocked passed
+CCTV lifecycle step=12 station-camera1 passed
+CCTV lifecycle step=13 station-camera2 passed
+CCTV lifecycle step=14 station-camera3 passed
+CCTV lifecycle step=15 station-camera4 passed
+CCTV lifecycle step=16 station-camera5 passed
+CCTV lifecycle step=17 station-camera6 passed
+CCTV lifecycle step=18 station-camera7 passed
+CCTV lifecycle step=19 station-camera8 passed
+CCTV lifecycle step=20 station-camera9 passed
+CCTV lifecycle step=21 station-camera10 passed
+CCTV lifecycle step=22 station-warning1 passed
+CCTV lifecycle step=23 station-exit1 passed
+CCTV lifecycle step=24 station-enter2 passed
+CCTV lifecycle step=25 station-shared-block passed
+CCTV lifecycle step=26 station-wait-ready passed
+CCTV lifecycle step=27 station-warning10 passed
+CCTV lifecycle step=28 station-exit2 passed
+CCTV lifecycle step=29 station-enter1 passed
+CCTV lifecycle step=30 station-injury passed
+CCTV lifecycle step=31 station-place passed
+CCTV lifecycle step=32 station-enter1 passed
+CCTV lifecycle step=33 station-capture passed
+CCTV lifecycle step=34 station-denied passed
+CCTV lifecycle step=35 place-rescue passed
+CCTV lifecycle step=36 rescue passed
+CCTV lifecycle step=37 protection-expired passed
+CCTV lifecycle step=38 place-attack passed
+CCTV lifecycle step=39 eliminate passed
+CCTV lifecycle step=40 station-spectate-survivor passed
+CCTV lifecycle step=41 station-spectate-monster passed
+CCTV lifecycle step=42 station-place-peer2 passed
+CCTV lifecycle step=43 station-enter2 passed
+CCTV lifecycle step=44 station-spectate-operator passed
+CCTV lifecycle step=45 station-chat passed
+CCTV lifecycle step=46 station-exit2 passed
+CCTV lifecycle step=47 end-round passed
+CCTV lifecycle step=48 start-client passed
+CCTV lifecycle step=49 station-reset passed
+CCTV lifecycle step=50 station-place passed
+CCTV lifecycle step=51 station-enter1 passed
+CCTV lifecycle step=52 station-exit1 passed
+CCTV lifecycle step=53 station-enter1 passed
+CCTV lifecycle step=54 station-stale-self passed
+CCTV lifecycle step=55 stop-host passed
+CCTV lifecycle step=56 rehost passed
+CCTV lifecycle step=57 join-all passed
+CCTV lifecycle step=58 ready passed
+CCTV lifecycle step=59 start-client passed
+CCTV lifecycle step=60 station-reset passed
+CCTV lifecycle step=61 stop-host passed
+CCTV lifecycle step=62 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=348 rttMeanMs=278.3 rttMinMs=232 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=345 rttMeanMs=271.3 rttMinMs=232 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=342 rttMeanMs=261.0 rttMinMs=232 rttMaxMs=288
+PASS commands=63 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation-NetworkConditions\1b1587b2922943a1bbda263759dabe1a
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation-NetworkConditions\1b1587b2922943a1bbda263759dabe1a\join-evidence.json
+
+peer-0.log SHA256=84059CAE1FE51EDECB3BFDEA08AC99F0CB2D0FC8FFF35F8D5794D84BE7AC9695
+peer-1.log SHA256=CE6CBB980A59ED7B2AB048B6AB3818AD2D1362B651013A4CB78624897C622BBD
+peer-2.log SHA256=3B50AE5BD66D067F926881033EB20781588DDAF8E6EB80F483B3BE45367BB4C1
+peer-3.log SHA256=FEF0A0C165D4C48A87C95EBCF04BF89D8254F593CF4E4DAEB112DE092006708B
+Finale
+CCTV lifecycle step=0 ready passed
+CCTV lifecycle step=1 finale-idle passed
+CCTV lifecycle step=2 start-client passed
+CCTV lifecycle step=3 finale-reset passed
+CCTV lifecycle step=4 finale-place passed
+CCTV lifecycle step=5 finale-move-before passed
+CCTV lifecycle step=6 finale-wrong passed
+CCTV lifecycle step=7 finale-solve passed
+CCTV lifecycle step=8 finale-repeat passed
+CCTV lifecycle step=9 finale-move-after passed
+CCTV lifecycle step=10 finale-views passed
+CCTV lifecycle step=11 finale-wait-timeout passed
+CCTV lifecycle step=12 finale-ended passed
+CCTV lifecycle step=13 start-host passed
+CCTV lifecycle step=14 finale-reset passed
+CCTV lifecycle step=15 finale-place passed
+CCTV lifecycle step=16 finale-solve passed
+CCTV lifecycle step=17 finale-win passed
+CCTV lifecycle step=18 start-client passed
+CCTV lifecycle step=19 finale-reset passed
+CCTV lifecycle step=20 finale-place passed
+CCTV lifecycle step=21 finale-solve passed
+CCTV lifecycle step=22 leave-client passed
+CCTV lifecycle step=23 rejoin-client passed
+CCTV lifecycle step=24 ready passed
+CCTV lifecycle step=25 finale-lobby-snapshot passed
+CCTV lifecycle step=26 start-client passed
+CCTV lifecycle step=27 finale-reset passed
+CCTV lifecycle step=28 stop-host passed
+CCTV lifecycle step=29 rehost passed
+CCTV lifecycle step=30 join-all passed
+CCTV lifecycle step=31 ready passed
+CCTV lifecycle step=32 finale-reset passed
+CCTV lifecycle step=33 stop-host passed
+CCTV lifecycle step=34 finish passed
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=35 cases=wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EscapeFinale\cd51ad3781b34dd1958c30fab4b91c1b
+Diagnostic snapshot: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EscapeFinale\cd51ad3781b34dd1958c30fab4b91c1b\join-evidence.json
+
+peer-0.log SHA256=0121EA3C83D8BE68658D13DCA5DE517DC05832D693B9B7AD3D295D633DA08815
+peer-1.log SHA256=7DD954622DB6AAADC60E947C0273BC6444F68CD44E5EEBF072CE424E3818D759
+peer-2.log SHA256=17242106F56B3AA98F648A58E3A238DD5CB524F569C936957A08A9074D770B6B
+peer-3.log SHA256=F9752FBD98A78EA7533B11070A0474BF1D73B4A0FB042C0D8CC29D809D342978
+Neutral
+Run host exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=84 clueAnswer=1261
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.48, 0.08, -2.00) puzzleId=84 clueAnswer=1261
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run client exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(30.00, 0.10, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.56, 0.08, -2.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=161 clueAnswer=2312
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=84 clueAnswer=1261
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.56, 0.08, -2.00) puzzleId=84 clueAnswer=1261
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Version
+PASS legacy rejected: BackroomsPvP-LAN-FLOOR-PROGRESS-v48
+PASS current admitted: BackroomsPvP-LAN-FLOOR-SLOTS-MOUNTS-v49
+Observation only; fixture-owned processes deliberately terminated after checks. Not a full-round or exit-0 test.
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoomVersion\82dfa33ba6c9412fa4ade0ce21796c8b
+
+Mixed
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\BuildFlavors\e672df1e0f73445692b42af4e3dd7894
+
+ArenaBuild
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE] Received state revision=11 players=2
+[BPVP-VOICE] Received state revision=19 players=2
+[BPVP-VOICE] Received state revision=21 players=2
+[BPVP-VOICE] Received state revision=27 players=2
+[BPVP-VOICE] Received state revision=30 players=2
+[BPVP-VOICE] Received state revision=35 players=2
+[BPVP-VOICE] Received state revision=39 players=2
+[BPVP-VOICE] Received state revision=77 players=2
+[BPVP-VOICE] Received state revision=78 players=2
+[BPVP-VOICE] Received state revision=80 players=2
+[BPVP-VOICE] Received state revision=82 players=2
+[BPVP-VOICE] Received state revision=83 players=2
+[BPVP-VOICE] Received state revision=84 players=2
+[BPVP-VOICE] Received state revision=85 players=2
+[BPVP-VOICE] Received state revision=86 players=2
+[BPVP-VOICE] Received state revision=90 players=2
+[BPVP-VOICE] Received state revision=91 players=2
+[BPVP-VOICE] Received state revision=92 players=2
+[BPVP-VOICE] Received state revision=93 players=2
+[BPVP-VOICE] Received state revision=94 players=2
+[BPVP-VOICE] Received state revision=98 players=2
+[BPVP-VOICE] Received state revision=101 players=2
+[BPVP-VOICE] Received state revision=103 players=2
+[BPVP-VOICE] Received state revision=104 players=2
+[BPVP-VOICE] Received state revision=105 players=2
+[BPVP-VOICE] Received state revision=106 players=2
+[BPVP-VOICE] Received state revision=107 players=2
+[BPVP-VOICE] Received state revision=108 players=2
+[BPVP-VOICE] Received state revision=111 players=2
+[BPVP-VOICE] Received state revision=112 players=2
+[BPVP-VOICE] Received state revision=113 players=2
+[BPVP-VOICE] Received state revision=114 players=2
+[BPVP-VOICE] Received state revision=115 players=2
+[BPVP-VOICE] Received state revision=118 players=2
+[BPVP-VOICE] Received state revision=119 players=2
+[BPVP-VOICE] Received state revision=120 players=2
+[BPVP-VOICE] Received state revision=121 players=2
+[BPVP-VOICE] Received state revision=122 players=2
+[BPVP-VOICE] Received state revision=125 players=2
+[BPVP-VOICE] Received state revision=126 players=2
+[BPVP-VOICE] Received state revision=127 players=2
+[BPVP-VOICE] Received state revision=128 players=2
+[BPVP-VOICE] Received state revision=129 players=2
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE] Received state revision=9 players=2
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=2995; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+Built: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+Arena
+Voice coordination folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\VoiceSmoke\0bbc797736a049ada41027538f7fc537
+Voice host exit=0
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=8000 sent=25 maxFrameGapMs=22.4
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=15360 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=19.9
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=8000 sent=25 maxFrameGapMs=17.0
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=17.0
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=25 consumed=7360 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] server distance=10
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=7360 sent=25 maxFrameGapMs=17.0
+[BPVP-VOICE-SMOKE] server distance=4
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=30 playback=30 consumed=16960 sent=25 maxFrameGapMs=17.3
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] phase=0 proximity received=25 playback=25 consumed=7360 sent=25 maxFrameGapMs=23.6
+[BPVP-VOICE-SMOKE] phase=1 adjacent radio received=25 playback=25 consumed=15360 sent=25 maxFrameGapMs=17.0
+[BPVP-VOICE-SMOKE] phase=2 blocked 1-3 radio received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=56.6
+[BPVP-VOICE-SMOKE] phase=3 acoustic separation received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.8
+[BPVP-VOICE-SMOKE] phase=4 monster listens received=25 playback=25 consumed=8000 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=5 monster radio blocked received=0 playback=0 consumed=8000 sent=25 maxFrameGapMs=16.8
+[BPVP-VOICE-SMOKE] phase=6 prisoner radio received=25 playback=25 consumed=7360 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=7 eliminated client received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=55.9
+[BPVP-VOICE-SMOKE] phase=8 eliminated host received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=17.2
+[BPVP-VOICE-SMOKE] phase=9 listener mute received=25 playback=0 consumed=0 sent=25 maxFrameGapMs=17.0
+[BPVP-VOICE-SMOKE] phase=10 out of range received=0 playback=0 consumed=0 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] phase=11 restored proximity received=25 playback=25 consumed=7360 sent=25 maxFrameGapMs=16.9
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Editor
+PASS cycle=0 domainReload=on outgoingView=station
+PASS cycle=1 domainReload=on outgoingView=spectator
+PASS cycle=2 domainReload=off outgoingView=station
+PASS cycle=3 domainReload=off outgoingView=spectator
+PASS cycles=4 checks=108 engineSearchErrors=3
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EditorPlayLifecycle\b69b2a043e1d400a94ab9bf95d4bb145
+PASS isolated Editor exit=0; original EditorSettings bytes preserved; fixture-owned process cleanup bounded by identity
+
+UiSmoke
+Run host exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=244 clueAnswer=3463
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.40, 0.08, -2.00) puzzleId=244 clueAnswer=3463
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run client exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(30.00, 0.10, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.56, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=244 clueAnswer=3463
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.56, 0.08, -2.00) puzzleId=244 clueAnswer=3463
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Final build refresh
+[BPVP-PUZZLE-SLOT-CHECKS] PASS checks=20; explicit current source, ownership, unsupported IDs/counts, no future activation and restored bindings.
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=109; all world text clear/depth-tested, backed sector signs, ten supported wall-ceiling lenses/housings and retained coverage.
+[BPVP-ROOM-CHECKS] PASS checks=38; boundaries, invalid positions, spawn clearance and door geometry.
+[BPVP-ROOM] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Rooms\BackroomsPvP.exe
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=86; development positive/negative controls, nondevelopment exclusion and network signatures.
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds/BuildFlavorValidation/Rooms/BackroomsPvP.exe
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE] Received state revision=11 players=2
+[BPVP-VOICE] Received state revision=19 players=2
+[BPVP-VOICE] Received state revision=21 players=2
+[BPVP-VOICE] Received state revision=27 players=2
+[BPVP-VOICE] Received state revision=30 players=2
+[BPVP-VOICE] Received state revision=35 players=2
+[BPVP-VOICE] Received state revision=39 players=2
+[BPVP-VOICE] Received state revision=77 players=2
+[BPVP-VOICE] Received state revision=78 players=2
+[BPVP-VOICE] Received state revision=80 players=2
+[BPVP-VOICE] Received state revision=82 players=2
+[BPVP-VOICE] Received state revision=83 players=2
+[BPVP-VOICE] Received state revision=84 players=2
+[BPVP-VOICE] Received state revision=85 players=2
+[BPVP-VOICE] Received state revision=86 players=2
+[BPVP-VOICE] Received state revision=90 players=2
+[BPVP-VOICE] Received state revision=91 players=2
+[BPVP-VOICE] Received state revision=92 players=2
+[BPVP-VOICE] Received state revision=93 players=2
+[BPVP-VOICE] Received state revision=94 players=2
+[BPVP-VOICE] Received state revision=98 players=2
+[BPVP-VOICE] Received state revision=101 players=2
+[BPVP-VOICE] Received state revision=103 players=2
+[BPVP-VOICE] Received state revision=104 players=2
+[BPVP-VOICE] Received state revision=105 players=2
+[BPVP-VOICE] Received state revision=106 players=2
+[BPVP-VOICE] Received state revision=107 players=2
+[BPVP-VOICE] Received state revision=108 players=2
+[BPVP-VOICE] Received state revision=111 players=2
+[BPVP-VOICE] Received state revision=112 players=2
+[BPVP-VOICE] Received state revision=113 players=2
+[BPVP-VOICE] Received state revision=114 players=2
+[BPVP-VOICE] Received state revision=115 players=2
+[BPVP-VOICE] Received state revision=118 players=2
+[BPVP-VOICE] Received state revision=119 players=2
+[BPVP-VOICE] Received state revision=120 players=2
+[BPVP-VOICE] Received state revision=121 players=2
+[BPVP-VOICE] Received state revision=122 players=2
+[BPVP-VOICE] Received state revision=125 players=2
+[BPVP-VOICE] Received state revision=126 players=2
+[BPVP-VOICE] Received state revision=127 players=2
+[BPVP-VOICE] Received state revision=128 players=2
+[BPVP-VOICE] Received state revision=129 players=2
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE] Received state revision=9 players=2
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=2995; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+Built: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+PASS final Editor-only check preflight and refreshed development/release/arena builds
+Runtime hashes used by four-peer suites:
+{
+  "Assembly-CSharp.dll": "2EF23E917BA304308ADC9B583A3B67D2601213D0440B4C05D0460B7A8B7CA9DB",
+  "BackroomsPvP.Rules.dll": "F2347A09D6DF46DBC5A7FE4A15E4C19F64D6E386E7CFE67EB4E2F125F7FC789C"
+}
+Final setup-label-only compiled-instruction proof:
+{
+  "afterHash": "1771A47A45371FBF0B8F19EB5FF0D8884E302815ECA9AB39CCC8D1B1378B35A9",
+  "methods": 1071,
+  "types": 121,
+  "beforeHash": "2EF23E917BA304308ADC9B583A3B67D2601213D0440B4C05D0460B7A8B7CA9DB",
+  "changed": [
+    {
+      "after": "Host or join first. Use matching current room builds.",
+      "before": "Host or join first. Use matching FLOOR-PROGRESS-v48 builds.",
+      "method": "System.Void BackroomsPvP.LanVoice::OnGUI()"
+    }
+  ]
+}
+
+Selected normal game exits 0: 26. Editor separate; deliberately terminated compatibility/mixed fixtures excluded.
+WorldSigns49.png SHA256=709D1F5823472CC97E88064C4BB28ADD0D3FF99A9A414F2184F335AF0A0BF51E
+CameraMounts49.png SHA256=D9E10CAD402C1BB346E2D258372F40363E97C42F677C9FC19B8E32DE7BE243C1
+MountedCctvFeeds49.png SHA256=B3A6A635BE1C5F05B41931CAC027C3B1B68A18E9DCB7035B94FD29625682D6F5
