@@ -107,3 +107,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [FloorProgressEvidence.txt](FloorProgressEvidence.txt): one-puzzle coordinator and immutable accepted puzzle ID, 355 data/binding checks, normal/simulated 35-command progress fixtures, unchanged network/scene geometry proofs, refreshed source receipts and selected lifecycle/gameplay regressions.
 
 - [PuzzleSlotsAndMountsEvidence.txt](PuzzleSlotsAndMountsEvidence.txt): one-source inventory guards, backed wall signs, ten wall/ceiling camera supports, current render sheets and selected multiplayer/Editor/compatibility checks.
+
+- [PuzzleSourceEvidence.txt](PuzzleSourceEvidence.txt): read-only source contract, guarded notifications, wrong-source/subscription cleanup, unchanged scene/wire proof, selected lifecycle regressions and retained unresolved simulated rejoin failure.

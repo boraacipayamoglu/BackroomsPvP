@@ -1,5 +1,7 @@
 # Authored puzzle slots, wall signs and CCTV mounts
 
+Current foundation: **PUZZLE-SOURCE-v50**, arena **LIGHT-v12**. [Read-only puzzle source guide](PuzzleSourceGuide.md); earlier version/count statements below are dated checkpoints.
+
 2026-10-31, base `a200e1c`. **Implemented, compiled and automatically verified; current renders visually reviewed.** Room capability **FLOOR-SLOTS-MOUNTS-v49**, technical arena **LIGHT-v12**. The floor still has one puzzle and one exit.
 
 ## Purpose and current limits

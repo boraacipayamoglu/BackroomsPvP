@@ -22,6 +22,13 @@ namespace BackroomsPvP.Editor
             {
                 Check(set.TryGetCurrentSource(out var key, out var terminal) && key == FloorPuzzleSlots.CodeSlotId && terminal == run.Terminal, "explicit saved current source");
                 Check(run.HasValidPuzzleBindings && !run.FloorExitReady, "authored source is valid but unspawned cannot unlock");
+                Check(terminal is IPuzzleProgressSource && ReferenceEquals(terminal, (IPuzzleProgressSource)terminal), "progress publisher is the bound behaviour, not a second state owner");
+                Check(typeof(IPuzzleProgressSource).GetProperty(nameof(IPuzzleProgressSource.IsSolved)).SetMethod == null,
+                    "completion contract cannot write completion");
+                slots[0].Source = run.Panel;
+                Check(!set.TryGetCurrentSource(out key, out terminal) && key == null && terminal == null && !run.HasValidPuzzleBindings,
+                    "spawnable unrelated network behaviour cannot become a puzzle source");
+                slots[0].Source = source;
                 foreach (string bad in new[] { null, "", " ", "Symbol-Code", "other-puzzle", "symbol-code/extra" })
                 {
                     slots[0].Id = bad;

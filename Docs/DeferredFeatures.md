@@ -1,5 +1,7 @@
 # Shared project checklist and deferred ideas
 
+Latest foundation, 2026-11-01: read-only puzzle completion observation, with the existing code terminal as the only supported producer. Selected native verification passes; an initial simulated rejoin timeout remains unresolved despite the passing unchanged repeat. Future solved puzzles/gates stay solved/open for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. New content remains deferred. See [PuzzleSourceGuide.md](PuzzleSourceGuide.md), decisions 076–077.
+
 Updated 2026-10-31. This is our shared record of completed work, checks still to do and features left for later. Keep this checklist current as work progresses. An idea here is not permission to implement it now. Add new deferred requests here and link the relevant decision when work begins.
 
 Scope: four-player PvP with one human-controlled monster and three survivors. AI monsters and PvE are outside the current scope.

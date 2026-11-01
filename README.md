@@ -1,6 +1,8 @@
 # BackroomsPvP
 
-> Latest foundation/presentation: [authored puzzle slots and mounted signs/CCTV](Docs/PuzzleSlotsAndMountsGuide.md). Room **FLOOR-SLOTS-MOUNTS-v49**, arena **LIGHT-v12**; matching clients required. The current scene still has one puzzle and one exit.
+> Current foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), room **PUZZLE-SOURCE-v50** / arena **LIGHT-v12**. Current content remains one puzzle/exit; matching clients required.
+
+> Earlier foundation/presentation: [authored puzzle slots and mounted signs/CCTV](Docs/PuzzleSlotsAndMountsGuide.md). Room **FLOOR-SLOTS-MOUNTS-v49**, arena **LIGHT-v12**; matching clients required. The current scene still has one puzzle and one exit.
 
 > Earlier foundation: [coordinated floor progress](Docs/FloorProgressGuide.md) preserves the one-puzzle floor while preparing completed-count gates and all-solved eligibility. Checkpoint room **FLOOR-PROGRESS-v48** / arena **LIGHT-v12**; matching clients required. New puzzles/sections/items remain deferred.
 

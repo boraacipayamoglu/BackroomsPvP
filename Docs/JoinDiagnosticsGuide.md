@@ -35,3 +35,6 @@ No gameplay or compiled client change was made for this tool. No additional manu
 ## Optional stage trace
 
 Use `Test-Rehost.ps1 -SessionTrace` to add development-only start/approval/pending/scene/readiness records. The additive `sessionEvents` field in each peer report carries parsed fields and raw source lines; older/no-trace runs have an empty array. [SessionTraceGuide.md](SessionTraceGuide.md) explains local counters, opt-in flags, release exclusion and evidence limits. Current parser/runner coverage is 44 cases on both shells; the earlier 35-case result above remains dated evidence.
+
+
+2026-11-01 observation: the source-contract simulator run also timed out at `39|join-all` after source cleanup passed. Host had three ready peers; peer 3 remained listening/not connected without a scene sync. The unchanged repeat and separate delayed round run passed. Root cause remains unconfirmed/unfixed; [current evidence](Verification/PuzzleSourceEvidence.txt) retains the failed runner, peer hashes and snapshot. No retry, timeout or transport policy was changed.

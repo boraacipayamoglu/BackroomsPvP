@@ -1,5 +1,7 @@
 # Progress and acceptance status
 
+2026-11-01: the read-only puzzle progress source boundary is implemented and compiled; selected native checks pass, with the initial simulated rejoin timeout retained as unresolved. Current source binding still supports only the existing code terminal. Bora selected permanent completion/gate opening for the future three-puzzle floor. [Guide](PuzzleSourceGuide.md).
+
 2026-10-31: authored one-puzzle source slots and wall/ceiling CCTV mounts are implemented, compiled and automatically verified. 20 slot / 109 presentation checks, normal/simulated 38-command progress and 63-command CCTV runs pass; 26 normal game exits 0. Editor four cycles / 108 assertions / exit 0, with three known Search errors retained. Current sign/camera/feed renders were visually reviewed; Bora's preference remains pending. Sector signs are backed and moved clear of perpendicular walls. No new puzzle, gate or item is active. See [PuzzleSlotsAndMountsGuide.md](PuzzleSlotsAndMountsGuide.md).
 
 2026-10-31: floor-progress/accepted-puzzle foundation implemented, compiled and automatically verified: 355 policy checks, normal/simulated 35-command progress runs, 24 normal game exits 0 and four Editor cycles / 108 assertions. Three known Unity Search errors remain recorded separately. The current maze still has one puzzle and exit. Future three-gate completed-count progression and all-three-solved clock were selected; visible content remains deferred. See [FloorProgressGuide.md](FloorProgressGuide.md).

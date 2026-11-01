@@ -698,3 +698,11 @@ Bora requested the next foundation step. Save the existing code puzzle in a requ
 ## 075 - Backed sector signs and high CCTV mounts (2026-10-31)
 
 Bora reported writing overlapping other walls and disliked floating camera placements. Move sector signs clear of perpendicular fins and contain them on compact physical plates. Interpret the requested upper 90-degree point as the wall/ceiling junction: all ten cameras receive wall and ceiling supports, with lenses at 2.75 m. Preserve observed locations, warning visibility, ten neutral feed labels, red active-use blinking, puzzle clues and the static map. Final visual preference remains Bora's; no final art style is selected.
+
+## 076 - Completed puzzles remain completed within a floor (2026-11-01)
+
+Bora selected permanent completion for the planned three-puzzle floor: a completed puzzle stays solved and its gate stays open for the rest of that floor, including when teammates are captured or eliminated. Unfinished simultaneous actions may still reset when interrupted. A new floor or explicit round restart has its own reset policy; this does not preserve completion across floors or implicitly implement new gates. The current one-puzzle prototype already preserves its solved state through life changes.
+
+## 077 - Read-only puzzle progress source boundary (2026-11-01)
+
+Continue foundation work by exposing completion observation through `IPuzzleProgressSource`, implemented by the existing code terminal. The coordinator validates the authored network behaviour and reads the contract; notification payloads only request a reread. Current content still accepts one `symbol-code` slot backed by the existing terminal. No generic puzzle activation, extra completion variable, new RPC or new puzzle mechanic is authorized by this extraction. Retain the accepted publisher for cleanup even if public authoring is changed.

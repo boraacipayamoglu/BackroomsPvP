@@ -1,6 +1,8 @@
 # Current game rules
 
-Current source inventory: one explicitly owned `symbol-code` slot points to the existing terminal; other IDs/counts are unsupported. Current room capability **FLOOR-SLOTS-MOUNTS-v49**. The 90 m labyrinth has three backed sector signs and ten wall/ceiling-mounted CCTV lenses; puzzle count, voice sectors and gameplay rules are unchanged. [Guide](PuzzleSlotsAndMountsGuide.md).
+Current foundation **PUZZLE-SOURCE-v50**: completion observation uses a read-only puzzle-source contract, with one supported code-puzzle producer. Future completed puzzles/gates stay completed for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. This does not implement additional puzzles/gates or carry completion across floors. [Guide](PuzzleSourceGuide.md), decisions 076–077.
+
+Current source inventory: one explicitly owned `symbol-code` slot points to the existing terminal; other IDs/counts are unsupported. Inventory/presentation checkpoint capability **FLOOR-SLOTS-MOUNTS-v49**. The 90 m labyrinth has three backed sector signs and ten wall/ceiling-mounted CCTV lenses; puzzle count, voice sectors and gameplay rules are unchanged. [Guide](PuzzleSlotsAndMountsGuide.md).
 
 Reviewed 2026-10-31 against `ad4c92e` plus the floor-progress foundation and Bora's decisions in this chat. This is the consolidated current reference. It separates the working prototype from approved future direction and unresolved choices; it does not claim future features are implemented. If an older passage in `Specification.md`, `Design.md` or an early decision conflicts with a later accepted rule below, use the later rule. New explicit user decisions take precedence and should update this file.
 

@@ -8,7 +8,7 @@ namespace BackroomsPvP
     public enum CodeSubmitResult : byte { None, Rejected, RateLimited, Wrong, Accepted, AlreadySolved }
 
     [RequireComponent(typeof(NetworkObject))]
-    public sealed class RoomCodeTerminal : NetworkBehaviour
+    public sealed class RoomCodeTerminal : NetworkBehaviour, IPuzzleProgressSource
     {
         public Vector3 StandingFeet => new Vector3(transform.position.x,0.1f,transform.position.z+1.75f);
         public Renderer Indicator;

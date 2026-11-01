@@ -1,11 +1,13 @@
 using System;
+using Unity.Netcode;
 
 namespace BackroomsPvP
 {
     public sealed partial class RoomTestRun
     {
         // Current capability deliberately projects one existing replicated terminal. No extra solved state.
-        private RoomCodeTerminal progressTerminal;
+        private NetworkBehaviour progressBehaviour;
+        private IPuzzleProgressSource progressPublisher;
         private FloorPuzzleSlots progressSlots;
         private string progressSlotId;
         private bool floorProgressActive;
@@ -14,21 +16,22 @@ namespace BackroomsPvP
             PuzzleSlots.TryGetCurrentSource(out var slotId, out var source) && source == Terminal &&
             Exit != null && Exit.isActiveAndEnabled && Exit.Run == this && Exit.Terminal == Terminal &&
             Exit.gameObject.scene == gameObject.scene &&
-            (!floorProgressActive || (progressSlots == PuzzleSlots && progressTerminal == source && progressSlotId == slotId));
+            (!floorProgressActive || (progressSlots == PuzzleSlots && progressBehaviour == source && progressSlotId == slotId));
         public bool TryGetFloorProgress(out FloorPuzzleProgress progress)
         {
             progress = default;
-            return floorProgressActive && IsSpawned && HasValidPuzzleBindings && progressTerminal == Terminal &&
-                Terminal.IsSpawned && Terminal.NetworkManager == NetworkManager &&
-                FloorPuzzleProgress.TryCreate(1, Terminal.IsSolved ? 1 : 0, out progress);
+            return floorProgressActive && IsSpawned && HasValidPuzzleBindings && progressBehaviour != null &&
+                progressBehaviour.IsSpawned && progressBehaviour.NetworkManager == NetworkManager && progressPublisher != null &&
+                FloorPuzzleProgress.TryCreate(1, progressPublisher.IsSolved ? 1 : 0, out progress);
         }
         public bool FloorExitReady => TryGetFloorProgress(out var progress) && progress.AllComplete;
         private void InitializeFloorProgression()
         {
             progressSlots = PuzzleSlots;
-            if (progressSlots != null) progressSlots.TryGetCurrentSource(out progressSlotId, out progressTerminal);
+            if (progressSlots != null) progressSlots.TryGetCurrentSource(out progressSlotId, out progressBehaviour);
+            progressPublisher = progressBehaviour as IPuzzleProgressSource;
             floorProgressActive = true;
-            if (progressTerminal != null) progressTerminal.SolvedStateChanged += FloorPuzzleChanged;
+            if (progressPublisher != null) progressPublisher.SolvedStateChanged += FloorPuzzleChanged;
             FloorPuzzleChanged(false);
         }
         private void FloorPuzzleChanged(bool ignored)
@@ -39,8 +42,9 @@ namespace BackroomsPvP
         private void ClearFloorProgression()
         {
             floorProgressActive = false;
-            if (progressTerminal != null) progressTerminal.SolvedStateChanged -= FloorPuzzleChanged;
-            progressTerminal = null;
+            // Detach the accepted publisher, even if public authoring changed or Unity destroyed its wrapper.
+            if (progressPublisher != null) progressPublisher.SolvedStateChanged -= FloorPuzzleChanged;
+            progressPublisher = null; progressBehaviour = null;
             progressSlots = null; progressSlotId = null;
             FloorProgressChanged?.Invoke();
         }

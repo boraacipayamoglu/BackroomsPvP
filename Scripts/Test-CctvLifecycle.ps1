@@ -297,11 +297,11 @@ try {
               'end-round','start-host') + $walk + $rear + $facility + @('stop-host','rehost','join-all','ready','start-client','level-audit','stop-host','finish')
     }
     if ($FloorProgress) {
-        $commands=@('ready','progress-guard','start-client','progress-pending','progress-place','progress-solve',
-            'progress-complete','progress-repeat','progress-slot-missing','progress-slot-restore','progress-presentation','progress-missing','progress-restore','progress-missing','progress-terminal-missing','progress-end-invalid',
+        $commands=@('ready','progress-guard','start-client','progress-pending','progress-hint-true','progress-place','progress-solve',
+            'progress-complete','progress-repeat','progress-hint-false','progress-source-wrong','progress-source-restore','progress-slot-missing','progress-slot-restore','progress-presentation','progress-missing','progress-restore','progress-missing','progress-terminal-missing','progress-end-invalid',
             'progress-restore','progress-retained','progress-guard','start-host','progress-pending','progress-place','progress-solve',
             'progress-complete','progress-retained','leave-client','rejoin-client','ready','progress-retained',
-            'start-client','progress-pending','stop-host','rehost','join-all','ready','progress-pending','stop-host','finish')
+            'start-client','progress-pending','progress-source-wrong','stop-host','progress-source-cleanup','rehost','join-all','ready','progress-pending','stop-host','finish')
     }
     for ($step = 0; $step -lt $commands.Count; $step++) {
         $command = $commands[$step]
@@ -369,7 +369,7 @@ try {
         }
     }
     $cases = if ($Finale) { 'wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
-    if ($FloorProgress) { $cases = 'current-one-puzzle-projection,invalid-binding-atomic-start-guards,owner-code,duplicate-no-extra-award,no-clock-restart,missing-owner-close,late-result-retention,reset-rejoin-rehost' }
+    if ($FloorProgress) { $cases = 'one-puzzle-source-contract,seven-atomic-start-guards,owner-code,untrusted-notification-payload,wrong-source-close-and-restore,single-subscription,cached-publisher-despawn-cleanup,duplicate-no-extra-award,no-clock-restart,late-result-retention,reset-rejoin-rehost' }
     if ($AutomaticWall) { $cases = 'automatic-bidirectional,client-and-host-survivor,occupied-wait,shared-cooldown,no-delayed-replay,monster-exclusion,teleport-fences,puzzle-preservation,rejoin-reset-rehost' }
     if ($InputOrdering) { $cases = 'old-duplicate-stop-aim-hold-freshness,invalid-context-no-poison,normal-movement,held-release-replay,rescue-elimination,new-round,rejoin,rehost' }
     if ($ExitBinding) { $cases = 'missing-binding-start-denied,relocated-exit,locked-no-win,owner-code,old-location-no-win,new-location-owner-walk-win,round-reset-preserves-placement,warning-parent,rehost' }
