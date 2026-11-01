@@ -2,7 +2,9 @@
 
 Future journey departures: [spectator-only rejoining plan](Docs/ReconnectPlan.md), with 38 verified data-policy cases. Live admission/disconnect behavior remains unchanged.
 
-> Current foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), room **PUZZLE-SOURCE-v50** / arena **LIGHT-v12**. Current content remains one puzzle/exit; matching clients required.
+> Current foundation: [original journey roster and connection modes](Docs/JourneyRosterGuide.md), backed by [persistent LAN profiles](Docs/LanIdentityGuide.md). Room **JOURNEY-ROSTER-v52** / arena **LIGHT-v12**. Current content remains one puzzle/exit; matching clients required. Live mid-round spectator rejoining remains unimplemented.
+
+> Earlier foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), checkpoint room **PUZZLE-SOURCE-v50**. The existing code terminal remains the only supported puzzle producer.
 
 > Earlier foundation/presentation: [authored puzzle slots and mounted signs/CCTV](Docs/PuzzleSlotsAndMountsGuide.md). Room **FLOOR-SLOTS-MOUNTS-v49**, arena **LIGHT-v12**; matching clients required. The current scene still has one puzzle and one exit.
 
@@ -139,6 +141,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 ## Project documentation
 
 - [Current game rules](Docs/CurrentRules.md) — consolidated accepted prototype rules and selected future direction; read this before chronological design notes.
+- [Journey roster](Docs/JourneyRosterGuide.md) and [LAN profiles](Docs/LanIdentityGuide.md) — verified identity/connection foundations; current disconnects still end rounds.
 - [Foundation review and plan](Docs/FoundationPlan.md) — source-backed architecture findings, proposed boundaries, migration steps and unresolved decisions; no refactor claimed.
 
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.

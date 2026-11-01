@@ -14,7 +14,8 @@ namespace BackroomsPvP.Editor
         private static readonly string[] TypeNames={"BackroomsPvP.InputSequenceGate","BackroomsPvP.VoiceRevisionPolicy",
             "BackroomsPvP.FloorAcousticRegion","BackroomsPvP.FloorRadioLink","BackroomsPvP.FloorCommunicationDefinition","BackroomsPvP.FloorContentIdentity","BackroomsPvP.FloorPuzzleProgress",
             "BackroomsPvP.FutureJourneyDisconnectPolicy","BackroomsPvP.JourneyDepartureOutcome",
-            "BackroomsPvP.LanJoinPayload","BackroomsPvP.LanParticipantRegistry"};
+            "BackroomsPvP.LanJoinPayload","BackroomsPvP.LanParticipantRegistry",
+            "BackroomsPvP.JourneyRoster","BackroomsPvP.JourneyRosterMember","BackroomsPvP.JourneyRosterRole","BackroomsPvP.JourneyConnectionMode"};
         [Serializable] private sealed class Definition
         {
             public string name="";public string[] references=Array.Empty<string>(),precompiledReferences=Array.Empty<string>();
@@ -37,10 +38,12 @@ namespace BackroomsPvP.Editor
             Check(assembly.GetName().Name==Name && typeof(VoiceRevisionPolicy).Assembly==assembly &&
                 typeof(FutureJourneyDisconnectPolicy).Assembly==assembly && typeof(JourneyDepartureOutcome).Assembly==assembly &&
                 typeof(LanJoinPayload).Assembly==assembly && typeof(LanParticipantRegistry).Assembly==assembly &&
+                typeof(JourneyRoster).Assembly==assembly && typeof(JourneyRosterMember).Assembly==assembly &&
+                typeof(JourneyRosterRole).Assembly==assembly && typeof(JourneyConnectionMode).Assembly==assembly &&
                 typeof(FloorPuzzleProgress).Assembly==assembly && typeof(FloorContentIdentity).Assembly==assembly && typeof(FloorCommunicationDefinition).Assembly==assembly && typeof(FloorAcousticRegion).Assembly==assembly && typeof(FloorRadioLink).Assembly==assembly,
-                "existing policies and immutable communication values owned by rules assembly");
+                "selected policies, communication, identity and roster models owned by rules assembly");
             Check(assembly.GetReferencedAssemblies().All(a=>Standard(a.Name)),"compiled rules depend only on standard library");
-            Check(assembly.GetTypes().Where(t=>!Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)),"only selected policies and communication definition types");
+            Check(assembly.GetTypes().Where(t=>!Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)),"only selected policy/communication/identity/roster types");
             var runtime=typeof(LanPlayer).Assembly;
             Check(runtime.GetName().Name=="Assembly-CSharp" && typeof(RoomTestRun).Assembly==runtime,"network behaviors retain their original assembly");
             Check(TypeNames.All(name=>runtime.GetType(name)==null),"no duplicate fallback policy/definition types");

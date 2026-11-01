@@ -70,7 +70,9 @@ namespace BackroomsPvP
             if (!IsHost || !PvpEnabled || PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
-            if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) || !ResetTestWorld(started)) return false;
+            if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) ||
+                !TryPrepareJourneyRoster(started,out var roster) || !ResetTestWorld(started)) return false;
+            acceptedJourneyRoster?.Close(); acceptedJourneyRoster = roster;
             stamp.Value = nextStamp; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
             Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);

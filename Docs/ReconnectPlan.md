@@ -1,6 +1,6 @@
 # Future journey departures and spectator rejoining
 
-2026-11-01, base `6d7849b`. **Design selected; data-only policy compiled and automatically verified.** This is the earlier policy checkpoint. The subsequent [LAN identity foundation](LanIdentityGuide.md) uses **IDENTITY-v51**, arena **LIGHT-v12**. There is still no live mid-round spectator admission.
+2026-11-01, base `6d7849b`. **Design selected; data-only policy compiled and automatically verified.** This is the earlier policy checkpoint. The subsequent [LAN identity foundation](LanIdentityGuide.md) introduced **IDENTITY-v51**. The subsequent [journey roster foundation](JourneyRosterGuide.md) uses **JOURNEY-ROSTER-v52**, arena **LIGHT-v12**. There is still no live mid-round spectator admission.
 
 ## Selected rules
 
@@ -30,7 +30,7 @@ These functions are in the engine-independent Rules assembly, with no Unity/NGO 
 
 ## Implementation order before live rejoining
 
-1. Separate a journey participant's stable identity from the current connection ID. Keep the original roster/role facts separate from active participation and the connected roster. The selected first implementation uses anonymous persisted LAN profile claims and a bounded server-owned session registry. This first identity layer is implemented; roster/participation integration is next. These claims are not account verification. Steam identity/admission integration remains unimplemented.
+1. Separate a journey participant's stable identity from the current connection ID. Keep the original roster/role facts separate from active participation and the connected roster. The selected first implementation uses anonymous persisted LAN profile claims and a bounded server-owned session registry. The LAN identity layer and server-owned original roster/connection-mode model are implemented. The current coordinator records accepted original members separately from live lobby connections, but gameplay permissions, outcome integration and live spectator admission are next. These claims are not account verification. Steam identity/admission integration remains unimplemented.
 2. On survivor departure, cancel old input, rescue holds, station leases and voice contexts; remove active participation; then evaluate the remaining roster, no-free defeat and exit eligibility without resetting floor progress. Apply an accepted outcome once.
 3. Admit a verified returning participant in spectator mode only. Keep gameplay input, puzzle interaction, rescue, attack and station access disabled. Reuse the existing view-only spectator controls as the starting proposal; do not restore an active avatar through reconnection.
 4. Exercise survivor/monster/host loss, last-free and already-at-exit departures, duplicate/unverified returns, old requests, full/ended sessions and repeated reconnects. Investigate the known intermittent simulated join stall before claiming reliable recovery. Pure policy checks do not prove a network connection can recover.
@@ -45,3 +45,5 @@ The validation copy matches **598 source/script files**. Both refreshed Windows 
 
 
 Decision 079 selects LAN prototype identities before Steam and special-rescue eligibility for returning spectators. The historical verification below applies to the earlier data-only policy checkpoint; consult the identity guide and current checkpoint for the newer runtime change.
+
+The roster model now separates original roles from connection mode and life. It is captured atomically at the current one-floor round boundary and closed on result/despawn. A future persistent journey coordinator must retain it across floors rather than reaccepting/rerolling membership on floor changes. No floor loader or mid-round admission is added in decision 080.

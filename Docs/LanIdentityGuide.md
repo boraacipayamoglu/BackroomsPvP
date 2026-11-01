@@ -1,5 +1,7 @@
 # LAN participant identity foundation
 
+The later [journey roster checkpoint](JourneyRosterGuide.md) uses **JOURNEY-ROSTER-v52**. The saved profile format and connection payload framing below are retained; the original IDENTITY-v51 verification describes its earlier checkpoint.
+
 2026-11-01. Room capability **IDENTITY-v51**; technical arena **LIGHT-v12**. Implemented, compiled and automatically verified. This step does not activate mid-round spectator rejoining.
 
 ## Current behavior

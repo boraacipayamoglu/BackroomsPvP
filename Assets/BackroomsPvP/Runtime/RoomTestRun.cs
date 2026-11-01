@@ -68,6 +68,7 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
+            ClearJourneyRoster();
             ClearFloorProgression();
             DespawnPvpLobby();
             DestroyDefense();

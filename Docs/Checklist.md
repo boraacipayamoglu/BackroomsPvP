@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Server-owned original journey roster, independent connection/mode records, atomic missing-mapping start guard, life-state separation and closed snapshot retention. No live spectator admission. [Guide](JourneyRosterGuide.md) |
 | Implemented and automatically verified; known simulated join stall retained | LAN participant identity, persisted local profiles, duplicate-active rejection and automatic launcher profiles. No live spectator admission yet. [Guide](LanIdentityGuide.md) |
 | Selected design; data-only policy automatically verified (38 checks) | Survivor departure removes free participation; same friend may return only as spectator; monster loss interrupts without a winner; everyone gone ends the journey. No live admission/disconnect change. [Plan](ReconnectPlan.md) |
 | Implemented and automatically verified | Read-only puzzle progress source; one existing code producer retained. 23 slot checks; normal/simulated 44-command source runs and selected regressions pass. Entire scene byte-preserved. Initial simulated rejoin timeout retained/unresolved despite passing repeat; Editor four cycles / 108 assertions with known three Search errors. Permanent future floor completion selected; no new content. [Guide](PuzzleSourceGuide.md) |

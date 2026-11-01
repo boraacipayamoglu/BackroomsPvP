@@ -13,6 +13,7 @@ namespace BackroomsPvP
 
         private void InitializeRoundLifecycle()
         {
+            ClearJourneyRoster();
             transitionInProgress = false;acceptedContent=null;acceptedPuzzleId=-1;
             if (IsServer) lastResult.Value = default;
         }
@@ -27,6 +28,7 @@ namespace BackroomsPvP
             transitionInProgress = true;
             try
             {
+                CloseJourneyRoster(departed);
                 lastResult.Value = result;
                 stamp.Value = nextStamp;
                 // Capture before this roster changes. Puzzle state stays until an explicit new start.

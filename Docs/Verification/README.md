@@ -113,3 +113,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [JourneyDisconnectPolicyEvidence.txt](JourneyDisconnectPolicyEvidence.txt): selected future spectator-only returns and departure outcomes, 38 policy cases, additive unused Rules types, existing-code comparison and two-peer regression. No live reconnect activation.
 
 - [LanIdentityEvidence.txt](LanIdentityEvidence.txt): persistent anonymous LAN profiles, bounded server registry, actual duplicate/rejoin/process-restart checks, gameplay/compatibility/Editor regressions and retained simulated join failure. No live spectator admission.
+
+- [JourneyRosterEvidence.txt](JourneyRosterEvidence.txt): original identities/roles versus connection modes, atomic accepted start, life separation, closed snapshot retention, real multiplayer/Editor regressions and no live spectator-rebind call.
