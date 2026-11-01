@@ -1,8 +1,10 @@
 # Current game rules
 
+2026-11-01: LAN identity foundation **IDENTITY-v51** implemented; automatically verified: 116 identity checks, normal/simulated 28-command identity runs, selected gameplay/compatibility tests and Editor four cycles / 108 assertions pass. The retained simulated pre-approval stall remains unresolved. Persisted local profiles map to server session participant IDs, duplicate active claims are rejected, and the Editor launcher assigns distinct profiles. Current disconnect/late-join behavior stays unchanged. LAN claims are not account authentication. Returning spectators may use future special rescues; promotion rules remain deferred. [Guide](LanIdentityGuide.md), decision 079.
+
 Selected future departure policy: survivor disconnects remove active/free participation immediately; returning friends receive spectator access only. Monster departure ends the journey as interrupted with no winner; everyone disconnecting ends it. The current prototype still aborts on any disconnect. [Reconnect plan](ReconnectPlan.md), decision 078.
 
-Current foundation **PUZZLE-SOURCE-v50**: completion observation uses a read-only puzzle-source contract, with one supported code-puzzle producer. Future completed puzzles/gates stay completed for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. This does not implement additional puzzles/gates or carry completion across floors. [Guide](PuzzleSourceGuide.md), decisions 076–077.
+Puzzle-source extraction checkpoint **PUZZLE-SOURCE-v50**: completion observation uses a read-only puzzle-source contract, with one supported code-puzzle producer. Future completed puzzles/gates stay completed for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. This does not implement additional puzzles/gates or carry completion across floors. [Guide](PuzzleSourceGuide.md), decisions 076–077.
 
 Current source inventory: one explicitly owned `symbol-code` slot points to the existing terminal; other IDs/counts are unsupported. Inventory/presentation checkpoint capability **FLOOR-SLOTS-MOUNTS-v49**. The 90 m labyrinth has three backed sector signs and ten wall/ceiling-mounted CCTV lenses; puzzle count, voice sectors and gameplay rules are unchanged. [Guide](PuzzleSlotsAndMountsGuide.md).
 

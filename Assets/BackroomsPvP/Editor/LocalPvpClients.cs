@@ -126,7 +126,8 @@ namespace BackroomsPvP.Editor
                 if(LanNetworkConditions.Enabled)extra.Add("-lanSim");
                 if(Environment.GetCommandLineArgs().Contains("-lanTrace"))extra.Add("-lanTrace");
                 if(hidden)extra.Add("-batchmode");
-                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i,extra.ToArray());
+                for (int i = 1; i <= 3; i++) StartClient(PlayerPath, port, "EditorClient-" + i,
+                    extra.Concat(new[]{"-lanProfile",i.ToString(),"-lanProfileDirectory",run.Session.LanProfileDirectory}).ToArray());
                 Debug.Log("[BPVP-LOCAL-PVP] Opened three clients for 127.0.0.1:" + port + ". Start the round in the Editor at 4/4.");
                 return true;
             }

@@ -22,6 +22,7 @@ param(
     [switch]$PvpEntry,
     [switch]$FloorContent,
     [switch]$FloorProgress,
+    [switch]$ParticipantIdentity,
     [switch]$WallPresentation,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
@@ -59,6 +60,7 @@ if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { 
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($FloorProgress) { $kind = 'FloorProgress' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($FloorContent) { $kind = 'FloorContent' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
+if ($ParticipantIdentity) { $kind = 'ParticipantIdentity' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
@@ -91,12 +93,18 @@ try {
         if ($slot -eq 0) { $launchArgs += @('-lanHost','-pvpLobby') }
         else { $launchArgs += @('-lanJoin','127.0.0.1') }
         $process = Start-Process -FilePath $PlayerPath -ArgumentList $launchArgs -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
-        $players += @{Process=$process;Log=$log;Slot=$slot}
+        $players += @{Process=$process;Log=$log;Slot=$slot;Arguments=$launchArgs}
         Start-Sleep -Seconds 1
     }
     $capture = @('place-attack','capture','place-rescue','rescue','protection-expired','place-attack','eliminate')
     $commands = @('ready','start-client') + $capture + @('leave-client','rejoin-client','ready','start-host') +
         $capture + @('stop-host','rehost','join-all','ready','start-client') + $capture + @('await-host-loss','finish')
+    if ($ParticipantIdentity) {
+        $commands=@('ready','identity-baseline','start-client','leave-client','identity-departed','identity-duplicate',
+            'rejoin-client','ready','identity-returned','start-host','identity-returned','leave-client','identity-departed',
+            'identity-restart-client','ready','identity-returned','start-host','identity-returned','stop-host','identity-cleared',
+            'rehost','join-all','ready','identity-baseline','start-client','stop-host','identity-cleared','finish')
+    }
     if ($Station) {
         $commands = @('ready','station-denied','start-client','station-reset','station-place','station-layout','station-denied',
             'station-far','station-wall','station-place','station-enter1','station-blocked',
@@ -321,6 +329,21 @@ try {
                 Start-Sleep -Milliseconds 20
             }
         } while ($true)
+        if ($ParticipantIdentity -and $command -eq 'identity-restart-client') {
+            # The preceding leave/departed barriers proved this runner's client is offline.
+            # Restart only that owned process, preserving its profile files and exact launch arguments.
+            $entry = $players[1]
+            $entry.Process.Kill()
+            if (!$entry.Process.WaitForExit(5000)) { throw 'Owned identity fixture client did not terminate' }
+            $results += 'slot=1 expected offline client process termination before relaunch'
+            [IO.File]::Move($entry.Log, (Join-Path $resultFolder 'peer-1-before-restart.log'))
+            $newLog = Join-Path $resultFolder 'peer-1.log'
+            $newArguments = @($entry.Arguments)
+            $logFlag = [Array]::IndexOf($newArguments, '-logFile')
+            $newArguments[$logFlag + 1] = '"' + $newLog + '"'
+            $entry.Process = Start-Process -FilePath $PlayerPath -ArgumentList $newArguments -WorkingDirectory (Split-Path -Parent $PlayerPath) -PassThru -WindowStyle Hidden
+            $entry.Log = $newLog
+        }
         $deadline = [DateTime]::UtcNow.AddSeconds($(if($command -eq 'finale-wait-timeout'){150}else{60}))
         do {
             Assert-Players ($command -eq 'finish')
@@ -344,7 +367,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and !$FloorProgress -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and !$FloorProgress -and !$ParticipantIdentity -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -369,6 +392,7 @@ try {
         }
     }
     $cases = if ($Finale) { 'wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    if ($ParticipantIdentity) { $cases = 'stable-profile-claim,four-distinct-participants,duplicate-active-denial,connection-release,rejoin-retains-participant,round-stability,rehost-clears' }
     if ($FloorProgress) { $cases = 'one-puzzle-source-contract,seven-atomic-start-guards,owner-code,untrusted-notification-payload,wrong-source-close-and-restore,single-subscription,cached-publisher-despawn-cleanup,duplicate-no-extra-award,no-clock-restart,late-result-retention,reset-rejoin-rehost' }
     if ($AutomaticWall) { $cases = 'automatic-bidirectional,client-and-host-survivor,occupied-wait,shared-cooldown,no-delayed-replay,monster-exclusion,teleport-fences,puzzle-preservation,rejoin-reset-rehost' }
     if ($InputOrdering) { $cases = 'old-duplicate-stop-aim-hold-freshness,invalid-context-no-poison,normal-movement,held-release-replay,rescue-elimination,new-round,rejoin,rehost' }

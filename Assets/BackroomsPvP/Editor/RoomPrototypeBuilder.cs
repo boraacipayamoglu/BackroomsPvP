@@ -106,6 +106,7 @@ namespace BackroomsPvP.Editor
         {
             RulesAssemblyChecks.Run();
             JourneyDisconnectChecks.Run();
+            LanIdentityChecks.Run();
             VoicePanelChecks.Run();
             VoiceScopeChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

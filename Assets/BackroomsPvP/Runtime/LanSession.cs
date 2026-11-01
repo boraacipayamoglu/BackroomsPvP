@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-PUZZLE-SOURCE-v50";
+        public const string RoomProtocol = "BackroomsPvP-LAN-IDENTITY-v51";
         private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v12";
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
@@ -36,6 +36,7 @@ namespace BackroomsPvP
             lastFrameTime = Time.realtimeSinceStartupAsDouble;
             manager = GetComponent<NetworkManager>();
             transport = GetComponent<UnityTransport>();
+            ConfigureLanIdentity();
             LanNetworkConditions.ConfigureFromCommandLine();
             if (GetComponent<LanVoice>() == null) gameObject.AddComponent<LanVoice>();
 #if UNITY_EDITOR || DEBUG
@@ -109,7 +110,9 @@ namespace BackroomsPvP
         {
             TraceEvent("approval-request",request.ClientNetworkId,"");
             response.Pending = false;
-            if (Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>()) != Protocol)
+            Guid profile = Guid.Empty;
+            if (Rooms != null ? !LanJoinPayload.TryDecode(request.Payload, Protocol, out profile) :
+                Encoding.UTF8.GetString(request.Payload ?? Array.Empty<byte>()) != Protocol)
             {
                 response.Reason = "Prototype version differs. Use the same build on both computers.";
                 TraceEvent("approval-rejected",request.ClientNetworkId,"version");
@@ -151,6 +154,11 @@ namespace BackroomsPvP
                 response.Reason = "Room spawn references are missing or invalid. The host must repair the scene.";
                 TraceEvent("approval-rejected",request.ClientNetworkId,"spawn");
                 return;
+            }
+            if (Rooms != null && !lanParticipants.TryBind(profile, request.ClientNetworkId, out _, out _))
+            {
+                response.Reason = "This LAN identity is already connected or the session identity limit was reached. Use a different local profile or rehost.";
+                TraceEvent("approval-rejected",request.ClientNetworkId,"identity");return;
             }
             slots[request.ClientNetworkId] = slot;
             response.Approved = true;
@@ -217,8 +225,10 @@ namespace BackroomsPvP
             }
             slots.Clear();
             readyClients.Clear();
+            lanParticipants.Clear();
             UsePvpLobby = host && pvp && Rooms != null;
-            manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol);
+            if (Rooms != null) { if (!PrepareLanPayload(host)) return; }
+            else manager.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol);
             transport.SetConnectionData(host ? "127.0.0.1" : address.Trim(), port, host ? "0.0.0.0" : null);
             status = host ? "Starting host..." : "Connecting...";
             try
@@ -260,6 +270,7 @@ namespace BackroomsPvP
         {
             slots.Remove(clientId);
             readyClients.Remove(clientId);
+            lanParticipants.Release(clientId);
             if (manager.IsServer)
                 status = UsePvpLobby ? "A player left. Check the lobby for the round status." : "A client left. The connection test remains open.";
             else
@@ -271,14 +282,15 @@ namespace BackroomsPvP
         }
 
         private void TransportFailed() { TraceEvent("transport-failed",ulong.MaxValue,"");status = "Network transport failed. Stop and retry; check the log."; }
-        private void ServerStopped(bool wasHost) { slots.Clear(); readyClients.Clear(); status = "Host stopped. Ready for a new test.";TraceEvent("server-stopped",ulong.MaxValue,wasHost?"host":"server"); }
+        private void ServerStopped(bool wasHost) { slots.Clear(); readyClients.Clear(); lanParticipants.Clear(); status = "Host stopped. Ready for a new test.";TraceEvent("server-stopped",ulong.MaxValue,wasHost?"host":"server"); }
 
         private void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(10, 10, 340, 230), GUI.skin.box);
+            GUILayout.BeginArea(new Rect(10, 10, 340, Rooms != null && !manager.IsListening ? 254 : 230), GUI.skin.box);
             GUILayout.Label("BackroomsPvP | LAN connection test");
             if (!manager.IsListening && !manager.ShutdownInProgress)
             {
+                if (Rooms != null) DrawLanProfile();
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("Host IPv4", GUILayout.Width(70));
                 address = GUILayout.TextField(address, 45);
@@ -326,6 +338,7 @@ namespace BackroomsPvP
 
         private void OnDestroy()
         {
+            lanParticipants.Clear();
             TraceDispose();
             if (manager == null) return;
             manager.ConnectionApprovalCallback = null;

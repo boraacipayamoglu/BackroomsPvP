@@ -1,6 +1,6 @@
 # Future journey departures and spectator rejoining
 
-2026-11-01, base `6d7849b`. **Design selected; data-only policy compiled and automatically verified.** Current room remains **PUZZLE-SOURCE-v50**, arena **LIGHT-v12**. There is no live reconnect feature in this change.
+2026-11-01, base `6d7849b`. **Design selected; data-only policy compiled and automatically verified.** This is the earlier policy checkpoint. The subsequent [LAN identity foundation](LanIdentityGuide.md) uses **IDENTITY-v51**, arena **LIGHT-v12**. There is still no live mid-round spectator admission.
 
 ## Selected rules
 
@@ -16,9 +16,9 @@ Current hosting limitation: the server runs inside the host's game. If that proc
 
 ## Current prototype versus future behavior
 
-The current one-floor prototype still ends its PvP round on **any** disconnect and rejects late joins while a round is running. A later lobby rejoin is a new connection. It does not recognize a persistent friend, recover their role or admit a returning spectator mid-round. These runtime rules remain unchanged here.
+The current one-floor prototype still ends its PvP round on **any** disconnect and rejects late joins while a round is running. A later lobby rejoin is a new connection. The LAN identity foundation now maps its saved profile to a remembered server-session participant number, but does not recover a role or admit a returning spectator mid-round. These runtime rules remain unchanged here.
 
-Returning as a spectator is not a new capture/elimination transition or automatic eligibility for the future special-rescue feature. Late admission of unrelated new guests, later spectator-to-player promotion, spectator details beyond the existing view-only baseline, rewards and host recovery need separate rules. The four-total-participant scope remains.
+Returning as a spectator is not a new capture/elimination transition. Bora subsequently selected eligibility for future special rescue opportunities: an explicit later rescue may restore play, but reconnection alone does not. Rescue placement/cost/timing/reset details, unrelated late guests, spectator details beyond the view-only baseline, rewards and host recovery still need separate rules. The four-total-participant scope remains.
 
 ## Data-only foundation
 
@@ -30,15 +30,18 @@ These functions are in the engine-independent Rules assembly, with no Unity/NGO 
 
 ## Implementation order before live rejoining
 
-1. Separate a journey participant's stable identity from the current connection ID. Keep the original roster/role facts separate from active participation and the connected roster. A reconnecting account must be verified; a claimed name or reused client ID is insufficient. Steam identity/admission integration remains unimplemented.
+1. Separate a journey participant's stable identity from the current connection ID. Keep the original roster/role facts separate from active participation and the connected roster. The selected first implementation uses anonymous persisted LAN profile claims and a bounded server-owned session registry. This first identity layer is implemented; roster/participation integration is next. These claims are not account verification. Steam identity/admission integration remains unimplemented.
 2. On survivor departure, cancel old input, rescue holds, station leases and voice contexts; remove active participation; then evaluate the remaining roster, no-free defeat and exit eligibility without resetting floor progress. Apply an accepted outcome once.
 3. Admit a verified returning participant in spectator mode only. Keep gameplay input, puzzle interaction, rescue, attack and station access disabled. Reuse the existing view-only spectator controls as the starting proposal; do not restore an active avatar through reconnection.
 4. Exercise survivor/monster/host loss, last-free and already-at-exit departures, duplicate/unverified returns, old requests, full/ended sessions and repeated reconnects. Investigate the known intermittent simulated join stall before claiming reliable recovery. Pure policy checks do not prove a network connection can recover.
 
-## Verification and Editor use
+## Historical policy verification and Editor use
 
 **38 policy checks**, development/release **86 flavor checks** and **nine Rules assembly checks** pass. Compiled comparisons preserve **132 existing types and 1,120 existing method bodies**; only the two future policy types are added, and the current runtime does not call them. The existing neutral host/client solve/finish/restart/rejoin test passes **12 phases**, with both processes exiting 0. This is not a live spectator reconnect test. Evidence is saved in [Verification/JourneyDisconnectPolicyEvidence.txt](Verification/JourneyDisconnectPolicyEvidence.txt). No Inspector setup, scene change, additional puzzle, floor or manual acceptance gate is required for this data-only step.
 
 After compilation, **BackroomsPvP > Run Future Journey Disconnect Policy Checks** exercises the selected outcomes and spectator eligibility. These are policy checks, not a live spectator reconnect test. A live test guide will follow when identity and admission integration exist.
 
 The validation copy matches **598 source/script files**. Both refreshed Windows handoffs match **378 schema-3 input hashes and both gameplay DLL hashes**. The current runtime source, whole scene, packages, project settings, materials, map and prefabs remain unchanged.
+
+
+Decision 079 selects LAN prototype identities before Steam and special-rescue eligibility for returning spectators. The historical verification below applies to the earlier data-only policy checkpoint; consult the identity guide and current checkpoint for the newer runtime change.

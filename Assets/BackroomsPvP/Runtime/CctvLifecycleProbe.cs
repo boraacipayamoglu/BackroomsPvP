@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepParticipantIdentity()) return;
             if (StepFacilityLayout()) return;
             if (StepLevelLayout()) return;
             if (StepWallPresentation()) return;
@@ -200,7 +201,7 @@ namespace BackroomsPvP
                             session.GetComponent<Unity.Netcode.Transports.UTP.UnityTransport>().ConnectionData.Port);
                     }
                     if (local == null || Run == null || Run.Lobby.Count != 4 || Elapsed < 0.5) return;
-                    if (slot == 1) Require(manager.LocalClientId != previousId, "rejoin retained old identity");
+                    if (slot == 1) Require(manager.LocalClientId != previousId, "rejoin retained old connection ID");
                     View(false); Ack(); break;
                 case "stop-host":
                     if (slot == 0 && !acted) { acted = true; manager.Shutdown(); }

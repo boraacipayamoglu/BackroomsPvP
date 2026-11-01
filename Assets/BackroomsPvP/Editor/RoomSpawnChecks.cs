@@ -65,14 +65,18 @@ namespace BackroomsPvP.Editor
                 // Exercise the actual admission callback before/after a malformed definition.
                 var session = root.AddComponent<LanSession>(); session.Rooms = rooms;
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(LanSession).GetField("manager",flags).SetValue(session,root.GetComponent<NetworkManager>());
                 var approve = typeof(LanSession).GetMethod("Approve",flags);
                 var lookup = typeof(LanSession).GetMethod("TryGetSpawnPosition",flags);
                 var slots = (Dictionary<ulong,int>)typeof(LanSession).GetField("slots",flags).GetValue(session);
                 NetworkManager.ConnectionApprovalResponse Admit(ulong id, string protocol)
                 {
                     var response = new NetworkManager.ConnectionApprovalResponse();
+                    byte[] payload = Encoding.UTF8.GetBytes(protocol);
+                    if (protocol == LanSession.RoomProtocol)
+                        LanJoinPayload.TryEncode(protocol, Guid.ParseExact(id.ToString("x32"), "N"), out payload);
                     approve.Invoke(session,new object[] { new NetworkManager.ConnectionApprovalRequest {
-                        ClientNetworkId = id, Payload = Encoding.UTF8.GetBytes(protocol) },response });
+                        ClientNetworkId = id, Payload = payload },response });
                     return response;
                 }
                 var noVoice = Admit(42,LanSession.RoomProtocol);
@@ -106,7 +110,7 @@ namespace BackroomsPvP.Editor
                     Check((bool)lookup.Invoke(session,args) && (Vector3)args[1] == response.Position.Value, "reset/admission share definition " + i);
                 }
                 Check(!Admit(99,LanSession.RoomProtocol).Approved && slots.Count == 4,"capacity unchanged");
-                slots.Remove(43);
+                typeof(LanSession).GetMethod("Disconnected",flags).Invoke(session,new object[]{43UL});
                 var reused = Admit(99,LanSession.RoomProtocol);
                 Check(reused.Approved && slots[99] == 1 && reused.Position == anchors[1].position && slots.Count == 4,
                     "freed slot reused from authored definition");

@@ -1,5 +1,7 @@
 # Progress and acceptance status
 
+2026-11-01: LAN identity foundation **IDENTITY-v51** implemented; automatically verified: 116 identity checks, normal/simulated 28-command identity runs, selected gameplay/compatibility tests and Editor four cycles / 108 assertions pass. The retained simulated pre-approval stall remains unresolved. Persisted local profiles map to server session participant IDs, duplicate active claims are rejected, and the Editor launcher assigns distinct profiles. Current disconnect/late-join behavior stays unchanged. LAN claims are not account authentication. Returning spectators may use future special rescues; promotion rules remain deferred. [Guide](LanIdentityGuide.md), decision 079.
+
 2026-11-01: future departure/spectator-return policy selected and implemented as data-only rules; 38 policy cases, build gates, compiled unchanged-code comparison and a two-peer smoke test pass. Live disconnect/admission behavior remains unchanged. [Plan and boundary](ReconnectPlan.md).
 
 2026-11-01: the read-only puzzle progress source boundary is implemented and compiled; selected native checks pass, with the initial simulated rejoin timeout retained as unresolved. Current source binding still supports only the existing code terminal. Bora selected permanent completion/gate opening for the future three-puzzle floor. [Guide](PuzzleSourceGuide.md).
