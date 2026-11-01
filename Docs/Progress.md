@@ -1,5 +1,7 @@
 # Progress and acceptance status
 
+2026-11-01: future departure/spectator-return policy selected and implemented as data-only rules; 38 policy cases, build gates, compiled unchanged-code comparison and a two-peer smoke test pass. Live disconnect/admission behavior remains unchanged. [Plan and boundary](ReconnectPlan.md).
+
 2026-11-01: the read-only puzzle progress source boundary is implemented and compiled; selected native checks pass, with the initial simulated rejoin timeout retained as unresolved. Current source binding still supports only the existing code terminal. Bora selected permanent completion/gate opening for the future three-puzzle floor. [Guide](PuzzleSourceGuide.md).
 
 2026-10-31: authored one-puzzle source slots and wall/ceiling CCTV mounts are implemented, compiled and automatically verified. 20 slot / 109 presentation checks, normal/simulated 38-command progress and 63-command CCTV runs pass; 26 normal game exits 0. Editor four cycles / 108 assertions / exit 0, with three known Search errors retained. Current sign/camera/feed renders were visually reviewed; Bora's preference remains pending. Sector signs are backed and moved clear of perpendicular walls. No new puzzle, gate or item is active. See [PuzzleSlotsAndMountsGuide.md](PuzzleSlotsAndMountsGuide.md).

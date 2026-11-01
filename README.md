@@ -1,5 +1,7 @@
 # BackroomsPvP
 
+Future journey departures: [spectator-only rejoining plan](Docs/ReconnectPlan.md), with 38 verified data-policy cases. Live admission/disconnect behavior remains unchanged.
+
 > Current foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), room **PUZZLE-SOURCE-v50** / arena **LIGHT-v12**. Current content remains one puzzle/exit; matching clients required.
 
 > Earlier foundation/presentation: [authored puzzle slots and mounted signs/CCTV](Docs/PuzzleSlotsAndMountsGuide.md). Room **FLOOR-SLOTS-MOUNTS-v49**, arena **LIGHT-v12**; matching clients required. The current scene still has one puzzle and one exit.

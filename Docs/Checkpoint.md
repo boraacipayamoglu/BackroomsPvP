@@ -1,27 +1,16 @@
-# Read-only puzzle source checkpoint - 2026-11-01
+# Future departure policy checkpoint - 2026-11-01
 
-**Implemented, compiled and automatically verified.** Base `218ec3c`. Room **PUZZLE-SOURCE-v50**, arena **LIGHT-v12**. Matching Windows handoffs and schema-3 receipts are refreshed and hash checked. No Mac package or ZIP was needed.
+**Selected design and data-only foundation verified. Live disconnect behavior is unchanged.** Base `6d7849b`. Current room **PUZZLE-SOURCE-v50**, arena **LIGHT-v12**. The Rules DLL adds two unused future types; refreshed Windows handoffs/receipts cover both DLLs. No Mac build or ZIP.
 
-The current puzzle coordinator now observes a read-only `IPuzzleProgressSource`, implemented by the existing code terminal using its existing replicated state/event. The authored reference is a network behaviour; current validation still accepts only one `symbol-code` slot backed by the known code terminal. There is no new puzzle, completion state, setter, RPC, adapter object or Rules assembly change. Legacy terminal aliases remain for current code input/reset/result metadata.
+Bora changed the reconnect direction: a departing survivor stops counting as free/active immediately and may return only as a spectator in the ongoing journey. The remaining survivors may continue/escape; the existing no-free defeat rule applies. A monster disconnect ends the journey as **interrupted, no winner**. Everyone disconnecting ends it. Role restoration and automatic monster replacement are not selected. Decision 078 and [ReconnectPlan.md](ReconnectPlan.md) distinguish this from current behavior.
 
-Notifications request a guarded reread; their boolean cannot unlock/relock a gate or restart the clock. The coordinator caches the accepted publisher for cleanup, even if public source authoring is changed. Existing lifetime, manager, identity and binding guards remain.
+The current one-floor runtime still aborts on any disconnect and rejects joins during an active round. Live rejoining requires a stable verified participant identity, separation from connection IDs, active participation tracking, spectator admission and stale-action/lease/voice cleanup. Current host-process loss stops authority for everyone; host recovery/server migration is separate. A data eligibility function is not authentication or a reconnect implementation.
 
-Bora selected permanent completion for the planned three-puzzle floor: accepted solves and gates persist for the rest of that floor despite teammate capture/elimination; unfinished simultaneous actions may reset. This is recorded in decisions 076–077. It does not bring forward three-puzzle content, gates or future latched state. Current one-puzzle completion already persists through life changes.
+## Checked
 
-## Verified
+- **38 policy cases**, **86 development/release flavor checks** and **nine Rules assembly checks** pass, with no C# warnings/errors. Two future Rules types are added while the standard-library-only boundary remains.
+- Compiled comparisons preserve **132 existing types / 1,120 existing method bodies**, field/type shapes and existing gameplay. No current runtime call to the new policy types. Runtime source, whole scene/assets, packages and settings are unchanged; current protocol50 remains appropriate.
+- Existing two-peer neutral completion/restart/rejoin passes **12 phases**, both exits0. This verifies existing behavior, not spectator returns. No full four-peer, physical listening, FPS, Mac or Editor Play lifecycle test was rerun for unused data rules; [PuzzleSourceGuide.md](PuzzleSourceGuide.md) preserves the earlier verified scope and limitations.
+- Validation matches **598 source/script files**. Both refreshed Windows handoffs match **378 schema-3 inputs and both DLL hashes**. [Full evidence](Verification/JourneyDisconnectPolicyEvidence.txt).
 
-- **23 slot checks**, **355 existing progress policy/binding checks**, development/release **86 flavor checks**, plus existing authoring/gameplay gates. No C# warnings/errors.
-- Normal and verified delayed/lossy source runs each pass **44 commands** on four peers: seven exact invalid-start guards, actual host/client solving, misleading notification payloads, wrong producer closure/restoration, exactly one subscription, zero subscriptions after changed-source shutdown, reset/rejoin/rehost and accepted result retention.
-- The 30-command delayed round suite, 35-command actual 120-second escape suite, 63-command CCTV station suite, neutral completion/restart/rejoin, old49 rejection/current50 admission, three limited mixed-flavor joins and legacy arena voice pass. **24 selected successful normal game exits 0**; initial failed run and deliberate compatibility terminations excluded.
-- Isolated Editor **four cycles / 108 assertions / exit 0**, with the same **three known Unity Search errors** recorded separately. This is not a clean engine run.
-- Validation matches **594 source/script files**. Both Windows handoffs match **376 receipt inputs and both gameplay DLL hashes**. Declarations remain **4 behaviours / 14 variables / 10 RPCs**. Entire scene and all **2,115 blocks are byte-identical** to base. Geometry, mounted signs/cameras, source object references, materials/map, prefabs, settings, Rules source and packages are unchanged.
-
-## Observed unresolved issue
-
-The first simulated source run timed out at `39|join-all`, after new source assertions and cached-publisher cleanup passed on all four peers. Host traces had three ready peers; one client remained without admission/scene sync. The unchanged full repeat and separate delayed round test passed. This identifies missing join progress, not its underlying cause. The earlier intermittent join category remains **unresolved**, with no transport/retry/timeout policy change or claimed fix. The failed runner, peer logs and diagnostic snapshot are retained in [Verification/PuzzleSourceEvidence.txt](Verification/PuzzleSourceEvidence.txt); see [JoinDiagnosticsGuide.md](JoinDiagnosticsGuide.md) and [SessionTraceGuide.md](SessionTraceGuide.md).
-
-## Use and next work
-
-No new Inspector setup or manual gate is required. Exit Play, allow compilation and open Room Greybox. [PuzzleSourceGuide.md](PuzzleSourceGuide.md) has numbered checks and repeat commands. Current playable content remains one code puzzle/exit in the same 90 m labyrinth. Existing human appearance/navigation/chase/rescue balance, physical listening and standalone 1440p/120 FPS remain pending.
-
-Continue resolved foundation work; prioritize a focused investigation of the intermittent simulated rejoin before claiming repeatable network reliability. Additional puzzle mechanics/gates/items/sections, floors, final art/jumpscares and Steam remain deferred. AI/PvE stays outside scope. Shared records: [Checklist.md](Checklist.md), [CurrentRules.md](CurrentRules.md), [DeferredFeatures.md](DeferredFeatures.md). Publication is verified separately after the staged scan.
+No new Inspector setup or manual gate is required. The known intermittent simulated pre-admission rejoin stall remains unresolved; the prior three Unity Search errors and human appearance/balance/listening/1440p120FPS checks remain separately pending. Next foundation: verified stable participants and admission design, with the join-stall investigation before reliability claims. New playable puzzles/gates/items/floors, final art/jumpscares and Steam integration remain deferred; AI/PvE remains outside scope.

@@ -1,0 +1,125 @@
+Future journey departure and spectator-return policy - 2026-11-01
+Base 6d7849b. Unity6000.6.6f1; room PUZZLE-SOURCE-v50/arenaLIGHT-v12 unchanged. Data-only functions, not live spectator reconnection.
+Final selected rules: departing survivor removed immediately from active/free count; returning original friend can watch only; monster loss interrupts with no winner; everyone gone ends journey; ordinary no-free defeat remains. Role recovery proposal superseded. Current runtime still aborts on any disconnect.
+38 manually specified policy/eligibility boundary cases pass. Includes two survivors continuing after one departure; prisoner/spectator absence; last-free loss; monster/authority/empty-session interruption; impossible counts; original-participant/duplicate/full/ended-session denial; repeated evaluation without mutation. Trusted facts only, not authentication/admission.
+Final development/release builds pass86flavor/9Rules boundary checks. Rules DLL has only two added types; standard-library-only dependency boundary retained.132existing compiled types/1120existing method bodies, existing fields and type shapes compare unchanged across Runtime and Rules. No current Runtime call to either new policy type. No runtime source, scene/asset/package/settings edits. Protocol50 unchanged because current gameplay/network semantics unchanged.
+Source mirror598files; schema3receipt378inputs; bothDLL hashes match refreshedRoom/Arena Windows handoffs. No Mac/ZIP/newpuzzle/item/gate/floor/AI/PvE/Steam implementation.
+12-phase final two-peer neutral solve/finish/restart/rejoin smoke passes; both exits0. This is existing behavior, not a spectator rejoin test. Full source50four-peer/Editor evidence remains the prior checkpoint, not rerun here. Known intermittent simulated pre-admission rejoin stall, three prior Unity Search errors, human visual/balance/listening and1440p120FPS remain unresolved/pending. No new manual gate.
+
+Compiled behavior proof
+{
+  "runtimeCallsFuturePolicy": false,
+  "hashes": {
+    "BackroomsPvP.Rules.dll": {
+      "after": "5F8537AC9AFB961BA6527F35923B2CCD76B566573959BDCD72522F1BF9CDFD8D",
+      "before": "F2347A09D6DF46DBC5A7FE4A15E4C19F64D6E386E7CFE67EB4E2F125F7FC789C"
+    },
+    "Assembly-CSharp.dll": {
+      "after": "0ECFB07BD67A067AC1FE8F754B27EAF5BE3F9215A991F23AAC26F9C8D9DC2062",
+      "before": "049D4C11AE1581C3B06E2C82DDE7098EF3D653B160B38A4E47DF5F798D27BDAF"
+    }
+  },
+  "addedRulesTypes": [
+    "BackroomsPvP.FutureJourneyDisconnectPolicy",
+    "BackroomsPvP.JourneyDepartureOutcome"
+  ],
+  "oldTypesUnchanged": 132,
+  "oldMethodsUnchanged": 1120
+}
+
+Final two-peer smoke
+Run host exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=0 object=1 position=(-6.90, 0.10, 3.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=0 object=1 position=(-6.90, 0.08, 3.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=0 object=1 position=(16.54, 0.08, -0.65) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=0 object=1 position=(-12.00, 0.08, -2.00) puzzleId=403 clueAnswer=5635
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=0 object=1 position=(-8.32, 0.08, -2.00) puzzleId=403 clueAnswer=5635
+[BPVP-RUN-SMOKE] PASS phases=12; server completion, freeze, two resets and stable ownership
+Run client exit=0
+[BPVP-RUN-SMOKE] phase=0 locked landing cannot finish stamp=2 complete=False local=1 object=5 position=(17.00, 0.08, 0.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=1 client solves terminal stamp=2 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=2 first client crossing finishes everyone stamp=3 complete=True local=1 object=5 position=(16.54, 0.08, 0.65) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=3 completed gameplay frozen and client restart rejected stamp=3 complete=True local=1 object=5 position=(30.00, 0.10, 57.00) puzzleId=0 clueAnswer=0120
+[BPVP-RUN-SMOKE] phase=4 host restart preserves connections and changes puzzle stamp=4 complete=False local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=5 stale requests and previous answer cannot solve restarted run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=6 fresh movement and panel requests work stamp=4 complete=False local=1 object=5 position=(-5.56, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=7 client solves the second run stamp=4 complete=False local=1 object=5 position=(30.00, 0.08, 57.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=8 first host crossing finishes everyone stamp=5 complete=True local=1 object=5 position=(-9.00, 0.08, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=9 rejoined client receives completed state stamp=5 complete=True local=2 object=6 position=(-9.00, 0.10, -2.00) puzzleId=655 clueAnswer=9089
+[BPVP-RUN-SMOKE] phase=10 second restart preserves rejoined players stamp=6 complete=False local=2 object=6 position=(-9.00, 0.08, -2.00) puzzleId=403 clueAnswer=5635
+[BPVP-RUN-SMOKE] phase=11 fresh movement and no restart while running stamp=6 complete=False local=2 object=6 position=(-5.56, 0.08, -2.00) puzzleId=403 clueAnswer=5635
+[BPVP-RUN-SMOKE] PASS phases=12; replication, stale request rejection, reconnect and continued ownership
+
+Arena build
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE] Received state revision=11 players=2
+[BPVP-VOICE] Received state revision=19 players=2
+[BPVP-VOICE] Received state revision=21 players=2
+[BPVP-VOICE] Received state revision=27 players=2
+[BPVP-VOICE] Received state revision=30 players=2
+[BPVP-VOICE] Received state revision=35 players=2
+[BPVP-VOICE] Received state revision=39 players=2
+[BPVP-VOICE] Received state revision=77 players=2
+[BPVP-VOICE] Received state revision=78 players=2
+[BPVP-VOICE] Received state revision=80 players=2
+[BPVP-VOICE] Received state revision=82 players=2
+[BPVP-VOICE] Received state revision=83 players=2
+[BPVP-VOICE] Received state revision=84 players=2
+[BPVP-VOICE] Received state revision=85 players=2
+[BPVP-VOICE] Received state revision=86 players=2
+[BPVP-VOICE] Received state revision=90 players=2
+[BPVP-VOICE] Received state revision=91 players=2
+[BPVP-VOICE] Received state revision=92 players=2
+[BPVP-VOICE] Received state revision=93 players=2
+[BPVP-VOICE] Received state revision=94 players=2
+[BPVP-VOICE] Received state revision=98 players=2
+[BPVP-VOICE] Received state revision=101 players=2
+[BPVP-VOICE] Received state revision=103 players=2
+[BPVP-VOICE] Received state revision=104 players=2
+[BPVP-VOICE] Received state revision=105 players=2
+[BPVP-VOICE] Received state revision=106 players=2
+[BPVP-VOICE] Received state revision=107 players=2
+[BPVP-VOICE] Received state revision=108 players=2
+[BPVP-VOICE] Received state revision=111 players=2
+[BPVP-VOICE] Received state revision=112 players=2
+[BPVP-VOICE] Received state revision=113 players=2
+[BPVP-VOICE] Received state revision=114 players=2
+[BPVP-VOICE] Received state revision=115 players=2
+[BPVP-VOICE] Received state revision=118 players=2
+[BPVP-VOICE] Received state revision=119 players=2
+[BPVP-VOICE] Received state revision=120 players=2
+[BPVP-VOICE] Received state revision=121 players=2
+[BPVP-VOICE] Received state revision=122 players=2
+[BPVP-VOICE] Received state revision=125 players=2
+[BPVP-VOICE] Received state revision=126 players=2
+[BPVP-VOICE] Received state revision=127 players=2
+[BPVP-VOICE] Received state revision=128 players=2
+[BPVP-VOICE] Received state revision=129 players=2
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE] Received state revision=9 players=2
+[BPVP-VOICE] Received state revision=10 players=2
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=2995; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] Validated player prefab hash=203141740
+[BPVP] Scene already exists; preserving it.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+Built: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\departure51-build.log SHA256=5D5660134DF468CF34D422123229BEF3B9B903F2F6878036AD22D8D498B05B14
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Run-host.log SHA256=0D82FA84923D7A2223CE2B81528792C2474FBF6A75E343A083773C7927CC946A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Run-client.log SHA256=218F155E17DAE51A34C3267DBF5BFE30627C6B1E99470A7AAE723BA88C1DB10A

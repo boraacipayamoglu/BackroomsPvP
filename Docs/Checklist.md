@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-10-31. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
+Updated 2026-11-01. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Selected design; data-only policy automatically verified (38 checks) | Survivor departure removes free participation; same friend may return only as spectator; monster loss interrupts without a winner; everyone gone ends the journey. No live admission/disconnect change. [Plan](ReconnectPlan.md) |
 | Implemented and automatically verified | Read-only puzzle progress source; one existing code producer retained. 23 slot checks; normal/simulated 44-command source runs and selected regressions pass. Entire scene byte-preserved. Initial simulated rejoin timeout retained/unresolved despite passing repeat; Editor four cycles / 108 assertions with known three Search errors. Permanent future floor completion selected; no new content. [Guide](PuzzleSourceGuide.md) |
 | Implemented and automatically verified; current renders reviewed | One authored puzzle source; compact backed sector signs; ten supported wall/ceiling CCTV placements. 20 slot / 109 presentation checks, normal/simulated 38-command progress and 63-command station runs pass. 26 normal game exits 0; Editor four cycles / 108 assertions with three known Search errors retained. Visual preference/balance/FPS remain pending. [Guide](PuzzleSlotsAndMountsGuide.md) |
 | Implemented and automatically verified | Central current-floor readiness and immutable accepted puzzle ID. 355 checks; normal/simulated 35-command progress runs and selected gameplay/compatibility/Editor regressions pass. 24 normal game exits 0; four Editor cycles / 108 assertions, with three known Search errors retained. Current floor stays one puzzle/exit; future count gates and all-three countdown remain data rules. [Guide](FloorProgressGuide.md) |

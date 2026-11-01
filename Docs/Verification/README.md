@@ -109,3 +109,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [PuzzleSlotsAndMountsEvidence.txt](PuzzleSlotsAndMountsEvidence.txt): one-source inventory guards, backed wall signs, ten wall/ceiling camera supports, current render sheets and selected multiplayer/Editor/compatibility checks.
 
 - [PuzzleSourceEvidence.txt](PuzzleSourceEvidence.txt): read-only source contract, guarded notifications, wrong-source/subscription cleanup, unchanged scene/wire proof, selected lifecycle regressions and retained unresolved simulated rejoin failure.
+
+- [JourneyDisconnectPolicyEvidence.txt](JourneyDisconnectPolicyEvidence.txt): selected future spectator-only returns and departure outcomes, 38 policy cases, additive unused Rules types, existing-code comparison and two-peer regression. No live reconnect activation.

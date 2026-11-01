@@ -1,5 +1,7 @@
 # Current game rules
 
+Selected future departure policy: survivor disconnects remove active/free participation immediately; returning friends receive spectator access only. Monster departure ends the journey as interrupted with no winner; everyone disconnecting ends it. The current prototype still aborts on any disconnect. [Reconnect plan](ReconnectPlan.md), decision 078.
+
 Current foundation **PUZZLE-SOURCE-v50**: completion observation uses a read-only puzzle-source contract, with one supported code-puzzle producer. Future completed puzzles/gates stay completed for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. This does not implement additional puzzles/gates or carry completion across floors. [Guide](PuzzleSourceGuide.md), decisions 076–077.
 
 Current source inventory: one explicitly owned `symbol-code` slot points to the existing terminal; other IDs/counts are unsupported. Inventory/presentation checkpoint capability **FLOOR-SLOTS-MOUNTS-v49**. The 90 m labyrinth has three backed sector signs and ten wall/ceiling-mounted CCTV lenses; puzzle count, voice sectors and gameplay rules are unchanged. [Guide](PuzzleSlotsAndMountsGuide.md).

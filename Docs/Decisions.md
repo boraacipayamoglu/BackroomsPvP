@@ -706,3 +706,10 @@ Bora selected permanent completion for the planned three-puzzle floor: a complet
 ## 077 - Read-only puzzle progress source boundary (2026-11-01)
 
 Continue foundation work by exposing completion observation through `IPuzzleProgressSource`, implemented by the existing code terminal. The coordinator validates the authored network behaviour and reads the contract; notification payloads only request a reread. Current content still accepts one `symbol-code` slot backed by the existing terminal. No generic puzzle activation, extra completion variable, new RPC or new puzzle mechanic is authorized by this extraction. Retain the accepted publisher for cleanup even if public authoring is changed.
+
+
+## 078 - Survivor returns only as spectator; monster loss interrupts (2026-11-01)
+
+Bora superseded the proposal to restore a returning friend's playable role. For future multi-floor journeys, a disconnected survivor is removed from the free/active survivor count immediately; remaining survivors may continue and the existing no-free defeat rule applies. A returning original participant receives spectator access only while that journey remains ongoing. Shared puzzle/floor progress is retained. A monster disconnect ends the journey as interrupted with no winner, and everyone disconnecting ends it. There is no automatic monster replacement or active-role recovery.
+
+Current listen-server host loss still stops authority for everyone. Host/state migration, dedicated hosting, unrelated late guests, spectator-to-player promotion and special-rescue eligibility for departed players are separate decisions. The current one-floor prototype continues ending on any disconnect until identity, participation and admission integration are implemented. [ReconnectPlan.md](ReconnectPlan.md) records the implementation order and data-only policy boundary.

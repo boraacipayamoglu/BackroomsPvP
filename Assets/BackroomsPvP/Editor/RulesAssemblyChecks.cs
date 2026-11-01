@@ -12,7 +12,8 @@ namespace BackroomsPvP.Editor
         public const string Name="BackroomsPvP.Rules";
         public const string FileName=Name+".dll";
         private static readonly string[] TypeNames={"BackroomsPvP.InputSequenceGate","BackroomsPvP.VoiceRevisionPolicy",
-            "BackroomsPvP.FloorAcousticRegion","BackroomsPvP.FloorRadioLink","BackroomsPvP.FloorCommunicationDefinition","BackroomsPvP.FloorContentIdentity","BackroomsPvP.FloorPuzzleProgress"};
+            "BackroomsPvP.FloorAcousticRegion","BackroomsPvP.FloorRadioLink","BackroomsPvP.FloorCommunicationDefinition","BackroomsPvP.FloorContentIdentity","BackroomsPvP.FloorPuzzleProgress",
+            "BackroomsPvP.FutureJourneyDisconnectPolicy","BackroomsPvP.JourneyDepartureOutcome"};
         [Serializable] private sealed class Definition
         {
             public string name="";public string[] references=Array.Empty<string>(),precompiledReferences=Array.Empty<string>();
@@ -33,6 +34,7 @@ namespace BackroomsPvP.Editor
             Check(definition.references.Length==0 && definition.precompiledReferences.Length==0,"no project/plugin dependencies allowed");
             var assembly=typeof(InputSequenceGate).Assembly;
             Check(assembly.GetName().Name==Name && typeof(VoiceRevisionPolicy).Assembly==assembly &&
+                typeof(FutureJourneyDisconnectPolicy).Assembly==assembly && typeof(JourneyDepartureOutcome).Assembly==assembly &&
                 typeof(FloorPuzzleProgress).Assembly==assembly && typeof(FloorContentIdentity).Assembly==assembly && typeof(FloorCommunicationDefinition).Assembly==assembly && typeof(FloorAcousticRegion).Assembly==assembly && typeof(FloorRadioLink).Assembly==assembly,
                 "existing policies and immutable communication values owned by rules assembly");
             Check(assembly.GetReferencedAssemblies().All(a=>Standard(a.Name)),"compiled rules depend only on standard library");
