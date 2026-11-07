@@ -11,6 +11,8 @@ namespace BackroomsPvP
         public PvpLobbyState Lobby => lobby.Value;
         public bool PvpEnabled => IsSpawned && Lobby.Phase != PvpPhase.TechnicalTest;
         public bool PvpRunning => PvpEnabled && Lobby.Phase == PvpPhase.Running;
+        public bool JourneyInProgress => IsSpawned && Lobby.InProgress;
+        public bool BetweenFloors => IsSpawned && Lobby.Phase == PvpPhase.Intermission;
         public bool GameplayOpen => !transitionInProgress && !IsComplete && (!PvpEnabled || PvpRunning);
         public VoiceRole AssignedRole(ulong clientId)
         {
@@ -61,7 +63,7 @@ namespace BackroomsPvP
 
         private void UpdatePvpLobby()
         {
-            if (IsServer && PvpEnabled && !PvpRunning && !NetworkManager.ShutdownInProgress)
+            if (IsServer && PvpEnabled && !JourneyInProgress && !NetworkManager.ShutdownInProgress)
             {
                 var current = ReadRoster(Lobby);
                 if (!current.Equals(Lobby)) lobby.Value = current;
@@ -73,14 +75,20 @@ namespace BackroomsPvP
             return StartPvpRound(Random.Range(0, 4));
         }
 
-        private bool StartPvpRound(int monsterIndex)
+        public bool TryStartJourney()
         {
-            if (!IsHost || !PvpEnabled || PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
+            return StartPvpRound(Random.Range(0, 4), twoFloors: true);
+        }
+
+        private bool StartPvpRound(int monsterIndex, bool twoFloors = false)
+        {
+            if (!IsHost || !PvpEnabled || JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
             if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) ||
                 !TryPrepareJourneyRoster(started,out var roster) || !ResetTestWorld(started)) return false;
             acceptedJourneyRoster?.Close(); acceptedJourneyRoster = roster;
+            started.Floor = twoFloors ? (byte)1 : (byte)0;
             stamp.Value = nextStamp; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
             Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
@@ -89,7 +97,7 @@ namespace BackroomsPvP
 
         public bool TryEndPvpRound()
         {
-            if (!IsHost || !PvpRunning || NetworkManager.ShutdownInProgress) return false;
+            if (!IsHost || !JourneyInProgress || NetworkManager.ShutdownInProgress) return false;
             return EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
         }
 
@@ -115,7 +123,8 @@ namespace BackroomsPvP
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
                 var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 string role = local != null && local.RejoinedSpectator ? "Spectator" : AssignedRole(NetworkManager.LocalClientId).ToString();
-                GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + role);
+                GUILayout.Label(Lobby.Floor > 0 ? "FLOOR " + Lobby.Floor + "/2 | You: " + role :
+                    "PVP TEST " + Lobby.Round + " | You: " + role);
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
                 else GUILayout.Label(FloorExitReady ?
@@ -123,6 +132,16 @@ namespace BackroomsPvP
                     "Solve the puzzle, then gather at the exit.\nPrisoners do not block a survivor victory.");
                 if (IsHost && GUILayout.Button("End test / return to lobby")) TryEndPvpRound();
                 if (!IsHost) GUILayout.Label("Host can end this test.");
+                GUILayout.EndArea();
+                return;
+            }
+            if (BetweenFloors)
+            {
+                GUILayout.BeginArea(new Rect((Screen.width - 380) * 0.5f, (Screen.height - 130) * 0.5f, 380, 130), GUI.skin.box);
+                double remaining = System.Math.Max(0, Lobby.NextFloorAt - NetworkManager.ServerTime.Time);
+                GUILayout.Label("FLOOR 1 CLEARED | Floor 2 in " + System.Math.Ceiling(remaining) + " s");
+                GUILayout.Label("Enable your microphone, then hold V to talk with everyone.");
+                if (IsHost && GUILayout.Button("End journey / return to lobby")) TryEndPvpRound();
                 GUILayout.EndArea();
                 return;
             }
@@ -134,17 +153,20 @@ namespace BackroomsPvP
             bool contentReady=Session!=null && Session.Rooms!=null && Session.Rooms.TryGetContentIdentity(out _);
             if(IsHost && !contentReady)GUILayout.Label("Floor content identity is missing, invalid or unsupported. Repair the scene before starting.");
             if(IsHost && !entriesReady)GUILayout.Label("PvP start positions are missing or invalid. Repair the scene before starting.");
-            if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round interrupted: the monster disconnected.");
+            if (Lobby.Reason == PvpStopReason.PlayerLeft)
+                GUILayout.Label(LastResult.Floor > 0 ? "Journey interrupted: the monster disconnected." : "Round interrupted: the monster disconnected.");
+            else if (Lobby.Reason == PvpStopReason.FloorUnavailable) GUILayout.Label("Journey interrupted: Floor 2 could not be prepared.");
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
             else if (Lobby.Reason == PvpStopReason.MonsterWon) GUILayout.Label("MONSTER WINS: no survivors remain free to rescue.");
             else if (Lobby.Reason == PvpStopReason.SurvivorsWon) GUILayout.Label("SURVIVORS WIN: every remaining free survivor reached the exit.");
             else if (Lobby.Reason == PvpStopReason.EveryoneDefeated) GUILayout.Label("EVERYONE DEFEATED: escape time expired.");
             for (int i = 0; i < Lobby.Count; i++)
                 GUILayout.Label("Player " + Lobby.PlayerAt(i) + (Lobby.PlayerAt(i) == NetworkManager.LocalClientId ? " (you)" : ""));
-            GUILayout.Label("Movement, puzzle input and in-game communication pause here.");
+            GUILayout.Label("Hold V for shared voice while you wait.");
             bool previous = GUI.enabled;
             GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady && contentReady;
             if (GUILayout.Button("Start PvP test")) TryStartPvpRound();
+            if (GUILayout.Button("Start two-floor journey")) TryStartJourney();
             GUI.enabled = previous;
             GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");
             GUILayout.EndArea(); GUI.depth = depth;
@@ -152,6 +174,7 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         public bool StartTestPvpRound(int monsterIndex) => Debug.isDebugBuild && StartPvpRound(monsterIndex);
+        public bool StartTestJourney(int monsterIndex) => Debug.isDebugBuild && StartPvpRound(monsterIndex, twoFloors: true);
 #endif
     }
 }

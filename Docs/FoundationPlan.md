@@ -162,7 +162,9 @@ Prefer serialized scene references and explicit composition at a level root to b
 
 ## Lifecycle and state contract
 
-The current supported flow remains Lobby → Running → Lobby with a result. The selected destination is a journey containing floor encounters. Proposed progression:
+The one-floor test runs Lobby → Running → Lobby. The optional two-floor test runs Lobby → Floor 1 → 10-second intermission → Floor 2 → Lobby with a result. Both floors use the same authored scene. [Journey test guide](JourneyTestGuide.md)
+
+Proposed flow once distinct floor scenes are available:
 
 ```mermaid
 flowchart LR
@@ -178,7 +180,7 @@ flowchart LR
     JourneyResults --> Lobby
 ```
 
-This diagram is a target, not current behavior. Failure/disconnect exits must be defined alongside it: monster departure interrupts without a winner. A one-floor escape timeout defeats everyone. Escape timeout or no free survivors ends the whole journey and returns everyone to the lobby. Free and imprisoned survivors reset to full health and zero captures at a new floor; special eliminated-player recovery and reward details remain unresolved. Preserve the monster assignment across a floor transition. Do not turn every FloorCleared into a final match victory or apply the current full-reset method between floors by default.
+In the current test, the host ends the journey on timeout or no free survivors. Monster departure interrupts without a winner. On entry to Floor 2, free and imprisoned survivors reset to full health and zero captures. The monster assignment and spectator access persist. A scene loader, special eliminated-player recovery and reward details remain open.
 
 - A connection ID identifies a network connection, not a permanent Steam player or saved-run participant. Keep platform identity mapped at the session boundary. Persistent account identity is not needed for the current LAN refactor.
 - Each action carries the necessary run/floor/life generation. Derive the sender from the validated connection/NGO RPC receive context and a server-owned participant mapping, never trust a player identity claimed in a client payload. Continuous inputs also need monotonic ordering; one-shot actions need duplicate/rate handling appropriate to their effect. Reject old actions rather than applying them to a new floor or rescued body.

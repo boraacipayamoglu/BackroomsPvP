@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-SPECTATOR-REJOIN-v53";
+        public const string RoomProtocol = "BackroomsPvP-LAN-TWO-FLOOR-v54";
         public const string ArenaProtocol = "BackroomsPvP-LAN-LIGHT-v13";
         private string Protocol => Rooms != null ? RoomProtocol : ArenaProtocol;
         public bool UsePvpLobby { get; private set; }
@@ -120,7 +120,7 @@ namespace BackroomsPvP
                 return;
             }
             var run = RoomTestRun.Active;
-            bool rejoining = run != null && run.Session == this && run.PvpRunning;
+            bool rejoining = run != null && run.Session == this && run.JourneyInProgress;
             if (rejoining && (!lanParticipants.TryGetRememberedParticipant(profile, out var original) ||
                 !run.CanRejoinAsSpectator(original)))
             {

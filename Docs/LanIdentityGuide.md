@@ -1,6 +1,6 @@
 # LAN participant identity foundation
 
-The current room build uses **SPECTATOR-REJOIN-v53** with the same saved LAN profiles. This guide records the v51 identity checkpoint. [Spectator rejoin guide](SpectatorRejoinGuide.md)
+This guide records the v51 identity checkpoint. The current room build still uses the same saved LAN profiles. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 2026-11-01. Room capability **IDENTITY-v51**; technical arena **LIGHT-v12**. Implemented, compiled and automatically verified. This step does not activate mid-round spectator rejoining.
 

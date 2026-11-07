@@ -1,6 +1,6 @@
 # Journey roster foundation
 
-This guide records the v52 roster checkpoint. The current room build uses **SPECTATOR-REJOIN-v53**. [Spectator rejoin guide](SpectatorRejoinGuide.md)
+This guide records the v52 roster checkpoint. The playable roster now spans two floors in the optional journey test. [Journey test guide](JourneyTestGuide.md)
 
 2026-11-01. Room capability **JOURNEY-ROSTER-v52**, arena **LIGHT-v12**. Implemented, compiled and automatically verified. This checkpoint adds server-owned participant records, not live mid-round spectator admission.
 

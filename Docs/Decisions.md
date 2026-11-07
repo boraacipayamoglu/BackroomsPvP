@@ -729,3 +729,7 @@ The current one-floor coordinator prepares this roster before reset and commits 
 ## 081 - Returning survivors immediately watch living teammates (2026-11-07)
 
 Bora selected immediate teammate-only spectating for original survivors who return during an ongoing round. Living teammates include prisoners. The saved LAN profile binds the new connection to the same participant. The host applies the selected departure outcomes and evaluates escape with the remaining free survivors. [Spectator rejoin guide](SpectatorRejoinGuide.md)
+
+## 082 - First two-floor journey reuses the labyrinth (2026-11-07)
+
+Bora selected a fresh puzzle in the same labyrinth for Floor 2 and an automatic 10-second intermission. All joined players can use shared voice during the break. The host retains the original roster and monster, and starts Floor 2 with a new gameplay generation. Free and imprisoned survivors return healthy with zero captures. Eliminated and rejoined survivors keep spectator access. Floor 2 clearance is the final escape for this test. [Journey test guide](JourneyTestGuide.md)

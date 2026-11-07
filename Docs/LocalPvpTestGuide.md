@@ -1,6 +1,6 @@
 # Run local PvP tests from the Editor
 
-The local launcher opens the three Windows clients needed to join your Editor host. You choose **Start PvP test** normally at 4/4; roles remain random.
+The local launcher opens the three Windows clients needed to join your Editor host. At 4/4, choose **Start PvP test** or **Start two-floor journey**. Both assign roles randomly. [Journey test guide](JourneyTestGuide.md)
 
 The launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep your profile when reconnecting. Manually opened clients on the same PC need different selections. One Editor host and one standalone client may both use Default. Use the saved profile with **Join** to return as a spectator. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 

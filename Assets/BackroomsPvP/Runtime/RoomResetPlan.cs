@@ -31,6 +31,32 @@ namespace BackroomsPvP
             if (candidate.players.Count == 0) return false;
             plan = candidate; return true;
         }
+
+        public static bool TryCreateForNextFloor(LanSession session, NetworkManager manager, PvpLobbyState next,
+            JourneyRoster roster, out RoomResetPlan plan)
+        {
+            plan = null;
+            var entries = session.Rooms.PvpEntries;
+            if (entries == null || !entries.IsValid || roster == null || !roster.IsOpen ||
+                !RoundLifecycleRules.ValidRunningRoster(next)) return false;
+
+            var candidate = new RoomResetPlan();
+            for (int i = 0; i < JourneyRoster.Capacity; i++)
+            {
+                var member = roster.MemberAt(i);
+                if (member.Mode != JourneyConnectionMode.RoundPlayer) continue;
+                ulong id = member.ConnectionId;
+                if (!session.IsPlayerReady(id) || !manager.ConnectedClients.TryGetValue(id, out var client) ||
+                    client.PlayerObject == null || !client.PlayerObject.TryGetComponent<LanPlayer>(out var player) ||
+                    !player.IsSpawned || !player.IsServer || player.OwnerClientId != id || player.RejoinedSpectator ||
+                    !entries.TryGetPosition(next, id, out var feet)) return false;
+                if (player.Life.Condition != SurvivorCondition.Eliminated) candidate.players.Add((player, feet));
+            }
+            if (candidate.players.Count == 0) return false;
+            plan = candidate;
+            return true;
+        }
+
         public void ApplyPlayers()
         {
             if (applied) throw new System.InvalidOperationException("A reset plan can only be applied once.");

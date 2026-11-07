@@ -7,7 +7,7 @@ namespace BackroomsPvP
 
         internal bool CanRejoinAsSpectator(ulong participant)
         {
-            if (!IsServer || !PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
+            if (!IsServer || !JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen ||
                 !acceptedJourneyRoster.TryGetParticipant(participant, out var member) ||
                 member.OriginalRole != JourneyRosterRole.Survivor) return false;
@@ -25,7 +25,7 @@ namespace BackroomsPvP
 
         private void PvpDisconnected(ulong connection)
         {
-            if (!IsServer || !PvpRunning || NetworkManager.ShutdownInProgress || acceptedJourneyRoster == null ||
+            if (!IsServer || !JourneyInProgress || NetworkManager.ShutdownInProgress || acceptedJourneyRoster == null ||
                 !acceptedJourneyRoster.TryGetConnection(connection, out var member) ||
                 !acceptedJourneyRoster.TryDisconnect(connection, out _)) return;
 

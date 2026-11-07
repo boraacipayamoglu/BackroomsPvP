@@ -193,7 +193,7 @@ namespace BackroomsPvP
                 GUILayout.Label("Local player " + manager.LocalClientId + (PartyVoice?" | group voice":" | default range 8 units"));
                 if (!CctvUiRestricted && profiles.TryGetValue(manager.LocalClientId, out var local))
                     GUILayout.Label(VoicePanelText.LocalStatus(local.Role,local.Life,local.Room,local.Area,assigned));
-                if (PartyVoice) GUILayout.Label("Lobby/results: V talks to everyone. B radio is available during rounds.");
+                if (PartyVoice) GUILayout.Label("Group voice: V talks to everyone. B radio is available during play.");
                 else if (CctvUiRestricted) GUILayout.Label("Station voice/hearing uses your physical position. Hold V nearby or B radio.");
                 else if (AutomaticRooms) GUILayout.Label("V: nearby within your sector (8 m). B: survivors in the same sector, any distance.");
                 DrawSymbolPad();

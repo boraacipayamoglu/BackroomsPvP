@@ -25,7 +25,7 @@ namespace BackroomsPvP
 
         internal void CheckPvpOutcome()
         {
-            if (!IsServer || !PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
+            if (!IsServer || !JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen) return;
             int free = 0, arrived = 0;
             bool monsterPresent = false;
@@ -41,12 +41,19 @@ namespace BackroomsPvP
                 if (member.OriginalRole == JourneyRosterRole.Monster) { monsterPresent = true; continue; }
                 if (!player.Life.IsFree) continue;
                 free++;
-                if (Exit != null && Exit.ContainsLanding(player.transform.position)) arrived++;
+                if (PvpRunning && Exit != null && Exit.ContainsLanding(player.transform.position)) arrived++;
             }
             if (!monsterPresent) return;
+            if (BetweenFloors)
+            {
+                if (free == 0) EndPvpRound(PvpStopReason.MonsterWon, ulong.MaxValue);
+                else AdvanceJourneyWhenDue();
+                return;
+            }
             bool open = FloorExitReady && Exit != null && Exit.IsOpen;
             var outcome = Finale.Outcome(NetworkManager.ServerTime.Time, open, JourneyRoster.Capacity - 1, free, arrived);
-            if (outcome != PvpStopReason.None) EndPvpRound(outcome, ulong.MaxValue);
+            if (outcome == PvpStopReason.SurvivorsWon && Lobby.Floor == 1) BeginFloorIntermission();
+            else if (outcome != PvpStopReason.None) EndPvpRound(outcome, ulong.MaxValue);
         }
 
         private void CreateHoldingMarkers()

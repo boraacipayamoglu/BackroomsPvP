@@ -3,8 +3,8 @@ using Unity.Netcode;
 
 namespace BackroomsPvP
 {
-    public enum PvpPhase : byte { TechnicalTest, Lobby, Running }
-    public enum PvpStopReason : byte { None, PlayerLeft, HostEnded, MonsterWon, SurvivorsWon, EveryoneDefeated }
+    public enum PvpPhase : byte { TechnicalTest, Lobby, Running, Intermission }
+    public enum PvpStopReason : byte { None, PlayerLeft, HostEnded, MonsterWon, SurvivorsWon, EveryoneDefeated, FloorUnavailable }
 
     // One server-written snapshot keeps the roster, random assignment and round context together.
     public struct PvpLobbyState : INetworkSerializable, IEquatable<PvpLobbyState>
@@ -12,7 +12,10 @@ namespace BackroomsPvP
         public PvpPhase Phase;
         public PvpStopReason Reason;
         public uint Round;
+        public byte Floor;
+        public double NextFloorAt;
         public ulong Player0, Player1, Player2, Player3, Monster, Departed;
+        public bool InProgress => Phase == PvpPhase.Running || Phase == PvpPhase.Intermission;
         public static PvpLobbyState Empty => new PvpLobbyState { Phase = PvpPhase.Lobby,
             Player0 = ulong.MaxValue, Player1 = ulong.MaxValue, Player2 = ulong.MaxValue,
             Player3 = ulong.MaxValue, Monster = ulong.MaxValue, Departed = ulong.MaxValue };
@@ -23,7 +26,7 @@ namespace BackroomsPvP
 
         public VoiceRole RoleOf(ulong id)
         {
-            if (Phase != PvpPhase.Running || id == ulong.MaxValue) return VoiceRole.Unknown;
+            if (!InProgress || id == ulong.MaxValue) return VoiceRole.Unknown;
             for (int i = 0; i < 4; i++) if (PlayerAt(i) == id) return id == Monster ? VoiceRole.Monster : VoiceRole.Survivor;
             return VoiceRole.Unknown;
         }
@@ -41,12 +44,14 @@ namespace BackroomsPvP
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Phase); serializer.SerializeValue(ref Reason); serializer.SerializeValue(ref Round);
+            serializer.SerializeValue(ref Floor); serializer.SerializeValue(ref NextFloorAt);
             serializer.SerializeValue(ref Player0); serializer.SerializeValue(ref Player1);
             serializer.SerializeValue(ref Player2); serializer.SerializeValue(ref Player3);
             serializer.SerializeValue(ref Monster); serializer.SerializeValue(ref Departed);
         }
 
         public bool Equals(PvpLobbyState other) => Phase == other.Phase && Reason == other.Reason && Round == other.Round &&
+            Floor == other.Floor && NextFloorAt.Equals(other.NextFloorAt) &&
             Player0 == other.Player0 && Player1 == other.Player1 && Player2 == other.Player2 && Player3 == other.Player3 &&
             Monster == other.Monster && Departed == other.Departed;
     }

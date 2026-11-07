@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-01. Checked items are implemented; the evidence column preserves what was actually accepted or tested. The completed architecture review and future foundation steps are in [FoundationPlan.md](FoundationPlan.md); selected future rules are distinguished from current gameplay in [CurrentRules.md](CurrentRules.md).
+Updated 2026-11-07. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Optional two-floor journey with a fresh puzzle, 10-second shared-voice break, original monster, prisoner return and final escape. Both 37-command transport runs passed. Live listening and pacing remain pending. [Journey test guide](JourneyTestGuide.md) |
 | Implemented and verified on normal and simulated transport | A disconnected original survivor returns to the same round as a teammate-only spectator. The host keeps the puzzle, deadline and original roles. [Spectator rejoin guide](SpectatorRejoinGuide.md) |
 | Implemented and automatically verified | Server-owned original journey roster, independent connection/mode records, atomic missing-mapping start guard, life-state separation and closed snapshot retention. No live spectator admission. [Guide](JourneyRosterGuide.md) |
 | Implemented and automatically verified; known simulated join stall retained | LAN participant identity, persisted local profiles, duplicate-active rejection and automatic launcher profiles. No live spectator admission yet. [Guide](LanIdentityGuide.md) |
@@ -32,7 +33,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
 | Next level design | Refine route readability and chase/rescue pacing. Authored layout variants are selected future direction; extra layouts/floors and their loading/selection remain unimplemented. |
 | Next foundation | Variable spatial room/area coverage and topology-change voice fences; remaining wall/zone coordinates and broader spatial coverage; coherent second layout; clearer session/run/floor ownership |
-| Next gameplay after design | Some simultaneous station puzzles with slower solo fallback, then selected multi-floor journey/recovery behavior |
+| Next gameplay after design | Some simultaneous station puzzles with a slower solo fallback, and later special rescue for selected spectators |
 | Pending checks | Fresh physical listening/UI feel, remaining timed-escape/mouse/automatic-wall feel, four-friend balance and 1440p/120 FPS measurement; these do not stop independent work |
 | Later or tentative | Visual redesign after level design; Steam, elevator/final presentation, jumpscares, CCTV security cards/remote doors/traps, special eliminated-player rescue and optional survival reward; resolve their remaining rules before implementation |
 
@@ -91,7 +92,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
-| Later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | Fixed sequence/final escape and shared transition voice selected; same monster throughout. Floor-entry health/captures and journey-failure scope selected; special rescue/final completion remain open; no floor transition implemented |
+| Prototype playable, expansion later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | The same labyrinth runs twice with a fresh puzzle, shared transition voice, returning prisoners and a final escape. Distinct layouts and special rescue remain open. [Journey test guide](JourneyTestGuide.md) |
 | Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
 | Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 

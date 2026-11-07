@@ -12,8 +12,11 @@ namespace BackroomsPvP
         }
 
         public static bool ValidRunningRoster(PvpLobbyState current)
+            => current.Phase == PvpPhase.Running && ValidAcceptedRoster(current);
+
+        private static bool ValidAcceptedRoster(PvpLobbyState current)
         {
-            if (current.Phase != PvpPhase.Running || current.Count != 4 || current.RoleOf(current.Monster) != VoiceRole.Monster) return false;
+            if (!current.InProgress || current.Count != 4 || current.RoleOf(current.Monster) != VoiceRole.Monster) return false;
             for (int i=0;i<4;i++) for (int j=i+1;j<4;j++) if (current.PlayerAt(i) == current.PlayerAt(j)) return false;
             return true;
         }
@@ -22,10 +25,11 @@ namespace BackroomsPvP
             out PvpLobbyState next, out uint nextStamp)
         {
             next = current; nextStamp = stamp;
-            if ((stamp & 1) != 0 || !ValidRunningRoster(current) || reason < PvpStopReason.PlayerLeft ||
-                reason > PvpStopReason.EveryoneDefeated) return false;
+            if ((stamp & 1) != 0 || !ValidAcceptedRoster(current) || reason < PvpStopReason.PlayerLeft ||
+                reason > PvpStopReason.FloorUnavailable) return false;
             if (reason == PvpStopReason.PlayerLeft ? current.RoleOf(departed) == VoiceRole.Unknown : departed != ulong.MaxValue) return false;
             next.Phase = PvpPhase.Lobby; next.Reason = reason; next.Departed = departed; next.Monster = ulong.MaxValue;
+            next.Floor = 0; next.NextFloorAt = 0;
             nextStamp = unchecked(stamp + 2); return true;
         }
 

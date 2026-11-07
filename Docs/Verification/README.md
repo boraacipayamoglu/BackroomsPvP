@@ -117,3 +117,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [JourneyRosterEvidence.txt](JourneyRosterEvidence.txt): original identities/roles versus connection modes, atomic accepted start, life separation, closed snapshot retention, real multiplayer/Editor regressions and no live spectator-rebind call.
 
 - [Spectator rejoin](SpectatorRejoinEvidence.txt) — live admission, camera and action permissions, outcome regressions, compatibility and Editor runs.
+
+- [Two-floor journey](JourneyEvidence.txt) — timed progression, prisoner and spectator rules, synthetic voice, older-client rejection and Editor checks.

@@ -33,22 +33,33 @@ namespace BackroomsPvP
                 stamp.Value = nextStamp;
                 // Capture before this roster changes. Puzzle state stays until an explicit new start.
                 lobby.Value = ReadRoster(stopped,departed);
-                station.Value = Station.Change(ulong.MaxValue);
-                if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
-                ResetWallCrossings();
+                CloseFloorInteractions();
                 UnityEngine.Debug.Log("[BPVP-LOBBY] Returned to lobby: " + reason + "; departed=" + departed);
                 return true;
             }
             finally { transitionInProgress = false; }
         }
 
-        private bool ResetTestWorld(PvpLobbyState? startingRoster=null)
+        private void CloseFloorInteractions()
+        {
+            station.Value = Station.Change(ulong.MaxValue);
+            if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
+            ResetWallCrossings();
+        }
+
+        private bool ResetTestWorld(PvpLobbyState? startingRoster = null, bool nextFloor = false)
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
                 Exit == null || !Exit.HasValidLanding || !HasValidPuzzleBindings || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
                 Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
-                !Session.Rooms.TryGetContentIdentity(out var content) ||
-                !RoomResetPlan.TryCreate(Session,NetworkManager,out var plan,startingRoster)) return false;
+                !Session.Rooms.TryGetContentIdentity(out var content)) return false;
+            RoomResetPlan plan;
+            if (nextFloor)
+            {
+                if (!startingRoster.HasValue || acceptedContent == null || !content.ResultTag.Equals(acceptedContent.ResultTag) ||
+                    !RoomResetPlan.TryCreateForNextFloor(Session, NetworkManager, startingRoster.Value, acceptedJourneyRoster, out plan)) return false;
+            }
+            else if (!RoomResetPlan.TryCreate(Session,NetworkManager,out plan,startingRoster)) return false;
             transitionInProgress = true;
             try
             {

@@ -17,6 +17,7 @@ namespace BackroomsPvP
         public bool HasResult => reason != PvpStopReason.None;
         public PvpStopReason Reason => reason;
         public uint Round => original.Round;
+        public int Floor => original.Floor;
         public uint RunStamp => stamp;
         public ulong Departed => HasResult ? departed : ulong.MaxValue;
         public ulong Monster => HasResult ? original.Monster : ulong.MaxValue;

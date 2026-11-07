@@ -29,7 +29,7 @@ namespace BackroomsPvP
         {
             var run = RoomTestRun.Active;
             bool waitingForRound = RejoinedSpectator && (run == null || !run.IsSpawned);
-            int desired = CctvAllowed ? 1 : SpectatingAllowed || waitingForRound ? 2 : 0;
+            int desired = run != null && run.BetweenFloors ? 3 : CctvAllowed ? 1 : SpectatingAllowed || waitingForRound ? 2 : 0;
             if (desired != remoteViewMode)
             {
                 RestoreCctvView();
@@ -43,6 +43,7 @@ namespace BackroomsPvP
             }
             if (remoteViewMode == 0 || LocalCamera == null) return false;
             SetCursorLocked(false);
+            if (remoteViewMode == 3) { LocalCamera.cullingMask = 0; return true; }
             if (remoteViewMode == 2) AudioListener.volume = 0;
             else UpdateStationListener();
             if (run == null || !run.RemoteViewPrivacyReady || (remoteViewMode == 1 && !run.CctvReady))

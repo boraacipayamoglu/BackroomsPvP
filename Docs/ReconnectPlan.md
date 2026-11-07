@@ -1,6 +1,6 @@
 # Future journey departures and spectator rejoining
 
-The one-floor round now supports live spectator rejoining in **SPECTATOR-REJOIN-v53**. Original survivors keep their participant identity when returning and immediately follow a living teammate. Survivor departure updates the outcome counts. Monster departure interrupts the round. [Spectator rejoin guide](SpectatorRejoinGuide.md)
+Live spectator rejoining first shipped in **SPECTATOR-REJOIN-v53**. Original survivors keep their participant identity when returning and immediately follow a living teammate during active play. Survivor departure updates the outcome counts. Monster departure interrupts the round or journey. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 The 2026-11-01 policy checkpoint compiled and checked the selected data rules. The [LAN identity foundation](LanIdentityGuide.md) introduced **IDENTITY-v51**. The [journey roster foundation](JourneyRosterGuide.md) followed in **JOURNEY-ROSTER-v52**.
 
