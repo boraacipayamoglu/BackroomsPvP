@@ -29,6 +29,7 @@ namespace BackroomsPvP
             participant = 0;
             return connections.TryGetValue(connection, out var profile) && remembered.TryGetValue(profile, out participant);
         }
+        public bool TryGetRememberedParticipant(Guid profile, out ulong participant) => remembered.TryGetValue(profile, out participant);
         public bool Release(ulong connection)
         {
             if (!connections.TryGetValue(connection, out var profile)) return false;

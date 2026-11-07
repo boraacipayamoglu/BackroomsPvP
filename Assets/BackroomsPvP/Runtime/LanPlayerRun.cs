@@ -10,7 +10,16 @@ namespace BackroomsPvP
         internal uint RepositionEpoch { get; private set; }
         public uint InputStamp => inputStamp;
         private uint CurrentRunStamp => RoomTestRun.Active != null ? RoomTestRun.Active.Stamp : 0;
-        private bool GameplayAllowed => RoomTestRun.Active == null || RoomTestRun.Active.GameplayOpen;
+        private bool GameplayAllowed
+        {
+            get
+            {
+                if (RejoinedSpectator) return false;
+                var run = RoomTestRun.Active;
+                return run == null || run.GameplayOpen &&
+                    (!run.PvpRunning || run.AssignedRole(OwnerClientId) != VoiceRole.Unknown);
+            }
+        }
         private bool PuzzleInteractionAllowed => GameplayAllowed && Life.IsFree && !UsingCctvStation && (RoomTestRun.Active == null ||
             !RoomTestRun.Active.PvpEnabled || RoomTestRun.Active.AssignedRole(OwnerClientId) == VoiceRole.Survivor);
         private bool AcceptRunInput(uint requestStamp) => GameplayAllowed && requestStamp == CurrentRunStamp;

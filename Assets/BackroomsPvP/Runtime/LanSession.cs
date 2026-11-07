@@ -15,8 +15,9 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-JOURNEY-ROSTER-v52";
-        private string Protocol => Rooms != null ? RoomProtocol : "BackroomsPvP-LAN-LIGHT-v12";
+        public const string RoomProtocol = "BackroomsPvP-LAN-SPECTATOR-REJOIN-v53";
+        public const string ArenaProtocol = "BackroomsPvP-LAN-LIGHT-v13";
+        private string Protocol => Rooms != null ? RoomProtocol : ArenaProtocol;
         public bool UsePvpLobby { get; private set; }
         private readonly Dictionary<ulong, int> slots = new Dictionary<ulong, int>();
         private readonly HashSet<ulong> readyClients = new HashSet<ulong>();
@@ -118,9 +119,12 @@ namespace BackroomsPvP
                 TraceEvent("approval-rejected",request.ClientNetworkId,"version");
                 return;
             }
-            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpRunning)
+            var run = RoomTestRun.Active;
+            bool rejoining = run != null && run.Session == this && run.PvpRunning;
+            if (rejoining && (!lanParticipants.TryGetRememberedParticipant(profile, out var original) ||
+                !run.CanRejoinAsSpectator(original)))
             {
-                response.Reason = "A role test is running. Join when the host returns to the lobby.";
+                response.Reason = "A round is running. Only disconnected survivors from this round can return.";
                 TraceEvent("approval-rejected",request.ClientNetworkId,"running");
                 return;
             }
@@ -155,17 +159,25 @@ namespace BackroomsPvP
                 TraceEvent("approval-rejected",request.ClientNetworkId,"spawn");
                 return;
             }
-            if (Rooms != null && !lanParticipants.TryBind(profile, request.ClientNetworkId, out _, out _))
+            ulong participant = 0;
+            if (Rooms != null && !lanParticipants.TryBind(profile, request.ClientNetworkId, out participant, out _))
             {
                 response.Reason = "This LAN identity is already connected or the session identity limit was reached. Use a different local profile or rehost.";
                 TraceEvent("approval-rejected",request.ClientNetworkId,"identity");return;
+            }
+            if (rejoining && !run.TryRejoinAsSpectator(participant, request.ClientNetworkId))
+            {
+                lanParticipants.Release(request.ClientNetworkId);
+                response.Reason = "The round could not reserve a spectator seat. Try joining in the lobby.";
+                TraceEvent("approval-rejected", request.ClientNetworkId, "spectator");
+                return;
             }
             slots[request.ClientNetworkId] = slot;
             response.Approved = true;
             response.CreatePlayerObject = true;
             response.Position = position;
             response.Rotation = Rooms != null ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
-            TraceEvent("approval-accepted",request.ClientNetworkId,"slot-"+slot);
+            TraceEvent("approval-accepted", request.ClientNetworkId, rejoining ? "spectator" : "slot-" + slot);
         }
 
         internal bool TryGetSpawnPosition(ulong clientId, out Vector3 position)
@@ -272,7 +284,7 @@ namespace BackroomsPvP
             readyClients.Remove(clientId);
             lanParticipants.Release(clientId);
             if (manager.IsServer)
-                status = UsePvpLobby ? "A player left. Check the lobby for the round status." : "A client left. The connection test remains open.";
+                status = UsePvpLobby ? "A player left the session." : "A client left. The connection test remains open.";
             else
                 status = string.IsNullOrEmpty(manager.DisconnectReason)
                     ? "Disconnected: host stopped, connection failed, or connection was lost. You can reconnect."

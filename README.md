@@ -1,8 +1,6 @@
 # BackroomsPvP
 
-Future journey departures: [spectator-only rejoining plan](Docs/ReconnectPlan.md), with 38 verified data-policy cases. Live admission/disconnect behavior remains unchanged.
-
-> Current foundation: [original journey roster and connection modes](Docs/JourneyRosterGuide.md), backed by [persistent LAN profiles](Docs/LanIdentityGuide.md). Room **JOURNEY-ROSTER-v52** / arena **LIGHT-v12**. Current content remains one puzzle/exit; matching clients required. Live mid-round spectator rejoining remains unimplemented.
+> Original survivors can return to a live round and watch living teammates. Use matching room **SPECTATOR-REJOIN-v53** or arena **LIGHT-v13** builds. [Spectator rejoin guide](Docs/SpectatorRejoinGuide.md)
 
 > Earlier foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), checkpoint room **PUZZLE-SOURCE-v50**. The existing code terminal remains the only supported puzzle producer.
 
@@ -53,7 +51,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 | Room 3 code terminal | User accepted the code-entry check; host-validated submissions and shared solved state |
 | Terminal-controlled exit | User accepted the gate and landing walkthrough |
 | Shared test completion and host restart | User accepted completion/restart; first avatar on the unlocked landing finishes for everyone; resets players/puzzle/panel/door |
-| Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions and disconnect-to-lobby; user accepted the lobby walkthrough |
+| Four-player lobby and random roles | Implemented and locally tested: exactly four ready players, one random monster, three survivors, role permissions, survivor spectator returns and monster departure results |
 | Monster attack | Server validates aim, reach, walls, roles and cooldown; seen/unseen determines injury/capture |
 | Injury, capture and held rescue | User reports all supplied tests working on 2026-10-25; compile/network evidence in `Docs/Progress.md`; balance remains separate |
 | Monster outcome and restart | No free survivors returns everyone to the lobby with a monster win; new start resets life and puzzle |
@@ -72,7 +70,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-FLOOR-PROGRESS-v48**. Older room builds cannot join. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the existing Sector C slow zone for eight seconds; the Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena now uses **LIGHT-v12** for the shared voice schema; its technical routing remains unchanged. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
+The latest room scene uses **BackroomsPvP-LAN-SPECTATOR-REJOIN-v53**. Use matching room builds. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The survivor team wins when all remaining free survivors are together on the unlocked landing, including when a travelling teammate is captured/eliminated and only survivors at the exit remain free. Prisoners can stay behind. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the existing Sector C slow zone for eight seconds; the Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v13** for the shared player data format. Physically accepted VOICE-v2 builds remain historical evidence; use matching current builds for multiplayer.
 
 ## Build and test
 
@@ -141,7 +139,7 @@ The lobby suite uses four local player processes and two rejection probes. Voice
 ## Project documentation
 
 - [Current game rules](Docs/CurrentRules.md) — consolidated accepted prototype rules and selected future direction; read this before chronological design notes.
-- [Journey roster](Docs/JourneyRosterGuide.md) and [LAN profiles](Docs/LanIdentityGuide.md) — verified identity/connection foundations; current disconnects still end rounds.
+- [Spectator returns](Docs/SpectatorRejoinGuide.md), [journey roster](Docs/JourneyRosterGuide.md) and [LAN profiles](Docs/LanIdentityGuide.md)
 - [Foundation review and plan](Docs/FoundationPlan.md) — source-backed architecture findings, proposed boundaries, migration steps and unresolved decisions; no refactor claimed.
 
 - [Deferred features and ideas](Docs/DeferredFeatures.md) — update this whenever a requested feature is left for later.

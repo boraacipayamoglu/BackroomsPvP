@@ -129,7 +129,7 @@ namespace BackroomsPvP
         {
             if (phase == 1 || phase == 8 || phase == 11)
             { if (!Run.TryStartPvpRound()) Fail("host could not start four players"); return; }
-            if (phase == 7) { if (!Run.TryEndPvpRound()) Fail("host could not end"); return; }
+            if (phase == 7 || phase == 9) { if (!Run.TryEndPvpRound()) Fail("host could not end"); return; }
             if (phase == 3 || phase == 4)
             {
                 uint beforeRejectedDisconnect = voice.Revision;
@@ -143,7 +143,7 @@ namespace BackroomsPvP
                     if (phase == 4)
                     {
                         if (id == Run.Lobby.Monster) position = new Vector3(-12, 0.1f, 2);
-                        else { position = new Vector3(survivor == 0 ? -7 : survivor == 1 ? -3 : 0, 0.1f, -2); survivor++; }
+                        else position = new Vector3(-30, 0.1f, 60 + survivor++ * 2);
                     }
                     manager.ConnectedClients[id].PlayerObject.GetComponent<LanPlayer>().ResetForRunOnServer(position);
                     voice.SetTestProfile(id, VoiceRole.Survivor, VoiceLifeState.Eliminated, 3, 3); // Must be ignored.
@@ -193,7 +193,8 @@ namespace BackroomsPvP
             if (phase == 3 || phase == 4)
             {
                 bool monster = Run.AssignedRole(manager.LocalClientId) == VoiceRole.Monster;
-                int expected = phase == 3 ? monster ? 3 : 2 : monster ? 0 : manager.LocalClientId == FirstSurvivor() ? 2 : 1;
+                // The radio phase places all three survivors in Sector A.
+                int expected = monster ? (phase == 3 ? 3 : 0) : 2;
                 if (voice.SymbolsReceived - baselineSymbols != expected || voice.SymbolEchoes - baselineEchoes != (monster ? 0 : 1) ||
                     (expected == 0 ? voice.ReceivedPackets != baselineAudio : voice.ReceivedPackets - baselineAudio < expected * 5))
                 { Fail("assigned-role delivery: symbols=" + (voice.SymbolsReceived - baselineSymbols) + " expected=" + expected +
@@ -204,7 +205,7 @@ namespace BackroomsPvP
             if ((phase == 6 || phase == 7) && !terminal.IsSolved) { Fail("survivor solve / lobby preservation"); return; }
             if (phase == 9 || phase == 10)
             {
-                if (Run.Lobby.Reason != PvpStopReason.PlayerLeft || terminal.PuzzleId != secondPuzzle ||
+                if (Run.Lobby.Reason != PvpStopReason.HostEnded || terminal.PuzzleId != secondPuzzle ||
                     (slot == 3 && manager.LocalClientId == initialLocal)) { Fail("disconnect/rejoin outcome"); return; }
             }
             if (phase == 11 && Run.Lobby.Round != 3) { Fail("round generation"); return; }

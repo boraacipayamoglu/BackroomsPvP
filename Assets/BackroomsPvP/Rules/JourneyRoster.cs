@@ -71,7 +71,7 @@ namespace BackroomsPvP
             }
             return false;
         }
-        // Future admission primitive only. The runtime does not call this until rejoin permissions exist.
+        // The coordinator checks journey eligibility before committing the new binding.
         public bool TryRejoinAsSpectator(ulong participant, ulong connection)
         {
             if (!IsOpen || connection == ulong.MaxValue || TryGetConnection(connection, out _)) return false;

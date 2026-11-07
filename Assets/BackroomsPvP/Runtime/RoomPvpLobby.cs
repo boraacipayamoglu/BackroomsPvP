@@ -12,7 +12,15 @@ namespace BackroomsPvP
         public bool PvpEnabled => IsSpawned && Lobby.Phase != PvpPhase.TechnicalTest;
         public bool PvpRunning => PvpEnabled && Lobby.Phase == PvpPhase.Running;
         public bool GameplayOpen => !transitionInProgress && !IsComplete && (!PvpEnabled || PvpRunning);
-        public VoiceRole AssignedRole(ulong clientId) => PvpEnabled ? Lobby.RoleOf(clientId) : VoiceRole.Unknown;
+        public VoiceRole AssignedRole(ulong clientId)
+        {
+            if (!PvpRunning) return VoiceRole.Unknown;
+            if (!IsServer) return Lobby.RoleOf(clientId);
+            if (acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen ||
+                !acceptedJourneyRoster.TryGetConnection(clientId, out var member) ||
+                member.Mode != JourneyConnectionMode.RoundPlayer) return VoiceRole.Unknown;
+            return member.OriginalRole == JourneyRosterRole.Monster ? VoiceRole.Monster : VoiceRole.Survivor;
+        }
 
         private void SpawnPvpLobby()
         {
@@ -85,12 +93,6 @@ namespace BackroomsPvP
             return EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
         }
 
-        private void PvpDisconnected(ulong id)
-        {
-            if (IsServer && PvpRunning && !NetworkManager.ShutdownInProgress && Lobby.RoleOf(id) != VoiceRole.Unknown)
-                EndPvpRound(PvpStopReason.PlayerLeft, id);
-        }
-
         private static Rect RolePanel
         {
             get
@@ -111,8 +113,9 @@ namespace BackroomsPvP
             if (PvpRunning)
             {
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
-                GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + AssignedRole(NetworkManager.LocalClientId));
                 var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+                string role = local != null && local.RejoinedSpectator ? "Spectator" : AssignedRole(NetworkManager.LocalClientId).ToString();
+                GUILayout.Label("PVP TEST " + Lobby.Round + " | You: " + role);
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
                 else GUILayout.Label(FloorExitReady ?
@@ -131,7 +134,7 @@ namespace BackroomsPvP
             bool contentReady=Session!=null && Session.Rooms!=null && Session.Rooms.TryGetContentIdentity(out _);
             if(IsHost && !contentReady)GUILayout.Label("Floor content identity is missing, invalid or unsupported. Repair the scene before starting.");
             if(IsHost && !entriesReady)GUILayout.Label("PvP start positions are missing or invalid. Repair the scene before starting.");
-            if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round ended: Player " + Lobby.Departed + " disconnected.");
+            if (Lobby.Reason == PvpStopReason.PlayerLeft) GUILayout.Label("Round interrupted: the monster disconnected.");
             else if (Lobby.Reason == PvpStopReason.HostEnded) GUILayout.Label("The host ended the role test.");
             else if (Lobby.Reason == PvpStopReason.MonsterWon) GUILayout.Label("MONSTER WINS: no survivors remain free to rescue.");
             else if (Lobby.Reason == PvpStopReason.SurvivorsWon) GUILayout.Label("SURVIVORS WIN: every remaining free survivor reached the exit.");

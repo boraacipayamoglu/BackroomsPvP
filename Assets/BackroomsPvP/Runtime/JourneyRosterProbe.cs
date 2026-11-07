@@ -78,12 +78,15 @@ namespace BackroomsPvP
                     for (int i = 0; i < 4; i++) Require(originalRosterMembers[i].Equals(observedRoster.MemberAt(i)), "life transition/stop rewrote original facts or connections");
                     break;
                 case "roster-departed":
-                    Require(ReferenceEquals(ReadJourneyRoster(Run), observedRoster) && !observedRoster.IsOpen && observedRoster.BoundCount == 3 &&
-                        Run.LastResult.Reason == PvpStopReason.PlayerLeft && Run.LastResult.Departed == rosterDepartureConnection &&
-                        !observedRoster.TryGetConnection(rosterDepartureConnection, out _), "current disconnect ends round and freezes departed binding");
+                    bool monsterLeft = Run.LastResult.Reason == PvpStopReason.PlayerLeft;
+                    Require(ReferenceEquals(ReadJourneyRoster(Run), observedRoster) && !observedRoster.IsOpen &&
+                        (monsterLeft ? observedRoster.BoundCount == 3 && Run.LastResult.Departed == rosterDepartureConnection :
+                            observedRoster.BoundCount == 4 && Run.LastResult.Reason == PvpStopReason.HostEnded),
+                        "result retained the bindings at monster departure or explicit host end");
                     for (int i = 0; i < 4; i++)
                     {
-                        var before = originalRosterMembers[i]; var after = observedRoster.MemberAt(i); bool departed = before.ConnectionId == rosterDepartureConnection;
+                        var before = originalRosterMembers[i]; var after = observedRoster.MemberAt(i);
+                        bool departed = monsterLeft && before.ConnectionId == rosterDepartureConnection;
                         Require(before.ParticipantId == after.ParticipantId && before.OriginalRole == after.OriginalRole &&
                             after.ConnectionId == (departed ? ulong.MaxValue : before.ConnectionId) &&
                             after.Mode == (departed ? JourneyConnectionMode.Disconnected : JourneyConnectionMode.RoundPlayer), "departure retained original roster facts");

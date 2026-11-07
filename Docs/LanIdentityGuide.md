@@ -1,6 +1,6 @@
 # LAN participant identity foundation
 
-The later [journey roster checkpoint](JourneyRosterGuide.md) uses **JOURNEY-ROSTER-v52**. The saved profile format and connection payload framing below are retained; the original IDENTITY-v51 verification describes its earlier checkpoint.
+The current room build uses **SPECTATOR-REJOIN-v53** with the same saved LAN profiles. This guide records the v51 identity checkpoint. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 2026-11-01. Room capability **IDENTITY-v51**; technical arena **LIGHT-v12**. Implemented, compiled and automatically verified. This step does not activate mid-round spectator rejoining.
 
@@ -12,7 +12,7 @@ These are anonymous LAN claims, not verified accounts. Copying someone's profile
 
 The host accepts at most four active profiles and remembers at most 64 distinct profiles in one hosting session. A duplicate active profile is rejected without taking a spawn slot or allocating another participant. An unknown profile beyond the history limit is rejected; known profiles can still return when a connection seat is free. Rehosting clears that history. Invalid/old payloads, active-round joins and full sessions remain rejected.
 
-The room still ends its PvP round on any disconnect. Lobby rejoining does not restore a playable role, resume a journey or admit a spectator into an active round. The roster/results/gameplay still use their existing connection IDs; integrating participant identities into those systems is next.
+At v51 the room ended a PvP round on any disconnect, and players rejoined through the lobby.
 
 ## Unity Editor and local windows
 

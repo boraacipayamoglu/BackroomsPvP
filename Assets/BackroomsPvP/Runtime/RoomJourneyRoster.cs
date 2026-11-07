@@ -4,6 +4,41 @@ namespace BackroomsPvP
     {
         // Server-only accepted roster. Existing replicated lobby/results remain unchanged.
         private JourneyRoster acceptedJourneyRoster;
+
+        internal bool CanRejoinAsSpectator(ulong participant)
+        {
+            if (!IsServer || !PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
+                acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen ||
+                !acceptedJourneyRoster.TryGetParticipant(participant, out var member) ||
+                member.OriginalRole != JourneyRosterRole.Survivor) return false;
+            return FutureJourneyDisconnectPolicy.CanRejoinAsSpectator(true, true,
+                member.Mode != JourneyConnectionMode.Disconnected, acceptedJourneyRoster.BoundCount);
+        }
+
+        internal bool TryRejoinAsSpectator(ulong participant, ulong connection) =>
+            CanRejoinAsSpectator(participant) && acceptedJourneyRoster.TryRejoinAsSpectator(participant, connection);
+
+        internal bool IsRejoinedSpectatorConnection(ulong connection) =>
+            IsServer && acceptedJourneyRoster != null && acceptedJourneyRoster.IsOpen &&
+            acceptedJourneyRoster.TryGetConnection(connection, out var member) &&
+            member.Mode == JourneyConnectionMode.RejoinedSpectator;
+
+        private void PvpDisconnected(ulong connection)
+        {
+            if (!IsServer || !PvpRunning || NetworkManager.ShutdownInProgress || acceptedJourneyRoster == null ||
+                !acceptedJourneyRoster.TryGetConnection(connection, out var member) ||
+                !acceptedJourneyRoster.TryDisconnect(connection, out _)) return;
+
+            ReleaseCctvStationOnServer(connection);
+            wallCrossings.Remove(connection);
+            if (member.OriginalRole == JourneyRosterRole.Monster)
+            {
+                EndPvpRound(PvpStopReason.PlayerLeft, connection);
+                return;
+            }
+            if (member.Mode == JourneyConnectionMode.RoundPlayer) CheckPvpOutcome();
+        }
+
         private bool TryPrepareJourneyRoster(PvpLobbyState starting, out JourneyRoster roster)
         {
             roster = null;
@@ -18,12 +53,6 @@ namespace BackroomsPvP
                 if (connections[i] == starting.Monster) monsterIndex = i;
             }
             return JourneyRoster.TryCreate(participants, connections, monsterIndex, out roster);
-        }
-        private void CloseJourneyRoster(ulong departed)
-        {
-            if (acceptedJourneyRoster == null) return;
-            if (departed != ulong.MaxValue) acceptedJourneyRoster.TryDisconnect(departed, out _);
-            acceptedJourneyRoster.Close();
         }
         private void ClearJourneyRoster()
         {

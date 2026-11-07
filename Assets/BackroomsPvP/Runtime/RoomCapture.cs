@@ -25,25 +25,27 @@ namespace BackroomsPvP
 
         internal void CheckPvpOutcome()
         {
-            if (!IsServer || !PvpRunning || NetworkManager.ShutdownInProgress ||
-                NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return;
-            int survivors = 0, free = 0, arrived = 0;
-            // Require the complete original roster. A disconnect is an interruption, not an escape shortcut.
-            for (int i = 0; i < 4; i++)
+            if (!IsServer || !PvpRunning || transitionInProgress || NetworkManager.ShutdownInProgress ||
+                acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen) return;
+            int free = 0, arrived = 0;
+            bool monsterPresent = false;
+            for (int i = 0; i < JourneyRoster.Capacity; i++)
             {
-                ulong id = Lobby.PlayerAt(i);
+                var member = acceptedJourneyRoster.MemberAt(i);
+                if (member.Mode != JourneyConnectionMode.RoundPlayer) continue;
+                ulong id = member.ConnectionId;
+                // Let the disconnect callback remove an original player before evaluating the reduced roster.
                 if (!Session.IsPlayerReady(id) || !NetworkManager.ConnectedClients.TryGetValue(id, out var client) ||
-                    client.PlayerObject == null || !client.PlayerObject.IsSpawned) return;
-                if (AssignedRole(id) != VoiceRole.Survivor) continue;
-                survivors++;
-                var player = client.PlayerObject.GetComponent<LanPlayer>();
-                if (player == null) return;
+                    client.PlayerObject == null || !client.PlayerObject.IsSpawned ||
+                    !client.PlayerObject.TryGetComponent<LanPlayer>(out var player)) return;
+                if (member.OriginalRole == JourneyRosterRole.Monster) { monsterPresent = true; continue; }
                 if (!player.Life.IsFree) continue;
                 free++;
                 if (Exit != null && Exit.ContainsLanding(player.transform.position)) arrived++;
             }
+            if (!monsterPresent) return;
             bool open = FloorExitReady && Exit != null && Exit.IsOpen;
-            var outcome = Finale.Outcome(NetworkManager.ServerTime.Time, open, survivors, free, arrived);
+            var outcome = Finale.Outcome(NetworkManager.ServerTime.Time, open, JourneyRoster.Capacity - 1, free, arrived);
             if (outcome != PvpStopReason.None) EndPvpRound(outcome, ulong.MaxValue);
         }
 

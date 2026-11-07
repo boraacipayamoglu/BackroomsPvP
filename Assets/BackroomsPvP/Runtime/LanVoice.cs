@@ -87,8 +87,8 @@ namespace BackroomsPvP
             if (!manager.IsServer) return;
             var profile = new TestProfile { Id = id, Room = profiles.Count % 3 + 1 };
             profiles[id] = profile;
-            if (AutomaticRooms) AssignSpatialProfile(profile);
-            BroadcastState();
+            if (AutomaticRooms) RefreshSpatialProfiles(forceBroadcast: true);
+            else BroadcastState();
         }
 
         private void Disconnected(ulong id)
@@ -131,10 +131,10 @@ namespace BackroomsPvP
             return changed;
         }
 
-        private void RefreshSpatialProfiles()
+        private void RefreshSpatialProfiles(bool forceBroadcast = false)
         {
             if (!manager.IsServer || manager.ShutdownInProgress || messaging == null) return;
-            bool changed = !hasCommunicationContext || !communicationContext.Equals(LiveVoiceContext);
+            bool changed = forceBroadcast || !hasCommunicationContext || !communicationContext.Equals(LiveVoiceContext);
             foreach (var profile in profiles.Values)
             {
                 if(!AutomaticRooms)continue;

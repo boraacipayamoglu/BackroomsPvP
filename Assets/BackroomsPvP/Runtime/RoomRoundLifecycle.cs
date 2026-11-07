@@ -28,7 +28,7 @@ namespace BackroomsPvP
             transitionInProgress = true;
             try
             {
-                CloseJourneyRoster(departed);
+                acceptedJourneyRoster?.Close();
                 lastResult.Value = result;
                 stamp.Value = nextStamp;
                 // Capture before this roster changes. Puzzle state stays until an explicit new start.

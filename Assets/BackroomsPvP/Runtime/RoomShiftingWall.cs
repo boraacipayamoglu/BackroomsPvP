@@ -63,7 +63,7 @@ namespace BackroomsPvP
             {
                 if (client.PlayerObject == null || !client.PlayerObject.IsSpawned ||
                     !client.PlayerObject.TryGetComponent<LanPlayer>(out var player) ||
-                    player.Life.Condition == SurvivorCondition.Eliminated) continue;
+                    player.RejoinedSpectator || player.Life.Condition == SurvivorCondition.Eliminated) continue;
                 var body = player.GetComponent<CharacterController>();
                 if (body == null || !body.enabled || ShiftingWallState.SweptBounds.Intersects(body.bounds))
                 { occupied = true; break; }

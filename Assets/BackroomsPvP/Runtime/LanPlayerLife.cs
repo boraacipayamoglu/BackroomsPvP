@@ -7,9 +7,12 @@ namespace BackroomsPvP
     {
         private readonly NetworkVariable<SurvivorState> life = new NetworkVariable<SurvivorState>(default,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private readonly NetworkVariable<bool> rejoinedSpectator = new NetworkVariable<bool>(false,
+            NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private CapsuleCollider remoteHitCollider;
         private uint inputLifeEpoch;
         public SurvivorState Life => life.Value;
+        public bool RejoinedSpectator => IsSpawned && rejoinedSpectator.Value;
         public bool IsProtected => IsSpawned && Life.IsFree && NetworkManager.ServerTime.Time < Life.ProtectedUntil;
         private bool AcceptPlayerInput(uint stamp, uint epoch) => AcceptRunInput(stamp) &&
             epoch == Life.Epoch && Life.Condition != SurvivorCondition.Eliminated;
@@ -24,11 +27,17 @@ namespace BackroomsPvP
 
         private void SpawnLife()
         {
+            if (IsServer)
+                rejoinedSpectator.Value = RoomTestRun.Active != null &&
+                    RoomTestRun.Active.IsRejoinedSpectatorConnection(OwnerClientId);
+            rejoinedSpectator.OnValueChanged += SpectatorModeChanged;
             life.OnValueChanged += LifeChanged;
             if (IsServer) life.Value = Life.Reset();
             inputLifeEpoch = Life.Epoch;
             RefreshLifePresentation();
         }
+
+        private void SpectatorModeChanged(bool previous, bool current) => RefreshLifePresentation();
 
         private void LifeChanged(SurvivorState before, SurvivorState after)
         {
@@ -43,7 +52,7 @@ namespace BackroomsPvP
 
         private void RefreshLifePresentation()
         {
-            bool visible = Life.Condition != SurvivorCondition.Eliminated;
+            bool visible = !RejoinedSpectator && Life.Condition != SurvivorCondition.Eliminated;
             if (BodyRenderer != null) BodyRenderer.enabled = visible;
             controller.enabled = IsSpawned && IsServer && visible;
             remoteHitCollider.enabled = IsSpawned && !IsServer && !IsOwner && visible;
@@ -66,7 +75,9 @@ namespace BackroomsPvP
 
         internal void ResetLifeOnServer()
         {
-            if (IsSpawned && IsServer) life.Value = Life.Reset();
+            if (!IsSpawned || !IsServer) return;
+            rejoinedSpectator.Value = false;
+            life.Value = Life.Reset();
         }
 
         private bool ReceiveHitOnServer(bool seen)

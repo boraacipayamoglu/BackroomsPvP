@@ -1,0 +1,200 @@
+Live spectator rejoin evidence, 2026-11-07
+Base d33c684. Room SPECTATOR-REJOIN-v53. Arena LIGHT-v13.
+138 roster, 116 identity, nine Rules assembly and 86 build flavor checks passed. Final C# build reported zero warnings or errors.
+Normal and simulated 26-command runs passed. Slot 1 used client shutdown and returned twice. The server disconnected slots 2 and 3 for the final outcome checks. The former camera target was replaced after despawn. The actual escape deadline and puzzle snapshot survived the round continuation.
+Escape phase 25 verified a survivor win when the departing survivor left only teammates on the landing. Defense phase 25 verified an active defense effect survived a survivor departure.
+The first simulated candidate sampled the camera in Update before its LateUpdate fallback. The final fixture waits for a presentation frame and uses server-directed later departures within the real 120-second clock.
+The lobby fixture initially placed its radio senders across sectors and expected cross-sector delivery. The final fixture places them in Sector A and checks same-sector delivery. Compiled comparison against the rejoin, escape and defense test binary found differences in two lobby fixture methods.
+The earlier simulated join stall happened before the approval callback. Its cause remains open. This checkpoint exercises normal joins and the selected delay and loss simulation.
+
+{
+  "sourceFiles": 623,
+  "receiptInputs": 396,
+  "editorSearchErrors": 3,
+  "normalGameProcessExits": 28,
+  "runFolders": {
+    "Normal": "C:\\Users\\Bora\\Documents\\Codex\\Backrooms\\work\\attack-validation\\TestResults\\SpectatorRejoin\\166763d2a86743f2ae2b275b654cf5b1",
+    "Sim": "C:\\Users\\Bora\\Documents\\Codex\\Backrooms\\work\\attack-validation\\TestResults\\SpectatorRejoin-NetworkConditions\\f0921fddb0f747ed84d3b3ea4177682f",
+    "Roster": "C:\\Users\\Bora\\Documents\\Codex\\Backrooms\\work\\attack-validation\\TestResults\\JourneyRoster\\8c157db4ef8c407cabbb4f05c83767a6"
+  },
+  "assemblies": [
+    "Assembly-CSharp.dll|EE4AB9E43126B97E8DCFD98DF39652D27C64095A2FE1A6E12A5520EF4CD1C65F",
+    "BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078"
+  ]
+}
+
+{
+  "networkTypes": [
+    "BackroomsPvP.LanPlayer",
+    "BackroomsPvP.RoomCodeTerminal",
+    "BackroomsPvP.RoomSwitch",
+    "BackroomsPvP.RoomTestRun"
+  ],
+  "rpcs": [
+    "System.Void BackroomsPvP.LanPlayer::AttackFeedbackRpc(BackroomsPvP.AttackTestResult,System.UInt64,System.Boolean,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::AttackRpc(System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CctvWarningRpc(System.Int32,System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CodeResultRpc(BackroomsPvP.CodeSubmitResult,System.UInt32,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::InteractRpc(Unity.Netcode.NetworkObjectReference,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::LeaveCctvStationRpc(System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SelectCctvCameraRpc(System.Int32,System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitCodeRpc(Unity.Netcode.NetworkObjectReference,Unity.Collections.FixedString32Bytes,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitInputRpc(UnityEngine.Vector2,System.Single,System.Single,System.UInt32,System.UInt32,System.UInt32,System.UInt64,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::ToggleFlashlightRpc(System.UInt32,System.UInt32,Unity.Netcode.RpcParams)"
+  ],
+  "fields": [
+    "BackroomsPvP.LanPlayer.flashlightOn:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.LanPlayer.flashlightPitch:Unity.Netcode.NetworkVariable`1<System.Single>",
+    "BackroomsPvP.LanPlayer.life:Unity.Netcode.NetworkVariable`1<BackroomsPvP.SurvivorState>",
+    "BackroomsPvP.LanPlayer.rejoinedSpectator:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.LanPlayer.rescueBegan:Unity.Netcode.NetworkVariable`1<System.Double>",
+    "BackroomsPvP.RoomCodeTerminal.puzzleState:Unity.Netcode.NetworkVariable`1<System.UInt16>",
+    "BackroomsPvP.RoomSwitch.active:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.RoomTestRun.defense:Unity.Netcode.NetworkVariable`1<BackroomsPvP.DefenseState>",
+    "BackroomsPvP.RoomTestRun.escapeFinale:Unity.Netcode.NetworkVariable`1<BackroomsPvP.EscapeFinaleState>",
+    "BackroomsPvP.RoomTestRun.lastResult:Unity.Netcode.NetworkVariable`1<BackroomsPvP.RoundResult>",
+    "BackroomsPvP.RoomTestRun.lobby:Unity.Netcode.NetworkVariable`1<BackroomsPvP.PvpLobbyState>",
+    "BackroomsPvP.RoomTestRun.shiftingWall:Unity.Netcode.NetworkVariable`1<BackroomsPvP.ShiftingWallState>",
+    "BackroomsPvP.RoomTestRun.stamp:Unity.Netcode.NetworkVariable`1<System.UInt32>",
+    "BackroomsPvP.RoomTestRun.station:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvStationState>",
+    "BackroomsPvP.RoomTestRun.warning:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvWarningState>"
+  ]
+}
+
+{
+  "after": "EE4AB9E43126B97E8DCFD98DF39652D27C64095A2FE1A6E12A5520EF4CD1C65F",
+  "changedMethods": [
+    "System.Void BackroomsPvP.LobbySmokeProbe::Check(BackroomsPvP.LanPlayer)",
+    "System.Void BackroomsPvP.LobbySmokeProbe::Configure()"
+  ],
+  "before": "1A95182FDA37E2003080677DD93374C66023003871B31946B02BF0113AE6DA4D",
+  "comparedMethodCount": 1102
+}
+
+Normal
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=26 cases=survivor-continuation,retained-puzzle-and-timer,released-CCTV,profile-denial,original-identity-repeat-return,teammate-only-auto-follow,gameplay-and-voice-isolation,last-free-loss,monster-interruption,fresh-round
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin\166763d2a86743f2ae2b275b654cf5b1
+
+Sim
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=6 rttSamples=100 rttMeanMs=244.0 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=276 rttMeanMs=245.9 rttMinMs=234 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=275 rttMeanMs=276.1 rttMinMs=233 rttMaxMs=284
+PASS commands=26 cases=survivor-continuation,retained-puzzle-and-timer,released-CCTV,profile-denial,original-identity-repeat-return,teammate-only-auto-follow,gameplay-and-voice-isolation,last-free-loss,monster-interruption,fresh-round
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin-NetworkConditions\f0921fddb0f747ed84d3b3ea4177682f
+
+Escape
+Escape slot=0 exit=0
+[BPVP-ESCAPE-SMOKE] phase=25 slot=0 result=SurvivorsWon round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=0 phases=26
+Escape slot=1 exit=0
+[BPVP-ESCAPE-SMOKE] phase=25 slot=1 result=SurvivorsWon round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=1 phases=26
+Escape slot=2 exit=0
+[BPVP-ESCAPE-SMOKE] phase=25 slot=2 result=SurvivorsWon round=8
+[BPVP-ESCAPE-SMOKE] PASS slot=2 phases=26
+Escape slot=3 exit=0
+[BPVP-ESCAPE-SMOKE] PASS slot=3 phases=26
+
+Defense
+Defense slot=0 exit=0
+[BPVP-DEFENSE-SMOKE] phase=25 slot=0 broken=False active=True epoch=15
+[BPVP-DEFENSE-SMOKE] PASS slot=0 phases=26
+Defense slot=1 exit=0
+[BPVP-DEFENSE-SMOKE] phase=25 slot=1 broken=False active=True epoch=15
+[BPVP-DEFENSE-SMOKE] PASS slot=1 phases=26
+Defense slot=2 exit=0
+[BPVP-DEFENSE-SMOKE] phase=25 slot=2 broken=False active=True epoch=15
+[BPVP-DEFENSE-SMOKE] PASS slot=2 phases=26
+Defense slot=3 exit=0
+[BPVP-DEFENSE-SMOKE] PASS slot=3 phases=26
+
+Lobby
+Lobby slot=0 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=0 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=1 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=1 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=2 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=2 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=3 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=3 12 phases; roles, permissions, restart, reconnect and host-stop cleanup
+Lobby slot=4 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=4 rejected: Test session is full (four total players, including the host).
+Lobby slot=5 exit=0
+[BPVP-LOBBY-SMOKE] PASS slot=5 rejected: A round is running. Only disconnected survivors from this round can return.
+
+Roster
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=47 cases=server-only-original-identity-role-roster,missing-mapping-start-atomicity,life-state-separation,closed-result-retention,survivor-monster-departure,lobby-rejoin-does-not-resume,new-round-rebind,despawn-rehost-cleanup
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyRoster\8c157db4ef8c407cabbb4f05c83767a6
+
+RoomVersion
+PASS legacy rejected: BackroomsPvP-LAN-JOURNEY-ROSTER-v52
+PASS current admitted: BackroomsPvP-LAN-SPECTATOR-REJOIN-v53
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoomVersion\ffe1b9a6ea4d4324b13a7a61ab2ebdbd
+
+Mixed
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\BuildFlavors\9c8097198b884fdb98392bea8d65cd8f
+
+Editor
+PASS cycle=0 domainReload=on outgoingView=station
+PASS cycle=1 domainReload=on outgoingView=spectator
+PASS cycle=2 domainReload=off outgoingView=station
+PASS cycle=3 domainReload=off outgoingView=spectator
+PASS cycles=4 checks=108 engineSearchErrors=3
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EditorPlayLifecycle\6c1f46fb17ea41029974a3ec6cc31e38
+PASS isolated Editor exit=0; original EditorSettings bytes preserved; fixture-owned process cleanup bounded by identity
+
+ArenaVersion
+PASS legacy rejected: BackroomsPvP-LAN-LIGHT-v12
+PASS current admitted: BackroomsPvP-LAN-LIGHT-v13
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\ArenaVersion\a2668b8080164851b3aaf9148b21a406
+
+ArenaVoice
+Voice host exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Selected process log hashes
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin\166763d2a86743f2ae2b275b654cf5b1\peer-0.log SHA256 2B0A7030835E6FCF57B3DB2D35D4212438C98559C61A1B7781FFB8D3C5E80212
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin\166763d2a86743f2ae2b275b654cf5b1\peer-1.log SHA256 30BAC7E7378874E07F82F4DBC4606BDCD0B669A3CCBC6F91AD2BF56BD17825C9
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin\166763d2a86743f2ae2b275b654cf5b1\peer-2.log SHA256 6ED4CA45D82802BA3281B428D39FF3C6000804C6D493A240C3C165B19356F22D
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin\166763d2a86743f2ae2b275b654cf5b1\peer-3.log SHA256 6BCFE535C4ED3253BF7536073E0629C8C47E79FEB704CAE3E4A604B9FE987E4D
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin-NetworkConditions\f0921fddb0f747ed84d3b3ea4177682f\peer-0.log SHA256 372D4EB019D8E4C8847036419A21845EB3E09D6E145348796D7A792C3A1E1485
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin-NetworkConditions\f0921fddb0f747ed84d3b3ea4177682f\peer-1.log SHA256 863CB21065D6527A3F147A46412FAF923B1196D82D4719611BAF6B53B49E0BE0
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin-NetworkConditions\f0921fddb0f747ed84d3b3ea4177682f\peer-2.log SHA256 2C8DE39A655CAC2AB598B257C9871C64408F609ABAF62DA93723A541DDEA99B4
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SpectatorRejoin-NetworkConditions\f0921fddb0f747ed84d3b3ea4177682f\peer-3.log SHA256 4AF412405F44396EFC5FFB8516991F7D83B36A4328D6F427EBD72286D3DBAC40
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyRoster\8c157db4ef8c407cabbb4f05c83767a6\peer-0.log SHA256 4FDEBE9E294A50A2E53A7FF0C3A2A44FAB15B22E54B9114FB967249351E75ED3
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyRoster\8c157db4ef8c407cabbb4f05c83767a6\peer-1.log SHA256 1FCFC6C35DF6DD23A889198B85DD969A645748A0B52E7926E783CC0B17DF9F34
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyRoster\8c157db4ef8c407cabbb4f05c83767a6\peer-2.log SHA256 58C752946CB82ED4D4F3941BCD8BCE22497291C9EE9F98E0DC9B3CE938FA5CAD
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyRoster\8c157db4ef8c407cabbb4f05c83767a6\peer-3.log SHA256 AE4B92E70D33A0E19C7BB5A8F2B82CBE47EBEE21559F54ABFF32139C96B9EFC9
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Escape-0.log SHA256 06F7EDCA100C2C61A94E7685EF87C02F78BF21460608F8201584DA587D855FF4
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Escape-1.log SHA256 64F6F16BD80D3A6069C1496BB3926CD66F3F1D783960CA24A14C34202F0377D2
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Escape-2.log SHA256 F7CAC91030F8A3769DE531CBA529345D4DD352C76FA22BA400E1F6BA9B988358
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Escape-3.log SHA256 4DD0D71C948F4138F4F02A75D42931B7F885A7B316A9744FD204BEF8A3506570
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Defense-0.log SHA256 304D36742A095BF0EA51BDAFADE9C2EAFACF3EAFD0CA6B477EBFE70903935D27
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Defense-1.log SHA256 1E578128B30B62954C68139B669E6C7C289B83F8C8B54ECF7C09CE81FF6CD03E
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Defense-2.log SHA256 FDE1117C3B6B034C222A56F55727AAFEF9A2DEF58C62128DD43FC4BB33AF97AD
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Defense-3.log SHA256 48277322CAB4CDB16899F4134ACA570618B256BEBA84E05C712409E28E8A6464
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-0.log SHA256 8E3FEF96AB1C7B6D0DC6201500F763FD617CA76E73E275C8ECC2E7FC268EACDB
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-1.log SHA256 53AB19604C7634902C7419C04D69519F7CACFE5D2B4CE14266B39B787B93C78A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-2.log SHA256 748305A2B99587194901C59DE664BA4BB2C5705E6DA5FF50AC9DF21849FB4134
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-3.log SHA256 0FE20D58D53E106C599F406AD906AB76F5E35052AE599FE78F67494377D0A950
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-4.log SHA256 D9ECA1D2EE5E799429E70B8C3663E5BCF987234FB0E8782ABE7395593C24FFFB
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\Lobby-5.log SHA256 863ED65C5FF9ACC5D0918302C07B308BC77617C475BEED800AD1E5B821A752BC

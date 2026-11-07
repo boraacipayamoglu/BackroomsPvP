@@ -27,9 +27,10 @@ namespace BackroomsPvP
         private bool ValidSpectatorTarget(LanPlayer player)
         {
             var run = RoomTestRun.Active;
-            if (player == null || player == this || !player.IsSpawned || run == null) return false;
+            if (player == null || player == this || !player.IsSpawned || player.RejoinedSpectator || run == null) return false;
             var role = run.AssignedRole(player.OwnerClientId);
-            return role == VoiceRole.Monster || role == VoiceRole.Survivor && player.Life.Condition != SurvivorCondition.Eliminated;
+            return role == VoiceRole.Monster && !RejoinedSpectator ||
+                role == VoiceRole.Survivor && player.Life.Condition != SurvivorCondition.Eliminated;
         }
         private void RefreshSpectatorTargets(bool force)
         {
@@ -145,7 +146,7 @@ namespace BackroomsPvP
         internal void DrawSpectatorControls()
         {
             RefreshSpectatorTargets(false);
-            GUILayout.Label("ELIMINATED | FIRST-PERSON SPECTATING");
+            GUILayout.Label(RejoinedSpectator ? "REJOINED | WATCH YOUR TEAM" : "ELIMINATED | FIRST-PERSON SPECTATING");
             GUILayout.Label(spectatorCaption);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Previous")) CycleSpectatorTarget(-1);

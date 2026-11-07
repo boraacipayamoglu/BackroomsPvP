@@ -9,9 +9,15 @@ namespace BackroomsPvP
         private float savedCctvFov, savedCctvNear, savedCctvFar, savedCctvVolume;
         private AudioListener stationListener;
         public bool CctvAllowed => IsOwner && UsingCctvStation;
-        public bool SpectatingAllowed => CctvRules.SpectatorAllowed(IsSpawned, IsOwner,
-            RoomTestRun.Active != null && RoomTestRun.Active.PvpRunning,
-            RoomTestRun.Active != null ? RoomTestRun.Active.AssignedRole(OwnerClientId) : VoiceRole.Unknown, Life.Condition);
+        public bool SpectatingAllowed
+        {
+            get
+            {
+                var run = RoomTestRun.Active;
+                return IsSpawned && IsOwner && run != null && run.PvpRunning &&
+                    (RejoinedSpectator || CctvRules.SpectatorAllowed(true, true, true, run.AssignedRole(OwnerClientId), Life.Condition));
+            }
+        }
         public int CctvCameraIndex => cctvCamera;
         public bool SelectCctvCamera(int index)
         {
@@ -21,7 +27,9 @@ namespace BackroomsPvP
         }
         private bool UpdateCctvView()
         {
-            int desired = CctvAllowed ? 1 : SpectatingAllowed ? 2 : 0;
+            var run = RoomTestRun.Active;
+            bool waitingForRound = RejoinedSpectator && (run == null || !run.IsSpawned);
+            int desired = CctvAllowed ? 1 : SpectatingAllowed || waitingForRound ? 2 : 0;
             if (desired != remoteViewMode)
             {
                 RestoreCctvView();
@@ -37,11 +45,11 @@ namespace BackroomsPvP
             SetCursorLocked(false);
             if (remoteViewMode == 2) AudioListener.volume = 0;
             else UpdateStationListener();
-            if (!RoomTestRun.Active.RemoteViewPrivacyReady || (remoteViewMode==1 && !RoomTestRun.Active.CctvReady))
+            if (run == null || !run.RemoteViewPrivacyReady || (remoteViewMode == 1 && !run.CctvReady))
             { LocalCamera.cullingMask = 0; return true; }
             LocalCamera.cullingMask = CctvRules.Mask(savedCctvMask);
             if (remoteViewMode == 2) { UpdateSpectatorView(); return true; }
-            cctvCamera = RoomTestRun.Active.Station.Camera;
+            cctvCamera = run.Station.Camera;
             var keyboard = Keyboard.current;
             if (Application.isFocused && keyboard != null)
             {
@@ -57,7 +65,7 @@ namespace BackroomsPvP
                 if (keyboard.digit0Key.wasPressedThisFrame) SelectCctvCamera(9);
                 if (keyboard.rKey.wasPressedThisFrame) TryTriggerCctvWarning();
             }
-            if (!RoomTestRun.Active.TryGetCctvPose(cctvCamera, out var position, out var rotation))
+            if (!run.TryGetCctvPose(cctvCamera, out var position, out var rotation))
             { LocalCamera.cullingMask=0; return true; }
             LocalCamera.fieldOfView = CctvRules.FieldOfView;
             LocalCamera.nearClipPlane = CctvRules.NearClip; LocalCamera.farClipPlane = CctvRules.FarClip;

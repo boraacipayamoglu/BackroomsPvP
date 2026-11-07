@@ -2,7 +2,7 @@
 
 The local launcher opens the three Windows clients needed to join your Editor host. You choose **Start PvP test** normally at 4/4; roles remain random.
 
-The current JOURNEY-ROSTER-v52 launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep those profiles when reconnecting; manually opened clients on the same PC need different profile selections. One Editor host and one standalone client may both use Default. These anonymous profile IDs are a foundation for future spectator rejoining; active rounds still reject joins and end on disconnect. [LAN profile details](LanIdentityGuide.md).
+The launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep your profile when reconnecting. Manually opened clients on the same PC need different selections. One Editor host and one standalone client may both use Default. Use the saved profile with **Join** to return as a spectator. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**. Wait for the lobby to show **1/4**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. The clients open and automatically join **127.0.0.1** using your host's current UDP port. You do not need to enter the address in each window.

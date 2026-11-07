@@ -132,13 +132,13 @@ namespace BackroomsPvP
         }
         private void Check()
         {
-            bool stopped = phase == 20 || phase == 25;
-            var reason = phase == 20 ? PvpStopReason.HostEnded : phase == 25 ? PvpStopReason.PlayerLeft : PvpStopReason.None;
+            bool stopped = phase == 20;
+            var reason = stopped ? PvpStopReason.HostEnded : PvpStopReason.None;
             if (Run.PvpRunning == stopped || Run.Lobby.Reason != reason) { Fail("round outcome"); return; }
             bool broken = phase == 3 || phase == 4 || phase >= 11 && phase <= 13 || phase >= 16 && phase <= 18 || phase == 22 || phase == 23;
             if (phase != 25 && Run.Defense.Broken != broken) { Fail("fuse state=" + Run.Defense.Broken); return; }
-            if ((phase == 1 || phase == 2 || phase == 7 || phase == 8 || phase == 15 || phase == 24) && !Run.DefenseActive) { Fail("activation missing"); return; }
-            if ((phase == 0 || phase == 5 || phase == 6 || phase == 10 || phase == 14 || phase == 19 || phase == 20 || phase == 21 || phase == 25) && Run.DefenseActive)
+            if ((phase == 1 || phase == 2 || phase == 7 || phase == 8 || phase == 15 || phase == 24 || phase == 25) && !Run.DefenseActive) { Fail("activation missing"); return; }
+            if ((phase == 0 || phase == 5 || phase == 6 || phase == 10 || phase == 14 || phase == 19 || phase == 20 || phase == 21) && Run.DefenseActive)
             { Fail("unexpected active effect"); return; }
             if ((phase == 0 || phase == 21) && (Run.Defense.ReadyAt != 0 || Run.Defense.ActiveUntil != 0)) { Fail("reset/role/stale activation"); return; }
             if (phase == 2 || phase == 8 || phase == 9 || phase == 10)
@@ -155,7 +155,9 @@ namespace BackroomsPvP
             if ((phase == 17 || phase == 18) && (Player(2).Life.Condition != SurvivorCondition.Imprisoned || Player(2).RescueProgress > 0))
             { Fail("capture failed to interrupt fuse repair"); return; }
             if (Run.Terminal.IsSolved != (phase >= 15 && phase < 21)) { Fail("puzzle preservation/reset"); return; }
-            if (phase == 25 && (Run.Lobby.Count != 3 || Run.Lobby.Departed != ids[3])) { Fail("disconnect result"); return; }
+            if (phase == 25 && (Run.Lobby.Count != 4 || Run.Lobby.Departed != ulong.MaxValue ||
+                Run.AssignedRole(ids[3]) != (manager.IsServer ? VoiceRole.Unknown : VoiceRole.Survivor)))
+            { Fail("departure rewrote original roster or retained server permissions"); return; }
             checkedPhase = true; checks++;
             Debug.Log("[BPVP-DEFENSE-SMOKE] phase=" + phase + " slot=" + slot + " broken=" + Run.Defense.Broken + " active=" + Run.DefenseActive + " epoch=" + Run.Defense.Epoch);
         }

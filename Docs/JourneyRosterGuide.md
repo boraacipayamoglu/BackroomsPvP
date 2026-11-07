@@ -1,5 +1,7 @@
 # Journey roster foundation
 
+This guide records the v52 roster checkpoint. The current room build uses **SPECTATOR-REJOIN-v53**. [Spectator rejoin guide](SpectatorRejoinGuide.md)
+
 2026-11-01. Room capability **JOURNEY-ROSTER-v52**, arena **LIGHT-v12**. Implemented, compiled and automatically verified. This checkpoint adds server-owned participant records, not live mid-round spectator admission.
 
 ## What is separated
@@ -23,7 +25,7 @@ Before starting PvP, the server prepares the original roster from the approved i
 
 An accepted round result records the departed connection if applicable, then closes the roster. Its last bindings and original facts remain available as a frozen server snapshot. Lobby joins cannot resume or rewrite that closed roster. A new round accepts a new roster, while despawn/rehost closes and clears the previous one. No roster details are replicated to the normal PvP UI; existing lobby/result snapshots remain unchanged.
 
-The current prototype still ends on **any** disconnect and rejects joins while running. The new model's spectator-rebind primitive is tested as data only and is not called by live admission. The model does not authenticate LAN accounts, compute free-survivor counts, decide wins, clean up input/voice/station leases, or load floors. Its owner must close it on journey termination before admitting any return.
+At the v52 checkpoint, every disconnect ended the round and the host admitted players through the lobby. The v52 verification exercised spectator rebinding through data checks. The model does not authenticate LAN accounts, compute free-survivor counts, decide wins, clean up input/voice/station leases, or load floors. Its owner must close it on journey termination before admitting any return.
 
 In today's one-floor prototype, a new round is the fresh journey boundary. Later floor transitions must retain the journey roster and monster assignment in a persistent coordinator; they must not use this round-start factory to reroll roles. `RoomTestRun` remains the current adapter while that ownership is extracted. No multi-floor persistence/loader is implemented here.
 

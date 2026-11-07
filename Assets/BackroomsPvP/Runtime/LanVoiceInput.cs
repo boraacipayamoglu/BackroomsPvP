@@ -180,7 +180,7 @@ namespace BackroomsPvP
                 "VOICE SETUP | V nearby / B radio | Esc releases mouse");
             if (!manager.IsConnectedClient)
                 GUILayout.Label(AutomaticRooms ? "Host or join first. Use matching current room builds." :
-                    "Host or join first. Use matching LIGHT-v12 builds for this test.");
+                    "Host or join first. Use matching current arena builds for this test.");
             else
             {
                 bool assigned=RoomTestRun.Active!=null && RoomTestRun.Active.PvpEnabled;

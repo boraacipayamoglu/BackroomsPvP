@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepSpectatorRejoin()) return;
             if (StepParticipantIdentity()) return;
             if (StepJourneyRoster()) return;
             if (StepFacilityLayout()) return;
@@ -131,7 +132,7 @@ namespace BackroomsPvP
                         Require(Run.StartTestPvpRound(index), "round start");
                     }
                     if (Run == null || !Run.PvpRunning || Elapsed < 0.5) return;
-                    Require(local.Life.Captures == 0 && local.Life.IsFree, "fresh round retained life");
+                    Require(local.Life.Captures == 0 && local.Life.IsFree && !local.RejoinedSpectator, "fresh round retained life or spectator mode");
                     View(false); Ack(); break;
                 case "target-client3": targetSlot = 3; Ack(); break;
                 case "end-round":
@@ -181,16 +182,27 @@ namespace BackroomsPvP
                 case "protection-expired":
                     if (Elapsed >= 3.4 && !Player(targetSlot).IsProtected) Ack(); break;
                 case "leave-client":
+                    // Older lifecycle scenarios need a lobby departure. End explicitly when the leaving player is a survivor.
+                    string leavePermit = Path.Combine(folder, sequence + "-leave-permit.txt");
+                    if (slot == 0 && !acted)
+                    {
+                        bool monsterLeaving = Run.PvpRunning && Run.Lobby.Monster == ids[1];
+                        if (!monsterLeaving && Run.PvpRunning) Require(Run.TryEndPvpRound(), "fixture host end before survivor leaves");
+                        File.WriteAllText(leavePermit, monsterLeaving ? "monster" : "lobby");
+                        acted = true;
+                    }
                     if (slot == 1)
                     {
-                        if (!acted) { acted = true; previousId = manager.LocalClientId; manager.Shutdown(); }
+                        if (!acted && File.Exists(leavePermit))
+                        { acted = true; previousId = manager.LocalClientId; manager.Shutdown(); }
                         if (Offline()) Ack();
                     }
                     else if (Run != null && !Run.PvpRunning && Run.Lobby.Count == 3 && Elapsed > 0.5)
                     {
                         // Observe LateUpdate cleanup after the lobby transition, as in end-round.
                         if(!sampled){sampled=true;return;}
-                        Require(Run.Lobby.Reason == PvpStopReason.PlayerLeft, "disconnect incorrectly awarded winner"); View(false); Ack();
+                        var expectedReason = File.ReadAllText(leavePermit) == "monster" ? PvpStopReason.PlayerLeft : PvpStopReason.HostEnded;
+                        Require(Run.Lobby.Reason == expectedReason, "unexpected fixture departure result"); View(false); Ack();
                     }
                     break;
                 case "rejoin-client":

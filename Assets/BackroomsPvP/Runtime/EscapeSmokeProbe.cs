@@ -123,9 +123,8 @@ namespace BackroomsPvP
 
         private void Check(LanPlayer local)
         {
-            bool won = phase == 4 || phase == 7 || phase == 10 || phase == 14 || phase == 16 || phase == 19;
-            var reason = won ? PvpStopReason.SurvivorsWon : phase == 22 ? PvpStopReason.MonsterWon :
-                phase == 25 ? PvpStopReason.PlayerLeft : PvpStopReason.None;
+            bool won = phase == 4 || phase == 7 || phase == 10 || phase == 14 || phase == 16 || phase == 19 || phase == 25;
+            var reason = won ? PvpStopReason.SurvivorsWon : phase == 22 ? PvpStopReason.MonsterWon : PvpStopReason.None;
             if (Run.Lobby.Reason != reason || Run.PvpRunning != (reason == PvpStopReason.None))
             { Fail("outcome=" + Run.Lobby.Reason + " expected=" + reason); return; }
             if (reason != PvpStopReason.None && (!Run.LastResult.HasResult || Run.LastResult.Reason != reason ||
@@ -134,7 +133,7 @@ namespace BackroomsPvP
             { Fail("immutable result differs from accepted escape outcome"); return; }
             if (phase == 25)
             {
-                if (Run.Lobby.Departed != ids[3] || Run.Lobby.Count != 3) { Fail("disconnect shortcut"); return; }
+                if (Run.Lobby.Departed != ulong.MaxValue || Run.Lobby.Count != 3) { Fail("survivor departure at the exit"); return; }
             }
             else
             {

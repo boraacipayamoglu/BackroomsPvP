@@ -24,6 +24,7 @@ param(
     [switch]$FloorProgress,
     [switch]$ParticipantIdentity,
     [switch]$JourneyRoster,
+    [switch]$SpectatorRejoin,
     [switch]$WallPresentation,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
@@ -63,6 +64,7 @@ if ($FloorProgress) { $kind = 'FloorProgress' + $(if ($NetworkConditions) { '-Ne
 if ($FloorContent) { $kind = 'FloorContent' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($ParticipantIdentity) { $kind = 'ParticipantIdentity' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($JourneyRoster) { $kind = 'JourneyRoster' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
+if ($SpectatorRejoin) { $kind = 'SpectatorRejoin' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $resultFolder -Force | Out-Null
@@ -115,6 +117,12 @@ try {
             'start-host','roster-running','leave-client','roster-departed','rejoin-client','ready','roster-departed',
             'start-client','roster-running','stop-host','roster-cleared','rehost','join-all','ready','roster-idle',
             'start-host','roster-running','end-round','roster-stopped','stop-host','roster-cleared','finish')
+    }
+    if ($SpectatorRejoin) {
+        $commands=@('ready','start-client','finale-place','finale-solve','station-place','station-enter1','return-snapshot',
+            'return-leave1','return-deny-new','return-deny-active','return-join1','return-blocked','return-listen',
+            'return-leave1','return-join1','return-leave2','return-join2','return-leave3','return-join3','ready',
+            'start-host','leave-client','rejoin-client','ready','stop-host','finish')
     }
     if ($Station) {
         $commands = @('ready','station-denied','start-client','station-reset','station-place','station-layout','station-denied',
@@ -378,7 +386,7 @@ try {
     foreach ($entry in $players) {
         if (!$entry.Process.WaitForExit(10000)) { throw "Slot $($entry.Slot) did not exit" }
         $entry.Process.Refresh()
-        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and !$FloorProgress -and !$ParticipantIdentity -and !$JourneyRoster -and $RehostCycles -eq 0) {
+        if ($entry.Slot -eq 0 -and !$Station -and !$SpectatorPerformance -and !$Wall -and !$Finale -and !$AutomaticWall -and !$InputOrdering -and !$ExitBinding -and !$SpawnBinding -and !$RoundLifecycle -and !$VoiceContinuity -and !$DefensePresentation -and !$DefenseBinding -and !$PvpPanel -and !$CctvPoseBinding -and !$PartyVoice -and !$CaptureBinding -and !$ClueBinding -and !$VoiceBounds -and !$WallPresentation -and !$LevelLayout -and !$SameSectorRadio -and !$PvpEntry -and !$FloorContent -and !$FloorProgress -and !$ParticipantIdentity -and !$JourneyRoster -and !$SpectatorRejoin -and $RehostCycles -eq 0) {
             if (!$hostKilled) { throw 'Abrupt host-loss case was skipped' }
             $results += "slot=0 expected fixture host termination exit=$($entry.Process.ExitCode)"
         } else {
@@ -403,6 +411,7 @@ try {
         }
     }
     $cases = if ($Finale) { 'wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
+    if ($SpectatorRejoin) { $cases='survivor-continuation,retained-puzzle-and-timer,released-CCTV,profile-denial,original-identity-repeat-return,teammate-only-auto-follow,gameplay-and-voice-isolation,last-free-loss,monster-interruption,fresh-round' }
     if ($JourneyRoster) { $cases='server-only-original-identity-role-roster,missing-mapping-start-atomicity,life-state-separation,closed-result-retention,survivor-monster-departure,lobby-rejoin-does-not-resume,new-round-rebind,despawn-rehost-cleanup' }
     if ($ParticipantIdentity) { $cases = 'stable-profile-claim,four-distinct-participants,duplicate-active-denial,connection-release,rejoin-retains-participant,round-stability,rehost-clears' }
     if ($FloorProgress) { $cases = 'one-puzzle-source-contract,seven-atomic-start-guards,owner-code,untrusted-notification-payload,wrong-source-close-and-restore,single-subscription,cached-publisher-despawn-cleanup,duplicate-no-extra-award,no-clock-restart,late-result-retention,reset-rejoin-rehost' }

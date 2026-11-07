@@ -85,6 +85,7 @@ namespace BackroomsPvP
             RestoreCctvView();
             bool wasLocal = localViewActive;
             life.OnValueChanged -= LifeChanged;
+            rejoinedSpectator.OnValueChanged -= SpectatorModeChanged;
             remoteHitCollider.enabled = false;
             CancelRescueOnServer();
             ClearAttackFeedback(); nextServerAttack = 0;

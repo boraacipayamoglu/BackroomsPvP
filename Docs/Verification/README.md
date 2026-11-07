@@ -115,3 +115,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [LanIdentityEvidence.txt](LanIdentityEvidence.txt): persistent anonymous LAN profiles, bounded server registry, actual duplicate/rejoin/process-restart checks, gameplay/compatibility/Editor regressions and retained simulated join failure. No live spectator admission.
 
 - [JourneyRosterEvidence.txt](JourneyRosterEvidence.txt): original identities/roles versus connection modes, atomic accepted start, life separation, closed snapshot retention, real multiplayer/Editor regressions and no live spectator-rebind call.
+
+- [Spectator rejoin](SpectatorRejoinEvidence.txt) — live admission, camera and action permissions, outcome regressions, compatibility and Editor runs.
