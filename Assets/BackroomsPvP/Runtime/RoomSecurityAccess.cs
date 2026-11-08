@@ -1,0 +1,128 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace BackroomsPvP
+{
+    internal struct SecurityAccessState : INetworkSerializable, IEquatable<SecurityAccessState>
+    {
+        public ulong Carrier;
+        public Vector3 CardPosition;
+        public byte OpenDoors;
+        public static SecurityAccessState At(Vector3 position) => new SecurityAccessState { Carrier = ulong.MaxValue, CardPosition = position };
+        public bool IsOpen(int door) => (OpenDoors & (1 << door)) != 0;
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Carrier);
+            serializer.SerializeValue(ref CardPosition);
+            serializer.SerializeValue(ref OpenDoors);
+        }
+
+        public bool Equals(SecurityAccessState other) => Carrier == other.Carrier &&
+            CardPosition.Equals(other.CardPosition) && OpenDoors == other.OpenDoors;
+    }
+
+    public sealed partial class RoomTestRun
+    {
+        public SecurityAccessLayout Security;
+        private readonly NetworkVariable<SecurityAccessState> security = new NetworkVariable<SecurityAccessState>(
+            SecurityAccessState.At(default), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private Vector3 cardStand, lastCardCarrierFeet;
+        private Renderer cardView;
+        private Renderer[] securityDoorViews;
+        public bool HasSecurityCard(ulong player) => PvpRunning && cardView != null && player != ulong.MaxValue && security.Value.Carrier == player;
+
+        private void SpawnSecurityAccess()
+        {
+            if (Security == null || !Security.HasBindings(this)) return;
+            cardStand = Security.Card.transform.position;
+            cardView = Security.Card.GetComponent<Renderer>();
+            securityDoorViews = new Renderer[SecurityAccessLayout.DoorCount];
+            for (int i = 0; i < securityDoorViews.Length; i++) securityDoorViews[i] = Security.Doors[i].GetComponent<Renderer>();
+            security.OnValueChanged += SecurityChanged;
+            ResetSecurityAccess();
+            DrawSecurityAccess(security.Value);
+        }
+
+        private void DespawnSecurityAccess()
+        {
+            if (cardView == null) return;
+            security.OnValueChanged -= SecurityChanged;
+            DrawSecurityAccess(SecurityAccessState.At(cardStand));
+            SetSecurityVisible(Security.Card, cardView, false);
+            cardView = null;
+            securityDoorViews = null;
+        }
+
+        private void ResetSecurityAccess()
+        {
+            if (IsServer && cardView != null) security.Value = SecurityAccessState.At(cardStand);
+        }
+
+        private void SecurityChanged(SecurityAccessState before, SecurityAccessState after) => DrawSecurityAccess(after);
+
+        private void DrawSecurityAccess(SecurityAccessState state)
+        {
+            if (cardView == null) return;
+            bool onFloor = PvpRunning && state.Carrier == ulong.MaxValue;
+            Security.Card.transform.position = state.CardPosition;
+            SetSecurityVisible(Security.Card, cardView, onFloor);
+            for (int i = 0; i < securityDoorViews.Length; i++) SetSecurityVisible(Security.Doors[i], securityDoorViews[i], !state.IsOpen(i));
+        }
+
+        private static void SetSecurityVisible(BoxCollider hit, Renderer view, bool visible)
+        {
+            hit.enabled = visible;
+            view.enabled = visible;
+        }
+
+        private void UpdateSecurityAccess()
+        {
+            if (!IsServer || cardView == null || !HasSecurityCard(security.Value.Carrier)) return;
+            ulong carrier = security.Value.Carrier;
+            if (NetworkManager.ConnectedClients.TryGetValue(carrier, out var client) && client.PlayerObject != null && client.PlayerObject.IsSpawned)
+                lastCardCarrierFeet = client.PlayerObject.transform.position;
+            else DropSecurityCardOnServer(carrier, lastCardCarrierFeet);
+        }
+
+        internal void DropSecurityCardOnServer(ulong owner, Vector3 feet)
+        {
+            if (!IsServer || !IsSpawned || NetworkManager.ShutdownInProgress || cardView == null ||
+                owner == ulong.MaxValue || security.Value.Carrier != owner) return;
+            var next = security.Value;
+            next.Carrier = ulong.MaxValue;
+            next.CardPosition = feet + Vector3.up * 0.25f;
+            security.Value = next;
+            Physics.SyncTransforms();
+        }
+
+        internal string SecurityPrompt(BoxCollider hit, ulong owner)
+        {
+            if (!PvpRunning || cardView == null || hit == null) return null;
+            if (hit == Security.Card && security.Value.Carrier == ulong.MaxValue) return "E: take security card";
+            int door = Array.IndexOf(Security.Doors, hit);
+            if (door < 0 || security.Value.IsOpen(door)) return null;
+            return HasSecurityCard(owner) ? "E: unlock security door" : "Locked: security card required";
+        }
+
+        internal void TryUseSecurityAccessOnServer(LanPlayer player, BoxCollider hit)
+        {
+            if (!IsServer || !PvpRunning || cardView == null || hit == null || player == null ||
+                AssignedRole(player.OwnerClientId) != VoiceRole.Survivor || !player.Life.IsFree) return;
+            var next = security.Value;
+            if (hit == Security.Card && next.Carrier == ulong.MaxValue)
+            {
+                next.Carrier = player.OwnerClientId;
+                lastCardCarrierFeet = player.transform.position;
+            }
+            else
+            {
+                int door = Array.IndexOf(Security.Doors, hit);
+                if (door < 0 || next.IsOpen(door) || !HasSecurityCard(player.OwnerClientId)) return;
+                next.OpenDoors |= (byte)(1 << door);
+            }
+            security.Value = next;
+        }
+    }
+}

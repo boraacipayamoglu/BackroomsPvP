@@ -169,7 +169,7 @@ namespace BackroomsPvP.Editor
             f.Cells=Enumerable.Range(0,9).SelectMany(x=>Enumerable.Range(0,9).Select(z=>new Vector2Int(x,z)))
                 .Where(c=>Clear(new Vector3(-40+c.x*10,0.1f,c.y*10))).ToArray();
         }
-        private static void RefreshMap(RoomTestRun run, SecurityFloorMap map)
+        internal static void RefreshMap(RoomTestRun run, SecurityFloorMap map)
         {
             // Reuse the established map renderer/importer; replace only its fixed-geometry pixels and labels.
             map.GeometryFingerprint=SecurityMapAssets.Fingerprint(run);

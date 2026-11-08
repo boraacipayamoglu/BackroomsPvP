@@ -4,7 +4,8 @@ namespace BackroomsPvP
     {
         public static bool AllowsChannel(VoiceContext context,VoiceChannel channel) => context.IsUsable &&
             (context.Scope==VoiceScope.Party ? channel==VoiceChannel.Party :
-                channel==VoiceChannel.Proximity || channel==VoiceChannel.Radio);
+                channel==VoiceChannel.Proximity || channel==VoiceChannel.Radio ||
+                context.Scope==VoiceScope.Round && channel==VoiceChannel.Camera);
         public static bool CanReceive(VoiceContext context,VoiceParticipant sender,VoiceParticipant recipient,VoiceChannel channel)
             => CanReceive(context,sender,recipient,channel,FloorCommunicationDefinition.ThreeRoomPrototype);
         public static bool CanReceive(VoiceContext context,VoiceParticipant sender,VoiceParticipant recipient,VoiceChannel channel,

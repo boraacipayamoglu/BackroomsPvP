@@ -66,6 +66,15 @@ namespace BackroomsPvP
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) ? stream : null;
         public bool TestPlaybackExists(ulong id,VoiceChannel channel) =>
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) && stream.Object != null;
+        public void SendTestOldCameraFrame(uint feedRevision, byte[] pcm)
+        {
+            if (!UnityEngine.Debug.isDebugBuild || !manager.IsConnectedClient || manager.IsServer || pcm.Length != VoiceAudioBuffer.FrameBytes) return;
+            using var writer = new Unity.Netcode.FastBufferWriter(UpBytes + CameraRevisionBytes, Unity.Collections.Allocator.Temp);
+            VoiceWire.WriteFrameHeader(writer, revision, communicationContext, VoiceChannel.Camera, ++outgoingSequence);
+            writer.WriteValueSafe(feedRevision);
+            writer.WriteBytesSafe(pcm);
+            messaging.SendNamedMessage(Up, Unity.Netcode.NetworkManager.ServerClientId, writer, Unity.Netcode.NetworkDelivery.Unreliable);
+        }
         public void SendTestRevisionFrame(uint oldRevision,VoiceChannel channel,byte[] pcm,VoiceContext? contextOverride=null)
         {
             if (!UnityEngine.Debug.isDebugBuild || !manager.IsConnectedClient || pcm.Length != VoiceAudioBuffer.FrameBytes) return;

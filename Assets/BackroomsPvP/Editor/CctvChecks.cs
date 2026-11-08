@@ -35,9 +35,13 @@ namespace BackroomsPvP.Editor
             lease = lease.Change(12); uint old = lease.Epoch;
             Check(lease.Matches(12, old) && !lease.Matches(13, old), "owner fence");
             Check(lease.Camera == 0, "first feed on entry");
+            Check(CctvRules.LimitAim(new Vector2(3, 4)).Equals(new Vector2(3, 4)) &&
+                Mathf.Abs(CctvRules.LimitAim(new Vector2(20, -20)).magnitude - 5) < 0.001f, "local CCTV aim stays inside five degrees");
             for (int camera = 0; camera < CctvRules.CameraCount; camera++)
             {
+                uint previousFeed = lease.FeedRevision;
                 Check(lease.TrySelect(camera, out lease) && lease.Camera == camera && lease.Epoch == old && lease.Operator == 12, "selection retains lease");
+                Check(lease.FeedRevision == previousFeed + (camera == 0 ? 0u : 1u), "actual feed switches invalidate old speaker packets");
                 Check(CctvRules.CameraLit(true, lease, camera, 10.1) && !CctvRules.CameraLit(true, lease, camera, 10.6), "one blink per second");
                 Check(!CctvRules.CameraLit(false, lease, camera, 10.1) && !CctvRules.CameraLit(true, lease, (camera + 1) % 10, 10.1), "only active feed blinks in round");
             }

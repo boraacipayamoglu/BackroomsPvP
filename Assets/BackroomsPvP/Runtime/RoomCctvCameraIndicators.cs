@@ -20,13 +20,13 @@ namespace BackroomsPvP
                 if (!TryGetCctvPose(i, out var eye, out var rotation)) continue;
                 var housing = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 housing.name = "Camera " + (i + 1).ToString("00"); housing.transform.SetParent(cameraIndicatorRoot.transform, false);
-                housing.transform.SetPositionAndRotation(eye - rotation * Vector3.forward * 0.2f, rotation);
-                housing.transform.localScale = new Vector3(0.28f, 0.18f, 0.3f); Destroy(housing.GetComponent<Collider>());
+                housing.transform.SetPositionAndRotation(eye - rotation * Vector3.forward * CctvRules.HousingBackOffset, rotation);
+                housing.transform.localScale = CctvRules.HousingSize; Destroy(housing.GetComponent<Collider>());
                 housing.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
-                var led = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+                var led = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 led.name = housing.name + " active LED"; led.transform.SetParent(cameraIndicatorRoot.transform, false);
-                led.transform.position = eye + rotation * new Vector3(0.17f, 0, -0.06f);
-                led.transform.localScale = Vector3.one * 0.09f; Destroy(led.GetComponent<Collider>());
+                led.transform.SetPositionAndRotation(eye + rotation * new Vector3(0.07f, 0.015f, -0.017f), rotation);
+                led.transform.localScale = new Vector3(0.035f, 0.022f, 0.012f); Destroy(led.GetComponent<Collider>());
                 cameraLeds[i] = led.GetComponent<Renderer>(); cameraLeds[i].sharedMaterial = cameraIndicatorMaterial;
                 cameraLeds[i].shadowCastingMode = ShadowCastingMode.Off;
             }

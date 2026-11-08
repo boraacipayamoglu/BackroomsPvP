@@ -55,7 +55,7 @@ namespace BackroomsPvP
             else
             {
                 nextInteraction = now + InteractionInterval;
-                if (CanReachInteraction(target, yaw, pitch, out var hitObject) &&
+                if (CanReachInteraction(target, yaw, pitch, out var hitObject, out _) &&
                     hitObject.TryGetComponent<RoomCodeTerminal>(out var terminal))
                     result = terminal.SubmitOnServer(code);
             }

@@ -42,7 +42,11 @@ namespace BackroomsPvP
 
         private void LobbyChanged(PvpLobbyState previous, PvpLobbyState current)
         {
+            if (IsServer && current.Phase == PvpPhase.Running &&
+                NetworkManager.ConnectedClients.TryGetValue(current.Monster, out var client) && client.PlayerObject != null &&
+                client.PlayerObject.TryGetComponent<LanPlayer>(out var monster)) monster.TurnOffFlashlightOnServer();
             UpdateHoldingMarkers();
+            DrawSecurityAccess(security.Value);
             if (Session != null) Session.GetComponent<LanVoice>()?.PvpStateChanged();
         }
 
@@ -125,6 +129,7 @@ namespace BackroomsPvP
                 string role = local != null && local.RejoinedSpectator ? "Spectator" : AssignedRole(NetworkManager.LocalClientId).ToString();
                 GUILayout.Label(Lobby.Floor > 0 ? "FLOOR " + Lobby.Floor + "/2 | You: " + role :
                     "PVP TEST " + Lobby.Round + " | You: " + role);
+                if (local != null && HasSecurityCard(local.OwnerClientId)) GUILayout.Label("Carrying the security card");
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
                 else GUILayout.Label(FloorExitReady ?
@@ -138,9 +143,9 @@ namespace BackroomsPvP
             if (BetweenFloors)
             {
                 GUILayout.BeginArea(new Rect((Screen.width - 380) * 0.5f, (Screen.height - 130) * 0.5f, 380, 130), GUI.skin.box);
-                double remaining = System.Math.Max(0, Lobby.NextFloorAt - NetworkManager.ServerTime.Time);
-                GUILayout.Label("FLOOR 1 CLEARED | Floor 2 in " + System.Math.Ceiling(remaining) + " s");
+                GUILayout.Label("FLOOR 1 CLEARED | The host starts Floor 2");
                 GUILayout.Label("Enable your microphone, then hold V to talk with everyone.");
+                if (IsHost && GUILayout.Button("Continue to Floor 2")) TryContinueJourney();
                 if (IsHost && GUILayout.Button("End journey / return to lobby")) TryEndPvpRound();
                 GUILayout.EndArea();
                 return;

@@ -4,7 +4,7 @@ namespace BackroomsPvP
 {
     public enum VoiceRole { Unknown, Survivor, Monster }
     public enum VoiceLifeState { Unknown, Free, Imprisoned, Eliminated }
-    public enum VoiceChannel { Unknown, Proximity, Radio, Party }
+    public enum VoiceChannel { Unknown, Proximity, Radio, Party, Camera }
 
     // Integration must construct these snapshots from server-owned player state.
     // They are not client claims, and this type does not assign gameplay roles.

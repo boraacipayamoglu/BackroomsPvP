@@ -162,7 +162,7 @@ Prefer serialized scene references and explicit composition at a level root to b
 
 ## Lifecycle and state contract
 
-The one-floor test runs Lobby → Running → Lobby. The optional two-floor test runs Lobby → Floor 1 → 10-second intermission → Floor 2 → Lobby with a result. Both floors use the same authored scene. [Journey test guide](JourneyTestGuide.md)
+The one-floor test runs Lobby → Running → Lobby. The optional two-floor test runs Lobby → Floor 1 → host-controlled intermission → Floor 2 → Lobby with a result. Both floors use the same authored scene. [Journey test guide](JourneyTestGuide.md)
 
 Proposed flow once distinct floor scenes are available:
 

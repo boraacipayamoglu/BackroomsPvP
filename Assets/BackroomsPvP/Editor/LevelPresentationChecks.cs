@@ -37,7 +37,8 @@ namespace BackroomsPvP.Editor
                 var mount = root.Find("Camera " + (i + 1).ToString("00") + " mount");
                 Check(mount != null && Physics.Raycast(mount.position + mount.forward * 0.04f, -mount.forward, 0.12f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), "mount touches wall " + i);
                 Check(Physics.Raycast(eye, Vector3.up, out var roof, 0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) && roof.collider.bounds.min.y >= 2.99f, "near ceiling, clear of lights " + i);
-                Check(!Physics.CheckBox(eye - rotation * Vector3.forward * 0.2f, new Vector3(0.14f, 0.09f, 0.15f), rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), "housing not buried in a wall " + i);
+                Check(!Physics.CheckBox(eye - rotation * Vector3.forward * CctvRules.HousingBackOffset, CctvRules.HousingSize / 2,
+                    rotation, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), "housing not buried in a wall " + i);
                 Check(LevelPresentationAssets.CanSee(eye, rotation, CctvCameraAssets.Subjects[i] + Vector3.up) && LevelPresentationAssets.CanSee(eye, rotation, rooms.CctvCameras.Signal(i).position), "subject and warning visible " + i);
             }
             Debug.Log("[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=" + checks + "; all world text clear/depth-tested, backed sector signs, ten supported wall-ceiling lenses/housings and retained coverage.");

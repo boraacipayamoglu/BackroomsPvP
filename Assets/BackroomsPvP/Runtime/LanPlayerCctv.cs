@@ -6,6 +6,7 @@ namespace BackroomsPvP
     public sealed partial class LanPlayer
     {
         private int remoteViewMode, cctvCamera, savedCctvMask;
+        private Vector2 cctvAim;
         private float savedCctvFov, savedCctvNear, savedCctvFar, savedCctvVolume;
         private AudioListener stationListener;
         public bool CctvAllowed => IsOwner && UsingCctvStation;
@@ -50,6 +51,7 @@ namespace BackroomsPvP
             { LocalCamera.cullingMask = 0; return true; }
             LocalCamera.cullingMask = CctvRules.Mask(savedCctvMask);
             if (remoteViewMode == 2) { UpdateSpectatorView(); return true; }
+            if (cctvCamera != run.Station.Camera) cctvAim = Vector2.zero;
             cctvCamera = run.Station.Camera;
             var keyboard = Keyboard.current;
             if (Application.isFocused && keyboard != null)
@@ -66,13 +68,26 @@ namespace BackroomsPvP
                 if (keyboard.digit0Key.wasPressedThisFrame) SelectCctvCamera(9);
                 if (keyboard.rKey.wasPressedThisFrame) TryTriggerCctvWarning();
             }
+            var mouse = Mouse.current;
+            if (Application.isFocused && mouse != null && mouse.rightButton.isPressed)
+            {
+                Vector2 delta = mouse.delta.ReadValue();
+                AdjustCctvAim(new Vector2(delta.x, -delta.y) * 0.07f);
+            }
             if (!run.TryGetCctvPose(cctvCamera, out var position, out var rotation))
             { LocalCamera.cullingMask=0; return true; }
             LocalCamera.fieldOfView = CctvRules.FieldOfView;
             LocalCamera.nearClipPlane = CctvRules.NearClip; LocalCamera.farClipPlane = CctvRules.FarClip;
-            LocalCamera.transform.SetPositionAndRotation(position, rotation);
+            LocalCamera.transform.SetPositionAndRotation(position, rotation * Quaternion.Euler(cctvAim.y, cctvAim.x, 0));
             return true;
         }
+        private void AdjustCctvAim(Vector2 delta) => cctvAim = CctvRules.LimitAim(cctvAim + delta);
+#if UNITY_EDITOR || DEBUG
+        public void AdjustTestCctvAim(Vector2 delta)
+        {
+            if (Debug.isDebugBuild && CctvAllowed) AdjustCctvAim(delta);
+        }
+#endif
         private void UpdateStationListener()
         {
             if (localListener != null) localListener.enabled = false;
@@ -91,7 +106,7 @@ namespace BackroomsPvP
             if (localListener != null) localListener.enabled = localViewActive;
             if (remoteViewMode == 0) return;
             if (remoteViewMode == 2) AudioListener.volume = savedCctvVolume;
-            remoteViewMode = 0; cctvCamera = 0;
+            remoteViewMode = 0; cctvCamera = 0; cctvAim = Vector2.zero;
             if (LocalCamera != null)
             {
                 LocalCamera.cullingMask = savedCctvMask; LocalCamera.fieldOfView = savedCctvFov;
@@ -114,7 +129,8 @@ namespace BackroomsPvP
                 }
                 GUILayout.EndHorizontal();
             }
-            GUILayout.Label("1-9 / 0: feeds | V/B: voice at station");
+            GUILayout.Label("1-9 / 0: feeds | Right-drag: aim a little");
+            if (run.HasSecurityCard(OwnerClientId)) GUILayout.Label("T: speak through this camera");
             bool previous = GUI.enabled;
             GUI.enabled = previous && RoomTestRun.Active.WarningReady;
             if (GUILayout.Button("R: Flash this feed's warning (3 s)")) TryTriggerCctvWarning();

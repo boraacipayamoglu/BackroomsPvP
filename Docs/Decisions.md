@@ -733,3 +733,7 @@ Bora selected immediate teammate-only spectating for original survivors who retu
 ## 082 - First two-floor journey reuses the labyrinth (2026-11-07)
 
 Bora selected a fresh puzzle in the same labyrinth for Floor 2 and an automatic 10-second intermission. All joined players can use shared voice during the break. The host retains the original roster and monster, and starts Floor 2 with a new gameplay generation. Free and imprisoned survivors return healthy with zero captures. Eliminated and rejoined survivors keep spectator access. Floor 2 clearance is the final escape for this test. [Journey test guide](JourneyTestGuide.md)
+
+## 083 - Host controls intermission and survivors find one security card (2026-11-07)
+
+Bora replaced the timer with a host button so groups can take the break they need. The monster has no flashlight. One card lies deeper in the labyrinth and drops where the carrier is captured, eliminated or disconnected. It opens three floor-local shortcuts and grants CCTV announcement access. Camera voice uses the selected camera as the source and can reach nearby survivors and the monster. CCTV has a five-degree aim limit. Texture and broader layout choices follow this gameplay pass. [Security access guide](SecurityAccessGuide.md)

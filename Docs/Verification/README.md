@@ -119,3 +119,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Spectator rejoin](SpectatorRejoinEvidence.txt) — live admission, camera and action permissions, outcome regressions, compatibility and Editor runs.
 
 - [Two-floor journey](JourneyEvidence.txt) — timed progression, prisoner and spectator rules, synthetic voice, older-client rejection and Editor checks.
+
+- [Security access](SecurityAccessEvidence.txt) — host-approved intermission, card and shortcut authority, camera voice and aim, room geometry and compatibility checks.

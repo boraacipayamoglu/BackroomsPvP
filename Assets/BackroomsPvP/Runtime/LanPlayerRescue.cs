@@ -57,7 +57,7 @@ namespace BackroomsPvP
                 target.Life.Epoch != rescueTargetEpoch || run.AssignedRole(target.OwnerClientId) != VoiceRole.Survivor) return false;
             Vector3 eye = transform.TransformPoint(cameraOffset), other = target.transform.TransformPoint(target.cameraOffset);
             return AttackGeometry.InReach(other - eye, InteractionReach) &&
-                CanReachInteraction(new NetworkObjectReference(target.NetworkObject), serverYaw, flashlightPitch.Value, out _);
+                CanReachInteraction(new NetworkObjectReference(target.NetworkObject), serverYaw, flashlightPitch.Value, out _, out _);
         }
 
         private void UpdateRescueOnServer()

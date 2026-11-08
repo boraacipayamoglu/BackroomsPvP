@@ -162,6 +162,7 @@ namespace BackroomsPvP.Editor
             FloorProgressChecks.Run();
             FloorPuzzleSlotChecks.Run();
             LevelPresentationChecks.Run();
+            SecurityAccessAssets.CheckWiring();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();

@@ -11,7 +11,6 @@ namespace BackroomsPvP
         private RoundResult previousJourneyResult;
         private uint firstFloorStamp, firstFloorLife;
         private int firstFloorPuzzle;
-        private double nextFloorTime;
         private bool journeyRejoinCase;
         private ulong returningParticipant;
 
@@ -83,14 +82,23 @@ namespace BackroomsPvP
                     }
                     if (Run.PvpRunning || Elapsed < 0.6) return true;
                     if (Run.LastResult.Floor == 2 && Run.Lobby.Reason == PvpStopReason.SurvivorsWon) break;
-                    nextFloorTime = Run.Lobby.NextFloorAt;
                     Require(Run.BetweenFloors && Run.JourneyInProgress && !Run.GameplayOpen && Run.Lobby.Floor == 1 &&
                         Run.Stamp == firstFloorStamp + 2 && Run.LastResult.Equals(previousJourneyResult) &&
-                        nextFloorTime - manager.ServerTime.Time > 7 && !local.CanAttack && !local.CctvAllowed &&
+                        !local.CanAttack && !local.CctvAllowed &&
                         !local.SpectatingAllowed && local.LocalCamera.cullingMask == 0, "intermission boundaries");
                     if (slot == 0) Require(!Run.TryStartPvpRound() && !Run.TryStartJourney(), "intermission allowed a new roster");
                     break;
                 case "journey-arrived":
+                    if (!acted && Elapsed > (journeyRejoinCase ? 0.7 : 11))
+                    {
+                        acted = true;
+                        if (slot == 0)
+                        {
+                            Require(Run.BetweenFloors, "journey advanced without host approval");
+                            Require(Run.TryContinueJourney() && !Run.TryContinueJourney(), "host approval was not applied exactly once");
+                        }
+                        else Require(!Run.TryContinueJourney(), "client advanced the journey");
+                    }
                     if (Run.BetweenFloors || Elapsed < 0.5) return true;
                     if (!Run.PvpRunning || Run.Lobby.Floor != 2) throw new InvalidOperationException("Floor 2 did not start");
                     if (local.InputStamp != Run.Stamp || voice.CommunicationContext.Stamp != Run.Stamp ||
@@ -99,7 +107,6 @@ namespace BackroomsPvP
                         Run.Stamp == firstFloorStamp + 4 && Run.LastResult.Equals(previousJourneyResult) &&
                         Run.Terminal.PuzzleId != firstFloorPuzzle && !Run.Terminal.IsSolved && !Run.Exit.IsOpen &&
                         !Run.Finale.Started && !Run.Station.Occupied && !voice.PartyVoice, "Floor 2 reset, roster or voice");
-                    if (slot == 0) Require(manager.ServerTime.Time >= nextFloorTime, "early Floor 2 start");
                     if (journeyRejoinCase && slot == 3)
                     {
                         if (local.SpectatorTargetId == ulong.MaxValue) return true;
@@ -170,7 +177,7 @@ namespace BackroomsPvP
             if (local == null || Run == null || !File.Exists(joined) || !ulong.TryParse(File.ReadAllText(joined), out ulong id)) return true;
             var player = RejoinPlayer(id);
             if (player == null || !voice.PartyVoice || voice.Profiles.Count != 4) return true;
-            Require(Run.BetweenFloors && Run.Lobby.NextFloorAt == nextFloorTime && player.RejoinedSpectator &&
+            Require(Run.BetweenFloors && Run.Stamp == firstFloorStamp + 2 && player.RejoinedSpectator &&
                 !player.BodyRenderer.enabled, "intermission rejoin changed the transition or restored play");
             if (slot == 0) Require(session.TryGetParticipantId(id, out ulong participant) && participant == returningParticipant,
                 "intermission rejoin changed participant identity");

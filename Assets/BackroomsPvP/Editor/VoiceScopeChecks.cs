@@ -49,6 +49,9 @@ namespace BackroomsPvP.Editor
                     VoiceRoutingPolicy.CanReceive(sender,recipient,channel);
                 Check(VoiceCommunicationPolicy.CanReceive(c,sender,recipient,channel)==expected,"party broadens only the selected scope; gameplay routing unchanged");
             }
+            Check(VoiceCommunicationPolicy.AllowsChannel(new VoiceContext(17,VoiceScope.Round,2),VoiceChannel.Camera) &&
+                !VoiceCommunicationPolicy.AllowsChannel(party,VoiceChannel.Camera) &&
+                !VoiceCommunicationPolicy.AllowsChannel(new VoiceContext(17,VoiceScope.Technical,0),VoiceChannel.Camera), "camera audio requires active room PvP scope");
             var unknown=new VoiceParticipant(1,VoiceRole.Unknown,VoiceLifeState.Unknown,0,-1,new Vector3(float.NaN,0,0));
             var other=new VoiceParticipant(2,VoiceRole.Monster,VoiceLifeState.Eliminated,3,3,new Vector3(999,0,0));
             Check(VoiceCommunicationPolicy.CanReceive(party,unknown,other,VoiceChannel.Party),"joined party ignores irrelevant gameplay diagnostics");

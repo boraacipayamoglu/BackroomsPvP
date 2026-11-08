@@ -114,8 +114,8 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 
 | Feature | What was requested | Status / choices still needed |
 | --- | --- | --- |
-| Visual redesign | Change how the game looks after concentrating on level design | Explicitly deferred on 2026-10-29. Keep prototype geometry/materials while establishing rooms, routes, station placement and rescue/escape circulation. Art direction, lighting, models, UI and sound need a later shared pass. |
-| Security-card access at the CCTV station | Enter/use the station with a specific security card to gain extra control permissions | Later. No card item, inventory, reader or permission tier yet. Decide acquisition, transfer/consumption and when access expires. Basic CCTV currently needs no card. |
+| Textures and map layouts | Discuss the visual direction and broader layouts together after the security access pass | The current labyrinth has thicker partitions and three optional shortcuts. The texture palette, revised layouts and distinctive Floor 2 design are open for discussion. |
+| Additional security-card permissions | Consider more actions for a carrier at the CCTV station | The card currently opens three shortcuts in person and unlocks CCTV camera speech. Remote door control and traps remain separate. [Guide](SecurityAccessGuide.md) |
 | Remote door control | A suitably authorized station user could open/close doors | Later. Decide which doors, safety against trapping players, cooldowns and monster interactions. The current puzzle exit still follows the solved terminal. |
 | Station-controlled traps | A suitably authorized station user might set up or activate traps | Optional later idea. Trap type, placement, targets, limits, counters and cost are unresolved. |
 | Flashlight redesign | Change how the light works much later | Deferred after the accepted F-toggle prototype. Appearance, beam behavior and any batteries/visibility rules need a separate decision. |

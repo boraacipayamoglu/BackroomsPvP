@@ -32,7 +32,7 @@ namespace BackroomsPvP.Editor
                 Check(!view.gameObject.activeSelf,"neutral mode hides view/colliders");
                 view.Render(state,true,false,100,1);
                 Check(view.gameObject.activeSelf && view.SwitchText.text=="SLOW ZONE\nWAITING","lobby label");
-                Check(view.FuseText.text=="DEFENSE FUSE\nONLINE\nMonster: attack","intact fuse label");
+                Check(view.FuseText.text=="SLOW ZONE POWER ON\nMonster: hit fuse\nto cut power","intact fuse label");
                 Color Painted(Renderer renderer){var block=new MaterialPropertyBlock();renderer.GetPropertyBlock(block);return block.GetColor("_BaseColor");}
                 Check(Painted(view.Zone)==new Color(0.3f,0.35f,0.4f) && Painted(view.FuseBody)==new Color(0.1f,0.8f,0.2f),"idle palette");
                 view.Render(state,true,true,100,2);
@@ -43,7 +43,7 @@ namespace BackroomsPvP.Editor
                 Check(view.SwitchText.text=="SLOW ZONE\nREADY IN 12 s" && Painted(view.Zone)==new Color(0.3f,0.35f,0.4f),"expiry/cooldown display");
                 Check(state.Equals(captured),"presentation cannot modify its value snapshot");
                 state.TryBreak(out state);view.Render(state,true,true,109,5);
-                Check(view.SwitchText.text=="SLOW ZONE\nFUSE BROKEN" && view.FuseText.text=="DEFENSE FUSE\nBROKEN\nHold E: repair","broken labels");
+                Check(view.SwitchText.text=="SLOW ZONE\nFUSE BROKEN" && view.FuseText.text=="SLOW ZONE POWER OFF\nSurvivor: hold E\nto restore power","broken labels");
                 Check(Painted(view.Zone)==new Color(0.7f,0.1f,0.08f) && Painted(view.FuseBody)==new Color(0.8f,0.1f,0.05f),"broken palette");
                 state.TryRepair(state.Epoch,out state);view.Render(state,true,true,110,6);
                 Check(view.SwitchText.text=="SLOW ZONE\nREADY IN 10 s" && !state.Broken,"repair preserves remaining cooldown");

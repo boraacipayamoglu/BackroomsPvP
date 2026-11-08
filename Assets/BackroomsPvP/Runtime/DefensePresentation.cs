@@ -39,7 +39,7 @@ namespace BackroomsPvP
             SwitchText.text="SLOW ZONE\n"+(state.Broken?"FUSE BROKEN":!running?"WAITING":active?
                 "ACTIVE "+Mathf.CeilToInt((float)(state.ActiveUntil-serverNow))+" s":state.Ready(serverNow)?"E: ACTIVATE":
                 "READY IN "+Mathf.CeilToInt((float)(state.ReadyAt-serverNow))+" s");
-            FuseText.text="DEFENSE FUSE\n"+(state.Broken?"BROKEN\nHold E: repair":"ONLINE\nMonster: attack");
+            FuseText.text=state.Broken?"SLOW ZONE POWER OFF\nSurvivor: hold E\nto restore power":"SLOW ZONE POWER ON\nMonster: hit fuse\nto cut power";
         }
         private void Paint(Renderer renderer,Color color)
         {

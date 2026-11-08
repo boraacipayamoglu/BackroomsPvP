@@ -82,6 +82,7 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
+            if (IsServer) RoomTestRun.Active?.DropSecurityCardOnServer(OwnerClientId, transform.position);
             RestoreCctvView();
             bool wasLocal = localViewActive;
             life.OnValueChanged -= LifeChanged;

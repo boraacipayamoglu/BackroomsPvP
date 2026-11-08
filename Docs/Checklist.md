@@ -8,7 +8,8 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
-| Implemented and automatically verified | Optional two-floor journey with a fresh puzzle, 10-second shared-voice break, original monster, prisoner return and final escape. Both 37-command transport runs passed. Live listening and pacing remain pending. [Journey test guide](JourneyTestGuide.md) |
+| Implemented and automatically verified | Optional two-floor journey with a fresh puzzle, host-controlled shared-voice intermission, original monster, prisoner return and final escape. Live listening remains pending. [Journey test guide](JourneyTestGuide.md) |
+| Implemented and automatically verified | Single dropped security card, three unlockable shortcuts, camera speaker voice, five-degree CCTV aiming, compact camera models, thicker partitions, clearer fuse text and survivor-only PvP flashlight. The final station and defense regressions are pending. [Security access guide](SecurityAccessGuide.md) |
 | Implemented and verified on normal and simulated transport | A disconnected original survivor returns to the same round as a teammate-only spectator. The host keeps the puzzle, deadline and original roles. [Spectator rejoin guide](SpectatorRejoinGuide.md) |
 | Implemented and automatically verified | Server-owned original journey roster, independent connection/mode records, atomic missing-mapping start guard, life-state separation and closed snapshot retention. No live spectator admission. [Guide](JourneyRosterGuide.md) |
 | Implemented and automatically verified; known simulated join stall retained | LAN participant identity, persisted local profiles, duplicate-active rejection and automatic launcher profiles. No live spectator admission yet. [Guide](LanIdentityGuide.md) |
@@ -35,7 +36,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Next foundation | Variable spatial room/area coverage and topology-change voice fences; remaining wall/zone coordinates and broader spatial coverage; coherent second layout; clearer session/run/floor ownership |
 | Next gameplay after design | Some simultaneous station puzzles with a slower solo fallback, and later special rescue for selected spectators |
 | Pending checks | Fresh physical listening/UI feel, remaining timed-escape/mouse/automatic-wall feel, four-friend balance and 1440p/120 FPS measurement; these do not stop independent work |
-| Later or tentative | Visual redesign after level design; Steam, elevator/final presentation, jumpscares, CCTV security cards/remote doors/traps, special eliminated-player rescue and optional survival reward; resolve their remaining rules before implementation |
+| Later or tentative | Discuss textures and broader layouts together. Steam, elevator/final presentation, jumpscares, CCTV remote doors/traps, special eliminated-player rescue and optional survival reward remain on the backlog. |
 
 ## Detailed evidence and acceptance
 

@@ -9,6 +9,7 @@ namespace BackroomsPvP
         public const float InteractionReach = 2.5f;
         private const double InteractionInterval = 0.35;
         private RoomSwitch lookedAtSwitch;
+        private string securityPrompt;
         private double nextInteraction;
 
         private void UpdateInteraction()
@@ -17,6 +18,7 @@ namespace BackroomsPvP
             lookedAtPrisoner = null;
             lookedAtDefense = null;
             lookedAtStation = null;
+            securityPrompt = null;
             if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
             { UpdateCodeInput(null); return; }
@@ -31,6 +33,7 @@ namespace BackroomsPvP
                     terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
                     lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
                     lookedAtStation = hit.collider.GetComponent<CctvStationTarget>();
+                    securityPrompt = RoomTestRun.Active?.SecurityPrompt(hit.collider as BoxCollider, OwnerClientId);
                 }
             }
             UpdateCodeInput(terminal);
@@ -42,6 +45,8 @@ namespace BackroomsPvP
             if (lookedAtSwitch != null && lookedAtSwitch.IsSpawned && Keyboard.current != null &&
                 Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(lookedAtSwitch.NetworkObject, lookYaw, lookPitch);
+            if (securityPrompt != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                RequestInteraction(RoomTestRun.Active.NetworkObject, lookYaw, lookPitch);
         }
 
         private bool RequestInteraction(NetworkObject target, float yaw, float pitch)
@@ -59,7 +64,7 @@ namespace BackroomsPvP
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
             nextInteraction = now + InteractionInterval;
-            if (!CanReachInteraction(target, yaw, pitch, out var networkObject)) return;
+            if (!CanReachInteraction(target, yaw, pitch, out var networkObject, out var hit)) return;
             if (networkObject.TryGetComponent<RoomSwitch>(out var panel)) panel.ToggleOnServer();
             else if (networkObject == RoomTestRun.Active?.NetworkObject && CanReachCctvStation(yaw, pitch))
             {
@@ -72,19 +77,23 @@ namespace BackroomsPvP
             }
             else if (networkObject == RoomTestRun.Active?.NetworkObject && CanReachDefense(DefenseTargetKind.Switch, yaw, pitch))
                 RoomTestRun.Active.ActivateDefenseOnServer();
+            else if (networkObject == RoomTestRun.Active?.NetworkObject)
+                RoomTestRun.Active.TryUseSecurityAccessOnServer(this, hit as BoxCollider);
         }
 
-        private bool CanReachInteraction(NetworkObjectReference target, float yaw, float pitch, out NetworkObject networkObject)
+        private bool CanReachInteraction(NetworkObjectReference target, float yaw, float pitch, out NetworkObject networkObject, out Collider collider)
         {
             networkObject = null;
+            collider = null;
             if (!IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 ||
                 !target.TryGet(out networkObject, NetworkManager) || !networkObject.IsSpawned) return false;
             // Origin comes only from the server's player, never a camera position supplied by the client.
             Vector3 origin = transform.TransformPoint(cameraOffset);
             Vector3 direction = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
-            return Physics.Raycast(origin, direction, out var hit, InteractionReach,
-                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                hit.collider.GetComponentInParent<NetworkObject>() == networkObject;
+            if (!Physics.Raycast(origin, direction, out var hit, InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                hit.collider.GetComponentInParent<NetworkObject>() != networkObject) return false;
+            collider = hit.collider;
+            return true;
         }
 
         private void OnGUI()
@@ -98,6 +107,8 @@ namespace BackroomsPvP
             DrawRescuePrompt();
             DrawDefensePrompt();
             DrawCctvStationPrompt();
+            if (PuzzleInteractionAllowed && securityPrompt != null)
+                GUI.Box(new Rect(Screen.width * 0.5f - 170, Screen.height * 0.5f + 28, 340, 40), securityPrompt);
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;
             GUI.Box(new Rect(Screen.width * 0.5f - 140, Screen.height * 0.5f + 28, 280, 30),
                 "E: turn test panel " + (lookedAtSwitch.IsOn ? "OFF" : "ON"));

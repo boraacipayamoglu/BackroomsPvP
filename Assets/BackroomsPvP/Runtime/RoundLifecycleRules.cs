@@ -29,7 +29,7 @@ namespace BackroomsPvP
                 reason > PvpStopReason.FloorUnavailable) return false;
             if (reason == PvpStopReason.PlayerLeft ? current.RoleOf(departed) == VoiceRole.Unknown : departed != ulong.MaxValue) return false;
             next.Phase = PvpPhase.Lobby; next.Reason = reason; next.Departed = departed; next.Monster = ulong.MaxValue;
-            next.Floor = 0; next.NextFloorAt = 0;
+            next.Floor = 0;
             nextStamp = unchecked(stamp + 2); return true;
         }
 

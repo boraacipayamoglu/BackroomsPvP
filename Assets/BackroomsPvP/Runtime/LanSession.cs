@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-TWO-FLOOR-v54";
+        public const string RoomProtocol = "BackroomsPvP-LAN-SECURITY-CARD-v55";
         public const string ArenaProtocol = "BackroomsPvP-LAN-LIGHT-v13";
         private string Protocol => Rooms != null ? RoomProtocol : ArenaProtocol;
         public bool UsePvpLobby { get; private set; }
@@ -333,8 +333,9 @@ namespace BackroomsPvP
             GUILayout.Label("Click world: capture mouse | WASD: walk | Mouse: look | Esc: release mouse");
             var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
-            GUILayout.Label("F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "") +
-                (Rooms != null ? " | E: interact/rescue/station | AUTO-WALL-v22" : ""));
+            string light = localPlayer != null && !localPlayer.FlashlightRoleAllowed ? "Monster has no flashlight" :
+                "F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "");
+            GUILayout.Label(light + (Rooms != null ? " | E: interact/rescue/station | AUTO-WALL-v22" : ""));
             if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawShiftingWallControls();
             if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawEscapeCountdown();
             GUILayout.EndArea();

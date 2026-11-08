@@ -1,6 +1,6 @@
 # BackroomsPvP
 
-> **Start two-floor journey** plays the labyrinth twice with the same monster and a 10-second shared-voice break. Use matching room **TWO-FLOOR-v54** or arena **LIGHT-v13** builds. [Journey test guide](Docs/JourneyTestGuide.md)
+> The host ends the shared-voice break between floors. The security card opens three shortcuts and lets a CCTV operator speak from the active camera. Use matching room **SECURITY-CARD-v55** or arena **LIGHT-v13** builds. [Journey test guide](Docs/JourneyTestGuide.md) · [Security access guide](Docs/SecurityAccessGuide.md)
 
 > Earlier foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), checkpoint room **PUZZLE-SOURCE-v50**. The existing code terminal remains the only supported puzzle producer.
 
@@ -70,7 +70,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-TWO-FLOOR-v54**. Use matching room builds. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The free survivors clear the floor by gathering on the unlocked landing, including when a travelling teammate is captured or eliminated and only the survivors at the exit remain free. In a journey, prisoners return on Floor 2. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the Sector C slow zone for eight seconds. The Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v13** for the shared player data format. Physically accepted VOICE-v2 builds remain historical evidence.
+The latest room scene uses **BackroomsPvP-LAN-SECURITY-CARD-v55**. Use matching room builds. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The free survivors clear the floor by gathering on the unlocked landing, including when a travelling teammate is captured or eliminated and only the survivors at the exit remain free. In a journey, prisoners return on Floor 2. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the Sector C slow zone for eight seconds. The Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v13** for the shared player data format. Physically accepted VOICE-v2 builds remain historical evidence.
 
 ## Build and test
 

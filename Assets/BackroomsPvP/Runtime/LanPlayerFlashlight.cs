@@ -17,7 +17,9 @@ namespace BackroomsPvP
         private Light flashlight;
         private float displayedPitch;
 
-        public bool FlashlightIsOn => IsSpawned && flashlightOn.Value;
+        public bool FlashlightIsOn => IsSpawned && FlashlightRoleAllowed && flashlightOn.Value;
+        public bool FlashlightRoleAllowed => RoomTestRun.Active == null ||
+            RoomTestRun.Active.AssignedRole(OwnerClientId) != VoiceRole.Monster;
         public float FlashlightAimPitch => flashlightPitch.Value;
 
         private void CreateFlashlight()
@@ -47,7 +49,7 @@ namespace BackroomsPvP
 
         public bool TryToggleFlashlight()
         {
-            if (!IsSpawned || !IsOwner || !GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) return false;
+            if (!IsSpawned || !IsOwner || !GameplayAllowed || !FlashlightRoleAllowed || Life.Condition == SurvivorCondition.Eliminated) return false;
             ToggleFlashlightRpc(inputStamp, inputLifeEpoch);
             return true;
         }
@@ -55,20 +57,26 @@ namespace BackroomsPvP
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void ToggleFlashlightRpc(uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch)) return;
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !FlashlightRoleAllowed || !AcceptPlayerInput(stamp, epoch)) return;
             flashlightOn.Value = !flashlightOn.Value;
+        }
+
+        internal void TurnOffFlashlightOnServer()
+        {
+            if (IsServer && IsSpawned) flashlightOn.Value = false;
         }
 
         private void UpdateFlashlightPose()
         {
             if (flashlight == null) return;
             flashlight.enabled = FlashlightIsOn;
-            displayedPitch = IsOwner ? lookPitch :
+            bool directView = IsOwner && remoteViewMode == 0;
+            displayedPitch = directView ? lookPitch :
                 Mathf.LerpAngle(displayedPitch, flashlightPitch.Value, 1f - Mathf.Exp(-18f * Time.deltaTime));
-            Quaternion aim = IsOwner ? Quaternion.Euler(lookPitch, lookYaw, 0) :
+            Quaternion aim = directView ? Quaternion.Euler(lookPitch, lookYaw, 0) :
                 Quaternion.Euler(displayedPitch, transform.eulerAngles.y, 0);
             // Keep the local beam attached to the rendered eye when host movement is interpolated.
-            Vector3 eye = IsOwner && LocalCamera != null && LocalCamera.enabled
+            Vector3 eye = directView && LocalCamera != null && LocalCamera.enabled
                 ? LocalCamera.transform.position : transform.TransformPoint(cameraOffset);
             // Keep the light in front of the capsule to avoid its own body blocking the beam.
             flashlight.transform.SetPositionAndRotation(eye + aim * new Vector3(0.18f, -0.12f, 0.5f), aim);

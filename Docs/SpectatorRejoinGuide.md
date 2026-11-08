@@ -1,6 +1,6 @@
 # Return as a spectator
 
-Use matching room builds and the same saved LAN profile. Start a four-player PvP round as usual. When a survivor leaves, the host removes that player from the free-survivor count and releases their CCTV seat. The remaining players keep their puzzle progress and escape deadline. During the two-floor countdown, a returning survivor joins shared voice and begins spectating on arrival. [Journey test guide](JourneyTestGuide.md)
+Use matching room builds and the same saved LAN profile. Start a four-player PvP round as usual. When a survivor leaves, the host removes that player from the free-survivor count and releases their CCTV seat. The remaining players keep their puzzle progress and escape deadline. During intermission, a returning survivor joins shared voice and begins spectating on arrival. [Journey test guide](JourneyTestGuide.md)
 
 1. After the host registers the departure, the survivor selects **Join** with their original LAN profile.
 2. The returning player immediately follows a living teammate in first person. Left/right switches between living survivors, including imprisoned teammates.

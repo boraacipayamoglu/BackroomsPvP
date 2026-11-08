@@ -1,0 +1,22 @@
+Security access work checkpoint, 2026-11-08
+Base b35dd42. Room SECURITY-CARD-v55. Arena LIGHT-v13. Unity 6000.6.6f1.
+Development and release room builds compiled in the isolated project. The room receipt covers 406 project inputs.
+The local Editor launcher still uses the previous v54 handoff. v55 has not been copied into the main project's Builds folder.
+
+Passed before pausing
+- Security access, 32 steps each on normal and simulated transport. Card pickup, three locks, camera voice from the lens, bounded aim, stale camera packets, capture/disconnect drop, reset and flashlight denial.
+- Two-floor journey, 37 steps each on normal and simulated transport. Host-only continuation after the old timer would have expired, party voice, original monster and survivor life-state rules.
+- 5,595 level checks, 123 world presentation checks, 62 static map checks, 344 CCTV policy checks, 27 defense presentation checks, 3,644 voice-scope checks and 89 build-flavor checks.
+- v54 client rejected, v55 admitted. Three development/release pairings passed. Four Editor cycles passed 108 assertions with three Unity Search indexing errors logged. Arena synthetic voice passed on two peers.
+- Comparison after the last fixture correction showed only two security test methods changed across 1,148 compiled method bodies. Room wire declarations are four NetworkBehaviours, 16 NetworkVariables and ten RPCs.
+
+Paused or pending
+- Full station regression stopped by request after step 22, station-warning1. All ten feed steps had passed in that run. Repeat the complete station regression.
+- Defense play regression, final handoff verification and GitHub publication remain pending.
+- Physical microphone listening, right-drag feel and visual preference remain pending. The older intermittent simulated pre-approval join stall remains open.
+
+Raw reports are under ../work/attack-validation/TestResults/security55-*.txt relative to the repository root.
+Normal security run: SecurityAccess/beece4f359404cd58d8656c6d43958d2
+Simulated security run: SecurityAccess-NetworkConditions/188098317c454ba5b24c0badab96c34c
+Normal journey run: JourneyProgression/2d0efe8c58bb4e869a2ec4d048e6373d
+Simulated journey run: JourneyProgression-NetworkConditions/cddfdd7f8bbd410fa96a8123a3fd13fa

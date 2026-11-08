@@ -11,6 +11,7 @@ namespace BackroomsPvP
     {
         private const string Up = "BPVP.Voice.Up.2", Down = "BPVP.Voice.Down.2", State = "BPVP.Voice.State.3";
         private const int UpBytes = VoiceWire.UpBytes, DownBytes = VoiceWire.DownBytes;
+        private const int CameraRevisionBytes = sizeof(uint);
         public sealed class TestProfile
         {
             public ulong Id;
@@ -34,6 +35,7 @@ namespace BackroomsPvP
             public uint Sequence;
             public bool HasSequence;
             public double LastPacket;
+            public uint CameraRevision;
         }
         private NetworkManager manager;
         private RoomLayout roomLayout;
@@ -238,12 +240,16 @@ namespace BackroomsPvP
         {
             if (!manager.IsConnectedClient || revision == 0 || pcm.Length != VoiceAudioBuffer.FrameBytes ||
                 !HasCurrentVoiceContext || !VoiceCommunicationPolicy.AllowsChannel(communicationContext,channel)) return;
+            bool camera = channel == VoiceChannel.Camera;
+            uint cameraRevision = camera && RoomTestRun.Active != null ? RoomTestRun.Active.Station.FeedRevision : 0;
             outgoingSequence++;
-            if (manager.IsServer) Route(manager.LocalClientId, revision, communicationContext, channel, outgoingSequence, pcm);
+            if (manager.IsServer) Route(manager.LocalClientId, revision, communicationContext, channel, outgoingSequence, pcm, cameraRevision);
             else
             {
-                using var writer = new FastBufferWriter(UpBytes, Allocator.Temp);
-                VoiceWire.WriteFrameHeader(writer,revision,communicationContext,channel,outgoingSequence);writer.WriteBytesSafe(pcm);
+                using var writer = new FastBufferWriter(UpBytes + (camera ? CameraRevisionBytes : 0), Allocator.Temp);
+                VoiceWire.WriteFrameHeader(writer,revision,communicationContext,channel,outgoingSequence);
+                if (camera) writer.WriteValueSafe(cameraRevision);
+                writer.WriteBytesSafe(pcm);
                 messaging.SendNamedMessage(Up, NetworkManager.ServerClientId, writer, NetworkDelivery.Unreliable);
             }
             SentPackets++;
@@ -252,14 +258,20 @@ namespace BackroomsPvP
         private void ReceiveUp(ulong from, FastBufferReader reader)
         {
             if (!manager.IsServer) return;
-            if (reader.Length - reader.Position != UpBytes) { DroppedPackets++; return; }
+            int bytes = reader.Length - reader.Position;
+            if (bytes != UpBytes && bytes != UpBytes + CameraRevisionBytes) { DroppedPackets++; return; }
             VoiceWire.ReadFrameHeader(reader,out uint packetRevision,out var packetContext,out var channel,out uint sequence);
+            bool camera = channel == VoiceChannel.Camera;
+            if (camera != (bytes == UpBytes + CameraRevisionBytes)) { DroppedPackets++; return; }
+            uint cameraRevision = 0;
+            if (camera) reader.ReadValueSafe(out cameraRevision);
             var pcm = new byte[VoiceAudioBuffer.FrameBytes];
             reader.ReadBytesSafe(ref pcm, pcm.Length);
-            Route(from, packetRevision, packetContext, channel, sequence, pcm);
+            Route(from, packetRevision, packetContext, channel, sequence, pcm, cameraRevision);
         }
 
-        private void Route(ulong from, uint packetRevision, VoiceContext packetContext, VoiceChannel channel, uint sequence, byte[] pcm)
+        private void Route(ulong from, uint packetRevision, VoiceContext packetContext, VoiceChannel channel, uint sequence, byte[] pcm,
+            uint cameraRevision = 0)
         {
             // Re-evaluate before routing as network input may arrive before this frame's Update.
             RefreshSpatialProfiles();
@@ -267,6 +279,14 @@ namespace BackroomsPvP
                 !VoiceCommunicationPolicy.AllowsChannel(packetContext,channel) ||
                 !profiles.TryGetValue(from,out var profile) || !VoiceRevisionPolicy.AcceptUp(packetRevision,revision,profile.Since) ||
                 !Snapshot(from, out var sender)) { DroppedPackets++; return; }
+            bool camera = channel == VoiceChannel.Camera;
+            if (camera)
+            {
+                if (sender.Role != VoiceRole.Survivor || sender.LifeState != VoiceLifeState.Free ||
+                    !TryGetCameraSpeaker(from, cameraRevision, out var position) ||
+                    !roomLayout.TryGetVoiceProfile(position, out int room, out int area)) { DroppedPackets++; return; }
+                sender = new VoiceParticipant(from, sender.Role, sender.LifeState, room, area, position);
+            }
             double now = Time.realtimeSinceStartupAsDouble;
             if (!rates.TryGetValue(from, out var rate)) rates[from] = rate = new RateState { Time = now };
             rate.Tokens = Math.Min(6, rate.Tokens + Math.Max(0, now - rate.Time) * 50);
@@ -274,14 +294,17 @@ namespace BackroomsPvP
             if ((rate.HasSequence && unchecked((int)(sequence - rate.Sequence)) <= 0) || rate.Tokens < 1)
             { DroppedPackets++; return; }
             rate.HasSequence = true; rate.Sequence = sequence; rate.Tokens--;
-            using var writer = new FastBufferWriter(DownBytes, Allocator.Temp);
+            using var writer = new FastBufferWriter(DownBytes + (camera ? CameraRevisionBytes : 0), Allocator.Temp);
             VoiceWire.WriteFrameHeader(writer,revision,communicationContext,channel,sequence);
-            writer.WriteValueSafe(from); writer.WriteBytesSafe(pcm);
+            writer.WriteValueSafe(from);
+            if (camera) writer.WriteValueSafe(cameraRevision);
+            writer.WriteBytesSafe(pcm);
             bool allowed = false;
             var definition=SpatialCommunication;
             foreach (ulong id in manager.ConnectedClientsIds)
             {
-                if (!Snapshot(id, out var recipient) || !VoiceCommunicationPolicy.CanReceive(communicationContext,sender,recipient,channel,definition)) continue;
+                if (!Snapshot(id, out var recipient) || !VoiceCommunicationPolicy.CanReceive(communicationContext, sender, recipient,
+                    camera ? VoiceChannel.Proximity : channel, definition)) continue;
                 // Includes host playback only when the host is an allowed listener.
                 messaging.SendNamedMessage(Down, id, writer, NetworkDelivery.Unreliable);
                 ForwardedPackets++; allowed = true;
@@ -292,15 +315,30 @@ namespace BackroomsPvP
         private void ReceiveDown(ulong from, FastBufferReader reader)
         {
             if (!HasCurrentVoiceContext) return;
-            if (from != NetworkManager.ServerClientId || reader.Length - reader.Position != DownBytes) return;
+            int bytes = reader.Length - reader.Position;
+            if (from != NetworkManager.ServerClientId || (bytes != DownBytes && bytes != DownBytes + CameraRevisionBytes)) return;
             VoiceWire.ReadFrameHeader(reader,out uint packetRevision,out var packetContext,out var channel,out uint sequence);
             reader.ReadValueSafe(out ulong speaker);
+            bool camera = channel == VoiceChannel.Camera;
+            if (camera != (bytes == DownBytes + CameraRevisionBytes)) return;
+            uint cameraRevision = 0;
+            Vector3 cameraPosition = default;
+            if (camera)
+            {
+                reader.ReadValueSafe(out cameraRevision);
+                if (!TryGetCameraSpeaker(speaker, cameraRevision, out cameraPosition)) return;
+            }
             if (!packetContext.Equals(communicationContext) || !VoiceCommunicationPolicy.AllowsChannel(packetContext,channel) ||
                 speaker == manager.LocalClientId || !profiles.TryGetValue(speaker,out var senderProfile) ||
                 !profiles.TryGetValue(manager.LocalClientId,out var recipientProfile) ||
                 !VoiceRevisionPolicy.AcceptDown(packetRevision,senderProfile.Since,recipientProfile.Since)) return;
             var key = (speaker, channel);
             if (!streams.TryGetValue(key, out var stream)) streams[key] = stream = new Stream();
+            if (camera && stream.CameraRevision != cameraRevision)
+            {
+                stream.Buffer.Clear();
+                stream.CameraRevision = cameraRevision;
+            }
             if (stream.HasSequence && unchecked((int)(sequence - stream.Sequence)) <= 0) return;
             stream.HasSequence = true; stream.Sequence = sequence;
             ReceivedPackets++;
@@ -309,6 +347,7 @@ namespace BackroomsPvP
             var pcm = new byte[VoiceAudioBuffer.FrameBytes];
             reader.ReadBytesSafe(ref pcm, pcm.Length);
             if (stream.Object == null) CreatePlayback(stream, speaker, channel);
+            if (camera) stream.Object.transform.position = cameraPosition;
             stream.Buffer.Push(pcm);
             stream.LastPacket = Time.realtimeSinceStartupAsDouble;
             PlaybackPackets++;
@@ -320,7 +359,7 @@ namespace BackroomsPvP
             stream.Object.transform.SetParent(transform, false);
             var source = stream.Object.AddComponent<AudioSource>();
             source.playOnAwake = false; source.loop = true; source.volume = 0.8f;
-            source.spatialBlend = channel == VoiceChannel.Proximity ? 1 : 0;
+            source.spatialBlend = channel == VoiceChannel.Proximity || channel == VoiceChannel.Camera ? 1 : 0;
             source.rolloffMode = AudioRolloffMode.Linear; source.minDistance = 2;
             source.maxDistance = VoiceRoutingPolicy.DefaultProximityRange;
             stream.Object.AddComponent<VoicePlayback>().Buffer = stream.Buffer;
@@ -340,10 +379,24 @@ namespace BackroomsPvP
             {
                 if (Time.realtimeSinceStartupAsDouble - entry.Value.LastPacket > 0.25) entry.Value.Buffer.Clear();
                 if (entry.Value.Object == null) continue;
+                if (entry.Key.Item2 == VoiceChannel.Camera)
+                {
+                    if (!TryGetCameraSpeaker(entry.Key.Item1, entry.Value.CameraRevision, out _)) entry.Value.Buffer.Clear();
+                    continue;
+                }
                 foreach (var player in manager.SpawnManager.SpawnedObjectsList)
                     if (player.IsPlayerObject && player.OwnerClientId == entry.Key.Item1)
                         entry.Value.Object.transform.position = player.transform.position + Vector3.up * 1.5f;
             }
+        }
+
+        private bool TryGetCameraSpeaker(ulong speaker, uint cameraRevision, out Vector3 position)
+        {
+            position = default;
+            var run = RoomTestRun.Active;
+            return run != null && roomLayout != null && run.Session != null && run.Session.Rooms == roomLayout && run.CctvReady &&
+                run.Station.Occupied && run.Station.Operator == speaker && run.Station.FeedRevision == cameraRevision &&
+                run.HasSecurityCard(speaker) && run.TryGetCctvPose(run.Station.Camera, out position, out _);
         }
 
         public void SetListeningMuted(bool value)

@@ -55,6 +55,7 @@ namespace BackroomsPvP
             CreateCctvWarning();
             CreateCctvStation();
             CreateCctvCameraIndicators();
+            SpawnSecurityAccess();
             CreateShiftingWall();
             CreateEscapeFinale();
             InitializeFloorProgression();
@@ -75,6 +76,7 @@ namespace BackroomsPvP
             DestroyCctvWarning();
             DestroyCctvStation();
             DestroyCctvCameraIndicators();
+            DespawnSecurityAccess();
             DestroyShiftingWall();
             DestroyEscapeFinale();
             cctvPrivacyReady = false; cctvPrivacy.Release();
@@ -91,6 +93,7 @@ namespace BackroomsPvP
             UpdateCctvWarning();
             UpdateCctvStation();
             UpdateCctvCameraIndicators();
+            UpdateSecurityAccess();
             UpdateEscapeFinale();
             if (PvpEnabled) { CheckPvpOutcome(); return; }
             if (!IsSpawned || !IsServer || IsComplete || isolateExitFixture ||
