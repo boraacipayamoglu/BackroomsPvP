@@ -5,6 +5,9 @@ namespace BackroomsPvP
 {
     public sealed partial class RoomTestRun
     {
+        [SerializeField] private GameObject cctvHousingPrefab;
+        public GameObject CctvHousingPrefab => cctvHousingPrefab;
+
         private GameObject cameraIndicatorRoot;
         private Material cameraIndicatorMaterial;
         private MaterialPropertyBlock cameraIndicatorColors;
@@ -18,11 +21,17 @@ namespace BackroomsPvP
             for (int i = 0; i < CctvRules.CameraCount; i++)
             {
                 if (!TryGetCctvPose(i, out var eye, out var rotation)) continue;
-                var housing = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                var housing = cctvHousingPrefab != null
+                    ? Instantiate(cctvHousingPrefab, cameraIndicatorRoot.transform)
+                    : GameObject.CreatePrimitive(PrimitiveType.Cube);
                 housing.name = "Camera " + (i + 1).ToString("00"); housing.transform.SetParent(cameraIndicatorRoot.transform, false);
                 housing.transform.SetPositionAndRotation(eye - rotation * Vector3.forward * CctvRules.HousingBackOffset, rotation);
-                housing.transform.localScale = CctvRules.HousingSize; Destroy(housing.GetComponent<Collider>());
-                housing.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
+                housing.transform.localScale = CctvRules.HousingSize;
+                if (cctvHousingPrefab == null)
+                {
+                    Destroy(housing.GetComponent<Collider>());
+                    housing.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
+                }
                 var led = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 led.name = housing.name + " active LED"; led.transform.SetParent(cameraIndicatorRoot.transform, false);
                 led.transform.SetPositionAndRotation(eye + rotation * new Vector3(0.07f, 0.015f, -0.017f), rotation);

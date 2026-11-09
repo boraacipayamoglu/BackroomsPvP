@@ -1,0 +1,40 @@
+CCTV housing finish, 2026-11-09
+Base 855cd2d. Room WALL-ANCHOR-v57. Unity 6000.6.6f1.
+The shared housing prefab uses one color atlas and one normal atlas. Ten slim steel supports connect the wall mounts to the rear of the housings.
+All 2,190 saved scene records were retained. Ten bracket transforms, ten bracket materials and one prefab binding are the only content changes. Feed poses, collision and gameplay values are unchanged.
+Unity rendered ten close-ups and one walk-up. All lens and LED faces were clear. Visual preference from a player walk remains pending.
+Development and nondevelopment room builds compiled without C# errors or warnings. The LAN protocol and network declaration counts were retained.
+Verified 676 mirrored source files, 441 launcher inputs and 315 refreshed Windows room files.
+Assembly-CSharp.dll|5B6AE9C07E5BDC007153B872BC9C94C7F4990AEBB32C158D9997E5784ACBE13F
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
+
+Build checks
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-CCTV-POSE-CHECKS] PASS checks=120
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=123
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-CCTV-FINISH] PASS shared color/normal atlas
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+Four-player station test
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=63 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+All four peers found all ten active textured housings and observed both blink phases on every feed.
+Isolated report folder TestResults/CctvStation/5ac777c3cbff4344b108ad8fcb638fea
+peer-0.log SHA256 E390117187E1309CDD4148D13AF4DB82A8CB745A17899EBB619485C80AD93104
+peer-1.log SHA256 8F4105A635DFA395034E0C57B16CA3DA5A12904D890526D7E77BD5CECFADAAAB
+peer-2.log SHA256 15704FAFFC0C3F471BB68DCF135A59B82C0081F0301AEBFC4899DDA8235BB1A6
+peer-3.log SHA256 E6FC42D475A41FEA8C7DEE52A4E9377E701B7D6CB111898126DA465666D75342
+
+Editor launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0

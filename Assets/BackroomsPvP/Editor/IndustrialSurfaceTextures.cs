@@ -29,7 +29,7 @@ namespace BackroomsPvP.Editor
             return (new Color(cast, cast * 0.986f, cast * 0.953f), aggregate * 0.26f + grain * 0.09f - pores * 0.12f);
         }
 
-        private static (Color color, float height) Steel(float u, float v)
+        internal static (Color color, float height) Steel(float u, float v)
         {
             float finish = Noise(u, v, 10, 7, 73);
             float brushed = Noise(u, v, 128, 4, 79);
@@ -47,7 +47,8 @@ namespace BackroomsPvP.Editor
             return (panel.color * (1 - joint * 0.29f), panel.height - joint * 0.07f);
         }
 
-        private static void AuthorPair(string folder, string name, Func<float, float, (Color color, float height)> sample, float relief)
+        internal static void AuthorPair(string folder, string name, Func<float, float, (Color color, float height)> sample,
+            float relief, TextureWrapMode wrap = TextureWrapMode.Repeat)
         {
             var colors = new Color32[Size * Size];
             var normals = new Color32[colors.Length];
@@ -65,11 +66,11 @@ namespace BackroomsPvP.Editor
                     (At(x, y - 1) - At(x, y + 1)) * relief, 1).normalized;
                 normals[y * Size + x] = new Color(normal.x * 0.5f + 0.5f, normal.y * 0.5f + 0.5f, normal.z * 0.5f + 0.5f);
             }
-            Write(folder + "/" + name + "Color.png", colors, false);
-            Write(folder + "/" + name + "Normal.png", normals, true);
+            Write(folder + "/" + name + "Color.png", colors, false, wrap);
+            Write(folder + "/" + name + "Normal.png", normals, true, wrap);
         }
 
-        private static void Write(string path, Color32[] pixels, bool normal)
+        private static void Write(string path, Color32[] pixels, bool normal, TextureWrapMode wrap)
         {
             var texture = new Texture2D(Size, Size, TextureFormat.RGB24, false, normal);
             try
@@ -83,7 +84,7 @@ namespace BackroomsPvP.Editor
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             importer.sRGBTexture = !normal;
-            importer.wrapMode = TextureWrapMode.Repeat;
+            importer.wrapMode = wrap;
             importer.filterMode = FilterMode.Trilinear;
             importer.mipmapEnabled = true;
             importer.anisoLevel = 4;

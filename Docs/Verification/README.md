@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- [CctvFinishEvidence.txt](CctvFinishEvidence.txt): ten textured housings and rear brackets, all ten rendered views, saved scene comparison, four-player station regression and refreshed Windows room launcher check.
+
 - [FloorContentEvidence.txt](FloorContentEvidence.txt): CONTENT-ID-v46 explicit floor/layout asset and immutable accepted-round content;157content/84flavor checks,normal/simulated49-command suites with actual server rejection proofs,immutable results and invalid-asset party voice;selected28normalexits0,Editor4/108/known3Search.567files364inputs,bothDLLs/handoffs,wire4/14/9 retained. Rules DLL intentionally changes; no extra floor/loader.
 
 - [FloorEntryAndNavigationEvidence.txt](FloorEntryAndNavigationEvidence.txt): ENTRY-MAP-v45, accepted-roster role feet and static Security map; 135 entry / 69 map / 84 flavor checks, normal/simulated 32-command starts and selected regressions. 32 normal exits 0; Editor4/108/known3Search. 554files/356inputs, unchanged4/14/9 declarations, matching handoffs and tested-content hash proof. Native public-map render: [SecurityFloorMap.png](SecurityFloorMap.png). Human readability/balance/listening/FPS pending.

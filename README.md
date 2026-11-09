@@ -2,6 +2,8 @@
 
 > Room **WALL-ANCHOR-v57** binds the shifting wall to its saved doorway in the industrial labyrinth. Use matching room clients or arena **LIGHT-v13** clients for the corresponding scene. [Wall authoring guide](Docs/WallPresentationGuide.md) · [Labyrinth guide](Docs/LabyrinthTrialGuide.md)
 
+> All ten CCTV cameras now use worn steel housings with dark lenses and safety-yellow markings. [Current checklist](Docs/Checklist.md)
+
 > The host ends the shared-voice break between floors. The security card opens three shortcuts and lets a CCTV operator speak from the active camera. [Journey test guide](Docs/JourneyTestGuide.md) · [Security access guide](Docs/SecurityAccessGuide.md)
 
 > Earlier foundation: [read-only puzzle progress sources](Docs/PuzzleSourceGuide.md), checkpoint room **PUZZLE-SOURCE-v50**. The existing code terminal remains the only supported puzzle producer.

@@ -162,6 +162,7 @@ namespace BackroomsPvP.Editor
             FloorProgressChecks.Run();
             FloorPuzzleSlotChecks.Run();
             LevelPresentationChecks.Run();
+            CctvFinishAssets.CheckWiring(UnityEngine.Object.FindAnyObjectByType<RoomTestRun>());
             SecurityAccessAssets.CheckWiring();
             IndustrialLabyrinthAssets.CheckWiring();
             LevelBlockoutChecks.Run();

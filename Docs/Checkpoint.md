@@ -1,11 +1,11 @@
-# Shifting doorway anchor checkpoint
+# CCTV texture checkpoint
 
-2026-11-09. Room **WALL-ANCHOR-v57** and arena **LIGHT-v13**. The shifting wall uses one saved doorway anchor for both wall poses, the survivor crossing trigger and the safety sweep. The saved anchor is at the industrial labyrinth's south junction. The wall binds to that pose at session start. [Wall authoring guide](WallPresentationGuide.md)
+2026-11-09. Room **WALL-ANCHOR-v57** and arena **LIGHT-v13**. All ten cameras in Room Greybox use one textured housing prefab and slim steel brackets. Camera viewpoints, aim bounds and blink timing are unchanged. The room connection version stays at v57. [Camera finish verification](Verification/CctvFinishEvidence.txt)
 
-Development and release room builds compiled. The 59-step wall suite passed with normal and simulated network conditions, including a translated and rotated doorway. The 44-step automatic wall regression and local launcher passed. The room rejected a v56 peer and admitted a matching v57 peer. The refreshed local Windows builds are ready. [Wall anchor verification evidence](Verification/WallAnchorEvidence.txt)
+Development and release room builds compiled. All ten cameras rendered with clear faces. The four-player station test and local launcher passed with the refreshed room build.
 
-The industrial labyrinth finish is available for a solo walkthrough. Live camera voice and CCTV aim feel remain separate checks. [Industrial verification evidence](Verification/IndustrialLabyrinthEvidence.txt) · [Security verification evidence](Verification/SecurityAccessEvidence.txt)
+The shifting doorway uses a saved anchor at the south junction. Its normal and simulated relocation checks remain recorded. [Wall authoring guide](WallPresentationGuide.md) · [Wall anchor verification](Verification/WallAnchorEvidence.txt)
 
 ## Next play check
 
-Walk the floor solo in Unity and judge whether the corridors make you lose your bearings while the three landmarks help you recover. Lighting preference, chase pacing and 1440p/120 FPS remain separate play checks. [Labyrinth guide](LabyrinthTrialGuide.md) · [Deferred features](DeferredFeatures.md)
+Walk the floor solo in Unity to judge the landmarks and navigation. To inspect the new cameras on your own, choose **Host PvP** in Play mode and use the **Scene** view to look up at the wall/ceiling mounts. Live CCTV listening and aim feel, four-friend chase pacing, and 1440p/120 FPS remain pending. [Labyrinth guide](LabyrinthTrialGuide.md) · [Checklist](Checklist.md)

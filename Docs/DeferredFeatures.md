@@ -1,12 +1,14 @@
 # Shared project checklist and deferred ideas
 
+2026-11-09 — Current build: a continuous industrial labyrinth with three landmarks, textured CCTV housings and a scene-authored shifting doorway. The short two-floor journey is playable with the same map twice. Use [Checklist.md](Checklist.md) for the current state and [Checkpoint.md](Checkpoint.md) for verification.
+
 2026-11-07 — A disconnected original survivor can rejoin an ongoing round as a spectator. They immediately follow a living teammate and can switch among living survivors. The server keeps the original roster, puzzle progress and escape deadline. Monster departure interrupts the round. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 2026-11-01: **JOURNEY-ROSTER-v52** separates original participant IDs/roles from current connection bindings and modes. The server commits the roster only after a successful reset, retains a closed result snapshot and clears it on despawn. Life remains separate from connection state. Implemented, compiled and automatically verified: 138 roster checks, normal/simulated 47-command roster runs, selected existing regressions and Editor four cycles / 108 assertions pass. Known simulated join stall and recorded Search errors remain separate. At v52 every disconnect ended the round. [Guide](JourneyRosterGuide.md), decision 080.
 
 2026-11-01: LAN identity foundation **IDENTITY-v51** implemented; automatically verified: 116 identity checks, normal/simulated 28-command identity runs, selected gameplay/compatibility tests and Editor four cycles / 108 assertions pass. The retained simulated pre-approval stall remains unresolved. Persisted local profiles map to server session participant IDs, duplicate active claims are rejected, and the Editor launcher assigns distinct profiles. At v51 players rejoined through the lobby. LAN claims are not account authentication. Returning spectators may use future special rescues; promotion rules remain deferred. [Guide](LanIdentityGuide.md), decision 079.
 
-Future reconnect direction selected on 2026-11-01: returning friends are spectators only; remove departing survivors from the free count; monster loss interrupts with no winner; everyone gone ends the journey. This supersedes role restoration. Data-only policy is automatically verified; live integration and host recovery remain deferred. [Plan](ReconnectPlan.md).
+The reconnect policy selected on 2026-11-01 is now playable over LAN. A returning survivor spectates living teammates, departing survivors leave the free count, and monster loss interrupts the journey without a winner. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 Latest foundation, 2026-11-01: read-only puzzle completion observation, with the existing code terminal as the only supported producer. Selected native verification passes; an initial simulated rejoin timeout remains unresolved despite the passing unchanged repeat. Future solved puzzles/gates stay solved/open for the rest of their floor, including teammate capture/elimination; unfinished simultaneous actions may reset. New content remains deferred. See [PuzzleSourceGuide.md](PuzzleSourceGuide.md), decisions 076–077.
 
@@ -87,7 +89,7 @@ Checked items below have been implemented and accepted in the supplied user chec
 - [x] Local microphone setup and input meter; launch three local Windows clients from Unity.
 - [x] Flashlight F toggle, three-room greybox, host camera smoothing and E-operated test panel.
 - [x] In-world symbol clues, changing symbol-to-number mapping, code terminal and exit gate. Microphone communication remains the PvP direction.
-- [x] Four-player lobby with a randomly selected monster, spectator returns for original survivors and interrupted results on monster loss.
+- [x] Four-player lobby with a randomly selected monster.
 - [x] Monster attacks, seen/unseen hit rules, injury, capture, two-second held rescue, protection and second-capture elimination.
 - [x] Survivor victory when every remaining free survivor reaches the exit; prisoners and eliminated players do not block it. Monster victory when none remain free; connected round restart.
 - [x] Electrical defense switch, slowing zone, monster-disabled fuse and held repair.
@@ -99,6 +101,9 @@ Checked items below have been implemented and accepted in the supplied user chec
 
 These features have compilation and automated verification recorded. The unchecked boxes mean the user check is still pending, not that implementation is missing. Permission to continue or praise alone does not mark a test as passed.
 
+- [ ] **Industrial labyrinth and camera finish:** judge how the concrete, steel and yellow accents read while walking, whether the landmarks help after a wrong turn, and how the cameras look at normal distance. [Labyrinth guide](LabyrinthTrialGuide.md)
+- [ ] **Security access and current voice:** listen to a camera announcement nearby and check five-degree aiming feel. Verify physical listening with the updated floor and party voice rules, including intermission. [Security access](SecurityAccessGuide.md) · [Journey](JourneyTestGuide.md)
+- [ ] **Performance:** measure host and client separately at 1440p against the 120 FPS target. [Performance notes](PerformanceNotes.md)
 - [ ] **Timed escape:** check the 120-second countdown, flashing exit warnings and everyone-defeated timeout. No monster speed boost. Use the Editor plus local clients for the PvP round: [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md).
 - [ ] **Optional network simulation menu:** check enabling the preset, the visible indicator and clearing it when leaving Play mode. Automated delayed-network runs already passed: [NetworkConditionsTestGuide.md](NetworkConditionsTestGuide.md).
 - [ ] **Mouse controls:** choose comfortable sensitivity, check vertical inversion and confirm saving across Editor Play restarts. One Editor is enough: [MouseControlsGuide.md](MouseControlsGuide.md).
@@ -114,7 +119,7 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 
 | Feature | What was requested | Status / choices still needed |
 | --- | --- | --- |
-| Further texture and layout work | Refine the industrial labyrinth and design distinct floors together | The current labyrinth has concrete, brushed steel, yellow accents and three landmarks. Navigation feel and the visual palette need player feedback. A distinct Floor 2 layout remains open. [Labyrinth guide](LabyrinthTrialGuide.md) |
+| Further texture and layout work | Refine the industrial labyrinth and design distinct floors together | The current labyrinth has concrete, brushed steel, yellow accents, three landmarks and ten textured cameras. Navigation feel and the visual palette need player feedback. A distinct Floor 2 layout remains open. [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Additional security-card permissions | Consider more actions for a carrier at the CCTV station | The card currently opens three shortcuts in person and unlocks CCTV camera speech. Remote door control and traps remain separate. [Guide](SecurityAccessGuide.md) |
 | Remote door control | A suitably authorized station user could open/close doors | Later. Decide which doors, safety against trapping players, cooldowns and monster interactions. The current puzzle exit still follows the solved terminal. |
 | Station-controlled traps | A suitably authorized station user might set up or activate traps | Optional later idea. Trap type, placement, targets, limits, counters and cost are unresolved. |

@@ -235,6 +235,14 @@ namespace BackroomsPvP
                         var colors=new MaterialPropertyBlock();led.GetPropertyBlock(colors);
                         Require((colors.GetColor("_EmissionColor").maxColorComponent>0)==(i==wanted && lit),"replicated active camera blink");
                     }
+                    if (Run.CctvHousingPrefab != null)
+                    {
+                        var led = Run.TestCameraLed(wanted);
+                        var housing = led.transform.parent.Find($"Camera {wanted + 1:00}");
+                        Require(housing != null && housing.gameObject.activeInHierarchy &&
+                            housing.GetComponent<MeshRenderer>().sharedMaterial == Run.CctvHousingPrefab.GetComponent<MeshRenderer>().sharedMaterial &&
+                            housing.GetComponent<Collider>() == null, "textured camera housing missing or has collision");
+                    }
                     if(lit)cameraSawOn=true;else cameraSawOff=true;
                 }
                 if(!cameraSawOn || !cameraSawOff || Elapsed<2)return true;
