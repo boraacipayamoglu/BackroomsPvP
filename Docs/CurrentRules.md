@@ -1,5 +1,7 @@
 # Current game rules
 
+2026-11-09 — **INDUSTRIAL-v56** adds concrete, brushed steel, yellow accents and three landmarks to the current labyrinth. The previous route geometry and gameplay rules still apply. [Labyrinth guide](LabyrinthTrialGuide.md)
+
 2026-11-07 — **SECURITY-CARD-v55** makes the shared-voice intermission host-controlled. The monster has no flashlight. In the current labyrinth, a survivor can carry one security card to open three shortcuts or speak from the selected CCTV camera. The floor resets the card and doors on entry. [Journey test guide](JourneyTestGuide.md) · [Security access guide](SecurityAccessGuide.md)
 
 2026-11-07 — A disconnected original survivor can rejoin an ongoing round as a spectator. They immediately follow a living teammate and can switch among living survivors. The server keeps the original roster, puzzle progress and escape deadline. Monster departure interrupts the round. [Spectator rejoin guide](SpectatorRejoinGuide.md)

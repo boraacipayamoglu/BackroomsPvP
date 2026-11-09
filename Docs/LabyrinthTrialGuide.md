@@ -1,10 +1,14 @@
 # Continuous labyrinth trial
 
-Current foundation: **PUZZLE-SOURCE-v50**, arena **LIGHT-v12**. [Read-only puzzle source guide](PuzzleSourceGuide.md); earlier version/count statements below are dated checkpoints.
+## Industrial finish
 
-Latest saved foundation/presentation: **FLOOR-SLOTS-MOUNTS-v49** / arena **LIGHT-v12**. [Authored puzzle slots and mounted signs/CCTV](PuzzleSlotsAndMountsGuide.md); earlier version counts below are dated checkpoints.
+Room **INDUSTRIAL-v56** adds cast concrete walls, worn concrete flooring, brushed steel and yellow safety paint to the existing 90 × 90 m labyrinth. The entrance frame, steel Security frontage and three yellow risers are the three main landmarks. The corridors between them repeat the same materials. The collision layout and Security map match the previous room scene. Floor 2 reuses this same scene in the journey test.
 
-Latest foundation/current room capability: **FLOOR-PROGRESS-v48**, arena **LIGHT-v12**. [Floor progress](FloorProgressGuide.md) preserves the current one-puzzle world; earlier evidence/version counts below are dated checkpoints. Use matching current clients.
+1. In Unity, open **Room Greybox**, enter Play mode and choose **Host** for a solo walk.
+2. Find the yellow entrance frame, the steel wall at Security and the three yellow pipes. Walk away from each and see whether you can describe where you are using those landmarks and the sector signs.
+3. For a shared playtest, use **Host PvP** and **BackroomsPvP > Local PvP > Launch 3 Local Clients** with the matching room build. [Local client setup](LocalPvpTestGuide.md)
+
+## Original blockout checkpoint
 
 Started 2026-10-30, completed 2026-10-31, based on commit `02864f5`. Implemented, compiled and automatically verified. See [Checkpoint.md](Checkpoint.md) for the final status.
 

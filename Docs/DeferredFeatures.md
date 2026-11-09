@@ -114,7 +114,7 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 
 | Feature | What was requested | Status / choices still needed |
 | --- | --- | --- |
-| Textures and map layouts | Discuss the visual direction and broader layouts together after the security access pass | The current labyrinth has thicker partitions and three optional shortcuts. The texture palette, revised layouts and distinctive Floor 2 design are open for discussion. |
+| Further texture and layout work | Refine the industrial labyrinth and design distinct floors together | The current labyrinth has concrete, brushed steel, yellow accents and three landmarks. Navigation feel and the visual palette need player feedback. A distinct Floor 2 layout remains open. [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Additional security-card permissions | Consider more actions for a carrier at the CCTV station | The card currently opens three shortcuts in person and unlocks CCTV camera speech. Remote door control and traps remain separate. [Guide](SecurityAccessGuide.md) |
 | Remote door control | A suitably authorized station user could open/close doors | Later. Decide which doors, safety against trapping players, cooldowns and monster interactions. The current puzzle exit still follows the solved terminal. |
 | Station-controlled traps | A suitably authorized station user might set up or activate traps | Optional later idea. Trap type, placement, targets, limits, counters and cost are unresolved. |

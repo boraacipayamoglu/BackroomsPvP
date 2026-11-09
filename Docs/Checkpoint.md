@@ -1,13 +1,11 @@
-# Security access checkpoint
+# Industrial labyrinth checkpoint
 
-2026-11-09. Room **SECURITY-CARD-v55** and arena **LIGHT-v13**. The host chooses when to end the shared-voice intermission and start Floor 2. The monster has no flashlight. Structural labyrinth walls are 0.45 m thick, camera bodies and mounts are simpler, and the fuse label explains how to cut or restore slow-zone power.
+2026-11-09. Room **INDUSTRIAL-v56** and arena **LIGHT-v13**. The existing 90 × 90 m labyrinth uses cast concrete walls, a worn concrete floor, brushed steel and yellow safety paint. The yellow entrance frame, steel Security frontage and yellow pipe bank stand out against the repeated corridor palette. The collision layout, lights, CCTV poses and Security map matched v55 during verification. Floor 2 reuses this scene. [Labyrinth guide](LabyrinthTrialGuide.md)
 
-The first security card is a pickup in far northwest Sector A. A free survivor can carry it, unlock three optional shortcuts, and hold **T** at the CCTV station to speak from the selected camera. Right-drag adjusts the view by up to five degrees. Camera announcements reach living players in the nearby acoustic area, including the monster. The card drops on capture, elimination or disconnect and resets on the next floor. [Security access guide](SecurityAccessGuide.md)
+Development and release room builds compiled. Five Unity previews rendered. The 5,595 level checks, all 63 CCTV station steps, three build pairings and local launcher checks passed. The room rejected a v55 peer and admitted a matching v56 peer. The refreshed local Windows builds are ready. [Industrial verification evidence](Verification/IndustrialLabyrinthEvidence.txt)
 
-The development and release builds compiled in the isolated validation project. The 32-step security suite and 37-step journey suite each passed with normal and simulated network conditions. The 63-step CCTV regression and 26-phase defense regression passed on four local players. Geometry checks covered the shortcuts, all ten camera sightlines, the static map and existing capsule routes. Four isolated Editor Play cycles passed 108 assertions and logged three Unity Search errors. [Verification evidence](Verification/SecurityAccessEvidence.txt)
-
-The local Editor launcher is ready with the matching v55 room build. The launcher accepted the build receipt and passed client startup and cleanup checks. The two refreshed Windows builds match the checked gameplay libraries.
+The preceding v55 checkpoint verified the security card, host-controlled break, camera voice, five-degree CCTV aim and survivor-only flashlight. Live camera voice and aim feel remain pending. [Security verification evidence](Verification/SecurityAccessEvidence.txt)
 
 ## Next play check
 
-Check live microphone audio from the active camera, the feel of right-drag aim and the fuse sign in play. Discuss textures and broader map layouts after this play check. [Journey test guide](JourneyTestGuide.md) · [Security access guide](SecurityAccessGuide.md) · [Deferred features](DeferredFeatures.md)
+Walk the floor solo in Unity and judge whether the corridors make you lose your bearings while the three landmarks help you recover. Lighting preference, chase pacing and 1440p/120 FPS remain separate play checks. [Labyrinth guide](LabyrinthTrialGuide.md) · [Deferred features](DeferredFeatures.md)

@@ -1,0 +1,72 @@
+Industrial labyrinth evidence, 2026-11-09
+Base 7302676. Room INDUSTRIAL-v56. Arena LIGHT-v13. Unity 6000.6.6f1.
+The saved Room Greybox scene has tiled concrete and brushed steel, yellow accents and three landmarks.
+Serialized comparison preserved all colliders, lights, cameras, gameplay components and existing transform poses. The static Security map matched the saved collision fingerprint.
+The four NetworkBehaviours, 16 NetworkVariables and ten RPCs match v55.
+Development and release room builds completed without C# warnings or errors.
+Player navigation feel and the 1440p/120 FPS target remain unmeasured. The earlier live microphone and CCTV aim-feel checks remain pending.
+Validation mirror: 664 files. Launcher receipt: 431 inputs.
+Both refreshed Windows builds match these gameplay library hashes.
+Assembly-CSharp.dll|CD5F74C5F76E22AB7BC57F25DB2ECC31B1736E1E2F0699284B951E2D54BFBC1B
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
+
+Build checks
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=123
+[BPVP-SECURITY-MAP-CHECKS] PASS checks=62
+[BPVP-INDUSTRIAL] PASS three landmarks
+[BPVP-CCTV-POSE-WIRING] PASS ten scene-owned feeds
+
+Station
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=63 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+Reports in isolated TestResults/CctvStation/d65444c788f242c5b75333a0af0e6e3b
+peer-0.log SHA256 EDF4FA54547068DF61AB924238F571585CF1C2180AD41AF554957ED79430C2C8
+peer-1.log SHA256 FAC6F650605CB35BEB39ED9D7A52A4B4139D76363E04858994BF896F1569E6EE
+peer-2.log SHA256 56FB331926F970FDD9C77E65A213B1EBE4E308A4C8564CD1680185196B1D055A
+peer-3.log SHA256 D5C7F420BD04D36D960DC9145CCC3D3380B0A5C5EC04ADE772A46BAC3F4298C6
+
+Version
+PASS legacy rejected: BackroomsPvP-LAN-SECURITY-CARD-v55
+PASS current admitted: BackroomsPvP-LAN-INDUSTRIAL-v56
+
+Flavors
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+
+Launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+ArenaBuild
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3644; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+Saved Unity previews
+TestResults/IndustrialLabyrinth/01-entrance.png SHA256 03535D9418D853D6D7DAADCCDC666768DAD8179387D438639435720A76DBA8E7
+TestResults/IndustrialLabyrinth/02-corridor.png SHA256 53138C87D24F30538C29879D6D11C57C85D5FC7FF20BD33667A76274CCD78B9D
+TestResults/IndustrialLabyrinth/03-security.png SHA256 20273D346CB32A6DA967300A335D2BE814874A12B7A59B4E1A1B8409234151F0
+TestResults/IndustrialLabyrinth/04-risers.png SHA256 B986A9FAB108D90DA832FB4683384D0BA3CCFCEF41106AB45AED4C995B52682E
+TestResults/IndustrialLabyrinth/05-turn.png SHA256 114F276F6B0B204B8127190B31034738A33535E4A80696E34FFB8FB5D9D9915B

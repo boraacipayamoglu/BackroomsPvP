@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-07. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
+Updated 2026-11-09. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Industrial finish for the current labyrinth with tiled concrete and steel, yellow accents and three landmarks. Level, CCTV and launcher checks passed. Player feedback on navigation and visual feel remains pending. [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Implemented and automatically verified | Optional two-floor journey with a fresh puzzle, host-controlled shared-voice intermission, original monster, prisoner return and final escape. Live listening remains pending. [Journey test guide](JourneyTestGuide.md) |
 | Implemented and automatically verified | Single dropped security card, three unlockable shortcuts, camera speaker voice, five-degree CCTV aiming, compact camera models, thicker partitions, clearer fuse text and survivor-only PvP flashlight. CCTV, defense and Editor launcher checks passed. Live camera voice and aim feel remain pending. [Security access guide](SecurityAccessGuide.md) |
 | Implemented and verified on normal and simulated transport | A disconnected original survivor returns to the same round as a teammate-only spectator. The host keeps the puzzle, deadline and original roles. [Spectator rejoin guide](SpectatorRejoinGuide.md) |

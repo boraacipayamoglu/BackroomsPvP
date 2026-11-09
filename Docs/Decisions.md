@@ -737,3 +737,7 @@ Bora selected a fresh puzzle in the same labyrinth for Floor 2 and an automatic 
 ## 083 - Host controls intermission and survivors find one security card (2026-11-07)
 
 Bora replaced the timer with a host button so groups can take the break they need. The monster has no flashlight. One card lies deeper in the labyrinth and drops where the carrier is captured, eliminated or disconnected. It opens three floor-local shortcuts and grants CCTV announcement access. Camera voice uses the selected camera as the source and can reach nearby survivors and the monster. CCTV has a five-degree aim limit. Texture and broader layout choices follow this gameplay pass. [Security access guide](SecurityAccessGuide.md)
+
+## 084 - Industrial finish for the current labyrinth (2026-11-09)
+
+Bora chose to polish the existing labyrinth with concrete, metal and yellow accents. The floor should feel like a maze with a few strong landmarks. Use a yellow entrance frame, steel Security frontage and three yellow risers. Keep the repeated corridor palette and neutral sector signs so players can get lost and then recognize a place. Distinct Floor 2 layout design stays open. [Labyrinth guide](LabyrinthTrialGuide.md)

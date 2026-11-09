@@ -121,3 +121,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Two-floor journey](JourneyEvidence.txt) — timed progression, prisoner and spectator rules, synthetic voice, older-client rejection and Editor checks.
 
 - [Security access](SecurityAccessEvidence.txt) — host-approved intermission, card and shortcut authority, camera voice and aim, room geometry and compatibility checks.
+
+- [Industrial labyrinth](IndustrialLabyrinthEvidence.txt) — saved materials and landmarks, geometry comparison, Unity previews, CCTV, compatibility and launcher checks.

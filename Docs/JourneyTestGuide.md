@@ -1,6 +1,6 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching **SECURITY-CARD-v55** clients. The test uses the same labyrinth twice. Each floor has its own symbol mapping, exit and 120-second escape timer.
+Use the Room Greybox scene and matching room clients. The test uses the same industrial labyrinth twice. Each floor has its own symbol mapping, exit and 120-second escape timer.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)

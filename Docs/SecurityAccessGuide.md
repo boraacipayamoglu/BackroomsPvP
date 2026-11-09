@@ -1,6 +1,6 @@
 # Test the security card and CCTV
 
-Use Room Greybox and matching **SECURITY-CARD-v55** clients. The card starts on a stand in the far northwest of Sector A. A free survivor can pick it up with **E**. The carrier can unlock any of the three numbered security doors. Each opens a shortcut and stays open for that floor.
+Use Room Greybox and matching room clients. The card starts on a stand in the far northwest of Sector A. A free survivor can pick it up with **E**. The carrier can unlock any of the three numbered security doors. Each opens a shortcut and stays open for that floor.
 
 1. In Unity, open **Room Greybox**, enter Play mode and click **Host PvP**. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. At **4/4**, choose **Start PvP test**. [Local client setup](LocalPvpTestGuide.md)
 2. Try a security door before collecting the card. The door should stay closed and say a security card is required. Find the card in Sector A, pick it up with **E**, and try the doors again. Other players can use a shortcut once it opens.

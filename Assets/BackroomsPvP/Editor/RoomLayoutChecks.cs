@@ -34,7 +34,7 @@ namespace BackroomsPvP.Editor
                 Check(Physics.Linecast(new Vector3(-14,1,0),new Vector3(14,1,0)),"designed level breaks old sight axis; capsule routes checked separately",ref passed);
             if(rooms.Level!=null && rooms.Level.Facility!=null && rooms.Level.Facility.IsLabyrinth)
             {
-                var floor=rooms.Level.Facility.transform.Find("Continuous labyrinth partitions/One continuous 90m carpet");
+                var floor=rooms.Level.Facility.transform.Find("Continuous labyrinth partitions/Concrete slab");
                 var roof=rooms.Level.Facility.transform.Find("Continuous labyrinth partitions/One continuous ceiling");
                 Check(floor!=null && floor.GetComponent<BoxCollider>().bounds.size==new Vector3(90,0.5f,90),"one continuous 90m floor",ref passed);
                 Check(roof!=null && roof.gameObject.layer==PrototypeLevelLayout.RoofLayer && roof.localScale==new Vector3(90,0.2f,90),"continuous ceiling and cutaway",ref passed);
