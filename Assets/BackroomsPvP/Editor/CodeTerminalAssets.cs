@@ -9,18 +9,41 @@ namespace BackroomsPvP.Editor
 {
     public static class CodeTerminalAssets
     {
+        private const string SurfacePath = "Assets/BackroomsPvP/Materials/Code Terminal Panel.mat";
+
         public static void EnsureTerminal()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before preparing the terminal.");
             if (SceneManager.GetActiveScene().path != RoomPrototypeBuilder.ScenePath)
                 throw new InvalidOperationException("Open Room Greybox first.");
-            if (UnityEngine.Object.FindAnyObjectByType<RoomCodeTerminal>() != null) return;
+            var surface = AssetDatabase.LoadAssetAtPath<Material>(SurfacePath);
+            if (surface == null)
+            {
+                var panelShader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BackroomsPvP/Materials/CodeTerminalPanel.shader");
+                if (panelShader == null) throw new InvalidOperationException("Code terminal window shader missing.");
+                surface = new Material(panelShader);
+                AssetDatabase.CreateAsset(surface, SurfacePath);
+            }
+            var terminal = UnityEngine.Object.FindAnyObjectByType<RoomCodeTerminal>();
+            if (terminal != null)
+            {
+                if (terminal.Label == null) throw new InvalidOperationException("Code terminal label missing.");
+                if (terminal.WindowSurface != surface || terminal.Label.text != RoomCodeTerminal.AwaitingLabel)
+                {
+                    terminal.WindowSurface = surface;
+                    terminal.Label.text = RoomCodeTerminal.AwaitingLabel;
+                    EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
+                    AssetDatabase.SaveAssets();
+                }
+                return;
+            }
             var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/BackroomsPvP/Materials/WorldLabel.shader");
             if (shader == null) throw new InvalidOperationException("World label shader missing.");
             var root = new GameObject("Room 3 code terminal");
             root.transform.position = new Vector3(10, 1.55f, -4.75f);
             root.AddComponent<NetworkObject>();
-            var terminal = root.AddComponent<RoomCodeTerminal>();
+            terminal = root.AddComponent<RoomCodeTerminal>();
+            terminal.WindowSurface = surface;
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
             body.name = "Terminal body";
             body.transform.SetParent(root.transform, false);
@@ -39,7 +62,7 @@ namespace BackroomsPvP.Editor
             label.transform.SetParent(root.transform, false);
             label.transform.localPosition = new Vector3(0, 0.1f, 0.13f);
             label.transform.localRotation = Quaternion.Euler(0, 180, 0);
-            label.text = "CODE TERMINAL\n\nAWAITING CODE\n\nAim here to enter 4 digits";
+            label.text = RoomCodeTerminal.AwaitingLabel;
             label.fontSize = 64; label.characterSize = 0.04f;
             label.anchor = TextAnchor.MiddleCenter; label.alignment = TextAlignment.Center; label.color = Color.white;
             label.gameObject.AddComponent<WorldLabel>().DepthShader = shader;
@@ -55,6 +78,14 @@ namespace BackroomsPvP.Editor
             if (terminal == null || terminal.Label == null || terminal.Indicator == null ||
                 terminal.GetComponent<NetworkObject>() == null)
                 throw new InvalidOperationException("Code terminal wiring incomplete.");
+            var panelShader = terminal.WindowSurface != null ? terminal.WindowSurface.shader : null;
+            if (panelShader == null || panelShader.name != "BackroomsPvP/CodeTerminalPanel")
+                throw new InvalidOperationException("Code terminal window material is missing or has the wrong shader.");
+            if (ShaderUtil.ShaderHasError(panelShader))
+            {
+                foreach (var message in ShaderUtil.GetShaderMessages(panelShader)) Debug.LogError(message.message);
+                throw new InvalidOperationException("Code terminal window shader failed to compile.");
+            }
             Physics.SyncTransforms();
             if (!Physics.Raycast(terminal.transform.position + Vector3.forward * 2, Vector3.back, out var hit,
                     LanPlayer.InteractionReach) || hit.collider.GetComponentInParent<RoomCodeTerminal>() != terminal)
@@ -62,7 +93,7 @@ namespace BackroomsPvP.Editor
             if (!Physics.Raycast(terminal.transform.position - Vector3.forward, Vector3.forward, out hit,
                     LanPlayer.InteractionReach) || hit.collider.GetComponentInParent<RoomCodeTerminal>() == terminal)
                 throw new InvalidOperationException("South wall must block the back of the terminal.");
-            Debug.Log("[BPVP-CODE-CHECKS] PASS: wiring, front reach, south-wall obstruction.");
+            Debug.Log("[BPVP-CODE-CHECKS] PASS: wiring, panel shader, front reach, south-wall obstruction.");
         }
     }
 }

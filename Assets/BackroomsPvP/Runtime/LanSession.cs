@@ -298,6 +298,9 @@ namespace BackroomsPvP
 
         private void OnGUI()
         {
+            var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
+                ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+            if (localPlayer != null && localPlayer.CodeWindowOpen) return;
             GUILayout.BeginArea(new Rect(10, 10, 340, Rooms != null && !manager.IsListening ? 254 : 230), GUI.skin.box);
             GUILayout.Label("BackroomsPvP | LAN connection test");
             if (!manager.IsListening && !manager.ShutdownInProgress)
@@ -331,8 +334,6 @@ namespace BackroomsPvP
             }
             GUILayout.Label(status);
             GUILayout.Label("Click world: capture mouse | WASD: walk | Mouse: look | Esc: release mouse");
-            var localPlayer = manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
-                ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             string light = localPlayer != null && !localPlayer.FlashlightRoleAllowed ? "Monster has no flashlight" :
                 "F: flashlight" + (localPlayer != null ? (localPlayer.FlashlightIsOn ? " ON" : " OFF") : "");
             GUILayout.Label(light + (Rooms != null ? " | E: interact/rescue/station | AUTO-WALL-v22" : ""));

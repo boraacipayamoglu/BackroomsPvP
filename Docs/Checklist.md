@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | The existing terminal opens a local four-digit window with a keypad, keyboard shortcuts, result messages and a shader-styled industrial panel. Keyboard entry, unlock, restart and launcher checks passed. In-game appearance and mouse keypad feel remain to be checked. [Code terminal guide](CodeTerminalTestGuide.md) |
 | Implemented and automatically verified | All ten CCTV housings have worn steel, yellow markings and dark lens faces. Textured brackets sit behind the housings, and active-camera LEDs still blink. [Labyrinth guide](LabyrinthTrialGuide.md) · [Verification](Verification/CctvFinishEvidence.txt) |
 | Implemented and automatically verified | A saved doorway anchor places the shifting wall, crossing plane and safety sweep together. Normal and simulated four-player runs verify the relocated wall, occupancy and rehost behavior. [Wall authoring guide](WallPresentationGuide.md) |
 | Implemented and automatically verified | Industrial finish for the current labyrinth with tiled concrete and steel, yellow accents and three landmarks. Level, CCTV and launcher checks passed. Player feedback on navigation and visual feel remains pending. [Labyrinth guide](LabyrinthTrialGuide.md) |

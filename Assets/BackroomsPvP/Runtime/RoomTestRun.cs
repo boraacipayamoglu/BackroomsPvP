@@ -123,6 +123,8 @@ namespace BackroomsPvP
 
         private void OnGUI()
         {
+            var localPlayer = IsSpawned && IsClient ? NetworkManager.LocalClient?.PlayerObject?.GetComponent<LanPlayer>() : null;
+            if (localPlayer != null && localPlayer.CodeWindowOpen) return;
             DrawPvpLobby();
             if (!IsSpawned || !IsClient || !IsComplete) return;
             int depth = GUI.depth;

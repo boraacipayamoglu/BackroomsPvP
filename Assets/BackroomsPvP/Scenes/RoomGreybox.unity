@@ -12880,6 +12880,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomCodeTerminal
   ShowTopMostFoldoutHeaderGroup: 1
   Indicator: {fileID: 342946447}
+  WindowSurface: {fileID: 2100000, guid: 1d36d401e64bcfe44b2ca547a7ac0bd6, type: 2}
   Label: {fileID: 1803415270}
   TranslationLabel: {fileID: 1146351933}
 --- !u!1 &620683093
@@ -40789,7 +40790,7 @@ TextMesh:
     AWAITING CODE
 
 
-    Aim here to enter 4 digits'
+    Aim here and press E'
   m_OffsetZ: 0
   m_CharacterSize: 0.04
   m_LineSpacing: 1

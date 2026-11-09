@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- [CodeWindowEvidence.txt](CodeWindowEvidence.txt) records the shader render, actual keyboard entry, multiplayer code and restart regressions, and launcher validation.
+
 - [CctvFinishEvidence.txt](CctvFinishEvidence.txt): ten textured housings and rear brackets, all ten rendered views, saved scene comparison, four-player station regression and refreshed Windows room launcher check.
 
 - [FloorContentEvidence.txt](FloorContentEvidence.txt): CONTENT-ID-v46 explicit floor/layout asset and immutable accepted-round content;157content/84flavor checks,normal/simulated49-command suites with actual server rejection proofs,immutable results and invalid-asset party voice;selected28normalexits0,Editor4/108/known3Search.567files364inputs,bothDLLs/handoffs,wire4/14/9 retained. Rules DLL intentionally changes; no extra floor/loader.

@@ -62,9 +62,9 @@ namespace BackroomsPvP
         {
             if (inputLifeEpoch == Life.Epoch) return;
             inputLifeEpoch = Life.Epoch;
-            codeDraft = ""; lookedAtTerminal = null; lookedAtSwitch = null; lookedAtPrisoner = null;
+            ResetCodeEntry();
+            lookedAtSwitch = null; lookedAtPrisoner = null;
             lookedAtDefense = null;
-            codeFeedbackUntil = 0; LastCodeResult = CodeSubmitResult.None;
             nextInputSend = 0;
             hostView.Reset(transform.position);
 #if UNITY_EDITOR || DEBUG

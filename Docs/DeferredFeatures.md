@@ -102,6 +102,7 @@ Checked items below have been implemented and accepted in the supplied user chec
 These features have compilation and automated verification recorded. The unchecked boxes mean the user check is still pending, not that implementation is missing. Permission to continue or praise alone does not mark a test as passed.
 
 - [ ] **Industrial labyrinth and camera finish:** judge how the concrete, steel and yellow accents read while walking, whether the landmarks help after a wrong turn, and how the cameras look at normal distance. [Labyrinth guide](LabyrinthTrialGuide.md)
+- [ ] **Code terminal window:** check the look, keypad and keyboard controls in one Editor. [Code terminal guide](CodeTerminalTestGuide.md)
 - [ ] **Security access and current voice:** listen to a camera announcement nearby and check five-degree aiming feel. Verify physical listening with the updated floor and party voice rules, including intermission. [Security access](SecurityAccessGuide.md) · [Journey](JourneyTestGuide.md)
 - [ ] **Performance:** measure host and client separately at 1440p against the 120 FPS target. [Performance notes](PerformanceNotes.md)
 - [ ] **Timed escape:** check the 120-second countdown, flashing exit warnings and everyone-defeated timeout. No monster speed boost. Use the Editor plus local clients for the PvP round: [EscapeFinaleTestGuide.md](EscapeFinaleTestGuide.md).

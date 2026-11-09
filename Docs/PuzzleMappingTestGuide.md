@@ -1,15 +1,13 @@
 # Changing puzzle mappings
 
-**Current FACILITY-v42 layout:** Read Records symbols, translate in northern Relay and enter in Control. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
-
-Changing mappings were introduced in **PUZZLE-v9** and accepted by the user on 2026-10-22. The current room scene is **SERVICE-LOOP-v41**; use the ordinary **Host** technical mode for this same solo puzzle walkthrough. Host PvP is a separate four-player role test.
+The current labyrinth has separate symbol, translation and terminal stations. Use the ordinary **Host** mode for this solo puzzle walkthrough. Changing mappings were introduced in **PUZZLE-v9** and accepted on 2026-10-22. [Labyrinth guide](LabyrinthTrialGuide.md)
 
 Use one Unity Editor instance. No download, microphone, Mac build or second computer is needed.
 
 1. Wait for compilation, exit Play mode, then choose **BackroomsPvP > Open Room Greybox** and **Play > Host**. Accept scene registration if prompted. No Inspector wiring is needed.
-2. Read Room 1's sequence: **+ X = +**. In Room 2, read the current digits for those symbols and write down the resulting four-digit code. Preserve a leading zero if present; repeated symbols give repeated digits.
-3. At Room 3's terminal, enter **0000** and press E. It must be rejected and the exit must stay locked. Then enter the code you translated; the terminal should become SOLVED and the exit should open.
-4. Walk onto the landing to finish, then click **Restart test**. Click the world to resume controls. Room 1's symbols stay the same, but Room 2's mapping and the resulting code must differ from the previous run.
+2. Read the symbol sequence **+ X = +**, then use the translation board to write down the four-digit code. Preserve a leading zero if present. Repeated symbols give repeated digits.
+3. Aim at the Sector C terminal and press **E**. Enter **0000** and press **Enter** or click **Verify Code**. Check that the incorrect-code message appears and the exit stays locked. Enter the translated code and verify again. The terminal should show **Access granted** and the exit should open. [Terminal controls](CodeTerminalTestGuide.md)
+4. Walk onto the landing to finish, then click **Restart test**. Click the world to resume controls. The symbol sequence stays the same, but the mapping and the resulting code must differ from the previous run.
 5. Submit the previous run's code before solving the new run. It must say **Incorrect code** and leave the gate locked. Translate the new key, submit its code and finish again.
 6. Stop hosting and host again. A puzzle key should appear and be solvable. During a run, walking away and returning must not change the key. Reconnecting is covered by automated local checks; a second physical computer is not needed for this manual check.
 

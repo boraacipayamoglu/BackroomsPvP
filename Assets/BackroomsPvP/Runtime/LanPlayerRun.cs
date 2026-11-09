@@ -31,8 +31,9 @@ namespace BackroomsPvP
             ClearAttackFeedback();
             lookedAtPrisoner = null;
             lookedAtDefense = null;
-            codeDraft = ""; lookedAtTerminal = null; lookedAtSwitch = null;
-            codeFeedbackUntil = 0; LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0;
+            ResetCodeEntry();
+            lookedAtSwitch = null;
+            CodeReplyCount = 0;
             nextInputSend = 0;
 #if UNITY_EDITOR || DEBUG
             testAxes = Vector2.zero; testInputExpiresAt = 0;

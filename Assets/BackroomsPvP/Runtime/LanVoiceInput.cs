@@ -111,11 +111,11 @@ namespace BackroomsPvP
             if (!captureHasSamples && Time.realtimeSinceStartupAsDouble - captureStarted > 10)
             { StopCapture(); microphoneStatus = "No capture samples. Check OS microphone permission, then enable again."; return; }
             var keyboard = Keyboard.current;
+            var local = LocalVoicePlayer;
             bool canSpeak = CanSpeak();
             VoiceChannel channel = VoiceInputPolicy.Channel(communicationContext.Scope,microphone!=null,canSpeak,
-                Application.isFocused && keyboard!=null,Cursor.lockState==CursorLockMode.Locked || LocalVoicePlayer!=null && LocalVoicePlayer.CctvAllowed,
+                Application.isFocused && keyboard!=null,Cursor.lockState==CursorLockMode.Locked || local!=null && (local.CctvAllowed || local.CodeWindowOpen),
                 keyboard!=null && keyboard.vKey.isPressed,keyboard!=null && keyboard.bKey.isPressed);
-            var local = LocalVoicePlayer;
             var run = RoomTestRun.Active;
             if (communicationContext.Scope == VoiceScope.Round && canSpeak && Application.isFocused && keyboard != null &&
                 keyboard.tKey.isPressed && local != null && local.CctvAllowed && run != null && run.HasSecurityCard(local.OwnerClientId))
@@ -179,6 +179,7 @@ namespace BackroomsPvP
 
         private void OnGUI()
         {
+            if (LocalVoicePlayer != null && LocalVoicePlayer.CodeWindowOpen) return;
             GUILayout.BeginArea(Panel, GUI.skin.box);
             scroll = GUILayout.BeginScrollView(scroll);
             lookSettingsPanel.Draw();

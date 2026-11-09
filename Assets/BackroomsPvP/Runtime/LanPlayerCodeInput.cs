@@ -8,8 +8,14 @@ namespace BackroomsPvP
     public sealed partial class LanPlayer
     {
         private RoomCodeTerminal lookedAtTerminal;
+        private RoomCodeTerminal openCodeTerminal;
         private string codeDraft = "";
+        private int codeWindowPuzzle;
+        private bool codePending;
         private double codeFeedbackUntil;
+        private double codeSuccessUntil;
+        private readonly CodeTerminalWindow codeWindow = new CodeTerminalWindow();
+        public bool CodeWindowOpen => openCodeTerminal != null;
         public CodeSubmitResult LastCodeResult { get; private set; }
         public int CodeReplyCount { get; private set; }
         private static readonly Key[] DigitKeys = { Key.Digit0, Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4,
@@ -17,24 +23,85 @@ namespace BackroomsPvP
         private static readonly Key[] NumpadKeys = { Key.Numpad0, Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4,
             Key.Numpad5, Key.Numpad6, Key.Numpad7, Key.Numpad8, Key.Numpad9 };
 
-        private void UpdateCodeInput(RoomCodeTerminal terminal)
+        private void OpenCodeWindow(RoomCodeTerminal terminal)
         {
-            if (terminal != lookedAtTerminal) codeDraft = "";
-            lookedAtTerminal = terminal;
-            if (terminal == null || !terminal.IsSpawned || terminal.IsSolved)
-            { codeDraft = ""; return; }
-            var keyboard = Keyboard.current;
-            if (keyboard == null) return;
-            if (keyboard.backspaceKey.wasPressedThisFrame && codeDraft.Length > 0)
-                codeDraft = codeDraft.Substring(0, codeDraft.Length - 1);
-            for (int digit = 0; digit < 10 && codeDraft.Length < 4; digit++)
-                if (keyboard[DigitKeys[digit]].wasPressedThisFrame || keyboard[NumpadKeys[digit]].wasPressedThisFrame)
-                    codeDraft += (char)('0' + digit);
-            if (keyboard.eKey.wasPressedThisFrame && codeDraft.Length == 4)
+            openCodeTerminal = terminal;
+            codeWindowPuzzle = terminal.PuzzleId;
+            codeDraft = "";
+            codeFeedbackUntil = 0;
+            codeSuccessUntil = 0;
+            SetCursorLocked(false);
+            StopForCodeEntry(Time.realtimeSinceStartupAsDouble);
+        }
+
+        private bool CanUseCodeWindow()
+        {
+            if (!CodeWindowOpen || !openCodeTerminal.IsSpawned || openCodeTerminal.PuzzleId != codeWindowPuzzle ||
+                !PuzzleInteractionAllowed || !Application.isFocused || LocalCamera == null || !LocalCamera.enabled) return false;
+            return TryLookAtInteraction(out var hit) && hit.collider.GetComponentInParent<RoomCodeTerminal>() == openCodeTerminal;
+        }
+
+        private void UpdateCodeWindow(Keyboard keyboard)
+        {
+            if (!CanUseCodeWindow()) { CloseCodeWindow(false); return; }
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) { CloseCodeWindow(true); return; }
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now >= nextInputSend) StopForCodeEntry(now);
+
+            if (openCodeTerminal.IsSolved)
             {
-                RequestCode(terminal.NetworkObject, new FixedString32Bytes(codeDraft), lookYaw, lookPitch);
-                codeDraft = "";
+                if (codeSuccessUntil == 0) codeSuccessUntil = now + 1.1;
+                if (now >= codeSuccessUntil) CloseCodeWindow(true);
+                return;
             }
+
+            if (keyboard == null || codePending) return;
+            if (keyboard.backspaceKey.wasPressedThisFrame) EditCode(CodeTerminalWindow.Delete);
+            for (int digit = 0; digit < 10 && codeDraft.Length < 4; digit++)
+                if (keyboard[DigitKeys[digit]].wasPressedThisFrame || keyboard[NumpadKeys[digit]].wasPressedThisFrame) EditCode(digit);
+            if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame) SubmitCodeWindow();
+        }
+
+        private void StopForCodeEntry(double now)
+        {
+            nextInputSend = now + InputInterval;
+            SubmitInput(Vector2.zero, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
+        }
+
+        private void CloseCodeWindow(bool lockMouse)
+        {
+            openCodeTerminal = null;
+            lookedAtTerminal = null;
+            codeDraft = "";
+            codeSuccessUntil = 0;
+            if (lockMouse && Application.isFocused && PuzzleInteractionAllowed) SetCursorLocked(true);
+        }
+
+        private void ResetCodeEntry()
+        {
+            CloseCodeWindow(false);
+            codePending = false;
+            codeFeedbackUntil = 0;
+            LastCodeResult = CodeSubmitResult.None;
+        }
+
+        private void EditCode(int key)
+        {
+            if (codePending || !CodeWindowOpen || openCodeTerminal.IsSolved) return;
+            if (key == CodeTerminalWindow.Clear) codeDraft = "";
+            else if (key == CodeTerminalWindow.Delete && codeDraft.Length > 0) codeDraft = codeDraft[..^1];
+            else if (key >= 0 && codeDraft.Length < 4) codeDraft += (char)('0' + key);
+            codeFeedbackUntil = 0;
+        }
+
+        private void SubmitCodeWindow()
+        {
+            if (codePending || codeDraft.Length != 4 || !CanUseCodeWindow() || openCodeTerminal.IsSolved) return;
+            codePending = true; // A host may receive its reply during the request.
+            codeFeedbackUntil = 0;
+            if (RequestCode(openCodeTerminal.NetworkObject, new FixedString32Bytes(codeDraft), lookYaw, lookPitch))
+                codeDraft = "";
+            else codePending = false;
         }
 
         private bool RequestCode(NetworkObject target, FixedString32Bytes code, float yaw, float pitch)
@@ -68,24 +135,29 @@ namespace BackroomsPvP
             if (!IsOwner || !AcceptPlayerInput(stamp, epoch) || !PuzzleInteractionAllowed) return;
             LastCodeResult = result;
             CodeReplyCount++;
-            codeFeedbackUntil = Time.realtimeSinceStartupAsDouble + 3;
+            if (codePending) codeFeedbackUntil = Time.realtimeSinceStartupAsDouble + 3;
+            codePending = false;
         }
 
         private void DrawCodePrompt()
         {
             if (lookedAtTerminal == null || !lookedAtTerminal.IsSpawned) return;
-            string text = lookedAtTerminal.IsSolved ? "Code accepted. Terminal solved." :
-                "Code: " + codeDraft.PadRight(4, '_') + "\n0-9: type | Backspace: erase | E: submit";
-            if (Time.realtimeSinceStartupAsDouble < codeFeedbackUntil)
+            GUI.Box(new Rect(Screen.width * 0.5f - 155, Screen.height * 0.5f + 28, 310, 30),
+                lookedAtTerminal.IsSolved ? "Code accepted. Terminal solved." : "E  Open code terminal");
+        }
+
+        private void DrawCodeWindow()
+        {
+            bool solved = openCodeTerminal.IsSolved;
+            var feedback = Time.realtimeSinceStartupAsDouble < codeFeedbackUntil ? LastCodeResult : CodeSubmitResult.None;
+            int action = codeWindow.Draw(openCodeTerminal.WindowSurface, codeDraft, solved, codePending, feedback);
+            switch (action)
             {
-                switch (LastCodeResult)
-                {
-                    case CodeSubmitResult.Wrong: text += "\nIncorrect code. Try again."; break;
-                    case CodeSubmitResult.Rejected: text += "\nNot accepted. Move closer and aim at the terminal."; break;
-                    case CodeSubmitResult.RateLimited: text += "\nWait a moment before submitting again."; break;
-                }
+                case CodeTerminalWindow.None: break;
+                case CodeTerminalWindow.Close: CloseCodeWindow(true); break;
+                case CodeTerminalWindow.Verify: SubmitCodeWindow(); break;
+                default: EditCode(action); break;
             }
-            GUI.Box(new Rect(Screen.width * 0.5f - 210, Screen.height * 0.5f + 28, 420, 75), text);
         }
 
 #if UNITY_EDITOR || DEBUG

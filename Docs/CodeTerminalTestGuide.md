@@ -1,8 +1,19 @@
-# Room 3 code entry
+# Code terminal window
 
-**Current layout:** FACILITY-v42 uses the Control room terminal, the Records symbol board and the northern Relay translation board. Use [FacilityLevelGuide.md](FacilityLevelGuide.md) for their locations and the current 120-second PvP escape. Fixed-code instructions below are historical milestones.
+In the current labyrinth, aim at the code terminal from within interaction range and press **E**. The window opens over the game with four digit slots and a keypad. Your character stays still and can still use push-to-talk.
 
-Current scene: PUZZLE-v9. Use [PuzzleMappingTestGuide.md](PuzzleMappingTestGuide.md) for changing keys and codes. The original code-entry and subsequent exit/restart checks were accepted; variable-mapping manual acceptance remains pending. Historical references to 7427 below apply to the old fixed fixture.
+1. In Unity, open **Room Greybox**, press **Play**, and choose ordinary **Host** for a solo check. The code terminal is in Sector C. Use the static map at Security to find it. [Labyrinth guide](LabyrinthTrialGuide.md)
+2. Press **E** while aiming at the terminal. Use the number row, numpad, or on-screen keys. **Backspace** or **DEL** removes the last digit. **CLR** clears the entry.
+3. Press **Enter** or click **Verify Code** after entering four digits. Try **0000** to check the retry message. Press **Esc** or **X** to close, then reopen to check the entry starts empty.
+4. Use the world clues to find the current code. A correct answer shows **Access granted**, then returns control to you as the exit opens.
+
+In PvP, normal role and life-state permissions apply while the window is open. Switching away from the game closes it and leaves the mouse released. [Puzzle and escape flow](PuzzleMappingTestGuide.md)
+
+## Earlier code entry
+
+In the FACILITY-v42 layout, the terminal was in Control, the symbol board was in Records, and the translation board was in northern Relay. [Facility layout](FacilityLevelGuide.md)
+
+PUZZLE-v9 added changing keys and codes. The original code entry and exit/restart checks were accepted. The number 7427 below belongs to the earlier fixed-code fixture. [Puzzle mapping guide](PuzzleMappingTestGuide.md)
 
 Code entry was accepted by the user on 2026-10-21, and the exit/result/restart check was accepted on 2026-10-22. A correct code opens the exit, and the first neutral player to reach the landing finishes the test for everyone. The host can restart without disconnecting, returning players to Room 1 and resetting the terminal, panel and gate. PUZZLE-v9 also changes the translation key at restart. Flashlight choices and voice diagnostic profiles/mutes are preserved.
 

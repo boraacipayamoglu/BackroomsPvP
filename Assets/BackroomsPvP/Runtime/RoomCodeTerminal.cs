@@ -10,8 +10,10 @@ namespace BackroomsPvP
     [RequireComponent(typeof(NetworkObject))]
     public sealed class RoomCodeTerminal : NetworkBehaviour, IPuzzleProgressSource
     {
+        public const string AwaitingLabel = "CODE TERMINAL\n\nAWAITING CODE\n\nAim here and press E";
         public Vector3 StandingFeet => new Vector3(transform.position.x,0.1f,transform.position.z+1.75f);
         public Renderer Indicator;
+        public Material WindowSurface;
         public TextMesh Label;
         public TextMesh TranslationLabel;
         // One value keeps the puzzle identity and its solved state consistent for late joiners.
@@ -78,8 +80,7 @@ namespace BackroomsPvP
         {
             if (TranslationLabel != null && IsSpawned) TranslationLabel.text = PuzzleMapping.TranslationText(PuzzleId);
             SolvedStateChanged?.Invoke(complete);
-            if (Label != null) Label.text = complete ? "CODE TERMINAL\n\nSOLVED" :
-                "CODE TERMINAL\n\nAWAITING CODE\n\nAim here to enter 4 digits";
+            if (Label != null) Label.text = complete ? "CODE TERMINAL\n\nSOLVED" : AwaitingLabel;
             if (Indicator == null) return;
             if (colors == null) colors = new MaterialPropertyBlock();
             colors.SetColor("_BaseColor", complete ? new Color(0.15f, 1, 0.25f) : new Color(0.8f, 0.35f, 0.05f));

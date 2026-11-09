@@ -14,29 +14,34 @@ namespace BackroomsPvP
 
         private void UpdateInteraction()
         {
+            if (CodeWindowOpen) return;
             lookedAtSwitch = null;
+            lookedAtTerminal = null;
             lookedAtPrisoner = null;
             lookedAtDefense = null;
             lookedAtStation = null;
             securityPrompt = null;
             if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
-            { UpdateCodeInput(null); return; }
-            RoomCodeTerminal terminal = null;
-            if (Physics.Raycast(LocalCamera.transform.position, LocalCamera.transform.forward, out var hit,
-                InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                return;
+            if (TryLookAtInteraction(out var hit))
             {
                 lookedAtDefense = hit.collider.GetComponent<DefenseTarget>();
                 if (PuzzleInteractionAllowed)
                 {
                     lookedAtSwitch = hit.collider.GetComponentInParent<RoomSwitch>();
-                    terminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
+                    lookedAtTerminal = hit.collider.GetComponentInParent<RoomCodeTerminal>();
                     lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
                     lookedAtStation = hit.collider.GetComponent<CctvStationTarget>();
                     securityPrompt = RoomTestRun.Active?.SecurityPrompt(hit.collider as BoxCollider, OwnerClientId);
                 }
             }
-            UpdateCodeInput(terminal);
+            if (lookedAtTerminal != null && lookedAtTerminal.IsSpawned && !lookedAtTerminal.IsSolved &&
+                Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+            {
+                OpenCodeWindow(lookedAtTerminal);
+                return;
+            }
             if (lookedAtStation != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(lookedAtStation.Run.NetworkObject, lookYaw, lookPitch);
             if (PuzzleInteractionAllowed && lookedAtDefense != null && lookedAtDefense.Kind == DefenseTargetKind.Switch &&
@@ -48,6 +53,10 @@ namespace BackroomsPvP
             if (securityPrompt != null && Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
                 RequestInteraction(RoomTestRun.Active.NetworkObject, lookYaw, lookPitch);
         }
+
+        private bool TryLookAtInteraction(out RaycastHit hit) =>
+            Physics.Raycast(LocalCamera.transform.position, LocalCamera.transform.forward, out hit,
+                InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
 
         private bool RequestInteraction(NetworkObject target, float yaw, float pitch)
         {
@@ -99,6 +108,11 @@ namespace BackroomsPvP
         private void OnGUI()
         {
             if (!IsSpawned || !IsOwner) return;
+            if (CodeWindowOpen)
+            {
+                DrawCodeWindow();
+                return;
+            }
             DrawLifeStatus();
             if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
             GUI.Label(new Rect(Screen.width * 0.5f - 5, Screen.height * 0.5f - 10, 20, 20), "+");

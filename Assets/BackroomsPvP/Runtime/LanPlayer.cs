@@ -68,8 +68,8 @@ namespace BackroomsPvP
             controller.enabled = IsServer;
             nextInteraction = 0;
             nextServerAttack = 0; ClearAttackFeedback();
-            codeDraft = ""; lookedAtTerminal = null;
-            LastCodeResult = CodeSubmitResult.None; CodeReplyCount = 0; codeFeedbackUntil = 0;
+            ResetCodeEntry();
+            CodeReplyCount = 0;
             if (IsServer)
             {
                 // Reject NetworkTransform.SetState requests: only validated input moves this player.
@@ -90,7 +90,7 @@ namespace BackroomsPvP
             remoteHitCollider.enabled = false;
             CancelRescueOnServer();
             ClearAttackFeedback(); nextServerAttack = 0;
-            codeDraft = ""; lookedAtTerminal = null;
+            ResetCodeEntry();
             SetLocalView(false);
             controller.enabled = false;
             networkTransform.OnClientRequestChange = null;
@@ -111,6 +111,11 @@ namespace BackroomsPvP
             if (!IsSpawned || !IsOwner) return;
             SyncRunStamp();
             SyncLifeInput();
+            if (CodeWindowOpen)
+            {
+                UpdateCodeWindow(Keyboard.current);
+                return;
+            }
             if (CctvAllowed)
             {
                 SetCursorLocked(false);
@@ -242,7 +247,11 @@ namespace BackroomsPvP
 
         private void OnApplicationFocus(bool focused)
         {
-            if (!focused && localViewActive) SetCursorLocked(false);
+            if (!focused && localViewActive)
+            {
+                CloseCodeWindow(false);
+                SetCursorLocked(false);
+            }
         }
 
         private static void SetCursorLocked(bool locked)

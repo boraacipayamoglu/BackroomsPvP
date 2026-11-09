@@ -1,0 +1,33 @@
+Code terminal window, 2026-11-09
+Base b504215. Room WALL-ANCHOR-v57. Unity 6000.6.6f1.
+Scene comparison retained all 2,190 records. Only the world prompt text and panel material binding changed.
+Development and nondevelopment room builds compiled without C# warnings or errors. Four NetworkBehaviours, 16 network variables and ten RPC signatures match the previous build.
+The isolated D3D11 player passed actual queued E, number row, numpad, Backspace, Enter, numpad Enter and Esc paths with native cursor lock. The fixture checked movement suppression, cancelled draft, wrong code, correct unlock and automatic closing.
+Unity GPU output confirmed the panel shader's steel field, yellow rail markings and clipped corners. Hidden-player backbuffer captures were blank. Human in-game appearance, mouse keypad use and live push-to-talk remain pending.
+Verified 682 mirrored source files, 447 launcher inputs and 315 refreshed Windows room files.
+Assembly-CSharp.dll|CB0EFE0388B2142E7FF01B84FB83078387099165A4E58CAE50748D2610915D72
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
+
+Build checks
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-CODE-CHECKS] PASS: wiring, panel shader, front reach, south-wall obstruction.
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+Code and run regressions
+Code host exit=0
+Code client exit=0
+Run host exit=0
+Run client exit=0
+Code checked malformed requests, range, wall occlusion, ownership, cooldown, private replies, reconnect and rehost.
+Run checked mapping changes, exit completion and restart.
+
+Editor launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0

@@ -1,4 +1,10 @@
-# CCTV texture checkpoint
+# Code terminal window checkpoint
+
+2026-11-09. Press **E** while aiming at the terminal to open a local four-digit window. Use the number row, numpad or keypad. **Enter** verifies the code, and **Esc** closes the window. The terminal panel uses a steel shader with a fine grid, a slow scan sweep and yellow markings. [Code terminal guide](CodeTerminalTestGuide.md)
+
+Windows development and release builds, keyboard input, network submission, puzzle restart and the local launcher passed. The shader was rendered separately. In-game appearance, mouse keypad use and live push-to-talk at the terminal are pending. [Code window verification](Verification/CodeWindowEvidence.txt)
+
+## Previous CCTV and wall work
 
 2026-11-09. Room **WALL-ANCHOR-v57** and arena **LIGHT-v13**. All ten cameras in Room Greybox use one textured housing prefab and slim steel brackets. Camera viewpoints, aim bounds and blink timing are unchanged. The room connection version stays at v57. [Camera finish verification](Verification/CctvFinishEvidence.txt)
 
