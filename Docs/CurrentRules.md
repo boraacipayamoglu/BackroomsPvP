@@ -103,7 +103,7 @@ Use small runnable changes, preserve behavior during foundation refactors, repor
 
 ## Current communication authoring boundary
 
-RoomLayout.VoiceBounds now owns the current three-room communication footprint. Server body feet determine replicated room/area profiles. The default outer faces remain inclusive; doorway planes −5 and 5 belong to the higher room. Outside/invalid data is unassigned and denies spatial voice; required invalid data blocks host/admission/reset before mutation. Existing shared PvP lobby/results voice remains independent of spatial bounds. Acoustic areas still match the three sectors; current-floor radio now uses three explicit within-sector links, with no cross-sector links. This is not a second map, separate acoustic partitions or a graph editor; see [VoiceBoundsGuide.md](VoiceBoundsGuide.md).
+RoomLayout.VoiceBounds owns the current three-sector communication footprint. Server body positions determine the replicated sector and acoustic area. The saved outer faces are inclusive, and the boundaries at X −5 and 5 belong to the higher sector. The current floor uses three authored volumes and three within-sector radio links. Future authored volumes can follow irregular passages and can carry a radio sector without a proximity area. Missing or invalid coverage denies spatial voice, and invalid required data blocks host, admission and reset. Shared lobby, intermission and results voice uses its own rules. [Voice area guide](VoiceBoundsGuide.md)
 
 ## Current wall presentation boundary
 

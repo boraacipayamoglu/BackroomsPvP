@@ -36,7 +36,7 @@ param(
     [switch]$Baseline
 )
 $ErrorActionPreference = 'Stop'
-if ($FloorContent) { $SessionTrace = $true } # Correlate real host approval denials even if a lossy client misses the reason.
+if ($FloorContent -or $VoiceBounds) { $SessionTrace = $true } # Correlate host approval denials even if the client misses the reason.
 $projectRoot = Split-Path -Parent $PSScriptRoot
 if (!$PlayerPath) { $PlayerPath = Join-Path $projectRoot 'Builds\Rooms\BackroomsPvP.exe' }
 $PlayerPath = (Resolve-Path -LiteralPath $PlayerPath).Path
@@ -316,6 +316,7 @@ try {
     if ($VoiceBounds) {
         $commands=@('ready','bounds-invalid-reset','bounds-comm-invalid-reset','start-client',
             'leave-client','bounds-comm-deny-admission','rejoin-client','ready','start-client','bounds-default','bounds-place','bounds-proximity','bounds-radio',
+            'bounds-custom','bounds-proximity','bounds-radio','bounds-custom-restore',
             'bounds-boundaries','bounds-outside','bounds-place','bounds-shift','bounds-place','bounds-proximity','bounds-radio',
             'bounds-invalidate','bounds-denied','bounds-denied-radio','bounds-restore','bounds-place','bounds-proximity','bounds-mute','bounds-unmute',
             'bounds-comm-invalidate','bounds-denied','bounds-denied-radio','bounds-comm-restore','bounds-proximity','bounds-radio',

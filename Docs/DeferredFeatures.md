@@ -26,6 +26,8 @@ Latest foundation/presentation, 2026-10-31: one authored code-puzzle slot, compa
 
 ## Working rhythm and next expansion
 
+On 2026-11-10 Bora confirmed that this chat should continue through automatically verifiable work and ask about consequential gameplay or layout decisions. Keep hands-on checks pending and work on independent items while they are outstanding. Pause for a hands-on check when its result is needed for the next dependent step.
+
 After important verified coding blocks, expand the game together with Bora. Continue resolved work with pending manual checks recorded. Bora selected connected rooms/corridors, distributed stations and a two-approach holding room, then approved a **90 × 90 m** envelope and provisional **120-second escape countdown** on 2026-10-29. This supersedes the previous 30 m expansion limit. [FacilityLevelPlan.md](FacilityLevelPlan.md) records the choices; [FacilityLevelGuide.md](FacilityLevelGuide.md) records the current layout. Ten distributed CCTV feeds were then implemented and automatically verified at Bora’s request; see [CctvCoverageGuide.md](CctvCoverageGuide.md). Bora then selected survivors starting together, a separate monster start without direct sightlines, and a static floor map at Security plus world signs and landmarks. These are now implemented and automatically verified in the following entry/map checkpoint; human readability and chase balance remain pending. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). Visual redesign stays deferred while level design is the focus. Another floor and the deferred mechanics below remain separate.
 
 Journey structure selected on 2026-10-30: a fixed sequence ending in a final escape, with shared transition voice. The two-floor test implements this sequence in one scene. The final game's floor count, distinct layouts and ending presentation remain open. See decisions 068–069 and 082.
@@ -58,6 +60,8 @@ The saved PC-reset work has resumed and the capture-anchor slice is now verified
 - [x] Bind a saved floor communication asset to the current scene. Cache immutable copies; deny missing/unsupported topology before host/admission/reset and spatial voice. Verify restored packets, party independence and actual rejected admission. [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
 
 - [x] Add immutable floor communication data and route current default radio/area lookup through it; 554 checks plus real multiplayer/Editor regressions. [FloorCommunicationGuide.md](FloorCommunicationGuide.md). Custom scene selection, spatial regions and wire limits still need integration.
+
+- [x] Save explicit voice volumes for the current labyrinth and verify irregular and radio-only areas with server-owned classification. Alternate live floor graphs still need a topology permission context. [Voice area guide](VoiceBoundsGuide.md)
 
 - [x] Centralize current floor progress and preserve the accepted starting puzzle ID. 355 policy/binding checks, normal/simulated 35-command progress fixtures and selected regressions pass. Three-puzzle gates and countdown eligibility are data policies only; new world content stays deferred. See [FloorProgressGuide.md](FloorProgressGuide.md).
 
@@ -120,7 +124,7 @@ Use the Unity Editor for local checks and local Windows clients where multiplaye
 
 | Feature | What was requested | Status / choices still needed |
 | --- | --- | --- |
-| Further texture and layout work | Refine the industrial labyrinth and design distinct floors together | The current labyrinth has concrete, brushed steel, yellow accents, three landmarks and ten textured cameras. Navigation feel and the visual palette need player feedback. A distinct Floor 2 layout remains open. [Labyrinth guide](LabyrinthTrialGuide.md) |
+| Further texture and layout work | Refine the industrial labyrinth and design distinct floors together | The current labyrinth has concrete, brushed steel, yellow accents, three landmarks and ten textured cameras. Navigation feel and the visual palette need player feedback. The first distinct Floor 2 will have four radio sectors. Its route layout is open. [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Additional security-card permissions | Consider more actions for a carrier at the CCTV station | The card currently opens three shortcuts in person and unlocks CCTV camera speech. Remote door control and traps remain separate. [Guide](SecurityAccessGuide.md) |
 | Remote door control | A suitably authorized station user could open/close doors | Later. Decide which doors, safety against trapping players, cooldowns and monster interactions. The current puzzle exit still follows the solved terminal. |
 | Station-controlled traps | A suitably authorized station user might set up or activate traps | Optional later idea. Trap type, placement, targets, limits, counters and cost are unresolved. |

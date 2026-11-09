@@ -59,9 +59,63 @@ namespace BackroomsPvP.Editor
                 child.transform.SetParent(foreign.transform,true);Check(!rooms.HasValidVoiceBounds,"foreign hierarchy rejected");child.transform.SetParent(root.transform,true);
                 rooms.VoiceBounds=null;Check(!rooms.TryGetVoiceRoom(Vector3.zero,out result) && result==0,"missing reference denied");rooms.VoiceBounds=bounds;
                 Check(rooms.TryGetVoiceRoom(new Vector3(0,0,0),out result) && result==2,"restored reference");
+
+                rooms.Communication = AssetDatabase.LoadAssetAtPath<FloorCommunicationAsset>(FloorCommunicationAssets.AssetPath);
+                var defaultRegions = new[]
+                {
+                    Region(3, 3, 5, 15), Region(1, 1, -15, -5), Region(2, 2, -5, 5)
+                };
+                bounds.ConfigureRegions(defaultRegions);
+                Check(rooms.HasValidVoiceBounds && rooms.HasValidCommunication, "authored regions match the graph in any order");
+                foreach (float x in new[] { -15.001f, -15, -5.001f, -5, -4.999f, 4.999f, 5, 5.001f, 15, 15.001f })
+                    foreach (float y in new[] { -1.001f, -1, 0.1f, 4, 4.001f })
+                        foreach (float z in new[] { -5.001f, -5, 0, 5, 5.001f })
+                        {
+                            var point = new Vector3(x, y, z);
+                            int expected = RoomLayout.RoomAt(point);
+                            Check(rooms.TryGetVoiceProfile(point, out int room, out int area) && room == expected &&
+                                area == (expected == 0 ? -1 : expected), "authored volumes preserve template profile " + point);
+                        }
+                var irregular = new[]
+                {
+                    Region(1, 1, -15, -5, -5, -1), Region(1, 1, -15, -10, -1, 5), Region(1, -1, -10, -5, -1, 5),
+                    defaultRegions[2], defaultRegions[0]
+                };
+                bounds.ConfigureRegions(irregular);
+                Check(rooms.TryGetVoiceProfile(new Vector3(-9, 0, -2), out int sector, out int acoustic) && sector == 1 && acoustic == 1,
+                    "L-shaped area retains its lower leg");
+                Check(rooms.TryGetVoiceProfile(new Vector3(-9, 0, 0), out sector, out acoustic) && sector == 1 && acoustic == -1,
+                    "radio-only box keeps its sector");
+                Check(rooms.TryGetVoiceProfile(new Vector3(-10, 0, 0), out sector, out acoustic) && sector == 1 && acoustic == 1,
+                    "touching areas choose the higher area ID within their sector");
+                root.transform.SetPositionAndRotation(new Vector3(40, 3, -20), Quaternion.Euler(0, 37, 0));
+                root.transform.localScale = new Vector3(-2, 0.5f, 1.5f);
+                Check(rooms.TryGetVoiceProfile(child.transform.TransformPoint(new Vector3(-9, 0, 0)), out sector, out acoustic) &&
+                    sector == 1 && acoustic == -1, "transformed and reflected authored volume");
+                root.transform.localScale = Vector3.one;
+                root.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                irregular[0] = default;
+                Check(rooms.HasValidVoiceBounds, "configure owns a copy of the array");
+                bounds.ConfigureRegions(new[] { defaultRegions[0], defaultRegions[1], Region(2, 2, -6, 5) });
+                Check(!rooms.HasValidVoiceBounds && !rooms.TryGetVoiceProfile(Vector3.zero, out sector, out acoustic) &&
+                    sector == 0 && acoustic == -1, "overlapping interiors deny the entire set");
+                bounds.ConfigureRegions(new[] { defaultRegions[0], defaultRegions[1], Region(2, 1, -5, 5) });
+                Check(rooms.HasValidVoiceBounds && !rooms.HasValidCommunication, "unknown room/area pair denies communication");
+                bounds.ConfigureRegions(new[] { defaultRegions[0], defaultRegions[1], Region(2, -1, -5, 5) });
+                Check(rooms.HasValidVoiceBounds && !rooms.HasValidCommunication, "missing authored acoustic membership denied");
+                bounds.ConfigureRegions(new[] { defaultRegions[0], defaultRegions[1], Region(2, 2, float.NaN, 5) });
+                Check(!rooms.HasValidVoiceBounds, "nonfinite volume rejected");
+                bounds.ConfigureRegions(Array.Empty<RoomVoiceBounds.Region>());
+                Check(!rooms.HasValidVoiceBounds, "empty authored array never falls back to old stripes");
+                bounds.ConfigureRegions(defaultRegions);
+                Check(rooms.TryGetVoiceProfile(Vector3.zero, out sector, out acoustic) && sector == 2 && acoustic == 2,
+                    "valid authored repair rebuilds the geometry and communication checks");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(foreign); }
-            Debug.Log("[BPVP-VOICE-BOUNDS-CHECKS] PASS checks=" + checks + "; default edges/differential, transformed frame and invalid ownership.");
+            Debug.Log("[BPVP-VOICE-BOUNDS-CHECKS] PASS checks=" + checks + "; legacy and authored edges, irregular areas, radio-only coverage and invalid data.");
         }
+
+        private static RoomVoiceBounds.Region Region(int room, int area, float minX, float maxX, float minZ = -5, float maxZ = 5) =>
+            new RoomVoiceBounds.Region(room, area, new Vector3(minX, -1, minZ), new Vector3(maxX, 4, maxZ));
     }
 }

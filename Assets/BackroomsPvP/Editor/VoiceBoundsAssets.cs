@@ -12,19 +12,60 @@ namespace BackroomsPvP.Editor
         {
             EditorSceneManager.OpenScene(RoomPrototypeBuilder.ScenePath); Ensure(); VoiceBoundsChecks.Run(); CheckWiring();
         }
+
+        [MenuItem("BackroomsPvP/Layout Trial/Validate Current Voice Areas")]
+        public static void ValidateCurrentAreas()
+        {
+            CheckWiring();
+            var rooms = UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
+            if (!rooms.HasValidCommunication)
+                throw new InvalidOperationException("The current voice areas must cover the room/area pairs in the floor communication asset.");
+            Debug.Log("[BPVP-VOICE-AREAS] PASS current scene volume geometry, ownership, and communication labels.");
+        }
+
+        [MenuItem("BackroomsPvP/Layout Trial/Convert Voice Bounds to Authored Areas")]
+        public static void MigrateRegions()
+        {
+            if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before authoring voice areas.");
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var scene = EditorSceneManager.OpenScene(RoomPrototypeBuilder.ScenePath);
+            Ensure();
+            var rooms = UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
+            var bounds = rooms.VoiceBounds;
+            if (bounds.HasAuthoredRegions) return;
+            if (!rooms.TryGetCommunication(out var definition) ||
+                !definition.TryGetSingleAcousticArea(1, out int first) || !definition.TryGetSingleAcousticArea(2, out int second) ||
+                !definition.TryGetSingleAcousticArea(3, out int third))
+                throw new InvalidOperationException("Bind the current communication definition before converting its footprint.");
+            var min = bounds.LocalMin;
+            var max = bounds.LocalMax;
+            bounds.ConfigureRegions(new[]
+            {
+                new RoomVoiceBounds.Region(1, first, min, new Vector3(bounds.FirstBoundary, max.y, max.z)),
+                new RoomVoiceBounds.Region(2, second, new Vector3(bounds.FirstBoundary, min.y, min.z),
+                    new Vector3(bounds.SecondBoundary, max.y, max.z)),
+                new RoomVoiceBounds.Region(3, third, new Vector3(bounds.SecondBoundary, min.y, min.z), max)
+            });
+            CheckWiring();
+            if (!rooms.HasValidCommunication) throw new InvalidOperationException("Converted acoustic regions do not match the communication definition.");
+            EditorUtility.SetDirty(bounds);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[BPVP-VOICE-AREAS] Saved three explicit volumes with the original sector faces and acoustic IDs.");
+        }
+
         public static void CheckWiring()
         {
             var rooms=UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
             if(rooms==null || !rooms.HasValidVoiceBounds || rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length!=1)
                 throw new InvalidOperationException("Expected one explicitly bound communication footprint.");
             var bounds=rooms.VoiceBounds;var position=bounds.transform.position;string name=bounds.name;
-            var min=bounds.LocalMin;var max=bounds.LocalMax;float first=bounds.FirstBoundary,second=bounds.SecondBoundary;
+            string serialized = JsonUtility.ToJson(bounds);
             try
             {
                 bounds.name="Renamed authored voice check";bounds.transform.position+=Vector3.right;
                 Ensure();
                 if(rooms.VoiceBounds!=bounds || bounds.transform.position!=position+Vector3.right ||
-                    bounds.LocalMin!=min || bounds.LocalMax!=max || bounds.FirstBoundary!=first || bounds.SecondBoundary!=second ||
+                    JsonUtility.ToJson(bounds) != serialized ||
                     rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length!=1)
                     throw new InvalidOperationException("Editor setup overwrote authored communication data.");
             }

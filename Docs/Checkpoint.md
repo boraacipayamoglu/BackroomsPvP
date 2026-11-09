@@ -1,4 +1,12 @@
-# Code terminal window checkpoint
+# Authored voice areas checkpoint
+
+2026-11-10. Bora chose authored acoustic areas for future labyrinth floors. Room Greybox now assigns its three existing sector and acoustic IDs through explicit volumes. A layout author can shape areas from multiple boxes and validate the scene from the Unity menu. [Voice area guide](VoiceBoundsGuide.md)
+
+The saved labyrinth's routes and coverage match the previous build. Windows build and four-player checks cover irregular areas, separate radio and proximity coverage, malformed data denial and normal voice restoration. The Editor validation menu was exercised on the saved scene and on an intentionally invalid set. [Voice area verification](Verification/VoiceAreasEvidence.txt)
+
+Bora chose four radio sectors for the first distinct Floor 2. The four-sector authoring fixture verifies data and volume classification. The next foundation step is to bind the active floor's topology identity to voice permissions before enabling the alternate graph in play.
+
+## Previous code terminal work
 
 2026-11-09. Press **E** while aiming at the terminal to open a local four-digit window. Use the number row, numpad or keypad. **Enter** verifies the code, and **Esc** closes the window. The terminal panel uses a steel shader with a fine grid, a slow scan sweep and yellow markings. [Code terminal guide](CodeTerminalTestGuide.md)
 

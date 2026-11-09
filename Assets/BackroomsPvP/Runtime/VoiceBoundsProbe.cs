@@ -8,7 +8,13 @@ namespace BackroomsPvP
     {
 #if UNITY_EDITOR || DEBUG
         private bool boundsWatching, boundsShifted, boundsInvalid, boundsMuted, boundsCommunicationInvalid;
+        private string boundsSavedRegions;
         private FloorCommunicationAsset boundsSavedCommunication,boundsUnsupportedCommunication;
+        [Serializable]
+        private sealed class TestRegions
+        {
+            public RoomVoiceBounds.Region[] regions;
+        }
         private double nextBoundsFrame;
         private readonly byte[] boundsPcm = new byte[VoiceAudioBuffer.FrameBytes];
         private readonly long[] boundsHeard = new long[4], boundsBefore = new long[4];
@@ -18,7 +24,26 @@ namespace BackroomsPvP
         {
             if (boundsWatching && voice!=null) voice.PacketReceived-=BoundsReceived;
             RestoreBoundsCommunication();
+            if (session != null && session.Rooms != null) RestoreBoundsRegions(session.Rooms.VoiceBounds);
         }
+        private void RestoreBoundsRegions(RoomVoiceBounds definition)
+        {
+            if (definition != null && boundsSavedRegions != null)
+            {
+                JsonUtility.FromJsonOverwrite(boundsSavedRegions, definition);
+                definition.OnAfterDeserialize();
+            }
+            boundsSavedRegions = null;
+        }
+        private void OverrideBoundsRegions(RoomVoiceBounds definition, params RoomVoiceBounds.Region[] regions)
+        {
+            Require(boundsSavedRegions == null && definition.HasAuthoredRegions, "expected saved authored region data");
+            boundsSavedRegions = JsonUtility.ToJson(definition);
+            JsonUtility.FromJsonOverwrite(JsonUtility.ToJson(new TestRegions { regions = regions }), definition);
+            definition.OnAfterDeserialize();
+        }
+        private static RoomVoiceBounds.Region VoiceRegion(int room, int area, float minX, float maxX, float minZ, float maxZ) =>
+            new RoomVoiceBounds.Region(room, area, new Vector3(minX, -1, minZ), new Vector3(maxX, 4, maxZ));
         private void RestoreBoundsCommunication()
         {
             if(boundsSavedCommunication!=null && session!=null && session.Rooms!=null)session.Rooms.Communication=boundsSavedCommunication;
@@ -30,6 +55,15 @@ namespace BackroomsPvP
         {
             for(int i=0;i<4;i++) if(!File.Exists(Path.Combine(folder,sequence+"-"+i+suffix)))return false;
             return true;
+        }
+        private bool SawCommunicationDenial()
+        {
+            using var log = new FileStream(Path.Combine(folder, "peer-0.log"), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(log);
+            string line;
+            while ((line = reader.ReadLine()) != null)
+                if (line.Contains(" event=approval-rejected ") && line.Contains(" detail=communication-asset ")) return true;
+            return false;
         }
         private bool StepVoiceBounds()
         {
@@ -52,9 +86,12 @@ namespace BackroomsPvP
                         acted=true;
                         Require(session.StartTestSession(false),"denied admission did not attempt connection");
                     }
-                    if(!Offline() || Elapsed<1)return true;
-                    Require(!string.IsNullOrEmpty(manager.DisconnectReason) && manager.DisconnectReason.Contains("communication data"),"join failed without authored-data rejection");
-                    File.WriteAllText(rejected,"explicit communication-data rejection");Ack();return true;
+                    if (!Offline() || Elapsed < 1 || !SawCommunicationDenial()) return true;
+                    bool simulated = Array.IndexOf(Environment.GetCommandLineArgs(), "-lanSim") >= 0;
+                    bool explicitReason = manager.DisconnectReason?.Contains("communication data") == true;
+                    Require(explicitReason || simulated, "normal join did not report the authored-data rejection");
+                    Debug.Log("[BPVP-VOICE-AREAS-ADMISSION] PASS serverGuard=communication-asset explicitClientReason=" + explicitReason);
+                    File.WriteAllText(rejected,"authoritative communication-data rejection");Ack();return true;
                 }
                 if(!File.Exists(rejected))return true;
                 if(slot==0)
@@ -112,7 +149,12 @@ namespace BackroomsPvP
                     if(command=="bounds-comm-restore")RestoreBoundsCommunication();
                     if(command=="bounds-shift" || command=="bounds-default")
                     { definition.transform.position=boundsShifted?Vector3.right*10:Vector3.zero;definition.name="Authored voice footprint"; }
-                    if(command=="bounds-invalidate" || command=="bounds-restore") definition.SecondBoundary=boundsInvalid?-5:5;
+                    if (command == "bounds-invalidate") OverrideBoundsRegions(definition);
+                    if (command == "bounds-custom")
+                        OverrideBoundsRegions(definition, VoiceRegion(1, 1, -45, -5, -5, -1),
+                            VoiceRegion(1, 1, -45, -11, -1, 85), VoiceRegion(1, -1, -11, -5, -1, 85),
+                            VoiceRegion(2, 2, -5, 5, -5, 85), VoiceRegion(3, 3, 5, 45, -5, 85));
+                    if (command == "bounds-restore" || command == "bounds-custom-restore") RestoreBoundsRegions(definition);
                     if(command=="bounds-place")
                         for(int i=0;i<4;i++)if(Player(i).Life.IsFree)Player(i).ResetForRunOnServer(
                             (i==0?new Vector3(-11,0.1f,-2):i==1?new Vector3(-12,0.1f,0):i==2?new Vector3(-10,0.1f,0):new Vector3(0,0.1f,0))+
@@ -158,6 +200,15 @@ namespace BackroomsPvP
                 if(command=="bounds-shift" || command=="bounds-default")
                     Require(definition.transform.position==(slot==0 && boundsShifted?Vector3.right*10:Vector3.zero),"client region fixture unexpectedly moved its own geometry");
                 if(command=="bounds-boundaries")Require(voice.Profiles[ids[1]].Room==2 && voice.Profiles[ids[2]].Room==3,"exact doorway ownership changed");
+                if (command == "bounds-custom" || command == "bounds-custom-restore")
+                {
+                    Require(voice.Profiles[ids[1]].Room == 1 && voice.Profiles[ids[1]].Area == 1 &&
+                        voice.Profiles[ids[2]].Room == 1 && voice.Profiles[ids[2]].Area == (command == "bounds-custom" ? -1 : 1),
+                        "server-authored radio-only area or restoration did not replicate");
+                    Require(session.Rooms.TryGetVoiceProfile(new Vector3(-10, 0.1f, 0), out int sector, out int area) &&
+                        sector == 1 && area == (slot == 0 && command == "bounds-custom" ? -1 : 1),
+                        "custom geometry unexpectedly changed on a remote client");
+                }
                 if(command=="bounds-outside")Require(voice.Profiles[ids[1]].Room==0 && voice.Profiles[ids[1]].Area==-1,"outside region not unassigned");
                 if(command=="bounds-invalidate" || command=="bounds-comm-invalidate" || command=="bounds-comm-unsupported")
                     foreach(var p in voice.Profiles.Values)Require(p.Room==0 && p.Area==-1,"invalid whole set retained spatial permission");

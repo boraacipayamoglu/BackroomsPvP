@@ -86,6 +86,28 @@ namespace BackroomsPvP.Editor
                 Check(asset.TryGetDefinition(out var custom,out _),"custom policy test data valid");
                 var remote=new VoiceParticipant(2,VoiceRole.Survivor,VoiceLifeState.Free,3,3,Vector3.one);
                 Check(VoiceRoutingPolicy.CanReceive(sender,remote,VoiceChannel.Radio,custom) && !VoiceRoutingPolicy.CanReceive(sender,remote,VoiceChannel.Radio),"explicit routing consumes supplied graph without replacing legacy adapter");
+                const string fourSectorJson = "{\"roomIds\":[1,2,3,4],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2}," +
+                    "{\"room\":3,\"area\":3},{\"room\":4,\"area\":4}],\"radioLinks\":[{\"first\":1,\"second\":1},{\"first\":2,\"second\":2}," +
+                    "{\"first\":3,\"second\":3},{\"first\":4,\"second\":4}]}";
+                JsonUtility.FromJsonOverwrite(fourSectorJson, asset);
+                asset.OnAfterDeserialize();
+                Check(asset.TryGetDefinition(out var fourSectors, out _) && fourSectors.RoomCount == 4,
+                    "four-sector candidate is valid authored data");
+                var regions = new RoomVoiceBounds.Region[4];
+                for (int i = 0; i < regions.Length; i++)
+                    regions[i] = new RoomVoiceBounds.Region(i + 1, i + 1,
+                        new Vector3(-16 + 8 * i, -1, -5), new Vector3(-8 + 8 * i, 4, 5));
+                bounds.ConfigureRegions(regions);
+                for (int i = 0; i < regions.Length; i++)
+                {
+                    var point = (regions[i].Min + regions[i].Max) * 0.5f;
+                    Check(rooms.TryGetVoiceRoom(point, out int sector) && sector == i + 1 &&
+                        fourSectors.AcceptsSpatialProfile(sector, sector), "authored candidate sector resolves independently of live admission");
+                    for (int other = 1; other <= 4; other++)
+                        Check(fourSectors.HasRadioLink(sector, other) == (sector == other), "candidate radio fixture keeps direct same-sector links");
+                }
+                Check(!rooms.HasValidCommunication && !rooms.TryGetVoiceProfile(new Vector3(12, 0, 0), out room, out area) &&
+                    room == 0 && area == -1, "four-sector candidate remains gated from the current room protocol");
                 JsonUtility.FromJsonOverwrite(FloorCommunicationAssets.DefaultJson,asset);asset.OnAfterDeserialize();
                 UnityEngine.Object.DestroyImmediate(asset);asset=null;
                 Check(!rooms.HasValidCommunication && !rooms.TryGetVoiceProfile(Vector3.zero,out room,out area) && room==0 && area==-1,"destroyed reference denied");

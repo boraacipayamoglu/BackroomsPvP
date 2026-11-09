@@ -1,0 +1,85 @@
+Authored voice areas, 2026-11-10
+Base b568196. Room WALL-ANCHOR-v57. Arena LIGHT-v13. Unity 6000.6.6f1.
+All 2,190 scene records retained. Only the existing RoomVoiceBounds record gained the three explicit volumes.
+The saved boxes match the previous X -5 and 5 splits, outer faces, sector IDs and acoustic areas.
+Authored regions are validated against the current topology. Overlapping, empty or mismatched data is denied.
+A scene validation menu passed current, deliberately malformed and restored data. Repeat conversion kept the saved scene byte-identical.
+The four-sector data fixture validates all labels, volume classification, and the proposed self-link radio matrix while the live gate denies the alternate graph.
+Development and release room builds compiled without C# warnings or errors. Four NetworkBehaviours, 16 NetworkVariables and ten RPC declarations match the preceding build.
+Verified 682 mirrored source files and 447 launcher inputs.
+Assembly-CSharp.dll|76C30D0B14422318A5B222D04A6D1442CBE868F15D882CF731B7C5E8F5B428A3
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
+
+Build checks
+[BPVP-VOICE-BOUNDS-CHECKS] PASS checks=749
+[BPVP-COMM-ASSET-CHECKS] PASS checks=64
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+normal
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=79 cases=authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost
+Isolated report folder TestResults/VoiceBounds/cfa7fbcdadf54b8abe25c77cc38672f9
+peer-0.log SHA256 615F755CAE8EBD5914F704138A11042A177D1EB8E0D4BE91253286E109CAE2BE
+peer-1.log SHA256 749BA723E78F4B16EA26FF6A65E191A7A2D967B7A8FBE84E6818B0F2C26FDEC2
+peer-2.log SHA256 F109072C7D34DE349AE7D0B3F10D0AD2C4CC3E7871E123B6315BB19C4037A485
+peer-3.log SHA256 B10167164BD7E1CC1F74116E88EF9BCD1AD7128A1A4BE5EA223F97185661F64D
+
+simulated
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=4 rttSamples=371 rttMeanMs=260.2 rttMinMs=233 rttMaxMs=308
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=434 rttMeanMs=237.2 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=431 rttMeanMs=271.6 rttMinMs=233 rttMaxMs=273
+PASS commands=79 cases=authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost
+Isolated report folder TestResults/VoiceBounds-NetworkConditions/de95f29d5bb54bc7acac0352de2c94b9
+peer-0.log SHA256 95F209DDFB78E9529533E809D73DA4323E606C10537B76748DC749165BCFFED7
+peer-1.log SHA256 F3BD662E65EE23E6630DECD009A257331C80E005991C324089B76703237B0133
+peer-2.log SHA256 9FEC956F6860DD4058861F3E657617DA951FB6E3B3AB10BCAFFD018BF6E37649
+peer-3.log SHA256 5D2EAD1CD4F5E399E54140DA1E0D024906F1F3E6BDC80905077A68947D25EB17
+
+Retained simulated attempts before the final run
+The first attempt stalled before all clients reached approval. TestResults/VoiceBounds-NetworkConditions/9e5b2ce405ac48a388fda2cce7e48bd3
+The second attempt reached the exact host communication-asset rejection, but the client got a generic remote close. TestResults/VoiceBounds-NetworkConditions/fab52c8e11b6488e8c826f1ece08b8da
+The fixture now observes the host's actual rejection trace. Ordinary transport still requires the explicit client reason; gameplay and transport policy were not changed.
+
+launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+arena
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=64; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3644; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+arena-voice
+Voice host exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Installed and hash-verified 629 Windows build files.
+Synthetic audio verified packet and playback permissions. Live microphone listening and current map playtest remain pending.

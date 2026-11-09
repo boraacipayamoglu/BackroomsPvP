@@ -1,8 +1,22 @@
-# Authored voice room bounds
+# Authored voice areas
 
-**Current FACILITY-v42 layout:** The current footprint is x[-45,45], z[-5,85], with the original x=-5/+5 sector planes and adjacent radio chain. See [FacilityLevelGuide.md](FacilityLevelGuide.md) for current locations and Unity steps; earlier milestone descriptions remain below.
+## Current labyrinth
 
-Current room content: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. The supplied scene already contains the required reference; no new manual setup is required.
+The **Voice room bounds** object in Room Greybox has three explicit local volumes. Each volume assigns a radio sector and an acoustic area. Several touching or separate volumes can share an area, so an area can follow a bend or branch in a later layout. An explicitly marked area ID of **−1** keeps its radio sector and has no proximity coverage. This is available to layout authors. The saved labyrinth uses areas 1–3 throughout its three sectors.
+
+The host uses players' body positions to assign the areas. Shared faces go to the higher sector ID, then the higher acoustic area ID within a sector. Points outside all volumes are unassigned. The Editor rejects volumes with overlapping interiors, invalid dimensions, or labels that disagree with the communication asset. A rejected set blocks starting a room session and disables spatial voice. Shared lobby, intermission and results voice has its own rules.
+
+1. In Unity, open **Room Greybox** and select **Room Session > Voice room bounds** outside Play mode.
+2. Expand **Regions** in the Inspector. Each entry has a **Room**, **Area**, and local **Min** and **Max**. With Gizmos on, the selected object shows the three boxes.
+3. Choose **BackroomsPvP > Layout Trial > Validate Current Voice Areas** after an authoring change to check this scene's volumes against its communication asset. **Run Voice Bounds Checks** runs the separate geometry regression cases.
+
+The saved scene already uses the authored areas. The menu **BackroomsPvP > Layout Trial > Convert Voice Bounds to Authored Areas** converts an older stripe-based Room Greybox scene using its saved boundaries. Earlier saved layouts can still use their stripe data. [Verification](Verification/VoiceAreasEvidence.txt)
+
+## Earlier footprint checkpoints
+
+FACILITY-v42 used a footprint of X −45…45 and Z −5…85 with sector planes at X −5 and 5. That checkpoint used adjacent-sector radio. [Earlier facility layout](FacilityLevelGuide.md)
+
+The SERVICE-LOOP-v41 checkpoint introduced the saved bounds reference. The technical arena was LIGHT-v11 at that point.
 
 Live room assignment now uses **RoomLayout.VoiceBounds**, a child RoomVoiceBounds component. Its local minimum/maximum and two X boundaries describe the current three-room communication footprint. Server-owned player feet are transformed into this frame; the server sends the resulting room/area profiles to clients. Clients do not assign permissions from their own camera or local bounds.
 

@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-09. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
+Updated 2026-11-10. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | The current labyrinth uses explicit radio-sector and acoustic-area volumes. The host classifies body positions, and the voice tests exercise a temporary irregular area and radio-only section. [Voice area guide](VoiceBoundsGuide.md) |
 | Implemented and automatically verified | The existing terminal opens a local four-digit window with a keypad, keyboard shortcuts, result messages and a shader-styled industrial panel. Keyboard entry, unlock, restart and launcher checks passed. In-game appearance and mouse keypad feel remain to be checked. [Code terminal guide](CodeTerminalTestGuide.md) |
 | Implemented and automatically verified | All ten CCTV housings have worn steel, yellow markings and dark lens faces. Textured brackets sit behind the housings, and active-camera LEDs still blink. [Labyrinth guide](LabyrinthTrialGuide.md) · [Verification](Verification/CctvFinishEvidence.txt) |
 | Implemented and automatically verified | A saved doorway anchor places the shifting wall, crossing plane and safety sweep together. Normal and simulated four-player runs verify the relocated wall, occupancy and rehost behavior. [Wall authoring guide](WallPresentationGuide.md) |
@@ -36,8 +37,8 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented | Attacks, injury, capture, held rescue, protection and elimination; electrical defense; survivor CCTV station/lamp and eliminated first-person spectating |
 | Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
-| Next level design | Walk the current industrial labyrinth to judge landmarks, sightlines and route readability. Group play will inform chase and rescue pacing. Floor 2 currently reuses the layout. A distinct second layout and selection from authored variants remain open. |
-| Next foundation | Floor-specific spatial voice regions, safe voice updates when topology changes, and clearer session/journey/floor ownership. |
+| Next level design | Walk the current industrial labyrinth to judge landmarks, sightlines and route readability. Group play will inform chase and rescue pacing. The first distinct Floor 2 will have four radio sectors. The playable two-floor test still reuses Room Greybox. |
+| Next foundation | Give each active floor's communication topology its own voice permission context before enabling alternate live graphs. Continue separating session, journey and floor ownership. |
 | Designed for later | Three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles will need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. |
 | Pending checks | Solo maze and camera appearance, live CCTV announcement and aim feel, physical listening for the newer voice rules, timed escape, mouse and automatic-wall feel, four-friend balance, and separate host/client 1440p/120 FPS measurements. |
 | Later or tentative | Progression items, distinct floors, Steam, elevator/final presentation, jumpscares, CCTV remote doors/traps, special eliminated-player rescue and optional survival reward. |
@@ -101,6 +102,6 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
 | Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 
-On 2026-10-26 Bora explicitly directed that a needed or pending manual check must not stop continued work. Keep those checks pending while progressing through resolved steps; permission to continue is not a passed test. Ask about consequential unresolved gameplay decisions. See `Plan.md` for history and `Progress.md` for evidence.
+Bora confirmed the workflow on 2026-11-10. Continue through steps that can be verified automatically. Record hands-on checks as pending and continue independent work. Ask when a consequential design decision is open, or when the result of a hands-on check is needed for the next dependent step. [Project plan](Plan.md) · [Progress](Progress.md)
 
 The shared completed/pending checklist, deferred requests and optional later ideas are collected in [DeferredFeatures.md](DeferredFeatures.md). Keep that file updated when work progresses, checks are accepted or Bora leaves something for later; retain detailed verification here and in `Progress.md`.

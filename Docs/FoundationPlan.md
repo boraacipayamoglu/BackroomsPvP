@@ -122,6 +122,10 @@ These are code/document findings and change risks. They are not claims of newly 
 | Before an information-hiding playtest | `LanVoiceInput.cs:206–210` shows participant role/life and, outside restricted camera UI, room/area diagnostics during PvP | This gives information the intended communication game should control. Implemented for normal PvP voice-panel labels in PVP-HUD-v30; neutral diagnostics remain. Received profiles are unchanged, so this addresses normal UI disclosure only. Do not change the approved voice permission rules to hide a debug display. |
 | Before tuning / distribution | Settings are split across constants and prefab fields; diagnostics compile alongside runtime types | Introduce validated rules definitions and explicit diagnostic bootstrapping. Verify development and nondevelopment builds when isolating tests. Current guards are not evidence of an active release cheat path. |
 
+Room Greybox now assigns sector and acoustic labels from explicit server-side volumes. The current communication asset still limits the playable topology to its three sectors. Bora chose four sectors for the first distinct Floor 2, and its authoring fixture exercises four labels without enabling live admission. [Voice area guide](VoiceBoundsGuide.md)
+
+For the next slice, bind the accepted floor/layout and its communication definition to the active voice context. Test two topologies that reuse some sector and area IDs. The host should reject old uploads, clients should reject old forwarded frames and clear buffered playback, and shared intermission voice should work independently of the active graph.
+
 ## Proposed ownership and dependencies
 
 These are responsibility boundaries, not a mandate to create an interface or assembly for each box immediately.

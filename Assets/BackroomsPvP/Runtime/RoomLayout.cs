@@ -34,15 +34,22 @@ namespace BackroomsPvP
         public bool TryGetCommunication(out FloorCommunicationDefinition definition)
         {
             definition=null;
-            return isActiveAndEnabled && Communication!=null && Communication.TryGetPrototypeDefinition(out definition);
+            if (!isActiveAndEnabled || Communication == null || !Communication.TryGetPrototypeDefinition(out definition))
+                return false;
+            if (!OwnsVoiceBounds || VoiceBounds.Matches(definition)) return true;
+            definition = null;
+            return false;
         }
         public bool TryGetVoiceProfile(Vector3 feet,out int room,out int area)
         {
             room=0;area=-1;
-            if(!TryGetCommunication(out var definition) || !TryGetVoiceRoom(feet,out int found))return false;
-            if(found==0)return true;
-            if(!definition.TryGetSingleAcousticArea(found,out area))return false;
-            room=found;return true;
+            if (!TryGetCommunication(out var definition) || !OwnsVoiceBounds ||
+                !VoiceBounds.TryGetRegion(feet, out int found, out int acoustic)) return false;
+            if (found == 0) return true;
+            if (!VoiceBounds.HasAuthoredRegions && !definition.TryGetSingleAcousticArea(found, out acoustic)) return false;
+            room = found;
+            area = acoustic;
+            return true;
         }
 
         private bool OwnsVoiceBounds => isActiveAndEnabled && VoiceBounds != null &&
@@ -52,7 +59,7 @@ namespace BackroomsPvP
         public bool TryGetVoiceRoom(Vector3 feet, out int room)
         {
             room = 0;
-            return OwnsVoiceBounds && VoiceBounds.TryGetRoom(feet, out room);
+            return OwnsVoiceBounds && VoiceBounds.TryGetRegion(feet, out room, out _);
         }
 
         public bool TryGetSpawnPosition(int slot, out Vector3 position)
