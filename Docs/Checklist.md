@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | A saved doorway anchor places the shifting wall, crossing plane and safety sweep together. Normal and simulated four-player runs verify the relocated wall, occupancy and rehost behavior. [Wall authoring guide](WallPresentationGuide.md) |
 | Implemented and automatically verified | Industrial finish for the current labyrinth with tiled concrete and steel, yellow accents and three landmarks. Level, CCTV and launcher checks passed. Player feedback on navigation and visual feel remains pending. [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Implemented and automatically verified | Optional two-floor journey with a fresh puzzle, host-controlled shared-voice intermission, original monster, prisoner return and final escape. Live listening remains pending. [Journey test guide](JourneyTestGuide.md) |
 | Implemented and automatically verified | Single dropped security card, three unlockable shortcuts, camera speaker voice, five-degree CCTV aiming, compact camera models, thicker partitions, clearer fuse text and survivor-only PvP flashlight. CCTV, defense and Editor launcher checks passed. Live camera voice and aim feel remain pending. [Security access guide](SecurityAccessGuide.md) |
@@ -34,7 +35,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
 | Next level design | Refine route readability and chase/rescue pacing. Authored layout variants are selected future direction; extra layouts/floors and their loading/selection remain unimplemented. |
-| Next foundation | Variable spatial room/area coverage and topology-change voice fences; remaining wall/zone coordinates and broader spatial coverage; coherent second layout; clearer session/run/floor ownership |
+| Next foundation | Variable spatial room/area coverage and topology-change voice fences, a coherent second layout and clearer session/journey/floor ownership |
 | Next gameplay after design | Some simultaneous station puzzles with a slower solo fallback, and later special rescue for selected spectators |
 | Pending checks | Fresh physical listening/UI feel, remaining timed-escape/mouse/automatic-wall feel, four-friend balance and 1440p/120 FPS measurement; these do not stop independent work |
 | Later or tentative | Discuss textures and broader layouts together. Steam, elevator/final presentation, jumpscares, CCTV remote doors/traps, special eliminated-player rescue and optional survival reward remain on the backlog. |

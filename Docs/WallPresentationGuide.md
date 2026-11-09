@@ -1,19 +1,19 @@
 # Shifting wall mesh and collider ownership
 
-Current room content: **SERVICE-LOOP-v41**. Original arena: **LIGHT-v11**. The supplied scene already points to the required wall prefab; no new manual setup is required.
+Current room content is **WALL-ANCHOR-v57**. Room Greybox already has the wall prefab and doorway anchor. The arena uses **LIGHT-v13**.
 
 RoomTestRun.WallPrefab owns the local cube mesh, renderer and solid box collider. Each network-spawned run creates one ShiftingWallPresentation child and releases/deactivates it on despawn. The run still owns the network snapshot, host override, survivor crossing history, occupancy sweep, cooldown, pending queue, cancellation and reset. The presenter receives layout snapshots and cannot queue a change or decide whether the passage is clear.
 
-The cube's original mesh, dimensions, collider, panel material and orange property block are retained. Both existing poses and their 1.5 m passages remain. Invalid required references block round reset/start before player mutation and deny shifts. Crossing history is discarded while a view is invalid; a pending wall remains stationary until valid data is restored and the ordinary occupied-area check permits movement. Scene changes add one prefab reference and preserve existing geometry.
+The saved south doorway uses the original orange cube and both 1.5 m passages. Invalid references block round reset and start before player mutation and deny shifts. The run clears crossing history while the view is invalid. A pending wall waits until its binding is valid and the ordinary occupied-area check permits movement.
 
-This is a presentation/collision ownership boundary. Pose coordinates, the swept region and doorway crossing coordinates still use the original ShiftingWallState/WallCrossingTracker contracts. Spatial authoring of a different doorway remains a separate foundation step.
+The doorway anchor defines the origin, facing and floor height for both layouts, the crossing trigger and the safety sweep. The moving wall binds to the saved pose when the session starts. Move the anchor outside Play mode so peers can load the same saved pose. The geometry uses a 3 m aperture with the two halves along the anchor's local Z axis.
 
 ## Optional Unity inspection steps
 
 1. Stop Play mode and choose **BackroomsPvP > Open Room Greybox**.
-2. Select **Room test completion** and inspect **Room Test Run > Wall Prefab**. It points to **Assets/BackroomsPvP/Prefabs/ShiftingWallPresentation.prefab**.
-3. Open that prefab to inspect its renderer, mesh and enabled solid BoxCollider. Keep the current dimensions, unit collider and identity rotation while the fixed sweep/doorway contract remains. Existing malformed assets require explicit repair; Editor setup preserves an existing valid prefab.
-4. Choose **BackroomsPvP > Run Wall Presentation Checks** for definition, ownership, original-model and teardown checks. **Run Shifting Wall Checks** exercises both actual prefab passages against the fixed frame. Normal Editor Play and the existing host/local-client controls continue to work; save changes before building a matching client.
+2. Select **Room test completion** and inspect **Room Test Run > Wall Frame**. It points to **Shifting wall doorway anchor**. Use an upright, unit-scale anchor and rotate only about Y.
+3. To author a new doorway, move the static opening and its anchor together. Keep the prefab's dimensions and solid BoxCollider. Run **BackroomsPvP > Run Shifting Wall Checks** to check capsule clearance at the saved anchor in both layouts.
+4. Save the scene and build matching room clients. The normal Editor Play and host controls use the saved anchor automatically.
 
 ## Repeatable engineering checks
 
@@ -25,4 +25,4 @@ This is a presentation/collision ownership boundary. Pose coordinates, the swept
 
 The wall fixture uses four actual local players. It checks both clear routes and blocked surfaces, occupied queues, invalid required data, cancellation/reset, reconnect/rehost and root cleanup. Its GPU control recreates the original cube construction and compares complete URP ambient-occlusion noise cycles, with an absent-wall positive control. The normal game pipeline stays enabled and its assets stay unchanged. This avoids comparing two different SSAO noise phases as though they were a geometry change.
 
-See [WallPresentationEvidence.txt](Verification/WallPresentationEvidence.txt) for compilation, selected runs, rendered checks and the retained initial comparator failure. Physical voice, group balance, UI feel and 1440p/120 FPS remain separate acceptance work.
+See [Wall anchor evidence](Verification/WallAnchorEvidence.txt) for the relocated doorway run and [earlier wall presentation evidence](Verification/WallPresentationEvidence.txt) for the original comparator results.

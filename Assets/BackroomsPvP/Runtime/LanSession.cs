@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-INDUSTRIAL-v56";
+        public const string RoomProtocol = "BackroomsPvP-LAN-WALL-ANCHOR-v57";
         public const string ArenaProtocol = "BackroomsPvP-LAN-LIGHT-v13";
         private string Protocol => Rooms != null ? RoomProtocol : ArenaProtocol;
         public bool UsePvpLobby { get; private set; }

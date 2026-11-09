@@ -741,3 +741,7 @@ Bora replaced the timer with a host button so groups can take the break they nee
 ## 084 - Industrial finish for the current labyrinth (2026-11-09)
 
 Bora chose to polish the existing labyrinth with concrete, metal and yellow accents. The floor should feel like a maze with a few strong landmarks. Use a yellow entrance frame, steel Security frontage and three yellow risers. Keep the repeated corridor palette and neutral sector signs so players can get lost and then recognize a place. Distinct Floor 2 layout design stays open. [Labyrinth guide](LabyrinthTrialGuide.md)
+
+## 085 - Author the shifting doorway as one frame (2026-11-09)
+
+Use one saved, upright doorway anchor for the wall poses, crossing plane and safety sweep. The current labyrinth keeps its south junction. Bind the wall to the saved pose at session start so an accidental edit during play cannot move the solid wall. This lets later authored layouts position the same mechanic with their own doorway geometry. [Wall authoring guide](WallPresentationGuide.md)

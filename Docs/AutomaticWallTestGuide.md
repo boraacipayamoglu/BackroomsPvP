@@ -1,11 +1,11 @@
 # Automatic doorway wall
 
-Current room protocol: **FACILITY-v42**. Use matching local clients through the usual Editor launcher. No Inspector setup, scene regeneration, download or Mac build is needed.
+Use matching room clients through the usual Editor launcher. The saved doorway anchor is ready in Room Greybox. [Wall authoring guide](WallPresentationGuide.md)
 
 ## Solo Editor check
 
-1. Open **BackroomsPvP > Open Room Greybox**, enter Play mode and choose ordinary **Host**. The orange Room 1–2 wall starts in **A**, with the north half open (toward the ROOM signs).
-2. Walk through that open half into Room 2 and step at least one metre clear. It automatically changes to **B**, opening the south half (toward the symbol boards). Both passages remain 1.5 m wide. The upper-left panel shows the layout and automatic cooldown seconds.
+1. Open **BackroomsPvP > Open Room Greybox**, enter Play mode and choose ordinary **Host**. The orange wall at the south junction starts in **A**, with the north half open.
+2. Walk through that open half and step at least one metre clear. It automatically changes to **B**, opening the south half. Both passages are 1.5 m wide. The upper-left panel shows the layout and automatic cooldown seconds.
 3. Wait at least five seconds after the change, then return through the newly open half. It changes back to A. Crossings during cooldown are ignored, not saved for later.
 4. Optional solo safety check: stand inside the open half, press Esc and use the diagnostic **Shift wall** button. The status should show **WAIT** and the wall must stay put until your whole body clears the moving area. This uses the same clearance check as an automatic request. The five-second automatic cooldown begins when the wall actually changes; you do not need to stop on an exact crossing point.
 5. Stop/rehost to reset A and clear the cooldown/history. The **Shift wall** button remains a host diagnostic override: it bypasses the automatic cooldown but still waits for body clearance. The multiplayer round keeps running while the mouse is released.

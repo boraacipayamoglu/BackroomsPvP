@@ -123,3 +123,5 @@ The portable scripts were added during repository preparation. On 2026-10-20, `S
 - [Security access](SecurityAccessEvidence.txt) — host-approved intermission, card and shortcut authority, camera voice and aim, room geometry and compatibility checks.
 
 - [Industrial labyrinth](IndustrialLabyrinthEvidence.txt) — saved materials and landmarks, geometry comparison, Unity previews, CCTV, compatibility and launcher checks.
+
+- [Shifting doorway anchor](WallAnchorEvidence.txt) — authored frame, relocated wall movement, occupancy, compatibility and launcher checks.

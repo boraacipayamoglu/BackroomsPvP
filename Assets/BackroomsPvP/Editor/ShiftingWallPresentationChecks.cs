@@ -15,6 +15,10 @@ namespace BackroomsPvP.Editor
             Check(prefab!=null && prefab.HasBindings,"persistent prefab definition");
             Check(prefab.GetComponentsInChildren<Unity.Netcode.NetworkObject>(true).Length==0,"no independent network object");
             var owner=new GameObject("Wall view owner").AddComponent<RoomTestRun>();var other=new GameObject("Other wall owner").AddComponent<RoomTestRun>();
+            var frame = new GameObject("Temporary doorway anchor").transform;
+            frame.SetParent(owner.transform, false);
+            frame.position = ShiftingWallState.LegacyOrigin;
+            owner.WallFrame = frame;
             var legacy=GameObject.CreatePrimitive(PrimitiveType.Cube);ShiftingWallPresentation view=null;
             try
             {
@@ -46,9 +50,31 @@ namespace BackroomsPvP.Editor
                 view.transform.localScale=Vector3.one;Check(!view.HasBindings,"changed wall dimensions rejected");view.transform.localScale=ShiftingWallState.Size;
                 owner.transform.localScale=new Vector3(2,1,1);Check(!view.IsBoundTo(owner),"scaled owner cannot disagree with fixed sweep");owner.transform.localScale=Vector3.one;
                 view.enabled=false;Check(!view.HasBindings,"disabled presenter rejected");view.enabled=true;
+                frame.position += Vector3.right;
+                Check(!view.IsBoundTo(owner) && !view.Apply(0) && view.transform.position == before,"live anchor change cannot move a bound wall");
+                frame.position = ShiftingWallState.LegacyOrigin;
                 Check(view.Apply(0) && view.IsBoundTo(owner),"restored bindings");
                 view.Release();view.Release();Physics.SyncTransforms();
                 Check(!view.gameObject.activeSelf && !view.IsBoundTo(owner) && view.Solid.bounds.size==Vector3.zero,"release deactivates collision and owner");
+
+                UnityEngine.Object.DestroyImmediate(view.gameObject);
+                view = UnityEngine.Object.Instantiate(prefab, owner.transform, false);
+                frame.SetPositionAndRotation(new Vector3(8, 0, 3), Quaternion.Euler(15, 90, 0));
+                Check(!owner.HasWallFrame && !view.Bind(owner, null), "tilted frame rejected");
+                frame.rotation = Quaternion.Euler(0, 90, 0);
+                Check(view.Bind(owner, null) && view.IsBoundTo(owner), "translated and rotated frame bound");
+                for (byte layout = 0; layout < 2; layout++)
+                {
+                    Check(view.Apply(layout), "rotated layout applied");
+                    Physics.SyncTransforms();
+                    Check(Vector3.Distance(view.Solid.bounds.center, frame.TransformPoint(ShiftingWallState.LocalPosition(layout))) < 0.001f &&
+                        Vector3.Distance(view.Solid.bounds.size, new Vector3(1.5f, 2.5f, 0.3f)) < 0.001f, "rotated solid and mesh agree");
+                }
+                var worldToWall = Quaternion.Inverse(frame.rotation);
+                var body = new Bounds(frame.TransformPoint(new Vector3(0.55f, 1, 0.6f)), new Vector3(0.7f, 2, 0.7f));
+                Check(ShiftingWallState.OccupiesSweep(body, frame.position, worldToWall), "body touching rotated sweep waits");
+                body.center = frame.TransformPoint(new Vector3(1, 1, 0.6f));
+                Check(!ShiftingWallState.OccupiesSweep(body, frame.position, worldToWall), "clear rotated sweep permits shifting");
             }
             finally
             {
@@ -56,8 +82,9 @@ namespace BackroomsPvP.Editor
                 UnityEngine.Object.DestroyImmediate(owner.gameObject);UnityEngine.Object.DestroyImmediate(other.gameObject);UnityEngine.Object.DestroyImmediate(legacy);
             }
             var boundRun=UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
-            Check(boundRun!=null && boundRun.WallPrefab==prefab,"saved run prefab wiring");
-            ShiftingWallAssets.Ensure();Check(boundRun.WallPrefab==prefab,"repeated setup preserves existing prefab");
+            Check(boundRun!=null && boundRun.WallPrefab==prefab && boundRun.HasWallFrame,"saved run prefab and doorway wiring");
+            var savedFrame = boundRun.WallFrame;
+            ShiftingWallAssets.Ensure();Check(boundRun.WallPrefab==prefab && boundRun.WallFrame==savedFrame,"repeated setup preserves authored bindings");
             Debug.Log("[BPVP-WALL-VIEW-CHECKS] PASS checks="+checks+"; exact legacy mesh/collision/render model, owner, invalid definitions and release.");
         }
     }

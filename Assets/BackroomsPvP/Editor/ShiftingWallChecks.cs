@@ -36,6 +36,9 @@ namespace BackroomsPvP.Editor
             Check(!reset.Pending && reset.Layout == 0 && reset.Epoch != state.Epoch, "new round resets A");
             var invalid = new ShiftingWallState { Layout = 2, Pending = true };
             Check(!invalid.TryQueue(out _) && !invalid.TryApply(false, 0, out _), "invalid layout rejected");
+            var run = UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
+            if (run == null || !run.HasWallFrame) throw new InvalidOperationException("Saved doorway anchor is missing.");
+            var frame = run.WallFrame;
             for (byte layout = 0; layout < 2; layout++)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<ShiftingWallPresentation>(ShiftingWallAssets.PrefabPath);
@@ -43,24 +46,27 @@ namespace BackroomsPvP.Editor
                 var wall = UnityEngine.Object.Instantiate(prefab).gameObject;
                 try
                 {
-                    wall.transform.position = ShiftingWallState.Position(layout); wall.transform.localScale = ShiftingWallState.Size;
-                    Physics.SyncTransforms(); var bounds = wall.GetComponent<Collider>().bounds;
+                    var position = ShiftingWallState.LocalPosition(layout);
+                    wall.transform.SetPositionAndRotation(frame.TransformPoint(position), frame.rotation);
+                    wall.transform.localScale = ShiftingWallState.Size;
+                    Physics.SyncTransforms();
+                    var bounds = new Bounds(position, ShiftingWallState.Size);
                     Check(bounds.min.z >= -RoomLayout.DoorHalfWidth && bounds.max.z <= RoomLayout.DoorHalfWidth, "wall stays inside aperture");
                     float gap = layout == 0 ? RoomLayout.DoorHalfWidth - bounds.max.z : bounds.min.z + RoomLayout.DoorHalfWidth;
                     Check(gap >= 1.5f && Mathf.Abs(bounds.max.y - 2.5f) < 0.001f, "1.5 m passage below lintel");
                     for (int step = 0; step <= 8; step++)
                     {
-                        var feet = new Vector3(-6 + step * 0.25f, 0.1f, ShiftingWallState.PassageCenter(layout));
+                        var feet = frame.TransformPoint(new Vector3(-1 + step * 0.25f, 0.1f, ShiftingWallState.PassageCenter(layout)));
                         Check(!Physics.CheckCapsule(feet + Vector3.up * 0.35f, feet + Vector3.up * 1.65f, 0.35f), "full body fits passage including fixed frame");
                     }
-                    Check(ShiftingWallState.SweptBounds.Contains(bounds.min) && ShiftingWallState.SweptBounds.Contains(bounds.max), "sweep contains whole wall");
+                    Check(ShiftingWallState.LocalSweptBounds.Contains(bounds.min) && ShiftingWallState.LocalSweptBounds.Contains(bounds.max), "sweep contains whole wall");
                 }
                 finally { UnityEngine.Object.DestroyImmediate(wall); }
             }
             foreach (float z in new[] { -0.75f, 0, 0.75f })
-                Check(ShiftingWallState.SweptBounds.Intersects(new Bounds(new Vector3(-5, 1, z), new Vector3(0.7f, 2, 0.7f))), "both endpoints and middle occupied");
-            Check(ShiftingWallState.SweptBounds.Intersects(new Bounds(new Vector3(-5.6f, 1, 0), new Vector3(0.7f, 2, 0.7f))), "body overlaps even with feet outside wall thickness");
-            Check(!ShiftingWallState.SweptBounds.Intersects(new Bounds(new Vector3(-6, 1, 0), new Vector3(0.7f, 2, 0.7f))), "clear side");
+                Check(ShiftingWallState.OccupiesSweep(new Bounds(new Vector3(0, 1, z), new Vector3(0.7f, 2, 0.7f)), Vector3.zero, Quaternion.identity), "both endpoints and middle occupied");
+            Check(ShiftingWallState.OccupiesSweep(new Bounds(new Vector3(-0.5f, 1, 0), new Vector3(0.5f, 2, 0.7f)), Vector3.zero, Quaternion.identity), "body touching sweep with feet outside wall thickness");
+            Check(!ShiftingWallState.OccupiesSweep(new Bounds(new Vector3(-1, 1, 0), new Vector3(0.7f, 2, 0.7f)), Vector3.zero, Quaternion.identity), "clear side");
             Debug.Log("[BPVP-WALL-CHECKS] PASS checks=" + checks + "; atomic queue/apply/reset, occupied sweep, serialization, fixed frame and both 1.5 m capsule routes.");
         }
     }

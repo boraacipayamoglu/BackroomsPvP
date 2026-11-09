@@ -38,32 +38,37 @@ namespace BackroomsPvP.Editor
                 var tracker = new WallCrossingTracker();
                 int events = 0;
                 for (int sample = 0; sample <= 40; sample++)
-                    if (tracker.Observe(new Vector3(-5 + direction * (-1 + sample * 0.05f), 0, 0.75f), 1, 1)) events++;
+                    if (tracker.Observe(new Vector3(direction * (-1 + sample * 0.05f), 0, 0.75f), 1, 1)) events++;
                 Check(events == 1, "continuous crossing once in each direction");
                 for (int sample = 0; sample < 8; sample++)
-                    Check(!tracker.Observe(new Vector3(-5 + direction, 0, 0.75f), 1, 1), "stationary frames cannot repeat");
+                    Check(!tracker.Observe(new Vector3(direction, 0, 0.75f), 1, 1), "stationary frames cannot repeat");
             }
             foreach (float z in new[] { -4f, -1.5f, 1.5f, 4f })
             {
                 var tracker = new WallCrossingTracker(); bool fired = false;
-                for (int sample = 0; sample <= 40; sample++) fired |= tracker.Observe(new Vector3(-6 + sample * 0.05f, 0, z), 1, 1);
+                for (int sample = 0; sample <= 40; sample++) fired |= tracker.Observe(new Vector3(-1 + sample * 0.05f, 0, z), 1, 1);
                 Check(!fired, "outside aperture cannot trigger");
             }
             foreach (int kind in new[] { 0, 1, 2 })
             {
-                var tracker = new WallCrossingTracker(); tracker.Observe(new Vector3(-5.3f, 0, 0.75f), 1, 1);
-                Check(!tracker.Observe(new Vector3(kind == 0 ? -4 : -4.85f, 0, 0.75f),
+                var tracker = new WallCrossingTracker(); tracker.Observe(new Vector3(-0.3f, 0, 0.75f), 1, 1);
+                Check(!tracker.Observe(new Vector3(kind == 0 ? 1 : 0.15f, 0, 0.75f),
                     kind == 1 ? 2u : 1u, kind == 2 ? 2u : 1u), "jump/reposition/life transition rebaseline");
-                Check(!tracker.Observe(new Vector3(-4.7f, 0, 0.75f), kind == 1 ? 2u : 1u,
+                Check(!tracker.Observe(new Vector3(0.3f, 0, 0.75f), kind == 1 ? 2u : 1u,
                     kind == 2 ? 2u : 1u), "no stale crossing after discontinuity");
             }
             var jitter = new WallCrossingTracker();
-            jitter.Observe(new Vector3(-5.4f, 0, 0.75f), 1, 1);
+            jitter.Observe(new Vector3(-0.4f, 0, 0.75f), 1, 1);
             for (int sample = 0; sample < 20; sample++)
-                Check(!jitter.Observe(new Vector3(-5 + (sample % 2 == 0 ? -0.05f : 0.05f), 0, 0.75f), 1, 1), "plane jitter stays inside dead band");
-            Check(jitter.Observe(new Vector3(-4.7f, 0, 0.75f), 1, 1), "leaving dead band fires once");
+                Check(!jitter.Observe(new Vector3(sample % 2 == 0 ? -0.05f : 0.05f, 0, 0.75f), 1, 1), "plane jitter stays inside dead band");
+            Check(jitter.Observe(new Vector3(0.3f, 0, 0.75f), 1, 1), "leaving dead band fires once");
             Check(!jitter.Observe(new Vector3(float.NaN, 0, 0), 1, 1) &&
-                !jitter.Observe(new Vector3(-5.3f, 0, 0.75f), 1, 1), "invalid position clears history");
+                !jitter.Observe(new Vector3(-0.3f, 0, 0.75f), 1, 1), "invalid position clears history");
+            var abandoned = new WallCrossingTracker();
+            abandoned.Observe(new Vector3(-0.3f, 0, 0.75f), 1, 1);
+            abandoned.Observe(new Vector3(0.02f, 0, 0.75f), 1, 1);
+            for (int sample = 1; sample <= 23; sample++) abandoned.Observe(new Vector3(0.02f, 0, 0.75f + sample * 0.2f), 1, 1);
+            Check(!abandoned.Observe(new Vector3(0.3f, 0, 5.35f), 1, 1), "leaving the local approach clears an unfinished crossing");
             Debug.Log("[BPVP-AUTO-WALL-CHECKS] PASS checks=" + checks + "; bidirectional continuous crossing, aperture/deadband, teleport/life fences, pending/cooldown boundaries and snapshot.");
         }
     }

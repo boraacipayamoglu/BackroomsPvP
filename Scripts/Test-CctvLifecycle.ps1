@@ -331,7 +331,8 @@ try {
             'wv-invalidate','wv-denied','wv-restore','wall-host-occupy','wall-queue','end-round','wall-cancelled',
             'start-client','wall-reset','wall-apply','wall-occupy','wall-queue','leave-client','rejoin-client','ready','wall-snapshot-b',
             'wv-check-b','start-host','wall-reset','stop-host','rehost','join-all','ready','wv-default','start-client','wall-reset',
-            'wv-check-a','stop-host','finish')
+            'wv-check-a','stop-host','wa-alternate','rehost','join-all','ready','start-host',
+            'wa-prepare','wa-cross','wa-occupy','wa-clear','wa-drift','wa-restore','stop-host','wa-default-anchor','finish')
     }
     if ($LevelLayout) {
         $walk = @('level-place','level-main','level-north-place','level-north')
@@ -452,7 +453,7 @@ try {
     if ($CaptureBinding) { $cases='default-and-relocated-anchors,invalid-reset-atomicity,station-capture-denial,owner-capture-rescue-elimination,marker-model,host-client-role-swap,rejoin-rehost,restored-default' }
     if ($ClueBinding) { $cases='explicit-private-root,old-name-decoy,renamed-root-GPU-redaction,station-and-spectator,layer-shadow-ownership,rejoin-rehost' }
     if ($VoiceBounds) { $cases='authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost' }
-    if ($WallPresentation) { $cases='owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup' }
+    if ($WallPresentation) { $cases='owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup,translated-rotated-anchor' }
     if ($RehostCycles -gt 0) { $cases="repeated-start-end-stop-rehost-join; cycles=$RehostCycles; no automatic join retry or timeout change" }
     if ($SameSectorRadio) { $cases='same-sector-only,three-sectors,long-range,adjacent-and-nonadjacent-denial,station-physical-radio,speaker-and-listener-mute,monster-denied,prisoner-allowed,eliminated-denied,outside-denied,host-client-role-swap,round-rejoin-rehost' }
     if ($PvpEntry) { $cases='accepted-roster-role-spawns,all-four-monster-identities,healthy-reset,prisoner-reset,invalid-start-atomicity,unchanged-admission,round-rejoin-rehost' }

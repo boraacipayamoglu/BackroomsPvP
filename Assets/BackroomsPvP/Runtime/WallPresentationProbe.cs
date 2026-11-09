@@ -12,8 +12,12 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
         private ShiftingWallPresentation savedWallPrefab;
         private ShiftingWallState viewWallBefore;
+        private static readonly Vector3 AlternateWallOrigin = new Vector3(8, 0, 3);
+        private static readonly Quaternion AlternateWallRotation = Quaternion.Euler(0, 90, 0);
+        private Vector3 wallPoseBeforeDrift;
         private bool StepWallPresentation()
         {
+            if (command.StartsWith("wa-", StringComparison.Ordinal)) return StepWallAnchor();
             if(!command.StartsWith("wv-",StringComparison.Ordinal))return false;
             if(Local==null || Run==null || !Run.IsSpawned)return true;
             Local.SubmitTestInput(Vector2.zero,90);
@@ -25,17 +29,19 @@ namespace BackroomsPvP
                 if(command=="wv-denied")Require(!Run.TryShiftWall(),"invalid wall view accepted shift");
                 if(command=="wv-invalid-reset" && slot==0)
                 {
-                    var prefab=Run.WallPrefab;var lobby=Run.Lobby;uint stamp=Run.Stamp;int puzzle=Run.Terminal.PuzzleId;
+                    var prefab=Run.WallPrefab;var frame=Run.WallFrame;var lobby=Run.Lobby;uint stamp=Run.Stamp;int puzzle=Run.Terminal.PuzzleId;
                     var lives=new SurvivorState[4];var epochs=new uint[4];var positions=new Vector3[4];
                     for(int i=0;i<4;i++){lives[i]=Player(i).Life;epochs[i]=Player(i).RepositionEpoch;positions[i]=Player(i).transform.position;}
                     try
                     {
                         Run.WallPrefab=null;Require(!Run.StartTestPvpRound(0),"missing wall prefab started round");
+                        Run.WallPrefab=prefab;Run.WallFrame=null;
+                        Require(!Run.StartTestPvpRound(0),"missing doorway anchor started round");
                         Require(Run.Lobby.Equals(lobby) && Run.Stamp==stamp && Run.Terminal.PuzzleId==puzzle,"invalid wall reset changed round/puzzle");
                         for(int i=0;i<4;i++)Require(Player(i).Life.Equals(lives[i]) && Player(i).RepositionEpoch==epochs[i] &&
                             Player(i).transform.position==positions[i],"invalid wall reset mutated player");
                     }
-                    finally{Run.WallPrefab=prefab;}
+                    finally{Run.WallPrefab=prefab;Run.WallFrame=frame;}
                 }
             }
             if(Elapsed<0.8)return true;
@@ -55,6 +61,77 @@ namespace BackroomsPvP
                 if(slot==0 && !sampled){sampled=true;RenderWallModel(view);}
             }
             Ack();return true;
+        }
+
+        private bool StepWallAnchor()
+        {
+            if (command == "wa-alternate" || command == "wa-default-anchor")
+            {
+                if (!Offline()) return true;
+                var run = FindAnyObjectByType<RoomTestRun>();
+                Require(run != null && run.HasWallFrame, "offline doorway anchor is missing");
+                bool alternate = command == "wa-alternate";
+                run.WallFrame.SetPositionAndRotation(alternate ? AlternateWallOrigin : ShiftingWallState.LegacyOrigin,
+                    alternate ? AlternateWallRotation : Quaternion.identity);
+                Ack();
+                return true;
+            }
+
+            var local = Local;
+            if (local == null || Run == null || !Run.PvpRunning) return true;
+            var frame = Run.WallFrame;
+            var view = Run.GetComponentInChildren<ShiftingWallPresentation>();
+            const int actor = 2;
+            bool crossing = command == "wa-cross" && slot == actor && Elapsed > 0.3 && Elapsed < 1.3;
+            float yaw = Mathf.Atan2(frame.right.x, frame.right.z) * Mathf.Rad2Deg;
+            local.SubmitTestInput(crossing ? Vector2.up : Vector2.zero, yaw);
+            if (!acted)
+            {
+                acted = true;
+                if (command == "wa-drift")
+                {
+                    wallPoseBeforeDrift = view.transform.position;
+                    viewWallBefore = Run.Wall;
+                    frame.position += Vector3.right;
+                }
+                if (command == "wa-restore") frame.position = AlternateWallOrigin;
+                if (slot == 0)
+                {
+                    if (command == "wa-prepare")
+                        Player(actor).ResetForRunOnServer(frame.TransformPoint(new Vector3(-1.5f, 0.1f, 0.75f)));
+                    if (command == "wa-occupy")
+                    {
+                        Player(actor).ResetForRunOnServer(frame.TransformPoint(new Vector3(0, 0.1f, -0.75f)));
+                        Require(Run.TryShiftWall(), "rotated wall host request failed");
+                    }
+                    if (command == "wa-clear")
+                        Player(actor).ResetForRunOnServer(frame.TransformPoint(new Vector3(1.6f, 0.1f, -0.75f)));
+                }
+            }
+            if (Elapsed < 0.75) return true;
+            if (command == "wa-drift")
+            {
+                Require(!Run.HasWallPresentation && !Run.TryShiftWall() && Run.Wall.Equals(viewWallBefore) &&
+                    view.transform.position == wallPoseBeforeDrift, "live anchor edit moved the wall or permitted a shift");
+                Ack();
+                return true;
+            }
+            if (command == "wa-cross" && (Elapsed < 1.4 || Run.Wall.Layout != 1 || Run.Wall.Pending ||
+                frame.InverseTransformPoint(Player(actor).transform.position).x < 0.8f)) return true;
+            if (command == "wa-prepare" && Vector3.Distance(Player(actor).transform.position,
+                frame.TransformPoint(new Vector3(-1.5f, 0.1f, 0.75f))) > 0.2f) return true;
+            if (command == "wa-clear" && (Run.Wall.Pending || Run.Wall.Layout != 0)) return true;
+            if (command == "wa-occupy")
+            {
+                if (slot != 0 && !Run.Wall.Pending && Run.Wall.Layout == 1) return true;
+                Require(Run.Wall.Pending && Run.Wall.Layout == 1, "body inside rotated sweep did not hold the wall");
+            }
+            Require(Run.HasWallPresentation && frame.position == AlternateWallOrigin && view != null &&
+                Vector3.Distance(view.transform.position, frame.TransformPoint(ShiftingWallState.LocalPosition(Run.Wall.Layout))) < 0.001f &&
+                Quaternion.Angle(view.transform.rotation, AlternateWallRotation) < 0.001f,
+                "replicated wall did not use the relocated frame");
+            Ack();
+            return true;
         }
         private void RenderWallModel(ShiftingWallPresentation view)
         {

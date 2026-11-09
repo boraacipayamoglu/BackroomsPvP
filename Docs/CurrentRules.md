@@ -1,5 +1,7 @@
 # Current game rules
 
+2026-11-09 — **WALL-ANCHOR-v57** binds the shifting wall, its crossing trigger and its safety sweep to one saved doorway. The current south junction uses its original two layouts. [Wall authoring guide](WallPresentationGuide.md)
+
 2026-11-09 — **INDUSTRIAL-v56** adds concrete, brushed steel, yellow accents and three landmarks to the current labyrinth. The previous route geometry and gameplay rules still apply. [Labyrinth guide](LabyrinthTrialGuide.md)
 
 2026-11-07 — **SECURITY-CARD-v55** makes the shared-voice intermission host-controlled. The monster has no flashlight. In the current labyrinth, a survivor can carry one security card to open three shortcuts or speak from the selected CCTV camera. The floor resets the card and doors on entry. [Journey test guide](JourneyTestGuide.md) · [Security access guide](SecurityAccessGuide.md)

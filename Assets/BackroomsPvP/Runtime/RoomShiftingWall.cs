@@ -10,6 +10,12 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         public ShiftingWallState Wall => shiftingWall.Value;
         public ShiftingWallPresentation WallPrefab;
+        public Transform WallFrame;
+        public bool HasWallFrame => WallFrame != null && WallFrame.parent == transform && WallFrame.gameObject.activeInHierarchy &&
+            Vector3.Distance(WallFrame.lossyScale, Vector3.one) < 0.0001f && Vector3.Dot(WallFrame.up, Vector3.up) > 0.999999f &&
+            FiniteWallPoint(WallFrame.position);
+
+        private static bool FiniteWallPoint(Vector3 p) => float.IsFinite(p.x) && float.IsFinite(p.y) && float.IsFinite(p.z);
         private ShiftingWallPresentation wallView;
         public bool HasWallPresentation => WallPrefab!=null && WallPrefab.HasBindings && wallView!=null && wallView.IsBoundTo(this);
         private BoxCollider wallCollider;
@@ -20,8 +26,8 @@ namespace BackroomsPvP
             shiftingWall.OnValueChanged += WallChanged;
             ResetWallCrossings();
             if (IsServer) shiftingWall.Value = Wall.Reset();
-            if(WallPrefab==null || !WallPrefab.HasBindings)
-            { Debug.LogError("[BPVP-WALL-VIEW] Missing/invalid wall prefab; round start is blocked.");return; }
+            if(WallPrefab==null || !WallPrefab.HasBindings || !HasWallFrame)
+            { Debug.LogError("[BPVP-WALL-VIEW] Missing/invalid wall prefab or doorway anchor; round start is blocked.");return; }
             wallView=Instantiate(WallPrefab,transform,false);
             if(!wallView.Bind(this,Panel!=null && Panel.Indicator!=null?Panel.Indicator.sharedMaterial:null))
             {
@@ -54,7 +60,9 @@ namespace BackroomsPvP
                 return;
             }
             if(!HasWallPresentation){ResetWallCrossings();return;}
-            ObserveWallCrossings();
+            Vector3 origin = WallFrame.position;
+            Quaternion worldToWall = Quaternion.Inverse(WallFrame.rotation);
+            ObserveWallCrossings(origin, worldToWall);
             if (!Wall.Pending) return;
             // Evaluate authoritative, enabled bodies immediately before changing solid geometry.
             Physics.SyncTransforms();
@@ -65,13 +73,13 @@ namespace BackroomsPvP
                     !client.PlayerObject.TryGetComponent<LanPlayer>(out var player) ||
                     player.RejoinedSpectator || player.Life.Condition == SurvivorCondition.Eliminated) continue;
                 var body = player.GetComponent<CharacterController>();
-                if (body == null || !body.enabled || ShiftingWallState.SweptBounds.Intersects(body.bounds))
+                if (body == null || !body.enabled || ShiftingWallState.OccupiesSweep(body.bounds, origin, worldToWall))
                 { occupied = true; break; }
             }
             if (Wall.TryApply(occupied, NetworkManager.ServerTime.Time, out var applied)) shiftingWall.Value = applied;
         }
         private void ResetWallCrossings() { wallCrossings.Clear(); staleWallCrossings.Clear(); }
-        private void ObserveWallCrossings()
+        private void ObserveWallCrossings(Vector3 origin, Quaternion worldToWall)
         {
             staleWallCrossings.Clear();
             foreach (var entry in wallCrossings)
@@ -84,7 +92,7 @@ namespace BackroomsPvP
                     (PvpEnabled && AssignedRole(client.ClientId) != VoiceRole.Survivor))
                 { wallCrossings.Remove(client.ClientId); continue; }
                 wallCrossings.TryGetValue(client.ClientId, out var tracker);
-                bool crossed = tracker.Observe(player.transform.position, player.RepositionEpoch, player.Life.Epoch);
+                bool crossed = tracker.Observe(worldToWall * (player.transform.position - origin), player.RepositionEpoch, player.Life.Epoch);
                 wallCrossings[client.ClientId] = tracker; // Consume crossings even when waiting/cooling down.
                 if (crossed && HasWallPresentation && wallCollider != null && Wall.TryQueueAutomatic(NetworkManager.ServerTime.Time, out var queued))
                 {
@@ -98,7 +106,7 @@ namespace BackroomsPvP
             if (!IsSpawned) return;
             GUILayout.BeginHorizontal();
             double remaining = Wall.AutoReadyAt - NetworkManager.ServerTime.Time;
-            GUILayout.Label("Wall " + (Wall.Layout == 0 ? "A: north gap" : "B: south gap") +
+            GUILayout.Label("Wall " + (Wall.Layout == 0 ? "A" : "B") +
                 (Wall.Pending ? " | WAIT" : GameplayOpen && remaining > 0 ? " | " +
                     Mathf.CeilToInt(Mathf.Min((float)ShiftingWallState.AutoCooldownSeconds, (float)remaining)) + "s" : ""));
             bool previous = GUI.enabled;

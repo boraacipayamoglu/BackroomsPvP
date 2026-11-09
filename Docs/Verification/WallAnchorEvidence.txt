@@ -1,0 +1,89 @@
+Shifting wall doorway anchor evidence, 2026-11-09
+Base 18c860a. Room WALL-ANCHOR-v57. Arena LIGHT-v13. Unity 6000.6.6f1.
+Development and release room builds completed without C# warnings or errors.
+Room Greybox adds the anchor GameObject and Transform, the child reference and the run's WallFrame binding.
+Compiled network declarations match v56. Four NetworkBehaviours, 16 NetworkVariables and ten RPCs.
+The rotated fixture moves the anchor to (8, 0, 3) and turns it 90 degrees before hosting. It checks owner movement, automatic switching, held occupancy, clearance, live-edit denial and teardown.
+The earlier intermittent simulated pre-approval join stall remains open. Manual maze feel and live camera voice remain separate checks.
+Validation mirror: 664 files. Launcher receipt: 431 inputs.
+Both refreshed Windows builds match these gameplay library hashes.
+Assembly-CSharp.dll|5164D7FBE16E212039F3361E77F661D02C4F209D6A2DD9898985BCE0A26A65E1
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
+
+Build checks
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-WALL-VIEW-CHECKS] PASS checks=38
+[BPVP-WALL-CHECKS] PASS checks=57
+[BPVP-AUTO-WALL-CHECKS] PASS checks=65
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+Wall
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=59 cases=owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup,translated-rotated-anchor
+Reports in isolated TestResults/WallPresentation/156d0890363845c5a783566598d89c5f
+peer-0.log SHA256 5E0F4B90D9817D2B6EBBCBE8781E5A5FC137459540ABE06FDB231FEBD93E17F2
+Both original wall layouts matched the GPU controls.
+peer-1.log SHA256 FB80BB53D35BF7896C601158443AF58548DB2D68F9D74C8A810013EB83EB0EA2
+peer-2.log SHA256 84F163B9D27685032574FB85ED1D816D7B727CCB486C74980F7CB211D472A778
+peer-3.log SHA256 507D131CF694C24FD6490B6A9469478366FAC4FFF2DC0C2746E1AC0E09627AD1
+
+Sim
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=4 rttSamples=287 rttMeanMs=262.7 rttMinMs=233 rttMaxMs=301
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=345 rttMeanMs=313.2 rttMinMs=234 rttMaxMs=317
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=3 rttSamples=342 rttMeanMs=267.8 rttMinMs=240 rttMaxMs=282
+PASS commands=59 cases=owned-prefab,original-GPU-render,exact-solid-geometry,occupied-queue,both-passages,invalid-reset-shift,round-cancel,rejoin-rehost-cleanup,translated-rotated-anchor
+Reports in isolated TestResults/WallPresentation-NetworkConditions/64a838393ebe45b598a5c398d0b8f909
+peer-0.log SHA256 8923892430BFF8F7B3B32B341C6A32C44BE3551658CCC6C0ADB19FD7BF895BC2
+Both original wall layouts matched the GPU controls.
+peer-1.log SHA256 FD3CF9B78689107139CA2EBCB128C5C092429BB40D698A4304DECFD5A96DAB6E
+peer-2.log SHA256 C43EF0BDE6EBEF43DFC2377B7D71C1AE80F3838AEC02CBF2883D92D0BBAB6DCB
+peer-3.log SHA256 084D304C0B4E207C964F6A6E80B5FCBB66451E4CF3B9C5D1CAA668CDE1C81FDA
+
+Automatic
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=44 cases=automatic-bidirectional,client-and-host-survivor,occupied-wait,shared-cooldown,no-delayed-replay,monster-exclusion,teleport-fences,puzzle-preservation,rejoin-reset-rehost
+Reports in isolated TestResults/AutomaticWall/e32c95385d654566823ee4c45a08c008
+peer-0.log SHA256 CC8E05C3B36FAE491DBB9D8A07D3647FECBD53DF520C71AF31D95065DB9D99FE
+peer-1.log SHA256 7C98BA89A75F22CD40E0B987C7FC17572C3A4BB3CBBF7D094DBD05D4BE6CE7E6
+peer-2.log SHA256 71672A0F478FD038CCE53ABC37A80AB41581F939ED859A9C6746E76A1909BB0C
+peer-3.log SHA256 462C81A5FDEFEF99B68BA028C8558F2F2A7C602F0687F53B9C6DAECDB4294C15
+
+Version
+PASS legacy rejected: BackroomsPvP-LAN-INDUSTRIAL-v56
+PASS current admitted: BackroomsPvP-LAN-WALL-ANCHOR-v57
+
+Launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+ArenaBuild
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3644; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe

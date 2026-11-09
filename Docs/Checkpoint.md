@@ -1,10 +1,10 @@
-# Industrial labyrinth checkpoint
+# Shifting doorway anchor checkpoint
 
-2026-11-09. Room **INDUSTRIAL-v56** and arena **LIGHT-v13**. The existing 90 × 90 m labyrinth uses cast concrete walls, a worn concrete floor, brushed steel and yellow safety paint. The yellow entrance frame, steel Security frontage and yellow pipe bank stand out against the repeated corridor palette. The collision layout, lights, CCTV poses and Security map matched v55 during verification. Floor 2 reuses this scene. [Labyrinth guide](LabyrinthTrialGuide.md)
+2026-11-09. Room **WALL-ANCHOR-v57** and arena **LIGHT-v13**. The shifting wall uses one saved doorway anchor for both wall poses, the survivor crossing trigger and the safety sweep. The saved anchor is at the industrial labyrinth's south junction. The wall binds to that pose at session start. [Wall authoring guide](WallPresentationGuide.md)
 
-Development and release room builds compiled. Five Unity previews rendered. The 5,595 level checks, all 63 CCTV station steps, three build pairings and local launcher checks passed. The room rejected a v55 peer and admitted a matching v56 peer. The refreshed local Windows builds are ready. [Industrial verification evidence](Verification/IndustrialLabyrinthEvidence.txt)
+Development and release room builds compiled. The 59-step wall suite passed with normal and simulated network conditions, including a translated and rotated doorway. The 44-step automatic wall regression and local launcher passed. The room rejected a v56 peer and admitted a matching v57 peer. The refreshed local Windows builds are ready. [Wall anchor verification evidence](Verification/WallAnchorEvidence.txt)
 
-The preceding v55 checkpoint verified the security card, host-controlled break, camera voice, five-degree CCTV aim and survivor-only flashlight. Live camera voice and aim feel remain pending. [Security verification evidence](Verification/SecurityAccessEvidence.txt)
+The industrial labyrinth finish is available for a solo walkthrough. Live camera voice and CCTV aim feel remain separate checks. [Industrial verification evidence](Verification/IndustrialLabyrinthEvidence.txt) · [Security verification evidence](Verification/SecurityAccessEvidence.txt)
 
 ## Next play check
 

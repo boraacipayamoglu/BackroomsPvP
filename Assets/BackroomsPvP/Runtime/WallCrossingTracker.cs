@@ -5,7 +5,7 @@ namespace BackroomsPvP
     // Server samples only. A small dead band prevents hovering on the room plane from retriggering.
     public struct WallCrossingTracker
     {
-        public const float PlaneX = -5, DeadBand = 0.25f;
+        public const float DeadBand = 0.25f;
         private bool initialized, crossedDoor;
         private int side;
         private uint reposition, life;
@@ -13,8 +13,11 @@ namespace BackroomsPvP
 
         public bool Observe(Vector3 position, uint repositionEpoch, uint lifeEpoch)
         {
-            if (RoomLayout.RoomAt(position) == 0) { this = default; return false; }
-            int nextSide = position.x <= PlaneX - DeadBand ? -1 : position.x >= PlaneX + DeadBand ? 1 : 0;
+            // All samples are in doorway space. A different floor can place the plane outside the original rooms.
+            if (!float.IsFinite(position.x) || !float.IsFinite(position.y) || !float.IsFinite(position.z) ||
+                Mathf.Abs(position.z) > RoomLayout.HalfDepth || position.y < -1f || position.y > 4f)
+            { this = default; return false; }
+            int nextSide = position.x <= -DeadBand ? -1 : position.x >= DeadBand ? 1 : 0;
             if (!initialized || reposition != repositionEpoch || life != lifeEpoch ||
                 (position - previous).sqrMagnitude > 0.25f)
             {
@@ -25,7 +28,7 @@ namespace BackroomsPvP
             float dx = position.x - previous.x;
             if (Mathf.Abs(dx) > 0.00001f)
             {
-                float fraction = (PlaneX - previous.x) / dx;
+                float fraction = -previous.x / dx;
                 if (fraction >= 0 && fraction <= 1)
                 {
                     Vector3 atPlane = Vector3.Lerp(previous, position, fraction);
