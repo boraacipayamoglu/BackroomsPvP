@@ -1,22 +1,198 @@
-Security access work checkpoint, 2026-11-08
-Base b35dd42. Room SECURITY-CARD-v55. Arena LIGHT-v13. Unity 6000.6.6f1.
-Development and release room builds compiled in the isolated project. The room receipt covers 406 project inputs.
-The local Editor launcher still uses the previous v54 handoff. v55 has not been copied into the main project's Builds folder.
+Security access evidence, 2026-11-09
+Room SECURITY-CARD-v55. Arena LIGHT-v13. Unity 6000.6.6f1.
+Development and release room builds completed without C# warnings or errors.
+The scene has one deep pickup, three optional shortcuts, 0.45 m structural walls and ten simplified camera housings and mounts.
+Security fixtures use real owner interactions, capture, disconnect and camera selection with synthetic voice.
+Journey fixtures wait beyond the old timer and verify one host-approved continuation plus preserved party voice, roster and life state.
+The first simulated fixture read camera presentation before LateUpdate. A later run checked door state before every peer observed the response. The final fixture waits for the camera frame, client placement and authoritative state.
+Physical microphone listening, mouse aim feel and visual preference remain pending.
+The earlier intermittent simulated join stall before approval remains open.
+Validation mirror: 635 files. Room launcher receipt: 406 inputs.
+Both rebuilt Windows players match the gameplay library hashes:
+Assembly-CSharp.dll|7D993D6DA13A0C56E7FE6147776242DB01275536C542A427423B76242E8D2B21
+BackroomsPvP.Rules.dll|69651B80F419174D9D5DC08A9CFCB5664EEF609B34501F4ED34028DEE3223078
 
-Passed before pausing
-- Security access, 32 steps each on normal and simulated transport. Card pickup, three locks, camera voice from the lens, bounded aim, stale camera packets, capture/disconnect drop, reset and flashlight denial.
-- Two-floor journey, 37 steps each on normal and simulated transport. Host-only continuation after the old timer would have expired, party voice, original monster and survivor life-state rules.
-- 5,595 level checks, 123 world presentation checks, 62 static map checks, 344 CCTV policy checks, 27 defense presentation checks, 3,644 voice-scope checks and 89 build-flavor checks.
-- v54 client rejected, v55 admitted. Three development/release pairings passed. Four Editor cycles passed 108 assertions with three Unity Search indexing errors logged. Arena synthetic voice passed on two peers.
-- Comparison after the last fixture correction showed only two security test methods changed across 1,148 compiled method bodies. Room wire declarations are four NetworkBehaviours, 16 NetworkVariables and ten RPCs.
+Build checks
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=123
+[BPVP-SECURITY-MAP-CHECKS] PASS checks=62
+[BPVP-SECURITY-ACCESS] PASS authored card
+[BPVP-DEFENSE-VIEW-CHECKS] PASS checks=27
+[BPVP-CCTV-CHECKS] PASS checks=344
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3644
 
-Paused or pending
-- Full station regression stopped by request after step 22, station-warning1. All ten feed steps had passed in that run. Repeat the complete station regression.
-- Defense play regression, final handoff verification and GitHub publication remain pending.
-- Physical microphone listening, right-drag feel and visual preference remain pending. The older intermittent simulated pre-approval join stall remains open.
+Compiled network declarations
+{
+  "rpcs": [
+    "System.Void BackroomsPvP.LanPlayer::AttackFeedbackRpc(BackroomsPvP.AttackTestResult,System.UInt64,System.Boolean,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::AttackRpc(System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CctvWarningRpc(System.Int32,System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::CodeResultRpc(BackroomsPvP.CodeSubmitResult,System.UInt32,System.UInt32)",
+    "System.Void BackroomsPvP.LanPlayer::InteractRpc(Unity.Netcode.NetworkObjectReference,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::LeaveCctvStationRpc(System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SelectCctvCameraRpc(System.Int32,System.UInt32,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitCodeRpc(Unity.Netcode.NetworkObjectReference,Unity.Collections.FixedString32Bytes,System.Single,System.Single,System.UInt32,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::SubmitInputRpc(UnityEngine.Vector2,System.Single,System.Single,System.UInt32,System.UInt32,System.UInt32,System.UInt64,System.UInt32,Unity.Netcode.RpcParams)",
+    "System.Void BackroomsPvP.LanPlayer::ToggleFlashlightRpc(System.UInt32,System.UInt32,Unity.Netcode.RpcParams)"
+  ],
+  "fields": [
+    "BackroomsPvP.LanPlayer.flashlightOn:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.LanPlayer.flashlightPitch:Unity.Netcode.NetworkVariable`1<System.Single>",
+    "BackroomsPvP.LanPlayer.life:Unity.Netcode.NetworkVariable`1<BackroomsPvP.SurvivorState>",
+    "BackroomsPvP.LanPlayer.rejoinedSpectator:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.LanPlayer.rescueBegan:Unity.Netcode.NetworkVariable`1<System.Double>",
+    "BackroomsPvP.RoomCodeTerminal.puzzleState:Unity.Netcode.NetworkVariable`1<System.UInt16>",
+    "BackroomsPvP.RoomSwitch.active:Unity.Netcode.NetworkVariable`1<System.Boolean>",
+    "BackroomsPvP.RoomTestRun.defense:Unity.Netcode.NetworkVariable`1<BackroomsPvP.DefenseState>",
+    "BackroomsPvP.RoomTestRun.escapeFinale:Unity.Netcode.NetworkVariable`1<BackroomsPvP.EscapeFinaleState>",
+    "BackroomsPvP.RoomTestRun.lastResult:Unity.Netcode.NetworkVariable`1<BackroomsPvP.RoundResult>",
+    "BackroomsPvP.RoomTestRun.lobby:Unity.Netcode.NetworkVariable`1<BackroomsPvP.PvpLobbyState>",
+    "BackroomsPvP.RoomTestRun.security:Unity.Netcode.NetworkVariable`1<BackroomsPvP.SecurityAccessState>",
+    "BackroomsPvP.RoomTestRun.shiftingWall:Unity.Netcode.NetworkVariable`1<BackroomsPvP.ShiftingWallState>",
+    "BackroomsPvP.RoomTestRun.stamp:Unity.Netcode.NetworkVariable`1<System.UInt32>",
+    "BackroomsPvP.RoomTestRun.station:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvStationState>",
+    "BackroomsPvP.RoomTestRun.warning:Unity.Netcode.NetworkVariable`1<BackroomsPvP.CctvWarningState>"
+  ],
+  "networkTypes": [
+    "BackroomsPvP.LanPlayer",
+    "BackroomsPvP.RoomCodeTerminal",
+    "BackroomsPvP.RoomSwitch",
+    "BackroomsPvP.RoomTestRun"
+  ]
+}
 
-Raw reports are under ../work/attack-validation/TestResults/security55-*.txt relative to the repository root.
-Normal security run: SecurityAccess/beece4f359404cd58d8656c6d43958d2
-Simulated security run: SecurityAccess-NetworkConditions/188098317c454ba5b24c0badab96c34c
-Normal journey run: JourneyProgression/2d0efe8c58bb4e869a2ec4d048e6373d
-Simulated journey run: JourneyProgression-NetworkConditions/cddfdd7f8bbd410fa96a8123a3fd13fa
+Final fixture-only method comparison
+{
+  "before": "8E4F35C54F945BA9BA4419CA7D3343A3FF407C6D2DD5DA59F5447C94A9DD8D8B",
+  "comparedMethodCount": 1148,
+  "after": "7D993D6DA13A0C56E7FE6147776242DB01275536C542A427423B76242E8D2B21",
+  "changedMethods": [
+    "System.Boolean BackroomsPvP.CctvLifecycleProbe::ExerciseCardInteraction(BackroomsPvP.SecurityAccessLayout,BackroomsPvP.LanPlayer)",
+    "System.Boolean BackroomsPvP.CctvLifecycleProbe::StepSecurityAccess()"
+  ]
+}
+
+NormalFinal
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=32 cases=monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess\beece4f359404cd58d8656c6d43958d2\peer-0.log SHA256 1E5260FC27154CCC546C12F8BACC2F7133AABEDC2BAF58068293745569FF3257
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess\beece4f359404cd58d8656c6d43958d2\peer-1.log SHA256 4A3E823A3A88CDBC7CB401B374F5D38D88FE90E931679CEE399F15F522DBCA4A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess\beece4f359404cd58d8656c6d43958d2\peer-2.log SHA256 9BEA33A488DB1D1089FFC2F458695119917CA81DF7C36CCE1C55BD11E4CFCB2A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess\beece4f359404cd58d8656c6d43958d2\peer-3.log SHA256 AF9639C8E0F12ECE960463959B8E223F303BD78BCD9BFC02C770D08D05749104
+
+Sim
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=61 rttMeanMs=266.9 rttMinMs=234 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=117 rttMeanMs=234.1 rttMinMs=232 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=116 rttMeanMs=290.5 rttMinMs=233 rttMaxMs=291
+PASS commands=32 cases=monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess-NetworkConditions\188098317c454ba5b24c0badab96c34c\peer-0.log SHA256 D16E20857564D100DE67FA1B1D6A4632FDD0DCBC59BD6BAAD4FEA3409A5A65FF
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess-NetworkConditions\188098317c454ba5b24c0badab96c34c\peer-1.log SHA256 C9CA7ADD2FD07F5C65768BE1878A2A251AB497455167F51EA6DFFE7F00316E4A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess-NetworkConditions\188098317c454ba5b24c0badab96c34c\peer-2.log SHA256 A4617286272EEA37065459880ADC39C74C15BDEAAA291F1B6DDD735E483581DC
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\SecurityAccess-NetworkConditions\188098317c454ba5b24c0badab96c34c\peer-3.log SHA256 36388197DDC227D207DB7114DEF16E289FBCA10EFEB51FD854932BAADF3CF542
+
+Journey
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=37 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression\2d0efe8c58bb4e869a2ec4d048e6373d\peer-0.log SHA256 5998B4C3167D090D1AB34981AEDAC455D541B76B55B44CDC9A3E461A1793BCF0
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression\2d0efe8c58bb4e869a2ec4d048e6373d\peer-1.log SHA256 1BF06342E46CF2C3678F1A80BAC1604B8672C75E986FECDAEDE6189C0820566A
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression\2d0efe8c58bb4e869a2ec4d048e6373d\peer-2.log SHA256 D231184E93F1801FC4450B0BB3BAEC9ED6EEEF24972D50D1BBDD5C882357C8FF
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression\2d0efe8c58bb4e869a2ec4d048e6373d\peer-3.log SHA256 4ACB4FD943A68D5C29A7400A59FD0C55EE0FBEFA34E6346396A327D80DF2E2DB
+
+JourneySim
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=99 rttMeanMs=234.7 rttMinMs=234 rttMaxMs=299
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=157 rttMeanMs=256.3 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=153 rttMeanMs=290.8 rttMinMs=266 rttMaxMs=300
+PASS commands=37 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression-NetworkConditions\cddfdd7f8bbd410fa96a8123a3fd13fa\peer-0.log SHA256 1D64F60B3882498C5C5136D25632A7137D8CA2A5C97D6AB545BE0E2717044B95
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression-NetworkConditions\cddfdd7f8bbd410fa96a8123a3fd13fa\peer-1.log SHA256 A7654952D59FCCA189ACBBBEC98779B4900EB53778412F08A23E28B6DE8424B2
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression-NetworkConditions\cddfdd7f8bbd410fa96a8123a3fd13fa\peer-2.log SHA256 855FB593788CFD13014668E51D1A957994F6D6CE0B18B77FF0BDBD8181A1F6A8
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\JourneyProgression-NetworkConditions\cddfdd7f8bbd410fa96a8123a3fd13fa\peer-3.log SHA256 6B9DF32177B267F475BFA26742AA50F5BECF8EB0276070300C0E8E59C221A21F
+
+Station
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=63 cases=station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\cfe3b2bf9da84d7ba21ea827b6da187b\peer-0.log SHA256 EBE23EA57689571BA2BB32483DE9867BC4CC345CF236B4E9D9CA92A74A960861
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\cfe3b2bf9da84d7ba21ea827b6da187b\peer-1.log SHA256 24407F3D0C1007CB4C171BA59AF0B9DA287D7F2EDF72415B0EEED4285DA9F928
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\cfe3b2bf9da84d7ba21ea827b6da187b\peer-2.log SHA256 616C86252BC122857DE0BC7F2AFA115A73EB199162DEE6F34A26F72D0291E98B
+C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\CctvStation\cfe3b2bf9da84d7ba21ea827b6da187b\peer-3.log SHA256 1B2902D9C129C527920C872B1068F6A7F2A06E7F493981FE9794C135854F8381
+
+Defense
+Defense slot=0 exit=0
+[BPVP-DEFENSE-SMOKE] PASS slot=0 phases=26
+Defense slot=1 exit=0
+[BPVP-DEFENSE-SMOKE] PASS slot=1 phases=26
+Defense slot=2 exit=0
+[BPVP-DEFENSE-SMOKE] PASS slot=2 phases=26
+Defense slot=3 exit=0
+[BPVP-DEFENSE-SMOKE] PASS slot=3 phases=26
+
+Version
+PASS legacy rejected: BackroomsPvP-LAN-TWO-FLOOR-v54
+PASS current admitted: BackroomsPvP-LAN-SECURITY-CARD-v55
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\RoomVersion\a69f36e82a2f4ac397b7c21363eaf719
+
+Flavors
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\BuildFlavors\d6ccc652b2014cc9ae7a0a8fdfff90ad
+
+Editor
+PASS cycle=0 domainReload=on outgoingView=station
+PASS cycle=1 domainReload=on outgoingView=spectator
+PASS cycle=2 domainReload=off outgoingView=station
+PASS cycle=3 domainReload=off outgoingView=spectator
+PASS cycles=4 checks=108 engineSearchErrors=3
+Evidence folder: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\TestResults\EditorPlayLifecycle\1c21883f0e5d456cbe69e1692bd1c9c5
+PASS isolated Editor exit=0; original EditorSettings bytes preserved; fixture-owned process cleanup bounded by identity
+
+ArenaBuild
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=555; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=42; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3644; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+ArenaVoice
+Voice host exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Editor local client launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
