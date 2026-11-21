@@ -35,17 +35,26 @@ namespace BackroomsPvP
         public bool TryGetPosition(PvpLobbyState acceptedRoster,ulong participant,out Vector3 feet)
         {
             feet=default;
-            if(!IsValid || !RoundLifecycleRules.ValidRunningRoster(acceptedRoster))return false;
-            if(participant==acceptedRoster.Monster){feet=Monster.position;return true;}
+            if (!IsValid) return false;
+            int index = EntryIndex(acceptedRoster, participant);
+            if (index < 0) return false;
+            feet = Anchor(index).position;
+            return true;
+        }
+
+        internal static int EntryIndex(PvpLobbyState acceptedRoster, ulong participant)
+        {
+            if (!RoundLifecycleRules.ValidRunningRoster(acceptedRoster)) return -1;
+            if (participant == acceptedRoster.Monster) return 3;
             int survivor=0;
             for(int i=0;i<4;i++)
             {
                 ulong id=acceptedRoster.PlayerAt(i);
                 if(id==acceptedRoster.Monster)continue;
-                if(id==participant){feet=Anchor(survivor).position;return true;}
+                if (id == participant) return survivor;
                 survivor++;
             }
-            return false;
+            return -1;
         }
         private void OnDrawGizmosSelected()
         {

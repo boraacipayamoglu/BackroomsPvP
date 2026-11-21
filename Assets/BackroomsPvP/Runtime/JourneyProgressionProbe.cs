@@ -55,6 +55,8 @@ namespace BackroomsPvP
                     Require(firstFloor.Floor == 1 && firstFloor.Monster == ids[monsterSlot] && !Run.Terminal.IsSolved,
                         "Floor 1 initial state");
                     Require(!session.Rooms.FloorTwoSigns.activeSelf &&
+                        !session.Rooms.FloorTwoLayout.gameObject.activeSelf &&
+                        session.Rooms.FloorTwoLayout.BaseGeometry.activeSelf &&
                         session.Rooms.TryGetVoiceProfile(new Vector3(38, 0.1f, 47), 1, out int firstSector, out _) &&
                         firstSector == 3, "Floor 1 inherited Floor 2 voice or signs");
                     break;
@@ -94,7 +96,7 @@ namespace BackroomsPvP
                         {
                             var player = Player(i);
                             if (Run.AssignedRole(ids[i]) == VoiceRole.Survivor && player.Life.IsFree)
-                                player.ResetForRunOnServer(new Vector3(17.3f, 0.1f, (i - 2) * 0.7f));
+                                player.ResetForRunOnServer(Run.Exit.transform.TransformPoint(new Vector3(17.3f, 0.1f, (i - 2) * 0.7f)));
                         }
                     }
                     if (Run.PvpRunning || Elapsed < 0.6) return true;
@@ -122,6 +124,8 @@ namespace BackroomsPvP
                         voice.CommunicationContext.Scope != VoiceScope.Round || !voice.CommunicationContext.IsUsable) return true;
                     Require(voice.CommunicationContext.Topology != firstFloorTopology, "new floor reused the previous voice topology");
                     Require(session.Rooms.FloorTwoSigns.activeSelf &&
+                        session.Rooms.FloorTwoLayout.gameObject.activeSelf &&
+                        !session.Rooms.FloorTwoLayout.BaseGeometry.activeSelf &&
                         session.Rooms.TryGetCommunication(2, out var floorTwo) && floorTwo.RoomCount == 4,
                         "Floor 2 signs or graph did not activate");
                     Require(Run.Lobby.Round == firstFloor.Round && Run.Lobby.Monster == firstFloor.Monster &&
@@ -144,7 +148,7 @@ namespace BackroomsPvP
                     {
                         Require(local.Life.Condition == SurvivorCondition.Healthy && local.Life.Captures == 0 &&
                             local.Life.Epoch > firstFloorLife && !local.IsProtected &&
-                            session.Rooms.PvpEntries.TryGetPosition(Run.Lobby, manager.LocalClientId, out var feet) &&
+                            session.Rooms.FloorTwoLayout.TryGetEntry(Run.Lobby, manager.LocalClientId, out var feet) &&
                             Vector3.Distance(feet, local.transform.position) < 0.3f, "Floor 2 health, captures or spawn");
                     }
                     break;
@@ -152,7 +156,9 @@ namespace BackroomsPvP
                     Require(!Run.JourneyInProgress && Run.LastResult.Floor == 2 && Run.LastResult.Count == 4 &&
                         Run.LastResult.Monster == firstFloor.Monster && Run.LastResult.Round == firstFloor.Round &&
                         Run.LastResult.Reason == PvpStopReason.SurvivorsWon &&
-                        !session.Rooms.FloorTwoSigns.activeSelf, "final escape snapshot or sign reset");
+                        Run.LastResult.Content.ToString() == "ventilation-maze" &&
+                        !session.Rooms.FloorTwoLayout.gameObject.activeSelf &&
+                        session.Rooms.FloorTwoLayout.BaseGeometry.activeSelf, "final escape snapshot or layout reset");
                     break;
                 case "journey-interrupt":
                     if (!acted && slot == 0)
@@ -186,8 +192,8 @@ namespace BackroomsPvP
             if (!acted && slot == 0)
             {
                 acted = true;
-                Player(speaker).ResetForRunOnServer(JourneyVoicePosition(senderSector, false));
-                Player(listener).ResetForRunOnServer(JourneyVoicePosition(listenerSector, true));
+                Player(speaker).ResetForRunOnServer(JourneyVoicePosition(senderSector, false, prime));
+                Player(listener).ResetForRunOnServer(JourneyVoicePosition(listenerSector, true, prime));
             }
             if (!sampled && Elapsed >= 1 &&
                 voice.Profiles.TryGetValue(ids[speaker], out var senderProfile) &&
@@ -241,15 +247,16 @@ namespace BackroomsPvP
             return true;
         }
 
-        private static Vector3 JourneyVoicePosition(int sector, bool listener)
+        private static Vector3 JourneyVoicePosition(int sector, bool listener, bool firstFloor)
         {
-            float offset = listener ? 2 : 0;
+            float offset = listener ? 1.2f : 0;
+            if (firstFloor) return new Vector3(-12 + offset, 0.1f, -2);
             return sector switch
             {
-                1 => new Vector3(-12 + offset, 0.1f, -2),
-                2 => new Vector3(-3 + offset, 0.1f, -2),
-                3 => new Vector3(38 + offset, 0.1f, 41),
-                4 => new Vector3(38 + offset, 0.1f, 47),
+                1 => new Vector3(-12 + offset, 0.1f, 30),
+                2 => new Vector3(12 + offset, 0.1f, 30),
+                3 => new Vector3(-12 + offset, 0.1f, 66),
+                4 => new Vector3(12 + offset, 0.1f, 66),
                 _ => throw new ArgumentOutOfRangeException(nameof(sector))
             };
         }

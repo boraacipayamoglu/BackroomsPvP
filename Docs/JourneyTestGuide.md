@@ -1,13 +1,13 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching room clients. The test uses the same industrial labyrinth twice. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 divides the eastern area into C and D. The backed signs show the sector at the two main junctions. Radio reaches survivors in the same sector.
+Use the Room Greybox scene and matching room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)
 3. Solve the code and gather the free survivors on the landing. Leave one teammate imprisoned to check that they can return on the next floor. Reaching the landing should open the intermission.
 4. Enable the microphone and hold **V** to speak with everyone. The monster and spectators can join this conversation. Take as much time as the group needs, then have the host choose **Continue to Floor 2**.
 5. On Floor 2, verify the same player is the monster, the former prisoner starts with the other survivors at full health and zero captures, and an eliminated or rejoined survivor still spectates. Confirm the party conversation has switched back to normal round routing.
-6. Solve the fresh code and gather the remaining free survivors on the landing again. The survivor win now returns everyone to the lobby. Exit Play mode to stop the local clients.
+6. Follow the loops to find the symbol board, translation key, and terminal. Use the fan bank as a landmark. Find the exit beyond the north turns. Solve the fresh code and gather the remaining free survivors on the landing. The survivor win now returns everyone to the lobby. Exit Play mode to stop the local clients.
 
 **Start PvP test** still runs the one-floor test. A timeout or the loss of all free survivors ends either mode. A monster departure interrupts the journey without a winner, including during intermission. Returning survivors use their saved LAN profile and resume spectator-only access when gameplay resumes. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 

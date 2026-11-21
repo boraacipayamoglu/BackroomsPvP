@@ -1,6 +1,6 @@
 # BackroomsPvP
 
-> Room **FOUR-SECTORS-v59** gives Floor 2 four radio sectors. The two-floor test uses the same labyrinth geometry on both floors. Use matching room clients or arena **LIGHT-v14** clients for the corresponding scene. [Voice continuity guide](Docs/VoiceContinuityGuide.md)
+> Room **VENTILATION-v60** loads the ventilation maze when the host starts Floor 2. Use matching room clients or arena **LIGHT-v14** clients for the corresponding scene. [Voice continuity guide](Docs/VoiceContinuityGuide.md)
 
 > All ten CCTV cameras now use worn steel housings with dark lenses and safety-yellow markings. [Current checklist](Docs/Checklist.md)
 
@@ -16,7 +16,7 @@
 
 Unity/URP prototype for a four-player asymmetric horror-puzzle game: **one human-controlled monster and three survivors**. AI monsters and PvE are outside the current scope.
 
-The intended game is for friends communicating through microphones. The current scene is a 90 × 90 m industrial labyrinth, with staggered partitions, loops and open pockets in a single continuous space. Open Room Greybox in the Editor. On Floor 2, marked junctions in the eastern area show the boundary between radio sectors C and D. [Current level guide](Docs/LabyrinthTrialGuide.md)
+The intended game is for friends communicating through microphones. The current scene is a 90 × 90 m industrial labyrinth, with staggered partitions, loops and open pockets in a single continuous space. Open Room Greybox in the Editor. Floor 2 has two long loops, a ventilation fan bank, and four marked radio sectors. [Current level guide](Docs/LabyrinthTrialGuide.md)
 
 ## Open the project
 
@@ -74,7 +74,7 @@ Resolved packages include URP **17.6.0**, Input System **1.20.0**, Netcode for G
 
 Ordinary Host mode retains diagnostic role/life controls. Host PvP uses server-assigned roles and actual life states, and disables diagnostic overrides. Other players' voice-panel role/life/room/area diagnostics are hidden; own role/life and local mute controls remain. Ordinary Host retains location diagnostics. See [PvP information display](Docs/PvpInformationGuide.md). The product scope is four participants; the new lobby test uses four local processes, while earlier connection tests used two.
 
-The latest room scene uses **BackroomsPvP-LAN-FOUR-SECTORS-v59**. Use matching room builds. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The free survivors clear the floor by gathering on the unlocked landing, including when a travelling teammate is captured or eliminated and only the survivors at the exit remain free. In a journey, prisoners return on Floor 2. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the Sector C slow zone for eight seconds. The Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v14** for the shared voice packet format. Physically accepted VOICE-v2 builds remain historical evidence.
+The latest room scene uses **BackroomsPvP-LAN-VENTILATION-v60**. Use matching room builds. Host PvP requires four ready players and supports injury, holding spots, a two-second rescue hold, second-capture elimination and a no-free-survivors monster win. The free survivors clear the floor by gathering on the unlocked landing, including when a travelling teammate is captured or eliminated and only the survivors at the exit remain free. In a journey, prisoners return on Floor 2. See `Docs/EscapeTestGuide.md`. The Sector A switch activates the Sector C slow zone for eight seconds. The Sector B fuse can be broken and repaired. See `Docs/DefenseTestGuide.md`. Ordinary Host retains the accepted solo puzzle/landing completion and restart. The original arena uses **LIGHT-v14** for the shared voice packet format. Physically accepted VOICE-v2 builds remain historical evidence.
 
 ## Build and test
 

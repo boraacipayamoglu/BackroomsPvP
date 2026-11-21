@@ -55,8 +55,28 @@ namespace BackroomsPvP
 
         private void UpdateFloorSigns(PvpLobbyState state)
         {
+            bool show = state.Phase == PvpPhase.Running && state.Floor == 2;
+            ApplyJourneyLayout(show);
             var signs = Session != null && Session.Rooms != null ? Session.Rooms.FloorTwoSigns : null;
-            if (signs != null) signs.SetActive(state.Phase == PvpPhase.Running && state.Floor == 2);
+            if (signs != null) signs.SetActive(show);
+        }
+
+        private void ApplyJourneyLayout(bool show)
+        {
+            var rooms = Session != null ? Session.Rooms : null;
+            var layout = rooms != null ? rooms.FloorTwoLayout : null;
+            if (layout == null || layout.Showing == show || show && !layout.HasBindings(rooms)) return;
+            layout.Show(show);
+            if (wallView != null)
+            {
+                wallView.Relocate();
+                ApplyWallPose();
+            }
+            if (defenseView != null) PlaceDefense();
+            if (stationRoot != null) PlaceCctvStation();
+            if (cameraIndicatorRoot != null) PlaceCctvCameras();
+            cardStand = show ? layout.CardStand.position : baseCardStand;
+            Physics.SyncTransforms();
         }
 
         private PvpLobbyState ReadRoster(PvpLobbyState state, ulong excluded = ulong.MaxValue)

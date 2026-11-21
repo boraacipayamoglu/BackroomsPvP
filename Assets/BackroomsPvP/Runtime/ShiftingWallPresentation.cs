@@ -50,6 +50,12 @@ namespace BackroomsPvP
             if(!IsBoundTo(owner) || layout>1)return false;
             transform.position=origin + orientation * ShiftingWallState.LocalPosition(layout);return true;
         }
+        internal void Relocate()
+        {
+            origin = frame.position;
+            orientation = frame.rotation;
+            transform.rotation = orientation;
+        }
         public void Release()
         {
             owner=null;frame=null;gameObject.SetActive(false);

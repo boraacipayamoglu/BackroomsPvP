@@ -2,7 +2,7 @@
 
 ## Current labyrinth
 
-The two-floor journey selects **Floor 2 voice bounds** and **FloorTwoCommunication** when the host starts Floor 2. The two east sectors meet at Z = 44 m. The boundary belongs to D. Same-sector radio works within A, B, C and D. The labels for the two main C–D junctions appear during Floor 2. [Journey guide](JourneyTestGuide.md)
+The two-floor journey selects **Floor 2 voice bounds** and **FloorTwoCommunication** when the host starts Floor 2. The four sectors divide the ventilation maze at X = 0 m and Z = 42 m. North and east sectors own the shared faces under the higher sector ID rule. Same-sector radio works within A, B, C and D. The junction signs appear during Floor 2. [Journey guide](JourneyTestGuide.md)
 
 The **Voice room bounds** object in Room Greybox has three explicit local volumes. Each volume assigns a radio sector and an acoustic area. Several touching or separate volumes can share an area, so an area can follow a bend or branch in a later layout. An explicitly marked area ID of **−1** keeps its radio sector and has no proximity coverage. This is available to layout authors. The saved labyrinth uses areas 1–3 throughout its three sectors.
 

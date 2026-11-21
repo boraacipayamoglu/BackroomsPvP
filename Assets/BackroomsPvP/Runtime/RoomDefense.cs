@@ -38,16 +38,29 @@ namespace BackroomsPvP
             { Debug.LogError("[BPVP-DEFENSE-VIEW] Missing/invalid defense prefab; PvP start is blocked."); return; }
             defenseView=Instantiate(DefensePrefab,transform,false);
             defenseView.name="Prototype electrical defense";
-            void Place(Transform body,Transform label,Vector3 destination)
-            { var delta=destination-body.position;body.position=destination;label.position+=delta; }
-            Place(defenseView.SwitchTarget.transform,defenseView.SwitchText.transform,Devices.DefenseSwitch.position);
-            Place(defenseView.FuseTarget.transform,defenseView.FuseText.transform,Devices.DefenseFuse.position);
+            PlaceDefense();
             if (!defenseView.Bind(this))
             {
                 Destroy(defenseView.gameObject);defenseView=null;
                 Debug.LogError("[BPVP-DEFENSE-VIEW] Defense prefab could not bind to this run.");return;
             }
             UpdateDefenseView();Physics.SyncTransforms();
+        }
+        private void PlaceDefense()
+        {
+            var floor = Session.Rooms.FloorTwoLayout;
+            defenseView.transform.localPosition = Vector3.zero;
+            if (floor != null && floor.Showing)
+                defenseView.transform.position += floor.DefenseZone.position - defenseView.Zone.transform.position;
+            Place(defenseView.SwitchTarget.transform, defenseView.SwitchText.transform, Devices.DefenseSwitch.position);
+            Place(defenseView.FuseTarget.transform, defenseView.FuseText.transform, Devices.DefenseFuse.position);
+
+            static void Place(Transform body, Transform label, Vector3 destination)
+            {
+                var delta = destination - body.position;
+                body.position = destination;
+                label.position += delta;
+            }
         }
         private void UpdateDefenseView()
         {

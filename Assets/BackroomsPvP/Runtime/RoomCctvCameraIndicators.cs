@@ -12,6 +12,7 @@ namespace BackroomsPvP
         private Material cameraIndicatorMaterial;
         private MaterialPropertyBlock cameraIndicatorColors;
         private readonly Renderer[] cameraLeds = new Renderer[CctvRules.CameraCount];
+        private readonly Transform[] cameraHousings = new Transform[CctvRules.CameraCount];
         private void CreateCctvCameraIndicators()
         {
             if (cameraIndicatorRoot != null || Panel == null || Panel.Indicator == null) return;
@@ -20,12 +21,12 @@ namespace BackroomsPvP
             cameraIndicatorColors = new MaterialPropertyBlock();
             for (int i = 0; i < CctvRules.CameraCount; i++)
             {
-                if (!TryGetCctvPose(i, out var eye, out var rotation)) continue;
+                if (!TryGetCctvPose(i, out _, out _)) continue;
                 var housing = cctvHousingPrefab != null
                     ? Instantiate(cctvHousingPrefab, cameraIndicatorRoot.transform)
                     : GameObject.CreatePrimitive(PrimitiveType.Cube);
                 housing.name = "Camera " + (i + 1).ToString("00"); housing.transform.SetParent(cameraIndicatorRoot.transform, false);
-                housing.transform.SetPositionAndRotation(eye - rotation * Vector3.forward * CctvRules.HousingBackOffset, rotation);
+                cameraHousings[i] = housing.transform;
                 housing.transform.localScale = CctvRules.HousingSize;
                 if (cctvHousingPrefab == null)
                 {
@@ -34,12 +35,21 @@ namespace BackroomsPvP
                 }
                 var led = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 led.name = housing.name + " active LED"; led.transform.SetParent(cameraIndicatorRoot.transform, false);
-                led.transform.SetPositionAndRotation(eye + rotation * new Vector3(0.07f, 0.015f, -0.017f), rotation);
                 led.transform.localScale = new Vector3(0.035f, 0.022f, 0.012f); Destroy(led.GetComponent<Collider>());
                 cameraLeds[i] = led.GetComponent<Renderer>(); cameraLeds[i].sharedMaterial = cameraIndicatorMaterial;
                 cameraLeds[i].shadowCastingMode = ShadowCastingMode.Off;
             }
+            PlaceCctvCameras();
             UpdateCctvCameraIndicators();
+        }
+        private void PlaceCctvCameras()
+        {
+            for (int i = 0; i < cameraLeds.Length; i++)
+            {
+                if (cameraHousings[i] == null || cameraLeds[i] == null || !TryGetCctvPose(i, out var eye, out var rotation)) continue;
+                cameraHousings[i].SetPositionAndRotation(eye - rotation * Vector3.forward * CctvRules.HousingBackOffset, rotation);
+                cameraLeds[i].transform.SetPositionAndRotation(eye + rotation * new Vector3(0.07f, 0.015f, -0.017f), rotation);
+            }
         }
         private void UpdateCctvCameraIndicators()
         {

@@ -85,6 +85,11 @@ namespace BackroomsPvP.Editor
         public static void CheckWiring()
         {
             var rooms = UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
+            if (rooms.FloorTwoLayout != null)
+            {
+                VentilationFloorAssets.CheckWiring();
+                return;
+            }
             var signs = rooms.FloorTwoSigns;
             if (signs == null || signs.activeSelf || !signs.transform.IsChildOf(rooms.Level.Facility.transform) ||
                 !EditorUtility.IsPersistent(rooms.FloorTwoCommunication) ||

@@ -15,6 +15,7 @@ namespace BackroomsPvP
         public FloorCommunicationAsset FloorTwoCommunication;
         public RoomVoiceBounds FloorTwoVoiceBounds;
         public GameObject FloorTwoSigns;
+        public JourneyFloorLayout FloorTwoLayout;
         public PrototypeLevelLayout Level;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
@@ -32,6 +33,8 @@ namespace BackroomsPvP
         {
             identity=null;return isActiveAndEnabled && Content!=null && Content.TryGetCurrentIdentity(out identity);
         }
+        public bool TryGetContentIdentity(int floor, out FloorContentIdentity identity) =>
+            floor == 2 && FloorTwoLayout != null ? FloorTwoLayout.TryGetIdentity(out identity) : TryGetContentIdentity(out identity);
 
         public bool HasValidCommunication => TryGetCommunication(out _);
         public bool TryGetCommunication(out FloorCommunicationDefinition definition)

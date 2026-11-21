@@ -1,4 +1,10 @@
-# Floor 2 radio and signs
+# Ventilation maze
+
+**VENTILATION-v60** loads the ventilation maze after host approval. Two long loops connect at several junctions. A bank of three fans marks the central junction. The exit is beyond the north turns, and both loops lead to its approach. The symbol board, translation key and terminal are on different parts of the loops. [Journey guide](JourneyTestGuide.md)
+
+The four-player journey checks cover host approval, survivor state, radio, and final escape with normal and simulated network conditions. [Test results](Verification/VentilationFloorEvidence.txt)
+
+## Previous Floor 2 radio and signs
 
 2026-11-21. **FOUR-SECTORS-v59** switches the two-floor journey from sectors A–C to A–D when the host starts Floor 2. It uses the current industrial labyrinth. Two main junctions in the eastern area have backed signs for the C and D approaches. The radio colors on the Security map apply to Floor 1. [Journey guide](JourneyTestGuide.md)
 

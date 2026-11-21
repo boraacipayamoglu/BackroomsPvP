@@ -43,7 +43,7 @@ namespace BackroomsPvP
         private ulong TopologyFor(RoomTestRun run, FloorCommunicationDefinition definition, int floor)
         {
             FloorContentIdentity content = run.AcceptedContent;
-            if (!manager.IsServer && !roomLayout.TryGetContentIdentity(out content)) return 0;
+            if (!manager.IsServer && !roomLayout.TryGetContentIdentity(floor, out content)) return 0;
             if (content == null) return 0;
             if (topologyDefinition != definition || topologyLayout != content.ResultTag || topologyFloor != floor)
             {

@@ -1,0 +1,76 @@
+Ventilation maze, 2026-11-21
+Room VENTILATION-v60. Unity 6000.6.6f1. Base 7b05d76.
+The scene check uses capsule casts on both loops and both exit approaches.
+It verifies fan sightlines from both loops, the entrance obstruction, the closed-door infill, and open landing access.
+The host loads the authored ventilation maze inside Room Greybox. It preserves the network identity of shared devices.
+The first journey run exposed the persistent session scene. Transition preflight now accepts owned anchors under that session root.
+The full journey checks the layout switch, role and survivor state, spectator return, a fresh puzzle, radio and final escape.
+Compared 692 source files and verified 453 launcher inputs.
+Assembly-CSharp.dll|559C0536667FAB78128968347F1A616780028DF5A61BE60D09317FC8737B672E
+BackroomsPvP.Rules.dll|333BD8F7088085FBE5FFE86913A10A4A9BAA7C6FEFAE976E0D81629CEF030A69
+
+Build checks
+[BPVP-VENTILATION-FLOOR] PASS layout, both loops, exit approaches, station access and moved bindings.
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+journey
+Isolated report TestResults/JourneyProgression/8e0bace4e9f3461893100fd50bd4b6ad
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=46 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility
+peer-0.log SHA256 DB3FF4A6BB6DB55B53EA5DD59E64F7352A8AC28DFB90837CF6AF7555D126A6A7
+peer-1.log SHA256 CD853A123A18CDA7FEAEE9ADB40CA4426B4E2AD58C84550846F5F4752475C938
+peer-2.log SHA256 1D8F9B773728A621C7D8B2F1D58D4C4A86CCF603C340E18F581EB5DBD16464F0
+Accepted synthetic radio in each sector and blocked both directions across C–D.
+Rejected old proximity packets after changing floors and played new Floor 2 packets.
+peer-3.log SHA256 3F24C9CECEF591677B0D841C4D2EE030D721A7199D9E172263EAF6BFD6FC0525
+
+sim
+Isolated report TestResults/JourneyProgression-NetworkConditions/2152b88aa815430282fdd0489f603708
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=153 rttMeanMs=362.3 rttMinMs=252 rttMaxMs=363
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=212 rttMeanMs=303.7 rttMinMs=233 rttMaxMs=382
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=208 rttMeanMs=301.5 rttMinMs=234 rttMaxMs=339
+PASS commands=46 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility
+peer-0.log SHA256 4784159B7FBD3449E302AB35C0CF4F374A95E397260C48BAC902F3703DC13634
+peer-1.log SHA256 31F09C6F22F133416B1439F12E67B7AE0867A3FD9BFE280062B0750E8846B589
+peer-2.log SHA256 846984A771BF061741BC2B89DF493DF252FFC47B60FF2A205C5B47030A3B1C4E
+Accepted synthetic radio in each sector and blocked both directions across C–D.
+Rejected old proximity packets after changing floors and played new Floor 2 packets.
+peer-3.log SHA256 8B6514577285E86118255F355659EC034A9CCE3BDB2FAE44FF2B6DD25BC64D7B
+
+security
+Isolated report TestResults/SecurityAccess/7a4022bd04cd4768b05395e986a48e70
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=32 cases=monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset
+peer-0.log SHA256 CFFA2B4DB49AD7D00674AA11228F8C7A7C38AF2F5BD4AC6DB3EF74C90965CD2D
+peer-1.log SHA256 53FCBFD9C5EDA4065D1C2B95A58BFB6E7ECE3833F39084B54AE09852330B2F24
+peer-2.log SHA256 A9C8296F08AA60BF33D96E8EA25A82EA9B200CAC721C7F4CE1A087FFADB101D2
+peer-3.log SHA256 C84279BD2A248C4D1424A8F6EA0C4B5DDCD1DC0869CF8A7E07A0337384ACA11B
+
+version
+PASS legacy rejected: BackroomsPvP-LAN-FOUR-SECTORS-v59
+PASS current admitted: BackroomsPvP-LAN-VENTILATION-v60
+
+launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+Installed and hash-verified 315 Windows room build files.
+The voice fixture uses synthetic audio. Route checks use collision geometry. Playtest pacing remains open.

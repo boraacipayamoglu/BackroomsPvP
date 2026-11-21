@@ -37,6 +37,7 @@ namespace BackroomsPvP
         {
             plan = null;
             var entries = session.Rooms.PvpEntries;
+            var floor = session.Rooms.FloorTwoLayout;
             if (entries == null || !entries.IsValid || roster == null || !roster.IsOpen ||
                 !RoundLifecycleRules.ValidRunningRoster(next)) return false;
 
@@ -49,7 +50,7 @@ namespace BackroomsPvP
                 if (!session.IsPlayerReady(id) || !manager.ConnectedClients.TryGetValue(id, out var client) ||
                     client.PlayerObject == null || !client.PlayerObject.TryGetComponent<LanPlayer>(out var player) ||
                     !player.IsSpawned || !player.IsServer || player.OwnerClientId != id || player.RejoinedSpectator ||
-                    !entries.TryGetPosition(next, id, out var feet)) return false;
+                    !(floor != null ? floor.TryGetEntry(next, id, out var feet) : entries.TryGetPosition(next, id, out feet))) return false;
                 if (player.Life.Condition != SurvivorCondition.Eliminated) candidate.players.Add((player, feet));
             }
             if (candidate.players.Count == 0) return false;

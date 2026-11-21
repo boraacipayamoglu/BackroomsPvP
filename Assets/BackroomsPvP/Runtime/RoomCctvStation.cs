@@ -37,19 +37,25 @@ namespace BackroomsPvP
             stationRoot = new GameObject("Survivor CCTV station"); stationRoot.transform.SetParent(transform, false);
             var screen = GameObject.CreatePrimitive(PrimitiveType.Cube);
             screen.name = "CCTV station monitor"; screen.transform.SetParent(stationRoot.transform, false);
-            screen.transform.position = CctvStationPosition; screen.transform.localScale = new Vector3(1.5f, 1.25f, 0.3f);
-            screen.transform.rotation = Devices.CctvPose.rotation;
+            screen.transform.localScale = new Vector3(1.5f, 1.25f, 0.3f);
             screen.AddComponent<CctvStationTarget>().Run = this;
             stationScreen = screen.GetComponent<Renderer>(); stationScreen.sharedMaterial = Panel.Indicator.sharedMaterial;
             var pedestal = GameObject.CreatePrimitive(PrimitiveType.Cube);
             pedestal.name = "CCTV station pedestal"; pedestal.transform.SetParent(stationRoot.transform, false);
-            pedestal.transform.position = new Vector3(CctvStationPosition.x, 0.4f, CctvStationPosition.z);
-            pedestal.transform.localScale = new Vector3(0.8f, 0.8f, 0.4f); pedestal.transform.rotation = Devices.CctvPose.rotation;
+            pedestal.transform.localScale = new Vector3(0.8f, 0.8f, 0.4f);
             pedestal.GetComponent<Renderer>().sharedMaterial = Panel.Indicator.sharedMaterial;
             stationText = Instantiate(Panel.Label, stationRoot.transform);
             stationText.name = "CCTV station label"; stationText.characterSize = 0.025f;
-            stationText.transform.SetPositionAndRotation(CctvStationPosition + CctvStationFront * 0.17f, Quaternion.Euler(0, CctvStationFacingYaw, 0));
+            PlaceCctvStation();
             stationColors = new MaterialPropertyBlock(); UpdateCctvStation(); Physics.SyncTransforms();
+        }
+        private void PlaceCctvStation()
+        {
+            stationScreen.transform.SetPositionAndRotation(CctvStationPosition, Devices.CctvPose.rotation);
+            stationRoot.transform.GetChild(1).SetPositionAndRotation(
+                new Vector3(CctvStationPosition.x, 0.4f, CctvStationPosition.z), Devices.CctvPose.rotation);
+            stationText.transform.SetPositionAndRotation(CctvStationPosition + CctvStationFront * 0.17f,
+                Quaternion.Euler(0, CctvStationFacingYaw, 0));
         }
         private void UpdateCctvStation()
         {

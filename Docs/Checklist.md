@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | The host starts the ventilation maze on Floor 2. Two long loops meet at several junctions. A bank of fans marks the central junction. Both loops lead to the hidden exit. The four-player checks cover the layout change, radio and final escape. [Test results](Verification/VentilationFloorEvidence.txt) |
 | Implemented and automatically verified | The host switches Floor 2 to four radio sectors. Backed signs mark both approaches at two C–D junctions. Four-player tests pass with normal and simulated network conditions. Radio works within A, B, C and D. Radio stops across the C–D boundary. [Test results](Verification/FloorTwoRadioEvidence.txt) |
 | Implemented and automatically verified | Round voice includes the active floor and communication graph. The journey fixture verifies rejection of prior-floor audio and fresh playback after the host-approved break. [Voice guide](VoiceContinuityGuide.md) |
 | Implemented and automatically verified | The current labyrinth uses explicit radio-sector and acoustic-area volumes. The host classifies body positions, and the voice tests exercise a temporary irregular area and radio-only section. [Voice area guide](VoiceBoundsGuide.md) |
@@ -39,8 +40,8 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented | Attacks, injury, capture, held rescue, protection and elimination; electrical defense; survivor CCTV station/lamp and eliminated first-person spectating |
 | Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
-| Next level design | Walk the current industrial labyrinth to judge landmarks, sightlines and route readability. Group play will inform chase and rescue pacing. The first distinct Floor 2 will have four radio sectors. The playable two-floor test still reuses Room Greybox. |
-| Next foundation | Author the first distinct Floor 2 and bind its geometry to its gameplay and communication data. Continue separating session, journey and floor ownership. |
+| Next level design | Judge landmarks, sightlines, chase pacing and rescue routes in both playable layouts. |
+| Next foundation | Continue separating session, journey and floor ownership. |
 | Designed for later | Three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles will need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. |
 | Pending checks | Solo maze and camera appearance, live CCTV announcement and aim feel, physical listening for the newer voice rules, timed escape, mouse and automatic-wall feel, four-friend balance, and separate host/client 1440p/120 FPS measurements. |
 | Later or tentative | Progression items, distinct floors, Steam, elevator/final presentation, jumpscares, CCTV remote doors/traps, special eliminated-player rescue and optional survival reward. |
@@ -100,7 +101,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Pending | Four-friend full-round playtest and camping/balance | No complete four-human acceptance claimed |
 | Later | Capture jumpscare and further attack/defense tuning | User explicitly deferred jumpscares again on 2026-10-24 |
 | Later | Further escape/elevator presentation, additional wall triggers/layouts/animation, further CCTV interactions, Steam | The first automatic doorway trigger is implemented above; these further slices still need rules/implementation/validation |
-| Prototype playable, expansion later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | The same labyrinth runs twice with a fresh puzzle, shared transition voice, returning prisoners and a final escape. Distinct layouts and special rescue remain open. [Journey test guide](JourneyTestGuide.md) |
+| Prototype playable, expansion later | Multi-floor journeys, prisoner return and special rescue of eliminated survivors | The industrial labyrinth leads to the ventilation maze with a fresh puzzle, shared transition voice, returning prisoners and a final escape. Special rescue remains open. [Journey test guide](JourneyTestGuide.md) |
 | Later | Some simultaneous station puzzles with slower solo fallback | Future direction selected; actions, timing and fallback conditions still need a small implementation slice |
 | Tentative | Optional team survival reward, canceled if anyone is imprisoned | Idea only; eligibility moment/value not selected or implemented |
 

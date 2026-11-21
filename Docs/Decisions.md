@@ -761,3 +761,7 @@ Round voice carries an identity derived from the floor number, layout identifier
 ## 089 - Sign the Floor 2 radio boundary at main junctions
 
 Bora approved physical sector signs at main junctions. The live test divides the eastern part of the current labyrinth at Z = 44 m to make sectors C and D on Floor 2. Put backed labels on the two main approaches on each side. The rest of the labyrinth uses its existing landmarks. The host selects the authored four-sector volumes and communication asset when it starts Floor 2. Radio operates within each sector. [Journey guide](JourneyTestGuide.md)
+
+## 090 - Build the ventilation maze for Floor 2
+
+Bora selected two long loops, ventilation fans as a replaceable landmark, and an exit that players discover while they explore. The exit sits beyond the north junction with approaches from the east and west. The host switches the authored layout and device positions inside Room Greybox. The floor has a distinct identity for results and voice. [Journey guide](JourneyTestGuide.md)

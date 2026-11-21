@@ -28,7 +28,7 @@ namespace BackroomsPvP
         public SecurityAccessLayout Security;
         private readonly NetworkVariable<SecurityAccessState> security = new NetworkVariable<SecurityAccessState>(
             SecurityAccessState.At(default), NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
-        private Vector3 cardStand, lastCardCarrierFeet;
+        private Vector3 cardStand, baseCardStand, lastCardCarrierFeet;
         private Renderer cardView;
         private Renderer[] securityDoorViews;
         public bool HasSecurityCard(ulong player) => PvpRunning && cardView != null && player != ulong.MaxValue && security.Value.Carrier == player;
@@ -36,7 +36,9 @@ namespace BackroomsPvP
         private void SpawnSecurityAccess()
         {
             if (Security == null || !Security.HasBindings(this)) return;
-            cardStand = Security.Card.transform.position;
+            baseCardStand = Security.Card.transform.position;
+            var floor = Session.Rooms.FloorTwoLayout;
+            cardStand = floor != null && floor.Showing ? floor.CardStand.position : baseCardStand;
             cardView = Security.Card.GetComponent<Renderer>();
             securityDoorViews = new Renderer[SecurityAccessLayout.DoorCount];
             for (int i = 0; i < securityDoorViews.Length; i++) securityDoorViews[i] = Security.Doors[i].GetComponent<Renderer>();
@@ -49,7 +51,7 @@ namespace BackroomsPvP
         {
             if (cardView == null) return;
             security.OnValueChanged -= SecurityChanged;
-            DrawSecurityAccess(SecurityAccessState.At(cardStand));
+            DrawSecurityAccess(SecurityAccessState.At(baseCardStand));
             SetSecurityVisible(Security.Card, cardView, false);
             cardView = null;
             securityDoorViews = null;
