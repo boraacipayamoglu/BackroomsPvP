@@ -1,3 +1,9 @@
+# Corridor lighting on both floors
+
+Floor 1 has 36 ceiling strips in six straight rows. The spacing is 14 m across and 15 m between rows. Floor 2 has 35 fittings. Each long corridor has five strips on its centerline, 15 m apart. The fan junction has a mirrored pair. The ventilation floor and ceiling now use the industrial texture scale from Floor 1. [Compare player views](Verification/LightingAlignment.jpg)
+
+Unity rendered the routes and ten CCTV viewpoints on each floor. Both sides of all three closed security doors were inspected on each floor. The Windows development build passed the fixture clearance checks, 5,595 level checks, and the two-loop and concealed-exit checks. The local client matches the saved scene. Player acceptance of the new lighting is pending.
+
 # Repairs on both labyrinth floors
 
 **FLOOR-FIT-v61** joins the concrete faces at wall corners, clears light fittings and seats stations and signs against their supports. Floor 2 uses the same two loops, fan bank and concealed exit. Its code terminal faces the corridor, and each CCTV housing uses a wall and ceiling mount. The Floor 1 Security map matches the repaired positions. [Before and after](Verification/FloorFitViews.jpg) · [Locations inspected](Verification/FloorFitMap.jpg)
