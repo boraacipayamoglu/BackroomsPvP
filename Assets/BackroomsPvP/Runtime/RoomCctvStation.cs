@@ -52,8 +52,11 @@ namespace BackroomsPvP
         private void PlaceCctvStation()
         {
             stationScreen.transform.SetPositionAndRotation(CctvStationPosition, Devices.CctvPose.rotation);
-            stationRoot.transform.GetChild(1).SetPositionAndRotation(
-                new Vector3(CctvStationPosition.x, 0.4f, CctvStationPosition.z), Devices.CctvPose.rotation);
+            var pedestal = stationRoot.transform.GetChild(1);
+            float height = CctvStationPosition.y - stationScreen.transform.localScale.y / 2;
+            pedestal.localScale = new Vector3(0.8f, height, 0.4f);
+            pedestal.SetPositionAndRotation(new Vector3(CctvStationPosition.x, height / 2, CctvStationPosition.z),
+                Devices.CctvPose.rotation);
             stationText.transform.SetPositionAndRotation(CctvStationPosition + CctvStationFront * 0.17f,
                 Quaternion.Euler(0, CctvStationFacingYaw, 0));
         }

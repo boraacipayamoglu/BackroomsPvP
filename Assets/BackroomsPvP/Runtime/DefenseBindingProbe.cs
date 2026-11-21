@@ -15,7 +15,10 @@ namespace BackroomsPvP
             Require(view!=null && view.IsBoundTo(Run),"defense fixture binding");
             var area=view.Area;
             bool walk=command=="zone-walk-inside" || command=="zone-walk-old";
-            Local.SubmitTestInput(walk && (slot==0 || slot==2) && Elapsed>=0.8 && Elapsed<1.8?Vector2.up:Vector2.zero,walk?90:180);
+            bool ventilation = Run.Session.Rooms.FloorTwoLayout?.Showing == true;
+            var target = command == "zone-activate" || command == "zone-place-switch" ? Run.Devices.DefenseSwitch : Run.Devices.DefenseFuse;
+            float facing = Mathf.Repeat(target.eulerAngles.y + 180, 360);
+            Local.SubmitTestInput(walk && (slot==0 || slot==2) && Elapsed>=0.8 && Elapsed<1.8?Vector2.up:Vector2.zero,walk?90:facing);
             if(!acted)
             {
                 acted=true;
@@ -36,6 +39,17 @@ namespace BackroomsPvP
                         // Same authored placement on each peer; this is not transform replication for moving defenses.
                         view.transform.localPosition=Vector3.forward;Physics.SyncTransforms();break;
                     case "zone-place-switch":case "zone-place-fuse":case "zone-place-repair":case "zone-place-inside":case "zone-place-old":
+                        if (ventilation)
+                        {
+                            if (slot == 0)
+                            {
+                                int actor = command == "zone-place-switch" ? 3 : command == "zone-place-fuse" ? 0 : 2;
+                                var point = target.position + target.forward * 1.65f;
+                                Player(actor).ResetForRunOnServer(new Vector3(point.x, 0.1f, point.z));
+                                Physics.SyncTransforms();
+                            }
+                            break;
+                        }
                         if(slot==0)for(int i=0;i<4;i++)
                         {
                             var position=new Vector3(-9+i,0.1f,2);
@@ -50,10 +64,10 @@ namespace BackroomsPvP
                 }
             }
             if(walk && !sampled && Elapsed>=0.45){sampled=true;zoneMovementStart=Player(0).transform.position;zoneSurvivorStart=Player(2).transform.position;}
-            if(command=="zone-activate" && slot==1 && !selected && Elapsed>=0.4)
-            {selected=true;Local.SendTestInteraction(Run.NetworkObject,180);}
+            if(command=="zone-activate" && slot==(ventilation ? 3 : 1) && !selected && Elapsed>=0.4)
+            {selected=true;Local.SendTestInteraction(Run.NetworkObject,facing);}
             if(command=="zone-break" && slot==0 && !selected && Elapsed>=0.4)
-            {selected=true;Local.SendTestRawAttack(180,0,Run.Stamp);}
+            {selected=true;Local.SendTestRawAttack(facing,0,Run.Stamp);}
             if(command=="zone-repair" && slot==2 && Elapsed>=0.3)Local.HoldTestDefenseRepair();
             if(Elapsed<0.8)return true;
             switch(command)

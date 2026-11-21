@@ -1,4 +1,10 @@
-# Ventilation maze
+# Repairs on both labyrinth floors
+
+**FLOOR-FIT-v61** joins the concrete faces at wall corners, clears light fittings and seats stations and signs against their supports. Floor 2 uses the same two loops, fan bank and concealed exit. Its code terminal faces the corridor, and each CCTV housing uses a wall and ceiling mount. The Floor 1 Security map matches the repaired positions. [Before and after](Verification/FloorFitViews.jpg) · [Locations inspected](Verification/FloorFitMap.jpg)
+
+The Unity checks and both 56-step four-client journeys passed. The journeys cover the Floor 2 CCTV warning, defense switch, fuse repair and final exit. A player walkthrough remains open. [Verification](Verification/FloorFitEvidence.txt)
+
+## Previous ventilation maze checkpoint
 
 **VENTILATION-v60** loads the ventilation maze after host approval. Two long loops connect at several junctions. A bank of three fans marks the central junction. The exit is beyond the north turns, and both loops lead to its approach. The symbol board, translation key and terminal are on different parts of the loops. [Journey guide](JourneyTestGuide.md)
 

@@ -11,7 +11,14 @@ namespace BackroomsPvP
     public sealed class RoomCodeTerminal : NetworkBehaviour, IPuzzleProgressSource
     {
         public const string AwaitingLabel = "CODE TERMINAL\n\nAWAITING CODE\n\nAim here and press E";
-        public Vector3 StandingFeet => new Vector3(transform.position.x,0.1f,transform.position.z+1.75f);
+        public Vector3 StandingFeet
+        {
+            get
+            {
+                var point = transform.position + 1.75f * transform.forward;
+                return new Vector3(point.x, 0.1f, point.z);
+            }
+        }
         public Renderer Indicator;
         public Material WindowSurface;
         public TextMesh Label;

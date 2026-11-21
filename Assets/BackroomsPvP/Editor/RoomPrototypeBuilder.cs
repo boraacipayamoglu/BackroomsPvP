@@ -166,6 +166,7 @@ namespace BackroomsPvP.Editor
             CctvFinishAssets.CheckWiring(UnityEngine.Object.FindAnyObjectByType<RoomTestRun>());
             SecurityAccessAssets.CheckWiring();
             IndustrialLabyrinthAssets.CheckWiring();
+            LabyrinthFitAssets.CheckWiring();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();
             TestRunAssets.CheckRun();

@@ -13,8 +13,8 @@ namespace BackroomsPvP
         public bool IsValid => isActiveAndEnabled && Owns(CctvPose) && Owns(CctvUse) && Owns(DefenseSwitch) && Owns(DefenseFuse) &&
             CctvPose!=CctvUse && DefenseSwitch!=DefenseFuse && CctvPose!=DefenseSwitch && CctvPose!=DefenseFuse && CctvUse!=DefenseSwitch && CctvUse!=DefenseFuse &&
             Vector3.Dot(CctvPose.up,Vector3.up)>0.999f &&
-            Quaternion.Angle(DefenseSwitch.rotation,Quaternion.identity)<0.01f &&
-            Quaternion.Angle(DefenseFuse.rotation,Quaternion.identity)<0.01f &&
+            Vector3.Dot(DefenseSwitch.up,Vector3.up)>0.999f &&
+            Vector3.Dot(DefenseFuse.up,Vector3.up)>0.999f &&
             Mathf.Abs(CctvUse.position.y-0.1f)<0.01f &&
             Vector3.Distance(CctvUse.position+Vector3.up*1.55f,CctvPose.position)>0.5f &&
             Vector3.Distance(CctvUse.position+Vector3.up*1.55f,CctvPose.position)<LanPlayer.InteractionReach;

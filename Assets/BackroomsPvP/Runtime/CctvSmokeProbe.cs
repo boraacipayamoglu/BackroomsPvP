@@ -175,9 +175,14 @@ namespace BackroomsPvP
             var station = GameObject.Find("Survivor CCTV station");
             if (station != null) foreach (var renderer in station.GetComponentsInChildren<Renderer>(true))
                 incidental[renderer] = renderer.enabled;
-            foreach (var item in incidental) item.Key.enabled = false;
+            var ambientOcclusion = new List<ScreenSpaceAmbientOcclusion>();
+            foreach (var feature in Resources.FindObjectsOfTypeAll<ScreenSpaceAmbientOcclusion>())
+                if (feature.isActive) ambientOcclusion.Add(feature);
             try
             {
+                foreach (var item in incidental) item.Key.enabled = false;
+                // Compare the mask without changing screen-space noise between the three diagnostic renders.
+                foreach (var feature in ambientOcclusion) feature.SetActive(false);
                 cam.transform.SetPositionAndRotation(label.transform.position-label.transform.forward*2.5f,label.transform.rotation);
                 cam.cullingMask = normalMask;
                 var live = Render(cam, Path.Combine(Folder, "private-" + index + "-live.png"));
@@ -200,6 +205,7 @@ namespace BackroomsPvP
             {
                 for (int i = 0; i < enabled.Length; i++) Run.CctvPrivateRenderers[i].enabled = enabled[i];
                 foreach (var item in incidental) if (item.Key != null) item.Key.enabled = item.Value;
+                foreach (var feature in ambientOcclusion) feature.SetActive(true);
                 cam.cullingMask = mask; cam.transform.SetPositionAndRotation(position, rotation);
             }
         }

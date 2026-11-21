@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Implemented and automatically verified | Repaired overlapping wall faces, divided light fixtures and model mounts on both floors. Floor 2 retains both loops and the concealed exit. Unity checks and the four-client journeys passed. Player walkthrough remains open. [Verification](Verification/FloorFitEvidence.txt) · [Before and after](Verification/FloorFitViews.jpg) |
 | Implemented and automatically verified | The host starts the ventilation maze on Floor 2. Two long loops meet at several junctions. A bank of fans marks the central junction. Both loops lead to the hidden exit. The four-player checks cover the layout change, radio and final escape. [Test results](Verification/VentilationFloorEvidence.txt) |
 | Implemented and automatically verified | The host switches Floor 2 to four radio sectors. Backed signs mark both approaches at two C–D junctions. Four-player tests pass with normal and simulated network conditions. Radio works within A, B, C and D. Radio stops across the C–D boundary. [Test results](Verification/FloorTwoRadioEvidence.txt) |
 | Implemented and automatically verified | Round voice includes the active floor and communication graph. The journey fixture verifies rejection of prior-floor audio and fresh playback after the host-approved break. [Voice guide](VoiceContinuityGuide.md) |

@@ -52,14 +52,18 @@ namespace BackroomsPvP
             defenseView.transform.localPosition = Vector3.zero;
             if (floor != null && floor.Showing)
                 defenseView.transform.position += floor.DefenseZone.position - defenseView.Zone.transform.position;
-            Place(defenseView.SwitchTarget.transform, defenseView.SwitchText.transform, Devices.DefenseSwitch.position);
-            Place(defenseView.FuseTarget.transform, defenseView.FuseText.transform, Devices.DefenseFuse.position);
+            Place(defenseView.SwitchTarget.transform, defenseView.SwitchText.transform, Devices.DefenseSwitch,
+                DefensePrefab.SwitchTarget.transform, DefensePrefab.SwitchText.transform);
+            Place(defenseView.FuseTarget.transform, defenseView.FuseText.transform, Devices.DefenseFuse,
+                DefensePrefab.FuseTarget.transform, DefensePrefab.FuseText.transform);
 
-            static void Place(Transform body, Transform label, Vector3 destination)
+            void Place(Transform body, Transform label, Transform anchor, Transform authoredBody, Transform authoredLabel)
             {
-                var delta = destination - body.position;
-                body.position = destination;
-                label.position += delta;
+                var prefabRotation = Quaternion.Inverse(DefensePrefab.transform.rotation);
+                var rotation = anchor.rotation * prefabRotation;
+                body.SetPositionAndRotation(anchor.position, rotation * authoredBody.rotation);
+                label.SetPositionAndRotation(anchor.position + rotation * (authoredLabel.position - authoredBody.position),
+                    rotation * authoredLabel.rotation);
             }
         }
         private void UpdateDefenseView()

@@ -1,0 +1,107 @@
+Labyrinth fitting repairs, 2026-11-21
+Room FLOOR-FIT-v61. Unity 6000.6.6f1. Base 847ced9.
+
+Before the repair there were 38 overlapping wall pairs on Floor 1 and 59 on Floor 2.
+The final wall surfaces use 586 quads for Floor 1 and 240 for Floor 2. The static wall colliders retain the authored geometry.
+Floor 1: four light strips cut by partitions were moved, and the Security map was refreshed after fitting station models.
+Floor 2: three fixtures were moved away from brackets and the shortcut jamb. Ten camera mounts are clear of the walls and light fixtures.
+The symbol board and translation key sit on opposite corridor walls. The rotated terminal takes its standing point from its own facing.
+Reviewed representative renders at player eye height and all ten Floor 2 viewpoints. FloorFitMap.jpg marks original positions.
+The first terminal repair had adequate wall clearance but blocked the east inner loop. The wall-mounted version passed both loops.
+The first journey CCTV probe selected an eliminated player. The rerun uses an active survivor.
+The first Floor 1 level run found 37 reference differences at the viewport edges, outside the private display.
+The synthetic redaction comparison now suspends screen-space ambient occlusion. The actual feed still uses the normal renderer.
+The two journey runs used identical gameplay and scene geometry before the final diagnostic-only change.
+Compared 700 source files and verified 457 build inputs.
+
+Unity build and scene checks
+[BPVP-FLOOR-FIT] PASS both wall meshes, full fixture clearance, three Floor 2 puzzle stations and ten mounted feeds.
+[BPVP-VENTILATION-FLOOR] PASS layout, both loops, exit approaches, station access and moved bindings.
+[BPVP-LEVEL-CHECKS] PASS checks=5595
+[BPVP-DEVICE-CHECKS] PASS checks=14
+[BPVP-WORLD-PRESENTATION-CHECKS] PASS checks=123
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+The Editor Rebuild Labyrinth Wall Surfaces menu method regenerated both meshes and passed the fit checks.
+
+journey
+Isolated run TestResults/JourneyProgression/4db4f99facc543d4b857595018594db1
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=56 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility,floor-two-cctv-and-warning,floor-two-switch-fuse-repair
+peer-0.log SHA256 9CBBA6FDAA241D1738F7A37257B67EAC1EF0F27ED46F16D80172AF6D26D78845
+peer-1.log SHA256 55B7E592F1308D9E2C1E59342A75E5F1D5AD73DDF63ED12C394D9658843DFCEE
+peer-2.log SHA256 34FB283828C25FF0ED6561D3198D218D22711E9BC72BB38CD6B4A555C0742DE9
+peer-3.log SHA256 EBB597164AE982BFFEABCB7B8F9844299D129E762566A0555AEBC5AFE152DCB1
+
+journey-sim
+Isolated run TestResults/JourneyProgression-NetworkConditions/243dcc4155a946229631188f032cd560
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=175 rttMeanMs=248.1 rttMinMs=248 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=233 rttMeanMs=270.8 rttMinMs=233 rttMaxMs=300
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=229 rttMeanMs=285.3 rttMinMs=233 rttMaxMs=300
+PASS commands=56 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility,floor-two-cctv-and-warning,floor-two-switch-fuse-repair
+peer-0.log SHA256 33CB9EDDA3EE69FF5EB06A9A3E530583BD8EED267AEF51F76147982F1C05D331
+peer-1.log SHA256 B3082BA324102F9970035FDB12C6F0E3B1E9138041542A9166AA1148029A1EF3
+peer-2.log SHA256 3991FD155311A91D475CEA3DA8E3FB9ECD207338AA5FA22AEE63E510AF365DAF
+peer-3.log SHA256 171CC863FF100524EC7E9351CB92C89628AC11B41A5F51C5384E9891B374173A
+
+level
+Isolated run TestResults/LevelLayout/35582759012e49e097d9765ba892d319
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=91 cases=integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost
+peer-0.log SHA256 F93251E531A395CA66262984E4E809AF48EAA782CF4D79C952ABD59822DECA03
+CCTV redaction passed on all ten feeds. Largest hidden/reference difference: 0 pixels.
+peer-1.log SHA256 FCD2CB80C894A5A878C31FFCC2F4EFC2231C0C1D4024287E19A426DCB32DD350
+peer-2.log SHA256 2746A63C688D9683336C7612FB9015D31578B650ADE5150432332E8A2F5AD96F
+peer-3.log SHA256 1312416C33BE744005420C52D75B3CFCAF5A13C6187452E5BB23DABFF6B0B9C4
+
+security
+Isolated run TestResults/SecurityAccess/b48ebd6864414a73b7a530ee4342d557
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=32 cases=monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset
+peer-0.log SHA256 F5AE61E1120ED478A2B6163DE5E0A9E71FC6EE03CFC2325B69E35DE1CD68B558
+peer-1.log SHA256 C84E94D774E376B4E40D338B74D240F5F0A121F91C40E2C79CE12804E4A39734
+peer-2.log SHA256 FD50751D5C080617D2DD5D84E469612DFA59F6212E1F33AC5E8395535F0A67AF
+peer-3.log SHA256 DEC3FD1ABA54DF47DE06C8F63C26197F3231AFD5F5C71B77F016E9AE66FA6FC0
+
+defense
+Isolated run TestResults/DefenseBinding/7584f69278ed4a96bd3f2363234ddff8
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=30 cases=missing-area-reset-atomicity,shared-authored-placement,owner-switch,relocated-monster-slow-survivor-normal,owner-fuse-repair,old-region-normal,round-reset,rehost
+peer-0.log SHA256 6269C10F8284B33A2868C184BEB237727B1A78E9050F6F9954CB8B4BC3F6F1DF
+peer-1.log SHA256 DEFE260D99689AE13875D02EECAED9EF803C163728D2D4A359274736C5874841
+peer-2.log SHA256 4CB8880E665235ACB9D1D5760EC009E81BBC989B9584873ED5F8821BA645E733
+peer-3.log SHA256 BAA4EF87BBADF7A46A277B2E73E70F49A2DA767413962919F5ECBCF060B15328
+
+version
+PASS legacy rejected: BackroomsPvP-LAN-VENTILATION-v60
+PASS current admitted: BackroomsPvP-LAN-FLOOR-FIT-v61
+
+launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+Installed and hash-verified 315 Windows room build files.
+Rendered route samples and simulated players do not replace a human walkthrough.

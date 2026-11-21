@@ -82,7 +82,7 @@ namespace BackroomsPvP
                     {
                         acted = true;
                         local.SendTestStaleCode(stale ? firstFloorStamp : Run.Stamp, Run.Terminal.NetworkObject,
-                            PuzzleMapping.Answer(Run.Terminal.PuzzleId), 180);
+                            PuzzleMapping.Answer(Run.Terminal.PuzzleId), Run.Terminal.transform.eulerAngles.y + 180f);
                     }
                     if (Elapsed < 0.9 || !stale && !Run.Finale.Started) return true;
                     Require(Run.Terminal.IsSolved != stale && Run.Exit.IsOpen != stale && Run.Finale.Started != stale,
