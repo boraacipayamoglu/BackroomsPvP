@@ -58,6 +58,7 @@ namespace BackroomsPvP
             if (nextFloor)
             {
                 if (!startingRoster.HasValue || acceptedContent == null || !content.ResultTag.Equals(acceptedContent.ResultTag) ||
+                    !Session.Rooms.TryGetCommunication(startingRoster.Value.Floor, out _) ||
                     !RoomResetPlan.TryCreateForNextFloor(Session, NetworkManager, startingRoster.Value, acceptedJourneyRoster, out plan)) return false;
             }
             else if (!RoomResetPlan.TryCreate(Session,NetworkManager,out plan,startingRoster)) return false;

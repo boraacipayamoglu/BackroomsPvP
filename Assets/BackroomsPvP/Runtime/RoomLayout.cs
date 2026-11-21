@@ -12,6 +12,9 @@ namespace BackroomsPvP
         public RoomCaptureSet Captures;
         public RoomVoiceBounds VoiceBounds;
         public FloorCommunicationAsset Communication;
+        public FloorCommunicationAsset FloorTwoCommunication;
+        public RoomVoiceBounds FloorTwoVoiceBounds;
+        public GameObject FloorTwoSigns;
         public PrototypeLevelLayout Level;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
@@ -40,20 +43,40 @@ namespace BackroomsPvP
             definition = null;
             return false;
         }
+
+        public bool TryGetCommunication(int floor, out FloorCommunicationDefinition definition)
+        {
+            if (!UsesFloorTwoVoice(floor)) return TryGetCommunication(out definition);
+            definition = null;
+            if (!OwnsBounds(FloorTwoVoiceBounds) || !FloorTwoVoiceBounds.IsValid || !FloorTwoVoiceBounds.HasAuthoredRegions ||
+                FloorTwoCommunication == null || !FloorTwoCommunication.TryGetSameSectorDefinition(4, out var candidate) ||
+                !FloorTwoVoiceBounds.Matches(candidate)) return false;
+            definition = candidate;
+            return true;
+        }
+
+        private bool UsesFloorTwoVoice(int floor) => floor == 2 &&
+            (FloorTwoCommunication != null || FloorTwoVoiceBounds != null || FloorTwoSigns != null);
+
         public bool TryGetVoiceProfile(Vector3 feet,out int room,out int area)
+            => TryGetVoiceProfile(feet, 0, out room, out area);
+
+        public bool TryGetVoiceProfile(Vector3 feet, int floor, out int room, out int area)
         {
             room=0;area=-1;
-            if (!TryGetCommunication(out var definition) || !OwnsVoiceBounds ||
-                !VoiceBounds.TryGetRegion(feet, out int found, out int acoustic)) return false;
+            var bounds = UsesFloorTwoVoice(floor) ? FloorTwoVoiceBounds : VoiceBounds;
+            if (!TryGetCommunication(floor, out var definition) || !OwnsBounds(bounds) ||
+                !bounds.TryGetRegion(feet, out int found, out int acoustic)) return false;
             if (found == 0) return true;
-            if (!VoiceBounds.HasAuthoredRegions && !definition.TryGetSingleAcousticArea(found, out acoustic)) return false;
+            if (!bounds.HasAuthoredRegions && !definition.TryGetSingleAcousticArea(found, out acoustic)) return false;
             room = found;
             area = acoustic;
             return true;
         }
 
-        private bool OwnsVoiceBounds => isActiveAndEnabled && VoiceBounds != null &&
-            VoiceBounds.transform != transform && VoiceBounds.transform.IsChildOf(transform);
+        private bool OwnsBounds(RoomVoiceBounds bounds) => isActiveAndEnabled && bounds != null &&
+            bounds.transform != transform && bounds.transform.IsChildOf(transform);
+        private bool OwnsVoiceBounds => OwnsBounds(VoiceBounds);
         public bool HasValidVoiceBounds => OwnsVoiceBounds && VoiceBounds.IsValid;
 
         public bool TryGetVoiceRoom(Vector3 feet, out int room)

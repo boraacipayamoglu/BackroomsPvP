@@ -1,8 +1,14 @@
-# Floor voice checkpoint
+# Floor 2 radio and signs
+
+2026-11-21. **FOUR-SECTORS-v59** switches the two-floor journey from sectors A–C to A–D when the host starts Floor 2. It uses the current industrial labyrinth. Two main junctions in the eastern area have backed signs for the C and D approaches. The radio colors on the Security map apply to Floor 1. [Journey guide](JourneyTestGuide.md)
+
+Two 46-step journey tests passed with four local players. The tests verified voice during the transition, radio within each sector, and silence in both directions across C–D. Security-card CCTV and voice-area regressions also passed. [Test results](Verification/FloorTwoRadioEvidence.txt)
+
+## Previous floor voice checkpoint
 
 2026-11-10. **VOICE-FLOOR-v58** binds round voice to the accepted floor/layout, the journey floor number and its communication graph. Buffered playback clears at the transition. Shared intermission voice uses its own context. The arena build is **LIGHT-v14**. [Voice continuity guide](VoiceContinuityGuide.md)
 
-The four-player journey fixture exercises both endpoints using the prior floor's topology with the current stamp and revision, then verifies fresh Floor 2 playback. The next foundation step is a guarded live four-sector test for the first distinct Floor 2. [Verification](Verification/VoiceFloorEvidence.txt)
+The four-player journey fixture exercises both endpoints using the prior floor's topology with the current stamp and revision, then verifies fresh Floor 2 playback. [Verification](Verification/VoiceFloorEvidence.txt)
 
 ## Previous authored voice areas
 

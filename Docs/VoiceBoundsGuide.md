@@ -2,6 +2,8 @@
 
 ## Current labyrinth
 
+The two-floor journey selects **Floor 2 voice bounds** and **FloorTwoCommunication** when the host starts Floor 2. The two east sectors meet at Z = 44 m. The boundary belongs to D. Same-sector radio works within A, B, C and D. The labels for the two main C–D junctions appear during Floor 2. [Journey guide](JourneyTestGuide.md)
+
 The **Voice room bounds** object in Room Greybox has three explicit local volumes. Each volume assigns a radio sector and an acoustic area. Several touching or separate volumes can share an area, so an area can follow a bend or branch in a later layout. An explicitly marked area ID of **−1** keeps its radio sector and has no proximity coverage. This is available to layout authors. The saved labyrinth uses areas 1–3 throughout its three sectors.
 
 The host uses players' body positions to assign the areas. Shared faces go to the higher sector ID, then the higher acoustic area ID within a sector. Points outside all volumes are unassigned. The Editor rejects volumes with overlapping interiors, invalid dimensions, or labels that disagree with the communication asset. A rejected set blocks starting a room session and disables spatial voice. Shared lobby, intermission and results voice has its own rules.
@@ -46,4 +48,4 @@ See [VoiceBoundsEvidence.txt](Verification/VoiceBoundsEvidence.txt) for compilat
 
 ## Required topology binding
 
-The current scene additionally binds RoomLayout.Communication to its saved three-room asset. Live profiles combine this explicit definition with the existing spatial frame. Missing/unsupported topology denies spatial voice and startup/reset; shared lobby/results voice is preserved. The spatial footprint still has three rooms. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md). Its 75-command fixture extends the earlier 57-command evidence with asset, restoration and actual admission checks.
+The current scene additionally binds RoomLayout.Communication to its saved three-room asset. Live profiles combine this explicit definition with the existing spatial frame. Missing/unsupported topology denies spatial voice and startup/reset; shared lobby/results voice is preserved. The base footprint has three sectors. Floor 2 has a separate four-sector footprint. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md). Its 75-command fixture extends the earlier 57-command evidence with asset, restoration and actual admission checks.

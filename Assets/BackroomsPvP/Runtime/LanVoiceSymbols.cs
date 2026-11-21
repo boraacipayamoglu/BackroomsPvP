@@ -104,7 +104,7 @@ namespace BackroomsPvP
                 (message.Channel != VoiceChannel.Proximity && message.Channel != VoiceChannel.Radio) ||
                 !Snapshot(from, out var sender) || sender.Role != VoiceRole.Survivor ||
                 (sender.LifeState != VoiceLifeState.Free && sender.LifeState != VoiceLifeState.Imprisoned) ||
-                sender.Room < 1 || sender.Room > 3 || sender.AcousticArea < 0)
+                sender.AcousticArea < 0 || !(SpatialCommunication?.ContainsRegion(sender.Room, sender.AcousticArea) ?? false))
             { SymbolsDropped++; return; }
             double now = Time.realtimeSinceStartupAsDouble;
             if (!symbolRates.TryGetValue(from, out var rate)) symbolRates[from] = rate = new RateState();

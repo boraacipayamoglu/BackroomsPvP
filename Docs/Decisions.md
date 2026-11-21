@@ -757,3 +757,7 @@ Bora chose four radio sectors when the first distinct Floor 2 layout is authored
 ## 088 - Bind round voice to the active floor
 
 Round voice carries an identity derived from the floor number, layout identifier, sector IDs, acoustic memberships and radio links. Equivalent communication graphs produce the same graph identity. The host and each client check the floor identity before using a voice packet. Shared voice during intermission uses its own context. Four-player tests verify both directions of the transition with normal transport and with simulated delay and loss. [Test results](Verification/VoiceFloorEvidence.txt)
+
+## 089 - Sign the Floor 2 radio boundary at main junctions
+
+Bora approved physical sector signs at main junctions. The live test divides the eastern part of the current labyrinth at Z = 44 m to make sectors C and D on Floor 2. Put backed labels on the two main approaches on each side. The rest of the labyrinth uses its existing landmarks. The host selects the authored four-sector volumes and communication asset when it starts Floor 2. Radio operates within each sector. [Journey guide](JourneyTestGuide.md)

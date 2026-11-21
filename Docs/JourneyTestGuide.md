@@ -1,6 +1,6 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching room clients. The test uses the same industrial labyrinth twice. Each floor has its own symbol mapping, exit and 120-second escape timer.
+Use the Room Greybox scene and matching room clients. The test uses the same industrial labyrinth twice. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 divides the eastern area into C and D. The backed signs show the sector at the two main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)

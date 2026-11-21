@@ -127,7 +127,7 @@ namespace BackroomsPvP
             int room = 0,area=-1;
             if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) &&
                 client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                roomLayout.TryGetVoiceProfile(client.PlayerObject.transform.position,out room,out area);
+                roomLayout.TryGetVoiceProfile(client.PlayerObject.transform.position, SpatialFloor, out room, out area);
             bool changed = profile.Room != room || profile.Area != area;
             profile.Room = room; profile.Area = area;
             return changed;
@@ -197,7 +197,7 @@ namespace BackroomsPvP
                 reader.ReadValueSafe(out byte room); reader.ReadValueSafe(out byte area);
                 reader.ReadValueSafe(out uint since);
                 if (id == ulong.MaxValue || next.ContainsKey(id) || role > (byte)VoiceRole.Monster || life < (byte)VoiceLifeState.Free ||
-                    life > (byte)VoiceLifeState.Eliminated || !AcceptsStateLocation(nextContext.Scope,room,area==byte.MaxValue?-1:area) ||
+                    life > (byte)VoiceLifeState.Eliminated || !AcceptsStateLocation(nextContext,room,area==byte.MaxValue?-1:area) ||
                     !VoiceRevisionPolicy.AcceptUp(since,nextRevision,since)) return;
                 next[id] = new TestProfile { Id = id, Role = (VoiceRole)role, Life = (VoiceLifeState)life,
                     Room = room, Area = area == byte.MaxValue ? -1 : area, Since = since };
@@ -214,14 +214,20 @@ namespace BackroomsPvP
             Debug.Log("[BPVP-VOICE] Received state revision=" + revision + " players=" + profiles.Count);
         }
 
-        private bool AcceptsStateLocation(VoiceScope scope,int room,int area)
+        private bool AcceptsStateLocation(VoiceContext context,int room,int area)
         {
             // Preserve the original arena's independent diagnostic profile contract.
             if(!AutomaticRooms)return room<=3 && area<=3;
             if(room>FloorCommunicationDefinition.MaximumId || area>FloorCommunicationDefinition.MaximumId)return false;
             // Session voice must not depend on a playable/available floor definition.
-            if(scope==VoiceScope.Party || scope==VoiceScope.Unavailable)return true;
+            if(context.Scope==VoiceScope.Party || context.Scope==VoiceScope.Unavailable)return true;
             if(room==0)return area==-1;
+            // Reliable voice state can arrive before the replicated lobby update. Verify sector D against
+            // the packet's topology; playback still requires the local lobby and voice context to agree.
+            if (room == 4)
+                return context.Scope == VoiceScope.Round && context.IsUsable && RoomTestRun.Active != null &&
+                    roomLayout.TryGetCommunication(2, out var floorTwo) && floorTwo.AcceptsSpatialProfile(room, area) &&
+                    context.Topology == TopologyFor(RoomTestRun.Active, floorTwo, 2);
             return roomLayout.isActiveAndEnabled && roomLayout.Communication!=null &&
                 roomLayout.Communication.TryGetDefinition(out var definition,out _) && definition.AcceptsSpatialProfile(room,area);
         }
@@ -284,7 +290,7 @@ namespace BackroomsPvP
             {
                 if (sender.Role != VoiceRole.Survivor || sender.LifeState != VoiceLifeState.Free ||
                     !TryGetCameraSpeaker(from, cameraRevision, out var position) ||
-                    !roomLayout.TryGetVoiceProfile(position, out int room, out int area)) { DroppedPackets++; return; }
+                    !roomLayout.TryGetVoiceProfile(position, SpatialFloor, out int room, out int area)) { DroppedPackets++; return; }
                 sender = new VoiceParticipant(from, sender.Role, sender.LifeState, room, area, position);
             }
             double now = Time.realtimeSinceStartupAsDouble;

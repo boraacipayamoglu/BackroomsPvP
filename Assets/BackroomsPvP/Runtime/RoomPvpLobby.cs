@@ -32,22 +32,31 @@ namespace BackroomsPvP
                 lobby.Value = Session != null && Session.UsePvpLobby ? PvpLobbyState.Empty : default;
                 NetworkManager.OnClientDisconnectCallback += PvpDisconnected;
             }
+            UpdateFloorSigns(Lobby);
         }
 
         private void DespawnPvpLobby()
         {
             lobby.OnValueChanged -= LobbyChanged;
+            UpdateFloorSigns(default);
             if (NetworkManager != null) NetworkManager.OnClientDisconnectCallback -= PvpDisconnected;
         }
 
         private void LobbyChanged(PvpLobbyState previous, PvpLobbyState current)
         {
+            UpdateFloorSigns(current);
             if (IsServer && current.Phase == PvpPhase.Running &&
                 NetworkManager.ConnectedClients.TryGetValue(current.Monster, out var client) && client.PlayerObject != null &&
                 client.PlayerObject.TryGetComponent<LanPlayer>(out var monster)) monster.TurnOffFlashlightOnServer();
             UpdateHoldingMarkers();
             DrawSecurityAccess(security.Value);
             if (Session != null) Session.GetComponent<LanVoice>()?.PvpStateChanged();
+        }
+
+        private void UpdateFloorSigns(PvpLobbyState state)
+        {
+            var signs = Session != null && Session.Rooms != null ? Session.Rooms.FloorTwoSigns : null;
+            if (signs != null) signs.SetActive(state.Phase == PvpPhase.Running && state.Floor == 2);
         }
 
         private PvpLobbyState ReadRoster(PvpLobbyState state, ulong excluded = ulong.MaxValue)

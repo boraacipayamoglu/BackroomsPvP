@@ -124,7 +124,7 @@ These are code/document findings and change risks. They are not claims of newly 
 
 Room Greybox now assigns sector and acoustic labels from explicit server-side volumes. The current communication asset still limits the playable topology to its three sectors. Bora chose four sectors for the first distinct Floor 2, and its authoring fixture exercises four labels without enabling live admission. [Voice area guide](VoiceBoundsGuide.md)
 
-Round voice now identifies the accepted floor/layout, the journey floor ordinal and the semantic communication graph. The journey fixture replays old uploads and forwarded frames with the current stamp and revision. The next live four-sector test should exercise an actual graph change before loading a distinct map. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
+Round voice now identifies the accepted floor/layout, the journey floor ordinal and the semantic communication graph. The journey fixture replays old uploads and forwarded frames with the current stamp and revision. The two-floor journey now switches from three sectors to four on the current labyrinth. The first distinct Floor 2 will bind its own geometry and gameplay data. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
 
 ## Proposed ownership and dependencies
 

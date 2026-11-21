@@ -120,6 +120,7 @@ namespace BackroomsPvP.Editor
             RoomSpawnChecks.Run();
             VoiceBoundsChecks.Run();
             VoiceBoundsAssets.CheckWiring();
+            FloorTwoVoiceAssets.CheckWiring();
             RoomCaptureAssets.Ensure();
             CaptureBindingChecks.Run();
             RoomCaptureAssets.CheckWiring();

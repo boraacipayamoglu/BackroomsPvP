@@ -56,9 +56,12 @@ namespace BackroomsPvP.Editor
         public static void CheckWiring()
         {
             var rooms=UnityEngine.Object.FindAnyObjectByType<RoomLayout>();
-            if(rooms==null || !rooms.HasValidVoiceBounds || rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length!=1)
-                throw new InvalidOperationException("Expected one explicitly bound communication footprint.");
+            if (rooms == null || !rooms.HasValidVoiceBounds)
+                throw new InvalidOperationException("Expected an explicitly bound base communication footprint.");
             var bounds=rooms.VoiceBounds;var position=bounds.transform.position;string name=bounds.name;
+            int expectedCount = rooms.FloorTwoVoiceBounds == null ? 1 : 2;
+            if (rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length != expectedCount)
+                throw new InvalidOperationException("Unexpected unbound communication footprint.");
             string serialized = JsonUtility.ToJson(bounds);
             try
             {
@@ -66,7 +69,7 @@ namespace BackroomsPvP.Editor
                 Ensure();
                 if(rooms.VoiceBounds!=bounds || bounds.transform.position!=position+Vector3.right ||
                     JsonUtility.ToJson(bounds) != serialized ||
-                    rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length!=1)
+                    rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length!=expectedCount)
                     throw new InvalidOperationException("Editor setup overwrote authored communication data.");
             }
             finally { bounds.name=name;bounds.transform.position=position; }

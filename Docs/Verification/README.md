@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- [FloorTwoRadioEvidence.txt](FloorTwoRadioEvidence.txt) records the junction checks, four-player radio tests, Windows compatibility and Editor launcher.
+
 - [VoiceFloorEvidence.txt](VoiceFloorEvidence.txt) records the voice topology and codec checks, two-floor replay tests, version admission, and Windows handoff.
 
 - [VoiceAreasEvidence.txt](VoiceAreasEvidence.txt) records the saved volume conversion, authored geometry and Editor checks, and real four-player normal and simulated voice routing.

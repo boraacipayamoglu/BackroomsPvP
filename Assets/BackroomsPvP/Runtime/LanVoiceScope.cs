@@ -11,8 +11,10 @@ namespace BackroomsPvP
         private ulong topologyId;
         public VoiceContext CommunicationContext => communicationContext;
         public bool PartyVoice => HasCurrentVoiceContext && communicationContext.Scope==VoiceScope.Party;
+        private int SpatialFloor => RoomTestRun.Active is { PvpRunning: true } run &&
+            run.Session != null && run.Session.Rooms == roomLayout ? run.Lobby.Floor : 0;
         private FloorCommunicationDefinition SpatialCommunication => !AutomaticRooms?FloorCommunicationDefinition.ThreeRoomPrototype:
-            roomLayout.TryGetCommunication(out var definition)?definition:null;
+            roomLayout.TryGetCommunication(SpatialFloor, out var definition)?definition:null;
         private bool HasCurrentVoiceContext => hasCommunicationContext && communicationContext.IsUsable && communicationContext.Equals(LiveVoiceContext);
         private VoiceContext LiveVoiceContext
         {
@@ -35,11 +37,14 @@ namespace BackroomsPvP
         private ulong RoundTopology(RoomTestRun run)
         {
             var definition = SpatialCommunication;
-            if (definition == null) return 0;
+            return definition == null ? 0 : TopologyFor(run, definition, run.Lobby.Floor);
+        }
+
+        private ulong TopologyFor(RoomTestRun run, FloorCommunicationDefinition definition, int floor)
+        {
             FloorContentIdentity content = run.AcceptedContent;
             if (!manager.IsServer && !roomLayout.TryGetContentIdentity(out content)) return 0;
             if (content == null) return 0;
-            int floor = run.Lobby.Floor;
             if (topologyDefinition != definition || topologyLayout != content.ResultTag || topologyFloor != floor)
             {
                 topologyDefinition = definition;

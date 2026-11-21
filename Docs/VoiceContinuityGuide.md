@@ -6,7 +6,7 @@ Round voice uses the floor/layout identity, its journey position, and the commun
 
 The host rejects uploads from an old context. Clients reject old forwarded frames and clear playback and captured-audio buffers on a context change. Shared intermission voice uses a separate party context. The journey fixture first plays Floor 1 audio, then replays the old topology on Floor 2 using Floor 2's current stamp and voice revision, before checking fresh Floor 2 audio.
 
-Use the current **VOICE-FLOOR-v58** room build or **LIGHT-v14** arena build with matching clients. The automated checks use synthetic audio. Live listening is a separate check. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
+Use the current **FOUR-SECTORS-v59** room build or **LIGHT-v14** arena build with matching clients. The automated checks use synthetic audio. Live listening is a separate check. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
 
 ## Earlier continuity checkpoint
 

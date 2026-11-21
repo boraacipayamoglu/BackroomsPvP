@@ -14,11 +14,12 @@ namespace BackroomsPvP
         [SerializeField] private int[] roomIds=Array.Empty<int>();
         [SerializeField] private AcousticRegion[] acousticRegions=Array.Empty<AcousticRegion>();
         [SerializeField] private RadioLink[] radioLinks=Array.Empty<RadioLink>();
-        [NonSerialized] private bool built,supported;
+        [NonSerialized] private bool built;
+        [NonSerialized] private int supportedSectorCount;
         [NonSerialized] private FloorCommunicationDefinition snapshot;
         [NonSerialized] private string problem;
 
-        private void Invalidate() { built=false;supported=false;snapshot=null;problem=null; }
+        private void Invalidate() { built=false;supportedSectorCount=0;snapshot=null;problem=null; }
         private void OnValidate() => Invalidate();
         public void OnBeforeSerialize() { }
         public void OnAfterDeserialize() => Invalidate();
@@ -37,21 +38,28 @@ namespace BackroomsPvP
                     for(int i=0;i<links.Length;i++)links[i]=new FloorRadioLink(radioLinks[i].first,radioLinks[i].second);
                     FloorCommunicationDefinition.TryCreate(roomIds,regions,links,out snapshot,out problem);
                 }
-                supported=snapshot!=null && MatchesCurrentFootprint(snapshot);built=true;
+                supportedSectorCount = SupportedSectorCount(snapshot);
+                built=true;
             }
             definition=snapshot;error=problem;return definition!=null;
         }
-        // Current floor supports exactly three sectors with same-sector-only radio. Other authored graphs fail closed.
         public bool TryGetPrototypeDefinition(out FloorCommunicationDefinition definition)
+            => TryGetSameSectorDefinition(3, out definition);
+
+        internal bool TryGetSameSectorDefinition(int sectors, out FloorCommunicationDefinition definition)
         {
-            if(TryGetDefinition(out definition,out _) && supported)return true;
+            if(TryGetDefinition(out definition,out _) && supportedSectorCount == sectors)return true;
             definition=null;return false;
         }
-        private static bool MatchesCurrentFootprint(FloorCommunicationDefinition value)
+        private static int SupportedSectorCount(FloorCommunicationDefinition value)
         {
-            if(value.RoomCount!=3 || value.AcousticAreaCount!=3 || value.AcousticRegionCount!=3 || value.RadioLinkCount!=3)return false;
-            for(int room=1;room<=3;room++)if(!value.ContainsRegion(room,room) || !value.HasRadioLink(room,room))return false;
-            return true;
+            if (value == null) return 0;
+            int count = value.RoomCount;
+            if ((count != 3 && count != 4) || value.AcousticAreaCount != count ||
+                value.AcousticRegionCount != count || value.RadioLinkCount != count) return 0;
+            for (int room = 1; room <= count; room++)
+                if (!value.ContainsRegion(room, room) || !value.HasRadioLink(room, room)) return 0;
+            return count;
         }
     }
 }

@@ -54,9 +54,18 @@ namespace BackroomsPvP
                     firstFloorLife = local.Life.Epoch;
                     Require(firstFloor.Floor == 1 && firstFloor.Monster == ids[monsterSlot] && !Run.Terminal.IsSolved,
                         "Floor 1 initial state");
+                    Require(!session.Rooms.FloorTwoSigns.activeSelf &&
+                        session.Rooms.TryGetVoiceProfile(new Vector3(38, 0.1f, 47), 1, out int firstSector, out _) &&
+                        firstSector == 3, "Floor 1 inherited Floor 2 voice or signs");
                     break;
                 case "journey-voice-prime": case "journey-voice-stale": case "journey-voice-fresh":
                     return StepJourneyVoice();
+                case "journey-radio-a": return StepJourneyVoice(1);
+                case "journey-radio-b": return StepJourneyVoice(2);
+                case "journey-radio-c": return StepJourneyVoice(3);
+                case "journey-radio-d": return StepJourneyVoice(4);
+                case "journey-radio-d-to-c": return StepJourneyVoice(4, 3);
+                case "journey-radio-c-to-d": return StepJourneyVoice(3, 4);
                 case "journey-code-position":
                     if (!acted && slot == 0)
                     {
@@ -112,6 +121,9 @@ namespace BackroomsPvP
                     if (local.InputStamp != Run.Stamp || voice.CommunicationContext.Stamp != Run.Stamp ||
                         voice.CommunicationContext.Scope != VoiceScope.Round || !voice.CommunicationContext.IsUsable) return true;
                     Require(voice.CommunicationContext.Topology != firstFloorTopology, "new floor reused the previous voice topology");
+                    Require(session.Rooms.FloorTwoSigns.activeSelf &&
+                        session.Rooms.TryGetCommunication(2, out var floorTwo) && floorTwo.RoomCount == 4,
+                        "Floor 2 signs or graph did not activate");
                     Require(Run.Lobby.Round == firstFloor.Round && Run.Lobby.Monster == firstFloor.Monster &&
                         Run.Stamp == firstFloorStamp + 4 && Run.LastResult.Equals(previousJourneyResult) &&
                         Run.Terminal.PuzzleId != firstFloorPuzzle && !Run.Terminal.IsSolved && !Run.Exit.IsOpen &&
@@ -139,7 +151,8 @@ namespace BackroomsPvP
                 case "journey-final-result":
                     Require(!Run.JourneyInProgress && Run.LastResult.Floor == 2 && Run.LastResult.Count == 4 &&
                         Run.LastResult.Monster == firstFloor.Monster && Run.LastResult.Round == firstFloor.Round &&
-                        Run.LastResult.Reason == PvpStopReason.SurvivorsWon, "final escape snapshot");
+                        Run.LastResult.Reason == PvpStopReason.SurvivorsWon &&
+                        !session.Rooms.FloorTwoSigns.activeSelf, "final escape snapshot or sign reset");
                     break;
                 case "journey-interrupt":
                     if (!acted && slot == 0)
@@ -158,23 +171,29 @@ namespace BackroomsPvP
             return true;
         }
 
-        private bool StepJourneyVoice()
+        private bool StepJourneyVoice(int radioSector = 0, int crossedSector = 0)
         {
             const int speaker = 2, listener = 3;
             bool prime = command == "journey-voice-prime";
             bool stale = command == "journey-voice-stale";
+            var channel = radioSector == 0 ? VoiceChannel.Proximity : VoiceChannel.Radio;
+            int senderSector = radioSector == 0 ? 1 : radioSector;
+            int listenerSector = crossedSector == 0 ? senderSector : crossedSector;
+            bool blocked = stale || crossedSector != 0;
             var current = voice.CommunicationContext;
             if (!current.IsUsable || current.Scope != VoiceScope.Round || current.Stamp != Run.Stamp) return true;
             Require((current.Topology == firstFloorTopology) == prime, "wrong floor voice context in replay fixture");
             if (!acted && slot == 0)
             {
                 acted = true;
-                Player(speaker).ResetForRunOnServer(new Vector3(-12, 0.1f, -2));
-                Player(listener).ResetForRunOnServer(new Vector3(-10, 0.1f, -2));
+                Player(speaker).ResetForRunOnServer(JourneyVoicePosition(senderSector, false));
+                Player(listener).ResetForRunOnServer(JourneyVoicePosition(listenerSector, true));
             }
             if (!sampled && Elapsed >= 1 &&
-                voice.Profiles.TryGetValue(ids[speaker], out var senderProfile) && senderProfile.Area == 1 &&
-                voice.Profiles.TryGetValue(ids[listener], out var listenerProfile) && listenerProfile.Area == 1)
+                voice.Profiles.TryGetValue(ids[speaker], out var senderProfile) &&
+                senderProfile.Room == senderSector && senderProfile.Area == senderSector &&
+                voice.Profiles.TryGetValue(ids[listener], out var listenerProfile) &&
+                listenerProfile.Room == listenerSector && listenerProfile.Area == listenerSector)
             {
                 sampled = true;
                 if (stale && slot == listener)
@@ -201,25 +220,38 @@ namespace BackroomsPvP
                 if (slot == speaker)
                 {
                     if (stale) voice.SendTestRevisionFrame(voice.Revision, VoiceChannel.Proximity, journeyVoicePcm, old);
-                    else voice.SendTestFrame(VoiceChannel.Proximity, journeyVoicePcm);
+                    else voice.SendTestFrame(channel, journeyVoicePcm);
                 }
                 if (stale && slot == 0)
                     voice.SendTestOldDown(ids[listener], ids[speaker], voice.Revision, journeyVoicePcm, old);
             }
             if (now - journeyVoiceBegan < 1.7) return true;
-            if (stale && slot == 0)
+            if (blocked && slot == 0)
                 Require(voice.DroppedPackets > journeyVoiceDropped + 5 && voice.ForwardedPackets == journeyVoiceForwarded,
-                    "host did not reject the old floor topology");
+                    "host forwarded voice with a stale topology or across sectors");
             if (slot == listener)
             {
-                Require(stale ? voice.ReceivedPackets == journeyVoiceReceived &&
-                    voice.TestStreamIdentity(ids[speaker], VoiceChannel.Proximity) == null :
-                    voice.ReceivedPackets > journeyVoiceReceived + 5 && voice.TestPlaybackExists(ids[speaker], VoiceChannel.Proximity),
-                    "client floor voice playback did not match topology");
+                Require(blocked ? voice.ReceivedPackets == journeyVoiceReceived &&
+                    voice.TestStreamIdentity(ids[speaker], channel) == null :
+                    voice.ReceivedPackets > journeyVoiceReceived + 5 && voice.TestPlaybackExists(ids[speaker], channel),
+                    "client floor voice playback did not match topology or sector");
                 Debug.Log("[BPVP-FLOOR-VOICE] PASS " + command + " topology=" + current.Topology);
             }
             Ack();
             return true;
+        }
+
+        private static Vector3 JourneyVoicePosition(int sector, bool listener)
+        {
+            float offset = listener ? 2 : 0;
+            return sector switch
+            {
+                1 => new Vector3(-12 + offset, 0.1f, -2),
+                2 => new Vector3(-3 + offset, 0.1f, -2),
+                3 => new Vector3(38 + offset, 0.1f, 41),
+                4 => new Vector3(38 + offset, 0.1f, 47),
+                _ => throw new ArgumentOutOfRangeException(nameof(sector))
+            };
         }
 
         private bool StepJourneyReturn(LanPlayer local)
