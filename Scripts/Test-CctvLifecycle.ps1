@@ -129,8 +129,8 @@ try {
             'start-host','leave-client','rejoin-client','ready','stop-host','finish')
     }
     if ($JourneyProgression) {
-        $commands = @('ready','journey-start') + $capture + @('target-client3','place-attack','capture',
-            'journey-code-position','journey-solve','journey-land','party-intermission','journey-arrived',
+        $commands = @('ready','journey-start','journey-voice-prime') + $capture + @('target-client3','place-attack','capture',
+            'journey-code-position','journey-solve','journey-land','party-intermission','journey-arrived','journey-voice-stale','journey-voice-fresh',
             'journey-code-position','journey-stale-code','journey-solve','journey-land','journey-final-result',
             'journey-start-return','journey-code-position','journey-solve','journey-land','journey-return','journey-arrived',
             'end-round','ready',

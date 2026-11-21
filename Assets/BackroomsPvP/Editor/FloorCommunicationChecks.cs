@@ -38,9 +38,29 @@ namespace BackroomsPvP.Editor
                 "partitioned room retains its ID and never chooses an arbitrary area");
             Check(custom.ContainsRegion(42,7) && custom.AcousticAreaCount==3 && custom.AcousticRegionCount==5,"area may span multiple rooms");
             Check(custom.TryGetSingleAcousticArea(80,out int zero) && zero==0,"area zero valid, distinct from unknown");
+            bool validBase = FloorContentIdentity.TryCreate("room-greybox","base",out var baseContent);
+            bool validAlternate = FloorContentIdentity.TryCreate("room-greybox","alternate",out var alternateContent);
+            Check(validBase && validAlternate,"valid floor identity fixtures");
+            Check(FloorCommunicationDefinition.TryCreate(new[]{80,3,42,10},
+                new[]{regions[4],regions[3],regions[2],regions[1],regions[0]},
+                new[]{new FloorRadioLink(3,42),new FloorRadioLink(42,10)},out var reordered,out _),
+                "equivalent graph fixture");
+            ulong topology = custom.FloorVoiceId(baseContent,1);
+            Check(topology != 0 && topology == reordered.FloorVoiceId(baseContent,1),"semantic topology independent of order and undirected edge direction");
+            Check(topology != custom.FloorVoiceId(baseContent,2) && topology != custom.FloorVoiceId(alternateContent,1),
+                "floor ordinal and authored layout each fence voice");
+            Check(FloorCommunicationDefinition.TryCreate(rooms,regions,new[]{new FloorRadioLink(10,42),new FloorRadioLink(80,80)},
+                out var changedLinks,out _) && topology != changedLinks.FloorVoiceId(baseContent,1),"changed radio permission with identical labels fences voice");
+            Check(FloorCommunicationDefinition.TryCreate(rooms,new[]{regions[0],regions[1],regions[3],regions[4],new FloorAcousticRegion(42,9)},links,
+                out var changedAreas,out _) && topology != changedAreas.FloorVoiceId(baseContent,1),"changed acoustic membership with identical labels fences voice");
+            ulong singleRound = custom.FloorVoiceId(baseContent,0); // Floor zero is the one-floor PvP mode.
+            Check(topology != prototype.FloorVoiceId(baseContent,1) && singleRound != 0 && singleRound != topology &&
+                custom.FloorVoiceId(null,1)==0 && custom.FloorVoiceId(baseContent,-1)==0,
+                "different room count, single-round mode, and unavailable floor topology");
             rooms[0]=1;regions[0]=new FloorAcousticRegion(1,1);links[0]=new FloorRadioLink(1,3);
             Check(custom.ContainsRoom(10) && !custom.ContainsRoom(1) && custom.ContainsRegion(10,7) &&
-                custom.HasRadioLink(10,42) && !custom.HasRadioLink(1,3),"snapshot does not retain mutable input arrays");
+                custom.HasRadioLink(10,42) && !custom.HasRadioLink(1,3) && topology == custom.FloorVoiceId(baseContent,1),
+                "snapshot and its topology ID do not retain mutable input arrays");
             var emptyRegions=Array.Empty<FloorAcousticRegion>();var emptyLinks=Array.Empty<FloorRadioLink>();
             Check(FloorCommunicationDefinition.TryCreate(new[]{254},new[]{new FloorAcousticRegion(254,254)},emptyLinks,out var single,out _) &&
                 single.RoomCount==1 && single.RadioLinkCount==0 && !single.HasRadioLink(254,254),"single room and explicit no-radio floor");

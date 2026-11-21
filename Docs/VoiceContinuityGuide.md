@@ -1,5 +1,15 @@
 # Voice continuity and the next listening check
 
+## Voice across floors
+
+Round voice uses the floor/layout identity, its journey position, and the communication graph. Changing the room or acoustic membership, changing radio links, or moving to another journey floor produces a different voice context. The order of graph entries and the direction used to author an undirected link do not affect its identity.
+
+The host rejects uploads from an old context. Clients reject old forwarded frames and clear playback and captured-audio buffers on a context change. Shared intermission voice uses a separate party context. The journey fixture first plays Floor 1 audio, then replays the old topology on Floor 2 using Floor 2's current stamp and voice revision, before checking fresh Floor 2 audio.
+
+Use the current **VOICE-FLOOR-v58** room build or **LIGHT-v14** arena build with matching clients. The automated checks use synthetic audio. Live listening is a separate check. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
+
+## Earlier continuity checkpoint
+
 Current room protocol: **FACILITY-v42**; original arena: **LIGHT-v11**. Matching local Windows builds are supplied. Steam, a new codec and Mac packaging are outside this slice. Earlier microphone setup acceptance remains recorded; the updated end-to-end voice path needs the short listening check below.
 
 ## What changed

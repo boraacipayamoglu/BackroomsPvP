@@ -1,10 +1,16 @@
-# Authored voice areas checkpoint
+# Floor voice checkpoint
+
+2026-11-10. **VOICE-FLOOR-v58** binds round voice to the accepted floor/layout, the journey floor number and its communication graph. Buffered playback clears at the transition. Shared intermission voice uses its own context. The arena build is **LIGHT-v14**. [Voice continuity guide](VoiceContinuityGuide.md)
+
+The four-player journey fixture exercises both endpoints using the prior floor's topology with the current stamp and revision, then verifies fresh Floor 2 playback. The next foundation step is a guarded live four-sector test for the first distinct Floor 2. [Verification](Verification/VoiceFloorEvidence.txt)
+
+## Previous authored voice areas
 
 2026-11-10. Bora chose authored acoustic areas for future labyrinth floors. Room Greybox now assigns its three existing sector and acoustic IDs through explicit volumes. A layout author can shape areas from multiple boxes and validate the scene from the Unity menu. [Voice area guide](VoiceBoundsGuide.md)
 
 The saved labyrinth's routes and coverage match the previous build. Windows build and four-player checks cover irregular areas, separate radio and proximity coverage, malformed data denial and normal voice restoration. The Editor validation menu was exercised on the saved scene and on an intentionally invalid set. [Voice area verification](Verification/VoiceAreasEvidence.txt)
 
-Bora chose four radio sectors for the first distinct Floor 2. The four-sector authoring fixture verifies data and volume classification. The next foundation step is to bind the active floor's topology identity to voice permissions before enabling the alternate graph in play.
+Bora chose four radio sectors for the first distinct Floor 2. The four-sector authoring fixture verifies data and volume classification. The playable two-floor journey uses Room Greybox for both floors.
 
 ## Previous code terminal work
 

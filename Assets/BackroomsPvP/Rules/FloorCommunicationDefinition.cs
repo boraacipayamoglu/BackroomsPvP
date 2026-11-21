@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Security.Cryptography;
 
 namespace BackroomsPvP
 {
@@ -24,9 +26,49 @@ namespace BackroomsPvP
         private readonly Dictionary<int,HashSet<int>> regions;
         private readonly HashSet<ulong> links;
         private readonly int regionCount;
+        private readonly ulong graphId;
         private FloorCommunicationDefinition(HashSet<int> rooms,HashSet<int> areas,Dictionary<int,HashSet<int>> regions,
             HashSet<ulong> links,int regionCount)
-        { this.rooms=rooms;this.areas=areas;this.regions=regions;this.links=links;this.regionCount=regionCount; }
+        {
+            this.rooms=rooms;this.areas=areas;this.regions=regions;this.links=links;this.regionCount=regionCount;
+            var orderedRooms = new List<int>(rooms);
+            var orderedLinks = new List<ulong>(links);
+            var orderedRegions = new List<ulong>(regionCount);
+            foreach (var room in regions)
+                foreach (int area in room.Value) orderedRegions.Add(((ulong)(uint)room.Key << 32) | (uint)area);
+            orderedRooms.Sort(); orderedRegions.Sort(); orderedLinks.Sort();
+            using var bytes = new MemoryStream();
+            using var writer = new BinaryWriter(bytes);
+            writer.Write(orderedRooms.Count);
+            foreach (int room in orderedRooms) writer.Write(room);
+            writer.Write(orderedRegions.Count);
+            foreach (ulong region in orderedRegions) writer.Write(region);
+            writer.Write(orderedLinks.Count);
+            foreach (ulong link in orderedLinks) writer.Write(link);
+            graphId = Digest(bytes, writer);
+        }
+
+        public ulong FloorVoiceId(FloorContentIdentity content, int floor)
+        {
+            if (content == null || floor < 0) return 0;
+            using var bytes = new MemoryStream();
+            using var writer = new BinaryWriter(bytes);
+            writer.Write(graphId);
+            writer.Write(content.ResultTag);
+            writer.Write(floor);
+            return Digest(bytes, writer);
+        }
+
+        private static ulong Digest(MemoryStream bytes, BinaryWriter writer)
+        {
+            writer.Flush();
+            bytes.Position = 0;
+            using var sha = SHA256.Create();
+            byte[] hash = sha.ComputeHash(bytes);
+            ulong value = 0;
+            for (int i = 0; i < sizeof(ulong); i++) value = (value << 8) | hash[i];
+            return value == 0 ? 1 : value; // Zero denotes unavailable topology.
+        }
         public int RoomCount => rooms.Count;
         public int AcousticAreaCount => areas.Count;
         public int AcousticRegionCount => regionCount;

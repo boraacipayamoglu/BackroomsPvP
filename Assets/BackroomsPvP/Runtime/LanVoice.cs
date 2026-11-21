@@ -9,7 +9,7 @@ namespace BackroomsPvP
     // PvP roles/life and location come from server gameplay; ordinary Host retains diagnostic profiles.
     public sealed partial class LanVoice : MonoBehaviour
     {
-        private const string Up = "BPVP.Voice.Up.2", Down = "BPVP.Voice.Down.2", State = "BPVP.Voice.State.3";
+        private const string Up = "BPVP.Voice.Up.3", Down = "BPVP.Voice.Down.3", State = "BPVP.Voice.State.4";
         private const int UpBytes = VoiceWire.UpBytes, DownBytes = VoiceWire.DownBytes;
         private const int CameraRevisionBytes = sizeof(uint);
         public sealed class TestProfile
@@ -425,6 +425,7 @@ namespace BackroomsPvP
             StopSymbols();
             StopCapture(); ClearStreams(); profiles.Clear(); rates.Clear(); muted.Clear(); revision = 0;
             publishedContexts.Clear(); observedBoundary = false;
+            topologyDefinition = null; topologyLayout = null; topologyId = 0;
             voiceSession=0;communicationContext=default;hasCommunicationContext=false;
             if (messaging == null) return;
             messaging.UnregisterNamedMessageHandler(Up); messaging.UnregisterNamedMessageHandler(Down);

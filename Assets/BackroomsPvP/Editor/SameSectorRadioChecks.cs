@@ -15,7 +15,7 @@ namespace BackroomsPvP.Editor
             Check(asset!=null && asset.TryGetPrototypeDefinition(out _),"saved current floor definition");
             asset.TryGetPrototypeDefinition(out var definition);
             Check(definition.RadioLinkCount==3,"three explicit within-sector links");
-            var context=new VoiceContext(1,VoiceScope.Round,2);
+            var context=new VoiceContext(1,VoiceScope.Round,2,91);
             Check(context.IsUsable,"valid even-generation round context");
             var roles=new[]{VoiceRole.Unknown,VoiceRole.Survivor,VoiceRole.Monster};
             var lives=new[]{VoiceLifeState.Unknown,VoiceLifeState.Free,VoiceLifeState.Imprisoned,VoiceLifeState.Eliminated};

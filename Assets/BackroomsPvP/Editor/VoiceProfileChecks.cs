@@ -32,7 +32,8 @@ namespace BackroomsPvP.Editor
                     typeof(LanVoice).GetField("roomLayout",flags).SetValue(voice,authored?rooms:null);
                     uint before=voice.Revision;var context=voice.CommunicationContext;
                     object entry=voice.Profiles.TryGetValue(1,out var found)?found:null;
-                    var packet=new VoiceContext(17,scope,scope==VoiceScope.Technical || scope==VoiceScope.Unavailable?0u:2u);
+                    var packet=new VoiceContext(17,scope,scope==VoiceScope.Technical || scope==VoiceScope.Unavailable?0u:2u,
+                        scope==VoiceScope.Round?91UL:0UL);
                     using var writer=new FastBufferWriter(160,Allocator.Temp);
                     writer.WriteValueSafe(++revision);VoiceWire.WriteContext(writer,packet);writer.WriteValueSafe((byte)2);
                     for(int i=0;i<2;i++)
@@ -43,7 +44,7 @@ namespace BackroomsPvP.Editor
                         writer.WriteValueSafe((byte)(malformedSecond && i==0?1:area<0?255:area));
                         writer.WriteValueSafe(7u);
                     }
-                    Check(writer.Length==50 && VoiceWire.StateHeaderBytes==18,"unchanged state layout");
+                    Check(writer.Length==58 && VoiceWire.StateHeaderBytes==26,"state layout carries topology");
                     using var reader=new FastBufferReader(writer,Allocator.Temp);
                     receiver.Invoke(voice,new object[]{0UL,reader});
                     if(accepted)

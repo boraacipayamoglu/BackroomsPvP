@@ -753,3 +753,7 @@ Bora chose authored acoustic areas for nearby voice in future labyrinths. Design
 ## 087 - Four sectors for the first distinct Floor 2 (2026-11-10)
 
 Bora chose four radio sectors when the first distinct Floor 2 layout is authored. The existing two-floor test continues to reuse Room Greybox. The authoring fixture exercises four sector/area labels and uses one same-sector link per sector. The live room still requires the current three-sector graph. Before opening admission to the new topology, give floor voice permissions a topology identity and verify old audio is discarded at the transition. [Voice area guide](VoiceBoundsGuide.md)
+
+## 088 - Bind round voice to the active floor
+
+Round voice carries an identity derived from the floor number, layout identifier, sector IDs, acoustic memberships and radio links. Equivalent communication graphs produce the same graph identity. The host and each client check the floor identity before using a voice packet. Shared voice during intermission uses its own context. Four-player tests verify both directions of the transition with normal transport and with simulated delay and loss. [Test results](Verification/VoiceFloorEvidence.txt)

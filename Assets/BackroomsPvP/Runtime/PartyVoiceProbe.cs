@@ -74,7 +74,7 @@ namespace BackroomsPvP
             }
             if(!sampled || !PartyFileBarrier(".party-baseline"))return true;
             var bad=command=="party-reject-old-round"?savedRoundContext:command=="party-reject-future-round"?
-                new VoiceContext(voice.CommunicationContext.Session,VoiceScope.Round,Run.Stamp+2):savedPartySession;
+                new VoiceContext(voice.CommunicationContext.Session,VoiceScope.Round,Run.Stamp+2,91):savedPartySession;
             var rejectedChannel=round && command!="party-no-party"?VoiceChannel.Proximity:VoiceChannel.Party;
             for(int burst=0;burst<3 && Time.realtimeSinceStartupAsDouble>=nextPartyVoiceFrame;burst++)
             {

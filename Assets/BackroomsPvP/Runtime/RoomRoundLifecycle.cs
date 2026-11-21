@@ -9,6 +9,7 @@ namespace BackroomsPvP
         public RoundResult LastResult => IsSpawned ? lastResult.Value : default;
         private bool transitionInProgress;
         private FloorContentIdentity acceptedContent;
+        internal FloorContentIdentity AcceptedContent => acceptedContent;
         private int acceptedPuzzleId = -1;
 
         private void InitializeRoundLifecycle()

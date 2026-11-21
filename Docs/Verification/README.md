@@ -2,6 +2,8 @@
 
 Filtered results from the completed development steps are retained here so the repository preserves evidence without committing generated Unity logs or built players.
 
+- [VoiceFloorEvidence.txt](VoiceFloorEvidence.txt) records the voice topology and codec checks, two-floor replay tests, version admission, and Windows handoff.
+
 - [VoiceAreasEvidence.txt](VoiceAreasEvidence.txt) records the saved volume conversion, authored geometry and Editor checks, and real four-player normal and simulated voice routing.
 
 - [CodeWindowEvidence.txt](CodeWindowEvidence.txt) records the shader render, actual keyboard entry, multiplayer code and restart regressions, and launcher validation.

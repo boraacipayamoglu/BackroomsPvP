@@ -74,7 +74,7 @@ namespace BackroomsPvP.Editor
                 Check(rooms.HasValidCommunication,"current shape uses semantics rather than array order or edge direction");
                 var sender=new VoiceParticipant(1,VoiceRole.Survivor,VoiceLifeState.Free,1,1,Vector3.zero);
                 var recipient=new VoiceParticipant(2,VoiceRole.Survivor,VoiceLifeState.Free,2,1,Vector3.one);
-                var round=new VoiceContext(1,VoiceScope.Round,2);var party=new VoiceContext(1,VoiceScope.Party,2);
+                var round=new VoiceContext(1,VoiceScope.Round,2,91);var party=new VoiceContext(1,VoiceScope.Party,2);
                 Check(round.IsUsable && party.IsUsable,"policy fixtures use valid gameplay generations");
                 foreach(var channel in new[]{VoiceChannel.Proximity,VoiceChannel.Radio})
                 {

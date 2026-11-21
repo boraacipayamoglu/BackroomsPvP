@@ -5,6 +5,10 @@ namespace BackroomsPvP
         private ulong voiceSession;
         private VoiceContext communicationContext;
         private bool hasCommunicationContext;
+        private FloorCommunicationDefinition topologyDefinition;
+        private string topologyLayout;
+        private int topologyFloor;
+        private ulong topologyId;
         public VoiceContext CommunicationContext => communicationContext;
         public bool PartyVoice => HasCurrentVoiceContext && communicationContext.Scope==VoiceScope.Party;
         private FloorCommunicationDefinition SpatialCommunication => !AutomaticRooms?FloorCommunicationDefinition.ThreeRoomPrototype:
@@ -21,9 +25,29 @@ namespace BackroomsPvP
                 if(run==null || !run.IsSpawned || run.Session==null || run.Session.Rooms!=roomLayout)
                     return new VoiceContext(voiceSession,VoiceScope.Unavailable,0);
                 if(!run.PvpEnabled)return new VoiceContext(voiceSession,VoiceScope.Technical,0);
-                var result=new VoiceContext(voiceSession,run.PvpRunning?VoiceScope.Round:VoiceScope.Party,run.Stamp);
+                var result = run.PvpRunning
+                    ? new VoiceContext(voiceSession, VoiceScope.Round, run.Stamp, RoundTopology(run))
+                    : new VoiceContext(voiceSession, VoiceScope.Party, run.Stamp);
                 return result.IsValid?result:new VoiceContext(voiceSession,VoiceScope.Unavailable,0);
             }
+        }
+
+        private ulong RoundTopology(RoomTestRun run)
+        {
+            var definition = SpatialCommunication;
+            if (definition == null) return 0;
+            FloorContentIdentity content = run.AcceptedContent;
+            if (!manager.IsServer && !roomLayout.TryGetContentIdentity(out content)) return 0;
+            if (content == null) return 0;
+            int floor = run.Lobby.Floor;
+            if (topologyDefinition != definition || topologyLayout != content.ResultTag || topologyFloor != floor)
+            {
+                topologyDefinition = definition;
+                topologyLayout = content.ResultTag;
+                topologyFloor = floor;
+                topologyId = definition.FloorVoiceId(content, floor);
+            }
+            return topologyId;
         }
     }
 }

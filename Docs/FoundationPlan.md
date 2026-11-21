@@ -124,7 +124,7 @@ These are code/document findings and change risks. They are not claims of newly 
 
 Room Greybox now assigns sector and acoustic labels from explicit server-side volumes. The current communication asset still limits the playable topology to its three sectors. Bora chose four sectors for the first distinct Floor 2, and its authoring fixture exercises four labels without enabling live admission. [Voice area guide](VoiceBoundsGuide.md)
 
-For the next slice, bind the accepted floor/layout and its communication definition to the active voice context. Test two topologies that reuse some sector and area IDs. The host should reject old uploads, clients should reject old forwarded frames and clear buffered playback, and shared intermission voice should work independently of the active graph.
+Round voice now identifies the accepted floor/layout, the journey floor ordinal and the semantic communication graph. The journey fixture replays old uploads and forwarded frames with the current stamp and revision. The next live four-sector test should exercise an actual graph change before loading a distinct map. [Floor voice evidence](Verification/VoiceFloorEvidence.txt)
 
 ## Proposed ownership and dependencies
 
@@ -290,4 +290,4 @@ Do not begin cards/traps, new monster types, jumpscares, permanent progression o
 
 The design remains reviewable, not certified mistake-free. The protection against mistakes is explicit ownership, recorded decisions, small changes, adversarial boundary checks and honest playtest evidence.
 
-Future communication integration must fence floor/topology changes with an explicit permission context even when room IDs/participant profiles stay the same. Do not rely only on room/area changes to discard old radio frames. The present exact-topology capability guard avoids partially enabling that unsupported case.
+The round voice context now fences topology changes even when participants reuse room and area IDs. The existing graph guard limits play to the current topology until an alternate live graph has its own tests.

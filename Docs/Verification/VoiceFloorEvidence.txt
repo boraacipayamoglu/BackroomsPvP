@@ -1,0 +1,119 @@
+Floor voice context, 2026-11-10
+Base 7992f0d. Room VOICE-FLOOR-v58. Arena LIGHT-v14. Unity 6000.6.6f1.
+Canonical topology derives from room IDs, acoustic memberships, undirected radio links, accepted floor/layout and journey ordinal.
+Different graph semantics change the identity even when room and area labels are reused. Equivalent order and edge direction produce the same identity.
+A round with unavailable topology can publish state but cannot send or receive round audio. Shared party voice remains independent.
+The voice header gained eight bytes. Declared NGO types/variables/RPCs remain four, 16, and ten.
+The journey fixture primes a proximity stream on Floor 1. On Floor 2 it uses the current stamp and revision with the old topology in both directions, then verifies fresh playback.
+Verified 682 mirrored source files and 447 launcher inputs.
+Assembly-CSharp.dll|B1179F440219DF0BC0FB276C5247564A2618C8E6E21FF4A08433C399E99BEEF2
+BackroomsPvP.Rules.dll|333BD8F7088085FBE5FFE86913A10A4A9BAA7C6FEFAE976E0D81629CEF030A69
+
+Build checks
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=562
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3752
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351
+[BPVP-BUILD-FLAVOR-CHECKS] PASS checks=89
+[BPVP-ROOM] BUILD SUCCEEDED
+[BPVP-BUILD-FLAVOR] RELEASE BUILD SUCCEEDED
+
+journey-8493
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=40 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption
+Isolated report folder TestResults/JourneyProgression/ad7bd2b5cff04f4aac43734d576c84f1
+peer-0.log SHA256 B14780B25B1868EFED3F385D4D0C078CEC871E7173166B48B3E84C0871DFA97B
+peer-1.log SHA256 3231638DDC16FD3AF5B9639A66EAA1F9B30872ECADB3BB13815FABEFE07BF6E2
+peer-2.log SHA256 926A35F7402F35F0C2B96BF365AB3DAA307747D9BE161616A8223A8FA6C1ACEB
+Observed Floor 1 playback, cleared stream on arrival, rejected both replays, and observed fresh Floor 2 playback.
+peer-3.log SHA256 57274482FF6257FAEAD83239C3DD275A4ECFD08E17CCAD33A01B9F80CEC0C050
+
+journey-sim-8494
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=0 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=0 rttMeanMs=host rttMinMs=0 rttMaxMs=0
+[BPVP-NET-CONDITIONS] VERIFIED slot=1 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=117 rttMeanMs=252.1 rttMinMs=252 rttMaxMs=267
+[BPVP-NET-CONDITIONS] VERIFIED slot=2 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=1 rttSamples=175 rttMeanMs=299.9 rttMinMs=266 rttMaxMs=767
+[BPVP-NET-CONDITIONS] VERIFIED slot=3 sendDelayMs=100 jitterMs=20 configuredSendLossPercent=1 drivers=2 rttSamples=171 rttMeanMs=288.4 rttMinMs=233 rttMaxMs=330
+PASS commands=40 cases=host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption
+Isolated report folder TestResults/JourneyProgression-NetworkConditions/ef47fb0f7e184ba1bdea432a26cf2b99
+peer-0.log SHA256 4C618C8BBE86D46E96098677B185B085431A48EB1EB1BE36DCED89C81957836D
+peer-1.log SHA256 483F1CB7A2FDD404C76BC181F07EC57C0D76737172CC0A7D1089107455BBC094
+peer-2.log SHA256 C279234C8CCB94BDCF0C0FF09FDEEFAD270BCDE0FD4B44885F5DCC1C2CCA6244
+Observed Floor 1 playback, cleared stream on arrival, rejected both replays, and observed fresh Floor 2 playback.
+peer-3.log SHA256 29E80CD872F501642E0E51761EF0D7F4A0AC57C75F74FB1A5C4D6FAF3DAB1F01
+
+station
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=32 cases=monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset
+Isolated report folder TestResults/SecurityAccess/c90b15bec77a45b4ab10534f4c8196a9
+peer-0.log SHA256 D78E5E2458322FC01004CA7275A756B51BAE20605BBB857DF9A73C1C0E462766
+peer-1.log SHA256 45E3849DF93C8BBA02F02360987E33F47FFA881A440670ED4987CE631E60A0D8
+peer-2.log SHA256 2BF62B35639C6182E342397327B71A1F904C00FCE6985E9E9A6D1F3A34357023
+peer-3.log SHA256 F6A60AB6C24C5760069A269883673B197A6E2818803AAE41755993957C5ED6D4
+
+bounds
+slot=0 exit=0
+slot=1 exit=0
+slot=2 exit=0
+slot=3 exit=0
+PASS commands=79 cases=authored-server-footprint,saved-communication-asset,exact-boundaries,outside-unassigned,server-only-relocation,missing-unsupported-topology-denial,party-sharing,role-life-mute,failed-reset-host,invalid-admission,rejoin-rehost
+Isolated report folder TestResults/VoiceBounds/aa51d33b64784a78b9498ae6de724692
+peer-0.log SHA256 9D34FB5C4325BB17F50271EF26959A9DB24A937D1D47B9CA96C06B9B9E9BAB7C
+peer-1.log SHA256 1F4038F10365ED25A58AE392A5DF1A568F586B8E43727FF8C6F55B4A09DB5FB9
+peer-2.log SHA256 FD97A885D10EA4B63B45C30C8B98B28D520597B8A69BC8929EAE424005F1C848
+peer-3.log SHA256 14101A440253ECB5673FC7119C573BFCB7B9CE7466112D455CBF21F8710A7B64
+
+version
+PASS legacy rejected: BackroomsPvP-LAN-WALL-ANCHOR-v57
+PASS current admitted: BackroomsPvP-LAN-VOICE-FLOOR-v58
+
+flavors
+PASS release-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS release-development join; release ignored fixture/simulation flags; stable 4s after connection
+PASS development-release join; release ignored fixture/simulation flags; stable 4s after connection
+PASS pairs=3; fixture processes deliberately terminated after observation; no full-round/input/audio/FPS acceptance
+
+launcher
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=18; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+Editor launcher validation exit=0
+
+arena
+[BPVP-FLOOR-COMM-CHECKS] PASS checks=562; immutable variable rooms, independent acoustic membership/direct links and exact current routing.
+[BPVP-COMM-ASSET-CHECKS] PASS checks=64; serialized/cache/immutable-copy boundaries, required owner and strict current spatial/wire capability.
+[BPVP-VOICE-PROFILE-CHECKS] PASS checks=351; configured membership, sparse IDs, atomic decoding, session independence and legacy arena; no microphone opened.
+[BPVP-VOICE-POLICY] PASS checks=165. Policy only; microphone, packet routing and audio playback are not tested.
+[BPVP-SECTOR-RADIO-CHECKS] PASS checks=3621; saved same-sector-only policy, role/life/distance matrix, legacy arena and inclusive graph capacity.
+[BPVP-VOICE-AUDIO] PASS checks=7; buffer/PCM/resampling only, not physical audio hardware.
+[BPVP-RULES-ASSEMBLY-CHECKS] PASS checks=9; dependency boundary, selected types and unchanged network assembly identities.
+[BPVP-PANEL-CHECKS] PASS checks=316; private-field noninterference, own status, player identity and neutral diagnostics.
+[BPVP-VOICE-SCOPE-CHECKS] PASS checks=3752; explicit contexts, permission scopes, PTT, wire layouts and atomic state parsing; no microphone opened.
+[BPVP-VOICE-REVISION] PASS checks=96; scoped context windows, both endpoint fences, authenticated future down frames and serial wrap.
+[BPVP-INPUT-SEQUENCE] PASS checks=26; serial ordering/wrap only; RPC authority/lifecycle tested separately.
+[BPVP-VIEW-CHECKS] PASS: 50 Hz motion at 30/60/144 Hz, collision stop, spawn, teleport and fraction bounds.
+[BPVP] BUILD SUCCEEDED: C:\Users\Bora\Documents\Codex\Backrooms\work\attack-validation\Builds\Windows\BackroomsPvP.exe
+
+arena-version
+PASS legacy rejected: BackroomsPvP-LAN-LIGHT-v13
+PASS current admitted: BackroomsPvP-LAN-LIGHT-v14
+
+arena-voice
+Voice host exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+Voice client exit=0
+[BPVP-VOICE-SMOKE] PASS phases=12. Synthetic PCM transport and routing; physical hearing/microphones not tested.
+
+Installed and hash-verified 629 Windows build files.
+The current journey still loads the same labyrinth. A guarded live four-sector test and physical microphone listening remain pending.
