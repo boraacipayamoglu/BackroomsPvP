@@ -24,6 +24,7 @@ namespace BackroomsPvP.Editor
             public string[] inputs,assemblies;
         }
         private static readonly List<Process> clients = new List<Process>();
+        private const string RebuildAfterPlay = "BackroomsPvP.LocalClients.RebuildAfterPlay";
         internal static int TrackedClientCount => clients.Count;
         internal static Process[] TrackedClients => clients.ToArray();
         internal static string Root => Path.GetFullPath(Path.Combine(Application.dataPath, "..")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
@@ -41,7 +42,15 @@ namespace BackroomsPvP.Editor
         {
             AssemblyReloadEvents.beforeAssemblyReload += StopClients;
             EditorApplication.quitting += StopClients;
-            EditorApplication.playModeStateChanged += state => { if (state == PlayModeStateChange.ExitingPlayMode) StopClients(); };
+            EditorApplication.playModeStateChanged += state =>
+            {
+                if (state == PlayModeStateChange.ExitingPlayMode) StopClients();
+                if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(RebuildAfterPlay, false))
+                {
+                    SessionState.EraseBool(RebuildAfterPlay);
+                    EditorApplication.delayCall += RoomPrototypeBuilder.BuildWindows;
+                }
+            };
         }
         private static string HashFile(string path)
         {
@@ -103,11 +112,27 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Launch 3 Local Clients")]
         public static void Launch()
         {
-            if(!TryLaunch(false,out string reason))Debug.LogError(reason);
+            if (TryLaunch(Application.isBatchMode, out string reason, out bool needsBuild)) return;
+            Debug.LogWarning(reason);
+            if (Application.isBatchMode) return;
+            if (needsBuild)
+            {
+                if (EditorUtility.DisplayDialog("Update local PvP clients",
+                    reason + "\n\nStop this Play session and build the client for the saved project? After the build, start Host PvP again.",
+                    "Stop Play and build", "Stay in Play"))
+                {
+                    SessionState.SetBool(RebuildAfterPlay, true);
+                    EditorApplication.ExitPlaymode();
+                }
+            }
+            else EditorUtility.DisplayDialog("Launch local PvP clients", reason, "OK");
         }
-        internal static bool TryLaunch(bool hidden,out string reason)
+        internal static bool TryLaunch(bool hidden, out string reason) => TryLaunch(hidden, out reason, out _);
+
+        private static bool TryLaunch(bool hidden, out string reason, out bool needsBuild)
         {
             reason=null;
+            needsBuild = false;
             if (Application.platform != RuntimePlatform.WindowsEditor) { reason="This local launcher uses the Windows room client."; return false; }
             var run = RoomTestRun.Active;
             var manager = run != null ? run.GetComponent<NetworkManager>() : null;
@@ -117,7 +142,7 @@ namespace BackroomsPvP.Editor
             { reason="Enter Play mode, click Host PvP and wait for the lobby to show 1/4. Then launch the three local clients."; return false; }
             if (clients.Any(p => !p.HasExited)) { reason="This launcher already has clients open. Use Stop Launched Clients before repeating."; return false; }
             string problem = BuildProblem(PlayerPath);
-            if (problem != null) { reason=problem; return false; }
+            if (problem != null) { reason=problem; needsBuild=true; return false; }
             ushort port = manager.GetComponent<UnityTransport>().ConnectionData.Port;
             try
             {

@@ -198,8 +198,10 @@ namespace BackroomsPvP.Editor
                 target = BuildTarget.StandaloneWindows64, options = BuildOptions.Development
             });
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Room build failed: " + report.summary.result);
+            // Persist the Input System's restored preloaded assets before another Play session validates the client.
+            AssetDatabase.SaveAssets();
             LocalPvpClients.WriteReceipt(output, sourceInputs);
-            Debug.Log("[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt; validate after build callbacks restore settings.");
+            Debug.Log("[BPVP-LOCAL-CLIENT] Saved authoring-source and runtime receipt.");
             Debug.Log("[BPVP-ROOM] BUILD SUCCEEDED: " + output);
         }
     }

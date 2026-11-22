@@ -1,3 +1,8 @@
+Launcher repair, 2026-11-22, ELEVATOR-v63
+The interactive Editor log identified SurfaceMeshes.asset as the first changed build input after industrial polish. Rebuilt from the saved scene and meshes. Checked 461 inputs, both gameplay libraries, and 315 installed Windows player files.
+The isolated Editor invoked the registered Launch 3 Local Clients menu in four Play sessions. All four lobbies reached 4/4. The fixture passed 108 checks with domain reload on/off and verified cleanup. Unity Search separately logged three indexing exceptions.
+A separate isolated Editor removed its test receipt, queued a build on leaving Play mode, rebuilt, and validated the replacement in the same Editor process. The check reproduced a stale ProjectSettings.asset before the post-build save fix and passed after it. The dialog click itself was not automated.
+
 Editor local-client launcher verification - 2026-10-24
 Unity 6000.6.6f1; room DEFENSE-v15 / original LIGHT-v6; no gameplay/wire layout changes.
 Source/config/script files byte-identical: 253

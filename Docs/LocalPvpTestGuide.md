@@ -13,9 +13,9 @@ No new Inspector setup, download or Mac build is needed. The matching local Wind
 
 ## When a client needs rebuilding
 
-The room build writes `Builds/Rooms/BackroomsPvP.build.json`. The launcher checks the Unity version, room protocol, a fingerprint of saved runtime/assets/settings, and both built gameplay libraries: `Assembly-CSharp.dll` and `BackroomsPvP.Rules.dll` (receipt schema 3). A missing or stale receipt produces an actionable Console message instead of launching an old client.
+If the saved scene or its meshes change after a build, **Launch 3 Local Clients** shows which file changed. Choose **Stop Play and build** to update the Windows client. When the build finishes, enter Play mode, click **Host PvP**, and launch the clients again. **Stay in Play** keeps the current session open.
 
-If that happens, stop Play mode, save your source/assets and choose **BackroomsPvP > Build Windows Room Test** once. Then return to step 1. You do not rebuild for every Play session. Editor-only script edits do not invalidate the client; saved gameplay/asset changes can. Unsaved live Inspector changes are not covered by the disk fingerprint and should not be used as a replacement for consistently saved test settings. Keep the receipt alongside the client when copying a local build.
+You can also choose **BackroomsPvP > Build Windows Room Test** in Edit mode. The build writes `Builds/Rooms/BackroomsPvP.build.json`. Keep it with the client when copying a build. The launcher uses this receipt to check the Unity version, room protocol, saved gameplay inputs, and both gameplay libraries.
 
 Launch logs go to ignored `TestResults/EditorClients`. Only the processes started by this launcher are tracked for cleanup. The helper intentionally uses three real clients rather than AI or virtual players.
 

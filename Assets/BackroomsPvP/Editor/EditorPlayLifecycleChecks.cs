@@ -116,7 +116,8 @@ namespace BackroomsPvP.Editor
                         Check(session.StartTestSession(true),"host starts through ordinary session path");Phase("launch");break;
                     case "launch":
                         if(Run==null || !Run.IsSpawned || !Manager.IsHost || Run.Lobby.Count!=1)return;
-                        Check(LocalPvpClients.TryLaunch(true,out string reason),"same guarded launcher starts hidden clients: "+reason);
+                        Check(EditorApplication.ExecuteMenuItem("BackroomsPvP/Local PvP/Launch 3 Local Clients") &&
+                            LocalPvpClients.TrackedClientCount == 3, "launch menu starts three local clients");
                         Set("children",string.Join("\n",LocalPvpClients.TrackedClients.Select(Record)));SaveChildren();
                         Check(!LocalPvpClients.TryLaunch(true,out _) && LocalPvpClients.TrackedClientCount==3,"duplicate launch denied without creating extra clients");
                         Phase("round");break;
