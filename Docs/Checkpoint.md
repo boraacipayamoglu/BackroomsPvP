@@ -1,3 +1,9 @@
+# Floor 1 elevator
+
+**ELEVATOR-v63** closes the gate when all free survivors board. The shaft keeps moving until every connected player confirms Ready. The final vote starts the ventilation maze. [Cabin view](Verification/ElevatorCabin.jpg) | [Journey guide](JourneyTestGuide.md)
+
+Two four-player Windows journeys passed 57 steps each. The normal run preceded the cabin lighting adjustment. The final build passed with 100 ms send delay, 20 ms jitter and 1% configured packet loss. Both runs checked motion at three votes, shared voice, a returning spectator casting a fresh vote, monster departure, and final escape. All 461 build inputs and 315 installed player files matched. Human review of the ride and Ready button is pending.
+
 # Branching industrial wings and expanded ventilation maze
 
 **ROUTE-STUDY-v62** is saved in Room Greybox. The industrial floor has narrow corridors, two approaches to Holding, and wider junctions around existing stations. Its outer walls follow the playable wings. The ventilation floor is 114 × 90 m. Two new passages connect to the fans from different directions. Low-visibility turns give survivors cover on approach. [Layouts and views](Verification/PlayableRouteLayouts.jpg)

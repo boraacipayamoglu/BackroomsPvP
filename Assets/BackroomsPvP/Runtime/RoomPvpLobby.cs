@@ -57,6 +57,11 @@ namespace BackroomsPvP
         {
             bool show = state.Phase == PvpPhase.Running && state.Floor == 2;
             ApplyJourneyLayout(show);
+            if (Elevator != null)
+            {
+                Elevator.gameObject.SetActive(state.Floor == 1 && state.InProgress);
+                Exit?.RefreshLabel();
+            }
             var signs = Session != null && Session.Rooms != null ? Session.Rooms.FloorTwoSigns : null;
             if (signs != null) signs.SetActive(show);
         }
@@ -115,7 +120,7 @@ namespace BackroomsPvP
 
         private bool StartPvpRound(int monsterIndex, bool twoFloors = false)
         {
-            if (!IsHost || !PvpEnabled || JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
+            if ((twoFloors && Elevator == null) || !IsHost || !PvpEnabled || JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
             if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) ||
@@ -161,6 +166,8 @@ namespace BackroomsPvP
                 if (local != null && HasSecurityCard(local.OwnerClientId)) GUILayout.Label("Carrying the security card");
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
+                else if (Lobby.Floor == 1) GUILayout.Label(FloorExitReady ?
+                    "Elevator open. Gather all free survivors inside." : "Solve the code to open the elevator.");
                 else GUILayout.Label(FloorExitReady ?
                     "Exit open: gather all free survivors on the landing.\nPrisoners do not block a survivor victory." :
                     "Solve the puzzle, then gather at the exit.\nPrisoners do not block a survivor victory.");
@@ -171,10 +178,16 @@ namespace BackroomsPvP
             }
             if (BetweenFloors)
             {
-                GUILayout.BeginArea(new Rect((Screen.width - 380) * 0.5f, (Screen.height - 130) * 0.5f, 380, 130), GUI.skin.box);
-                GUILayout.Label("FLOOR 1 CLEARED | The host starts Floor 2");
+                float width = Mathf.Min(Screen.width - 16, 340);
+                GUILayout.BeginArea(new Rect((Screen.width - width) * 0.5f, Screen.height - 145, width, 138), GUI.skin.box);
+                GUILayout.Label($"DESCENDING TO FLOOR 2     {elevatorReady.Value} / {elevatorParty.Value} ready");
                 GUILayout.Label("Enable your microphone, then hold V to talk with everyone.");
-                if (IsHost && GUILayout.Button("Continue to Floor 2")) TryContinueJourney();
+                var player = NetworkManager.LocalClient.PlayerObject?.GetComponent<LanPlayer>();
+                bool enabled = GUI.enabled;
+                bool confirmed = player != null && player.ElevatorReadyFor(Stamp);
+                GUI.enabled = enabled && player != null && !confirmed;
+                if (GUILayout.Button(confirmed ? "Ready - waiting for the group" : "Ready for Floor 2")) player.ConfirmElevatorReady();
+                GUI.enabled = enabled;
                 if (IsHost && GUILayout.Button("End journey / return to lobby")) TryEndPvpRound();
                 GUILayout.EndArea();
                 return;

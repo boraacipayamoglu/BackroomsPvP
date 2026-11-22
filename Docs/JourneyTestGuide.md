@@ -1,11 +1,11 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching **ROUTE-STUDY-v62** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
+Use the Room Greybox scene and matching **ELEVATOR-v63** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)
-3. Solve the code and gather the free survivors on the landing. Leave one teammate imprisoned to check that they can return on the next floor. Reaching the landing should open the intermission.
-4. Enable the microphone and hold **V** to speak with everyone. The monster and spectators can join this conversation. Take as much time as the group needs, then have the host choose **Continue to Floor 2**.
+3. Solve the code to open the elevator. Keep one free survivor outside, then bring them inside. The doors close and Floor 1 ends when the last free survivor boards. A prisoner or an eliminated player can stay behind.
+4. In three windows, click **Ready for Floor 2**. Leave the fourth window at **3 / 4 ready**. Look through the gate and watch the shaft pass. Enable your microphone and hold **V** to talk with the group. Click **Ready for Floor 2** in the last window. Floor 2 starts for everyone. The monster and connected spectators each have a vote. A survivor who leaves loses their vote and must confirm again if they return during the ride.
 5. On Floor 2, verify the same player is the monster, the former prisoner starts with the other survivors at full health and zero captures, and an eliminated or rejoined survivor still spectates. Confirm the party conversation has switched back to normal round routing.
 6. Follow the loops to find the symbol board, translation key, and terminal. Use the fan bank as a landmark. Find the exit beyond the north turns. Solve the fresh code and gather the remaining free survivors on the landing. The survivor win now returns everyone to the lobby. Exit Play mode to stop the local clients.
 

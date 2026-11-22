@@ -135,7 +135,7 @@ try {
             'station-place-peer2','station-enter2','station-warning7','station-exit2',
             'zone-place-switch','zone-activate','zone-place-fuse','zone-break','zone-place-repair','zone-repair',
             'journey-code-position','journey-stale-code','journey-solve','journey-land','journey-final-result',
-            'journey-start-return','journey-code-position','journey-solve','journey-land','journey-return','journey-arrived',
+            'journey-start-return','journey-code-position','journey-solve','journey-land','journey-vote-before-return','journey-return','journey-arrived',
             'end-round','ready',
             'journey-start-client-monster','journey-code-position','journey-solve','journey-land','journey-interrupt',
             'stop-host','finish')
@@ -438,7 +438,7 @@ try {
     }
     $cases = if ($Finale) { 'wrong-repeat-code,120-second-timeout,everyone-defeated,no-speed-boost,warning-render,on-time-win,reset,disconnect-rejoin,rehost' } elseif ($Wall) { 'host-only,two-clear-passages,solid-wall,occupied-queue,round-cancel-reset,disconnect-cancel,rejoin-snapshot,rehost-cleanup' } elseif ($SpectatorPerformance) { 'rendered-host-and-client-spectators,translation,pitch,yaw,frame-pacing' } elseif ($Station) { 'station-ownership,range-and-sight,physical-audio,shared-warning,hit-release,first-person-spectating,lease-reset,rehost' } else { 'client-leave-rejoin,eliminated-host-stop-rehost,abrupt-host-loss' }
     if ($SpectatorRejoin) { $cases='survivor-continuation,retained-puzzle-and-timer,released-CCTV,profile-denial,original-identity-repeat-return,teammate-only-auto-follow,gameplay-and-voice-isolation,last-free-loss,monster-interruption,fresh-round' }
-    if ($JourneyProgression) { $cases='host-approved-intermission,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility,floor-two-cctv-and-warning,floor-two-switch-fuse-repair' }
+    if ($JourneyProgression) { $cases='unanimous-elevator-ready,looping-shaft,disconnected-vote-removed,shared-voice,prisoner-return,elimination-retained,stable-monster,fresh-puzzle,stale-code,final-escape,spectator-rejoin-during-intermission,intermission-monster-interruption,four-sector-radio,junction-sign-visibility,floor-two-cctv-and-warning,floor-two-switch-fuse-repair' }
     if ($SecurityAccess) { $cases='monster-flashlight-denied,card-pickup,three-locked-shortcuts,card-gated-camera-voice,spatial-audio,limited-aim,feed-replay-denied,capture-and-disconnect-drop,reset' }
     if ($JourneyRoster) { $cases='server-only-original-identity-role-roster,missing-mapping-start-atomicity,life-state-separation,closed-result-retention,survivor-monster-departure,lobby-rejoin-does-not-resume,new-round-rebind,despawn-rehost-cleanup' }
     if ($ParticipantIdentity) { $cases = 'stable-profile-claim,four-distinct-participants,duplicate-active-denial,connection-release,rejoin-retains-participant,round-stability,rehost-clears' }

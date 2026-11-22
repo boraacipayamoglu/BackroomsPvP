@@ -765,3 +765,7 @@ Bora approved physical sector signs at main junctions. The live test divides the
 ## 090 - Build the ventilation maze for Floor 2
 
 Bora selected two long loops, ventilation fans as a replaceable landmark, and an exit that players discover while they explore. The exit sits beyond the north junction with approaches from the east and west. The host switches the authored layout and device positions inside Room Greybox. The floor has a distinct identity for results and voice. [Journey guide](JourneyTestGuide.md)
+
+## 091 - Require a Ready vote from each connected player during descent
+
+Floor 1 ends when all remaining free survivors board the open elevator. Everyone sees the descent and can use shared voice. The server starts Floor 2 when all connected players confirm Ready, including the monster, prisoners and spectators. A survivor who disconnects leaves the count. A spectator who reconnects during the ride must confirm again. [Journey guide](JourneyTestGuide.md)

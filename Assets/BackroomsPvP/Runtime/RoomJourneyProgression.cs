@@ -1,9 +1,17 @@
 using UnityEngine;
+using Unity.Netcode;
 
 namespace BackroomsPvP
 {
     public sealed partial class RoomTestRun
     {
+        public JourneyElevatorCabin Elevator;
+        private readonly NetworkVariable<double> descentStarted = new();
+        private readonly NetworkVariable<byte> elevatorReady = new();
+        private readonly NetworkVariable<byte> elevatorParty = new();
+        public double DescentSeconds => BetweenFloors ? System.Math.Max(0, NetworkManager.ServerTime.Time - descentStarted.Value) : 0;
+        public byte ElevatorReadyCount => elevatorReady.Value;
+
         private void BeginFloorIntermission()
         {
             var next = Lobby;
@@ -12,18 +20,36 @@ namespace BackroomsPvP
             try
             {
                 CloseFloorInteractions();
+                descentStarted.Value = NetworkManager.ServerTime.Time;
+                elevatorReady.Value = 0;
+                elevatorParty.Value = (byte)acceptedJourneyRoster.BoundCount;
                 stamp.Value = unchecked(Stamp + 2);
                 lobby.Value = next;
-                Debug.Log("[BPVP-JOURNEY] Floor 1 cleared; waiting for the host.");
+                Debug.Log("[BPVP-JOURNEY] Floor 1 cleared. Elevator descending.");
             }
             finally { transitionInProgress = false; }
         }
 
-        public bool TryContinueJourney()
+        internal bool CanConfirmElevator(ulong connection) =>
+            IsServer && BetweenFloors && !transitionInProgress &&
+            acceptedJourneyRoster != null && acceptedJourneyRoster.TryGetConnection(connection, out _) &&
+            Session.IsPlayerReady(connection);
+
+        private bool ElevatorPartyReady()
         {
-            if (!IsHost || !BetweenFloors) return false;
-            CheckPvpOutcome(continueJourney: true);
-            return PvpRunning && Lobby.Floor == 2;
+            int party = acceptedJourneyRoster.BoundCount;
+            int ready = 0;
+            for (int i = 0; i < JourneyRoster.Capacity; i++)
+            {
+                var member = acceptedJourneyRoster.MemberAt(i);
+                if (member.Mode != JourneyConnectionMode.Disconnected &&
+                    NetworkManager.ConnectedClients.TryGetValue(member.ConnectionId, out var client) &&
+                    client.PlayerObject != null && client.PlayerObject.TryGetComponent<LanPlayer>(out var player) &&
+                    player.ElevatorReadyFor(Stamp)) ready++;
+            }
+            elevatorParty.Value = (byte)party;
+            elevatorReady.Value = (byte)ready;
+            return party > 0 && ready == party;
         }
 
         private void AdvanceJourney()

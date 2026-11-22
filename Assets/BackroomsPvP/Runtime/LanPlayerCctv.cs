@@ -44,7 +44,11 @@ namespace BackroomsPvP
             }
             if (remoteViewMode == 0 || LocalCamera == null) return false;
             SetCursorLocked(false);
-            if (remoteViewMode == 3) { LocalCamera.cullingMask = 0; return true; }
+            if (remoteViewMode == 3)
+            {
+                run.Elevator.SetRideView(LocalCamera);
+                return true;
+            }
             if (remoteViewMode == 2) AudioListener.volume = 0;
             else UpdateStationListener();
             if (run == null || !run.RemoteViewPrivacyReady || (remoteViewMode == 1 && !run.CctvReady))

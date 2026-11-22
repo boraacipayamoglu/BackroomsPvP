@@ -23,7 +23,7 @@ namespace BackroomsPvP
         }
 #endif
 
-        internal void CheckPvpOutcome(bool continueJourney = false)
+        internal void CheckPvpOutcome()
         {
             if (!IsServer || !JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 acceptedJourneyRoster == null || !acceptedJourneyRoster.IsOpen) return;
@@ -47,7 +47,7 @@ namespace BackroomsPvP
             if (BetweenFloors)
             {
                 if (free == 0) EndPvpRound(PvpStopReason.MonsterWon, ulong.MaxValue);
-                else if (continueJourney) AdvanceJourney();
+                else if (ElevatorPartyReady()) AdvanceJourney();
                 return;
             }
             bool open = FloorExitReady && Exit != null && Exit.IsOpen;

@@ -12,6 +12,7 @@ namespace BackroomsPvP
         private uint firstFloorStamp, firstFloorLife;
         private int firstFloorPuzzle;
         private bool journeyRejoinCase;
+        private float firstShaftHeight;
         private ulong returningParticipant;
         private ulong firstFloorTopology;
         private long journeyVoiceReceived, journeyVoiceDropped, journeyVoiceForwarded;
@@ -104,19 +105,42 @@ namespace BackroomsPvP
                     Require(Run.BetweenFloors && Run.JourneyInProgress && !Run.GameplayOpen && Run.Lobby.Floor == 1 &&
                         Run.Stamp == firstFloorStamp + 2 && Run.LastResult.Equals(previousJourneyResult) &&
                         !local.CanAttack && !local.CctvAllowed &&
-                        !local.SpectatingAllowed && local.LocalCamera.cullingMask == 0, "intermission boundaries");
+                        !local.SpectatingAllowed && local.LocalCamera.cullingMask == Run.Elevator.ViewMask, "intermission boundaries");
                     if (slot == 0) Require(!Run.TryStartPvpRound() && !Run.TryStartJourney(), "intermission allowed a new roster");
                     break;
+                case "journey-vote-before-return":
+                    if (!acted && slot == 3)
+                    {
+                        local.ConfirmElevatorReady();
+                        acted = true;
+                    }
+                    if (Run.ElevatorReadyCount != 1) return true;
+                    break;
                 case "journey-arrived":
-                    if (!acted && Elapsed > (journeyRejoinCase ? 0.7 : 11))
+                    // Leave one participant unready past the old automatic delay.
+                    // The returning spectator is the last confirmation in the rejoin case.
+                    int last = journeyRejoinCase ? 3 : 1;
+                    if (Run.BetweenFloors && !acted && slot != last && Elapsed > 0.6)
                     {
                         acted = true;
-                        if (slot == 0)
+                        local.ConfirmElevatorReady();
+                        local.ConfirmElevatorReady();
+                    }
+                    if (slot == last && !acted && Elapsed > (journeyRejoinCase ? 2 : 11))
+                    {
+                        Require(Run.BetweenFloors && !local.ElevatorReadyFor(Run.Stamp), "last rider received an automatic confirmation");
+                        if (Run.ElevatorReadyCount != 3) return true;
+                        Require(Run.Elevator.Shaft.activeInHierarchy && Run.DescentSeconds > 1, "waiting elevator stopped");
+                        var height = Run.Elevator.ShaftBands[0].localPosition.y;
+                        if (!sampled)
                         {
-                            Require(Run.BetweenFloors, "journey advanced without host approval");
-                            Require(Run.TryContinueJourney() && !Run.TryContinueJourney(), "host approval was not applied exactly once");
+                            sampled = true;
+                            firstShaftHeight = height;
+                            return true;
                         }
-                        else Require(!Run.TryContinueJourney(), "client advanced the journey");
+                        if (Mathf.Abs(firstShaftHeight - height) < 0.1f) return true;
+                        local.ConfirmElevatorReady();
+                        acted = true;
                     }
                     if (Run.BetweenFloors || Elapsed < 0.5) return true;
                     if (!Run.PvpRunning || Run.Lobby.Floor != 2) throw new InvalidOperationException("Floor 2 did not start");
@@ -289,6 +313,7 @@ namespace BackroomsPvP
             if (local == null || Run == null || !File.Exists(joined) || !ulong.TryParse(File.ReadAllText(joined), out ulong id)) return true;
             var player = RejoinPlayer(id);
             if (player == null || !voice.PartyVoice || voice.Profiles.Count != 4) return true;
+            if (Run.ElevatorReadyCount != 0 || player.ElevatorReadyFor(Run.Stamp)) return true;
             Require(Run.BetweenFloors && Run.Stamp == firstFloorStamp + 2 && player.RejoinedSpectator &&
                 !player.BodyRenderer.enabled, "intermission rejoin changed the transition or restored play");
             if (slot == 0) Require(session.TryGetParticipantId(id, out ulong participant) && participant == returningParticipant,
