@@ -10,7 +10,7 @@ if(!$ReleasePath){$ReleasePath=Join-Path $taskRoot 'Builds/BuildFlavorValidation
 $DevelopmentPath=(Resolve-Path -LiteralPath $DevelopmentPath).Path
 $ReleasePath=(Resolve-Path -LiteralPath $ReleasePath).Path
 $taskMetadata=Join-Path $taskRoot 'TestResults/BuildFlavors/metadata.txt'
-if(!(Test-Path -LiteralPath $taskMetadata)){throw 'Run BackroomsPvP > Validate Windows Build Flavors first.'}
+if(!(Test-Path -LiteralPath $taskMetadata)){throw 'Run BackroomsPvP > Checks > Validate Windows Build Flavors first.'}
 $taskMetadataText=[IO.File]::ReadAllText($taskMetadata)
 foreach($taskFlavor in @(@{Name='Development';Path=$DevelopmentPath},@{Name='Release';Path=$ReleasePath})){
     $taskAssembly=Join-Path (Split-Path -Parent $taskFlavor.Path) 'BackroomsPvP_Data/Managed/Assembly-CSharp.dll'

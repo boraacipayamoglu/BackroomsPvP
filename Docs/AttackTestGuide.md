@@ -15,7 +15,7 @@ The user proposed a future flashlight-only monster type. It is recorded for late
 
 ## Quick Editor check, alone
 
-1. Exit Play mode if necessary, wait for compilation, then choose **BackroomsPvP > Run Attack Geometry Checks**. The Console should report **PASS checks=39**.
+1. Exit Play mode if necessary, wait for compilation, then choose **BackroomsPvP > Checks > Run Attack Geometry Checks**. The Console should report **PASS checks=39**.
 2. Choose **BackroomsPvP > Open Room Greybox**, press Play and select **Host PvP**. Press Esc if necessary. The symbol pad and recent-symbol feed should be absent; microphone controls remain. With one player, Start stays disabled.
 3. Stop hosting and choose ordinary **Host**. The technical symbol pad is still available; clicking in the world does not enable attacks in this mode.
 

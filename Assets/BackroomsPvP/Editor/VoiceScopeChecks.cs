@@ -10,7 +10,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoiceScopeChecks
     {
-        [MenuItem("BackroomsPvP/Run Voice Scope Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Voice Scope Checks")]
         public static void Run()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("Exit Play before running isolated voice scope checks.");

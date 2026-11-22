@@ -11,7 +11,7 @@ namespace BackroomsPvP.Editor
 {
     public static class LocalPvpClientChecks
     {
-        [MenuItem("BackroomsPvP/Run Local Client Build Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Local Client Build Checks")]
         public static void Run()
         {
             RunForPlayer(LocalPvpClients.PlayerPath);

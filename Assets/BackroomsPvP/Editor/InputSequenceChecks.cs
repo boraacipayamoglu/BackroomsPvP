@@ -7,7 +7,7 @@ namespace BackroomsPvP.Editor
     public static class InputSequenceChecks
     {
         private static int checks;
-        [MenuItem("BackroomsPvP/Run Input Sequence Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Input Sequence Checks")]
         public static void Run()
         {
             checks = 0;

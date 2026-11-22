@@ -21,7 +21,7 @@ All ten CCTV lenses are now 2.75 m above the floor, immediately below the 3 m ce
 1. Exit Play, allow compilation and choose **BackroomsPvP > Open Room Greybox**. The puzzle inventory, signs, ten lens poses and supports are already saved; no Inspector assignment is needed.
 2. Enter Play and use **Host** to inspect the signs while walking. The puzzle/exit technical flow is unchanged.
 3. To inspect station feeds and active-camera blinking, use **Host PvP** plus **Launch 3 Local Clients**. At the CCTV station, select feeds with 1–9/0. Walk near a camera in another local window to see the red LED blink while that feed is in use. This is optional visual preference checking; no second physical computer is required.
-4. **BackroomsPvP > Run Puzzle Slot Checks** validates the saved source inventory. **Run World Sign and Camera Mount Checks** checks text/wall intersections, supporting surfaces, housing clearance and retained coverage. Existing floor-progress checks still cover future count-gate policy separately.
+4. **BackroomsPvP > Checks > Run Puzzle Slot Checks** validates the saved source inventory. **Run World Sign and Camera Mount Checks** checks text/wall intersections, supporting surfaces, housing clearance and retained coverage. Existing floor-progress checks still cover future count-gate policy separately.
 
 For an optional automated repeat, first build the current Windows room player using **BackroomsPvP > Build Windows Room Test**, then run these from the project root in PowerShell. Run one command at a time; each launches and cleans up its own local test clients and leaves evidence under `TestResults`. They do not open a microphone.
 

@@ -42,7 +42,7 @@ The physically accepted voice builds use `BackroomsPvP-LAN-VOICE-v2`; the origin
 
 1. Open the existing project with **Unity 6000.6.6f1** and wait for compilation.
 2. Open **Window > General > Console**.
-3. Choose **BackroomsPvP > Run Voice Routing Policy Checks**. No scene or Inspector changes are needed.
+3. Choose **BackroomsPvP > Checks > Run Voice Routing Policy Checks**. No scene or Inspector changes are needed.
 4. The Console must show `[BPVP-VOICE-POLICY] PASS checks=165`. A failure throws an error with the scenario name and expected/actual result. These are Editor checks of the permission rules, not microphone or two-computer audio tests.
 
 The checks use an explicit role/life permission matrix, all room pairs, proximity boundaries, separate acoustic areas, self exclusion, malformed state, configurable range and nonfinite/overflowing numbers. The runner is `Assets/BackroomsPvP/Editor/VoiceRoutingChecks.cs`; it can also run using `-executeMethod BackroomsPvP.Editor.VoiceRoutingChecks.Run` in Unity batch mode. Actual execution results belong in `Progress.md`.

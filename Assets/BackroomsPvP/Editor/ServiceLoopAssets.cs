@@ -10,7 +10,11 @@ namespace BackroomsPvP.Editor
 {
     public static class ServiceLoopAssets
     {
-        public static void Migrate() { RoomPrototypeBuilder.OpenScene();LevelBlockoutChecks.Run(); }
+        public static void Migrate()
+        {
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
+            LevelBlockoutChecks.Run();
+        }
 
         public static void Ensure()
         {

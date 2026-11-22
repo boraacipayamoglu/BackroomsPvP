@@ -15,7 +15,7 @@ Current room protocol: **FACILITY-v42**. Use the Editor and matching local Windo
 
 ## Editor setup and quick check
 
-1. Stop Play mode, let Unity compile, and choose **BackroomsPvP > Run Escape Checks**. Expect **PASS checks=154** in the Console.
+1. Stop Play mode, let Unity compile, and choose **BackroomsPvP > Checks > Run Escape Checks**. Expect **PASS checks=154** in the Console.
 2. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode and click **Host PvP**. No scene regeneration or Inspector edits are needed.
 3. Open the locally updated `Builds/Rooms/BackroomsPvP.exe` three times. In each window, join **127.0.0.1**, port **7777**. Click **Start PvP test** on the host at **4/4**. One random player becomes the monster.
 4. Use the existing Room 1 symbols and Room 2 key to solve Room 3's code. Leave the monster away from the exit for the first check. Move two survivors onto the landing: the round must continue while the third is free outside. Move the third onto the landing: all windows should show **SURVIVORS WIN** in the lobby.

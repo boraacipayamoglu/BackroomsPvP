@@ -9,7 +9,7 @@ namespace BackroomsPvP.Editor
 {
     public static class LevelBlockoutChecks
     {
-        [MenuItem("BackroomsPvP/Run Integrated Level Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Integrated Level Checks")]
         public static void Run()
         {
             int count=0;void Check(bool value,string label){count++;if(!value)throw new InvalidOperationException("Level blockout: "+label);}

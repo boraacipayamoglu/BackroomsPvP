@@ -10,9 +10,9 @@ The host uses players' body positions to assign the areas. Shared faces go to th
 
 1. In Unity, open **Room Greybox** and select **Room Session > Voice room bounds** outside Play mode.
 2. Expand **Regions** in the Inspector. Each entry has a **Room**, **Area**, and local **Min** and **Max**. With Gizmos on, the selected object shows the three boxes.
-3. Choose **BackroomsPvP > Layout Trial > Validate Current Voice Areas** after an authoring change to check this scene's volumes against its communication asset. **Run Voice Bounds Checks** runs the separate geometry regression cases.
+3. Choose **BackroomsPvP > Checks > Validate Current Voice Areas** after an authoring change to check this scene's volumes against its communication asset. **Run Voice Bounds Checks** runs the separate geometry regression cases.
 
-The saved scene already uses the authored areas. The menu **BackroomsPvP > Layout Trial > Convert Voice Bounds to Authored Areas** converts an older stripe-based Room Greybox scene using its saved boundaries. Earlier saved layouts can still use their stripe data. [Verification](Verification/VoiceAreasEvidence.txt)
+The saved labyrinth already uses authored areas. Older layouts can still use their saved stripe data. [Verification](Verification/VoiceAreasEvidence.txt)
 
 ## Earlier footprint checkpoints
 
@@ -33,7 +33,7 @@ This is a communication binding. The static RoomLayout.RoomAt method remains a p
 1. Stop Play mode and choose **BackroomsPvP > Open Room Greybox**.
 2. Select **Room Session** and inspect **Room Layout > Voice Bounds**. It points to the supplied **Voice room bounds** child. Select that child to inspect local bounds and its selected gizmo.
 3. Keep the component active, under Room Session, with finite ordered limits and distinct interior boundaries. Transforming its frame moves its communication footprint. Repeated Editor setup preserves existing valid values and references, including a renamed or moved root. Existing malformed data needs explicit repair.
-4. Choose **BackroomsPvP > Run Voice Bounds Checks** for isolated definition checks. The room build also validates repeated setup and admission. Save author changes; the local-client launcher then requires a matching checked client when its receipt is stale. Ordinary unchanged Play sessions reuse the existing client.
+4. Choose **BackroomsPvP > Checks > Run Voice Bounds Checks** for isolated definition checks. The room build also validates repeated setup and admission. Save author changes; the local-client launcher then requires a matching checked client when its receipt is stale. Ordinary unchanged Play sessions reuse the existing client.
 
 ## Repeatable engineering checks
 

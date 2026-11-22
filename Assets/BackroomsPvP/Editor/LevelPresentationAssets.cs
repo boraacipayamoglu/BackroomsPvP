@@ -22,7 +22,6 @@ namespace BackroomsPvP.Editor
                 Mathf.Abs(p.x) < height * 1.6f && !Physics.Linecast(eye, point, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         }
 
-        [MenuItem("BackroomsPvP/Layout Trial/Mount Signs and CCTV")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play before editing the saved scene.");

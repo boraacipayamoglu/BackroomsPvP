@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class AttackGeometryChecks
     {
-        [MenuItem("BackroomsPvP/Run Attack Geometry Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Attack Geometry Checks")]
         public static void Run()
         {
             int checks = 0;

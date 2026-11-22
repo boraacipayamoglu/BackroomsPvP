@@ -13,7 +13,7 @@ namespace BackroomsPvP.Editor
             EditorSceneManager.OpenScene(RoomPrototypeBuilder.ScenePath); Ensure(); VoiceBoundsChecks.Run(); CheckWiring();
         }
 
-        [MenuItem("BackroomsPvP/Layout Trial/Validate Current Voice Areas")]
+        [MenuItem("BackroomsPvP/Checks/Validate Current Voice Areas")]
         public static void ValidateCurrentAreas()
         {
             CheckWiring();
@@ -23,7 +23,6 @@ namespace BackroomsPvP.Editor
             Debug.Log("[BPVP-VOICE-AREAS] PASS current scene volume geometry, ownership, and communication labels.");
         }
 
-        [MenuItem("BackroomsPvP/Layout Trial/Convert Voice Bounds to Authored Areas")]
         public static void MigrateRegions()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before authoring voice areas.");

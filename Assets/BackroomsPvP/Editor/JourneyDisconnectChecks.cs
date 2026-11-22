@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class JourneyDisconnectChecks
     {
-        [MenuItem("BackroomsPvP/Run Future Journey Disconnect Policy Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Future Journey Disconnect Policy Checks")]
         public static void Run()
         {
             int checks = 0;

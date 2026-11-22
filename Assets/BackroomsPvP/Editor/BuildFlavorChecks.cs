@@ -13,7 +13,7 @@ namespace BackroomsPvP.Editor
     // Read built metadata without loading a second Assembly-CSharp into the Editor domain.
     public static class BuildFlavorChecks
     {
-        [MenuItem("BackroomsPvP/Validate Windows Build Flavors")]
+        [MenuItem("BackroomsPvP/Checks/Validate Windows Build Flavors")]
         public static void Run()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("Exit Play mode before validating build flavors.");

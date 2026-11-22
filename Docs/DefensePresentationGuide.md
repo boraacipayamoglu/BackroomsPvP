@@ -15,7 +15,7 @@ To inspect the supplied content (optional):
 1. Exit Play mode and choose **BackroomsPvP > Open Room Greybox**.
 2. Select the room's test-completion object to inspect its **Defense Prefab** reference.
 3. Open **Assets > BackroomsPvP > Prefabs > DefensePresentation** to inspect the switch, fuse, marker and explicit view references. The supplied asset is the regression reference; use a variant/copy for another authored placement.
-4. Run **BackroomsPvP > Run Defense Presentation Checks** or build the room to validate the binding and labels/colors.
+4. Run **BackroomsPvP > Checks > Run Defense Presentation Checks** or build the room to validate the binding and labels/colors.
 
 ```powershell
 .\Scripts\Test-DefensePresentation.ps1

@@ -9,7 +9,7 @@ namespace BackroomsPvP.Editor
 {
     public static class FloorContentChecks
     {
-        [MenuItem("BackroomsPvP/Run Floor Content Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Floor Content Checks")]
         public static void Run()
         {
             int count=0;void Check(bool ok,string reason){count++;if(!ok)throw new InvalidOperationException("Floor content: "+reason);}

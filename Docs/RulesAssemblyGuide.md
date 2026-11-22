@@ -10,7 +10,7 @@ The launcher receipt now uses **schema 3** and hashes both `Assembly-CSharp.dll`
 
 Optional engineering checks:
 
-1. Outside Play mode, choose **BackroomsPvP > Run Rules Assembly Checks**. Builds run those nine checks too.
+1. Outside Play mode, choose **BackroomsPvP > Checks > Run Rules Assembly Checks**. Builds run those nine checks too.
 2. Choose **Build Windows Room Test** if you need a fresh local client. **Run Local Client Build Checks** runs eighteen cases, including rules-library corruption/removal on a receipt-only copy.
 3. For compiled flavor verification, use **Validate Windows Build Flavors** and `Scripts/Test-BuildFlavors.ps1`. It now checks both rules libraries and 84 metadata assertions in the current build gate.
 

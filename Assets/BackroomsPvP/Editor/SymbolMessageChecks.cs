@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class SymbolMessageChecks
     {
-        [MenuItem("BackroomsPvP/Run Symbol Message Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Symbol Message Checks")]
         public static void Run()
         {
             int cases = 0;

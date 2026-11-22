@@ -38,6 +38,9 @@ namespace BackroomsPvP.Editor
             Debug.Log("[BPVP-CONTENT] Bound current room-greybox/base identity; original result tag retained.");
         }
         public static void Migrate()
-        {RoomPrototypeBuilder.OpenScene();FloorContentChecks.Run();}
+        {
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
+            FloorContentChecks.Run();
+        }
     }
 }

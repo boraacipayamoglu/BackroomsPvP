@@ -19,7 +19,7 @@ Jumpscare visuals/audio, advanced spectator interactions, healing, balance, late
 
 ## Quick Editor check
 
-1. Exit Play mode and wait for compilation. Choose **BackroomsPvP > Run Capture Checks**. The Console should report **PASS checks=25**. These are rule/snapshot checks, not a human playtest.
+1. Exit Play mode and wait for compilation. Choose **BackroomsPvP > Checks > Run Capture Checks**. The Console should report **PASS checks=25**. These are rule/snapshot checks, not a human playtest.
 2. Choose **BackroomsPvP > Open Room Greybox**, press Play and click **Host PvP**. Look for three orange HOLD spots along the north wall of Room 1. One player cannot start a PvP round.
 3. Stop hosting, then select ordinary **Host**. Check that the existing solo puzzle works and no capture gameplay starts. No Inspector setup is necessary.
 

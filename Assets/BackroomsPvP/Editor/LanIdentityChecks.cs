@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class LanIdentityChecks
     {
-        [MenuItem("BackroomsPvP/Run LAN Identity Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run LAN Identity Checks")]
         public static void Run()
         {
             int checks = 0;

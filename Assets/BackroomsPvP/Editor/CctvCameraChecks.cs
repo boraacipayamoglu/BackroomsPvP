@@ -12,7 +12,7 @@ namespace BackroomsPvP.Editor
             position=new Vector3(index==0?-9:index==1?0:9,2.6f,4.2f);
             rotation=Quaternion.LookRotation(new Vector3(index==0?-5:5,1.3f,0)-position,Vector3.up);
         }
-        [MenuItem("BackroomsPvP/Run CCTV Pose Binding Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run CCTV Pose Binding Checks")]
         public static void Run()
         {
             int checks=0;

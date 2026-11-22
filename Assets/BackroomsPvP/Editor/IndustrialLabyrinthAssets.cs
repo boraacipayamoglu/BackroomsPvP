@@ -16,7 +16,6 @@ namespace BackroomsPvP.Editor
         private const string GeometryName = "Continuous labyrinth partitions";
         private const string LandmarkRootName = "Industrial landmarks";
 
-        [MenuItem("BackroomsPvP/Layout Trial/Apply Industrial Labyrinth Polish")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before editing the labyrinth.");

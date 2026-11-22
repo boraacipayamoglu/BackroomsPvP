@@ -76,7 +76,7 @@ namespace BackroomsPvP.Editor
         // Editor-only preparation, without building a standalone player.
         public static void PrepareAndCheck()
         {
-            RoomPrototypeBuilder.OpenScene();
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
             var run=UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
             var root = run!=null && run.PrivateClues!=null?run.PrivateClues.gameObject:null;
             if (root == null || root.GetComponentsInChildren<TextMesh>().Length != 2)

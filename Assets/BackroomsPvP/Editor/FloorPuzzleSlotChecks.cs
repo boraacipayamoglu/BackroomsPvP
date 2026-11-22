@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class FloorPuzzleSlotChecks
     {
-        [MenuItem("BackroomsPvP/Run Puzzle Slot Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Puzzle Slot Checks")]
         public static void Run()
         {
             int checks = 0;

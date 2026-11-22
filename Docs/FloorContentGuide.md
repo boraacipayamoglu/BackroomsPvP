@@ -36,7 +36,7 @@ The current result tag and its network field are preserved. No new network field
 1. Exit Play mode, wait for compilation and choose **BackroomsPvP > Open Room Greybox**. The identity asset/reference is already supplied; no Inspector setup is required.
 2. Use ordinary **Host** for the existing solo technical flow, or **Host PvP > Local PvP > Launch 3 Local Clients** for four-player checks. Use the refreshed matching Windows clients when available; the launcher checks its source receipt.
 3. For an authoring inspection, select **Room Session** and follow its **Content** asset. The current values should match the table above. Renaming the asset does not change its identity. Changing these IDs to another layout is currently unsupported.
-4. **BackroomsPvP > Run Floor Content Checks** runs the format, cache, current-capability and existing result-wire checks. Runtime fault cases are covered by the local automated suite; no destructive asset edits are needed for a manual check.
+4. **BackroomsPvP > Checks > Run Floor Content Checks** runs the format, cache, current-capability and existing result-wire checks. Runtime fault cases are covered by the local automated suite; no destructive asset edits are needed for a manual check.
 
 ## Verification status
 

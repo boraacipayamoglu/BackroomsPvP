@@ -7,7 +7,7 @@ namespace BackroomsPvP.Editor
 {
     public static class RoomLayoutChecks
     {
-        [MenuItem("BackroomsPvP/Run Room Layout Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Room Layout Checks")]
         public static void Run()
         {
             int passed = 0;

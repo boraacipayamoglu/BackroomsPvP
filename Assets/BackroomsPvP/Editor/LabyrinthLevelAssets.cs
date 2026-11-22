@@ -13,12 +13,10 @@ namespace BackroomsPvP.Editor
     // An explicit, repeatable Editor blockout operation. Nothing generates at runtime.
     public static class LabyrinthLevelAssets
     {
-        [MenuItem("BackroomsPvP/Layout Trial/Apply Continuous Labyrinth")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before changing the saved layout.");
-            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            RoomPrototypeBuilder.OpenScene();
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
             var rooms = UnityEngine.Object.FindAnyObjectByType<RoomLayout>(); var run = UnityEngine.Object.FindAnyObjectByType<RoomTestRun>();
             var level = rooms.Level; var facility = level.Facility;
             if (facility.IsLabyrinth) { LevelBlockoutChecks.Run(); return; }

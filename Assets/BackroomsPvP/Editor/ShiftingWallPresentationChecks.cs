@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class ShiftingWallPresentationChecks
     {
-        [MenuItem("BackroomsPvP/Run Wall Presentation Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Wall Presentation Checks")]
         public static void Run()
         {
             int checks=0;

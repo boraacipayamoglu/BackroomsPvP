@@ -13,7 +13,6 @@ namespace BackroomsPvP.Editor
         private const float Padding = 1f / 32f;
         private const int Lens = 0, Sides = 1, TopAndBottom = 2, Rear = 3;
 
-        [MenuItem("BackroomsPvP/Layout Trial/Apply CCTV Finish")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play mode before editing CCTV materials.");

@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class AutomaticWallChecks
     {
-        [MenuItem("BackroomsPvP/Run Automatic Wall Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Automatic Wall Checks")]
         public static void Run()
         {
             int checks = 0;

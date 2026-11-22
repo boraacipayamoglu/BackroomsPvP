@@ -10,7 +10,7 @@ namespace BackroomsPvP.Editor
 {
     public static class RoomSpawnChecks
     {
-        [MenuItem("BackroomsPvP/Run Spawn Binding Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Spawn Binding Checks")]
         public static void Run()
         {
             int checks = 0;

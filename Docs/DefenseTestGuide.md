@@ -17,7 +17,7 @@ The marked zone covers x **7.5–12.5**, z **−4.5–−0.5** at floor level. S
 
 ## Unity and local-player check
 
-1. Stop Play mode and wait for compilation. Choose **BackroomsPvP > Run Defense Checks**; expect **PASS checks=18**. These check rules/serialization, not human controls or rendered appearance.
+1. Stop Play mode and wait for compilation. Choose **BackroomsPvP > Checks > Run Defense Checks**; expect **PASS checks=18**. These check rules/serialization, not human controls or rendered appearance.
 2. Open **Room Greybox**, enter Play mode and select **Host PvP**. Use **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Start at 4/4 and read the random roles.
 3. Move a survivor to the **SLOW ZONE** switch in Auxiliary Power. Aim and press E once. Expect an eight-second active countdown and a cyan area beside the original front Power exit approach.
 4. Walk the monster into/out of the area during activation. Inside should be slower; outside should return to normal. A survivor in the same area should remain at normal speed. When the effect expires, the monster should return to normal everywhere.

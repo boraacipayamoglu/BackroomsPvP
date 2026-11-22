@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class CaptureBindingChecks
     {
-        [MenuItem("BackroomsPvP/Run Capture Binding Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Capture Binding Checks")]
         public static void Run()
         {
             int checks=0;

@@ -27,7 +27,7 @@ Explicit launch overrides: `-lanProfile 0..3` and `-lanProfileDirectory "absolut
 
 ## Verification
 
-**BackroomsPvP > Run LAN Identity Checks** checks payload parsing, registry limits/atomicity, stale disconnects, saved local profiles and invalid data. `Scripts/Test-ParticipantIdentity.ps1` coordinates four actual clients, duplicate denial, in-process reconnect, an offline client process termination/relaunch and host restart. Its network simulation switch uses the existing verified transport preset. Results and logs remain in TestResults.
+**BackroomsPvP > Checks > Run LAN Identity Checks** checks payload parsing, registry limits/atomicity, stale disconnects, saved local profiles and invalid data. `Scripts/Test-ParticipantIdentity.ps1` coordinates four actual clients, duplicate denial, in-process reconnect, an offline client process termination/relaunch and host restart. Its network simulation switch uses the existing verified transport preset. Results and logs remain in TestResults.
 
 This uses NGO's official [connection approval and ConnectionData payload API](https://docs.unity3d.com/Packages/com.unity.netcode.gameobjects@2.13/manual/basics/connection-approval.html), checked against the installed 2.13.3 documentation. Neither this API nor the anonymous claim authenticates a Steam account.
 

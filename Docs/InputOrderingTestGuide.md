@@ -12,7 +12,7 @@ This addresses order relative to already accepted input. It does not add a maxim
 
 ## Repeat automated verification
 
-1. Choose **BackroomsPvP > Run Input Sequence Checks** in Unity to run deterministic serial/wrap checks.
+1. Choose **BackroomsPvP > Checks > Run Input Sequence Checks** in Unity to run deterministic serial/wrap checks.
 2. For the network fixture, use the matching Windows room build. From the project directory, run the commands below sequentially. `-PlayerPath` can target a separate validated build.
 3. Read the reported evidence folders under `TestResults/InputOrdering` and `TestResults/InputOrdering-NetworkConditions`. Each run uses four actual local processes and unique file barriers. The fixture never enables a microphone.
 

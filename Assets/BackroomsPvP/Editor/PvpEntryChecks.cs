@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class PvpEntryChecks
     {
-        [MenuItem("BackroomsPvP/Run PvP Entry Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run PvP Entry Checks")]
         public static void Run()
         {
             int checks=0;void Check(bool ok,string reason){checks++;if(!ok)throw new InvalidOperationException("PvP entry: "+reason);}

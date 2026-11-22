@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class JourneyRosterChecks
     {
-        [MenuItem("BackroomsPvP/Run Journey Roster Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Journey Roster Checks")]
         public static void Run()
         {
             int checks = 0;

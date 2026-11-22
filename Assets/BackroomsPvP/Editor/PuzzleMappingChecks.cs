@@ -9,7 +9,7 @@ namespace BackroomsPvP.Editor
 {
     public static class PuzzleMappingChecks
     {
-        [MenuItem("BackroomsPvP/Run Puzzle Mapping Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Puzzle Mapping Checks")]
         public static void Run()
         {
             Require(PuzzleMapping.Count == 720, "Expected all 10 * 9 * 8 distinct-digit mappings.");

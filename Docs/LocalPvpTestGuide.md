@@ -2,6 +2,8 @@
 
 The local launcher opens the three Windows clients needed to join your Editor host. At 4/4, choose **Start PvP test** or **Start two-floor journey**. Both assign roles randomly. [Journey test guide](JourneyTestGuide.md)
 
+Use **BackroomsPvP > Open Room Greybox** to open the saved level. **Local PvP** contains the launch, stop and network simulation controls. Development diagnostics are under **Checks**.
+
 The launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep your profile when reconnecting. Manually opened clients on the same PC need different selections. One Editor host and one standalone client may both use Default. Use the saved profile with **Join** to return as a spectator. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**. Wait for the lobby to show **1/4**.

@@ -1,3 +1,7 @@
+Editor menu and saved assets, 2026-11-22
+In an isolated copy, compared hashes of the saved Assets files covered by the launcher receipt before and after opening both scenes, running all 49 registered diagnostics, and building the Windows room and LAN players. The build-flavor diagnostic included a release player. All comparisons matched. The Mac build was not run.
+The Local PvP launch command reached 4/4 in four Editor Play sessions and passed 108 checks, including stopping the clients on Play exit. This run logged no Unity Search exceptions.
+
 Launcher repair, 2026-11-22, ELEVATOR-v63
 The interactive Editor log identified SurfaceMeshes.asset as the first changed build input after industrial polish. Rebuilt from the saved scene and meshes. Checked 461 inputs, both gameplay libraries, and 315 installed Windows player files.
 The isolated Editor invoked the registered Launch 3 Local Clients menu in four Play sessions. All four lobbies reached 4/4. The fixture passed 108 checks with domain reload on/off and verified cleanup. Unity Search separately logged three indexing exceptions.

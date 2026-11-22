@@ -22,7 +22,6 @@ namespace BackroomsPvP.Editor
         public static void OpenScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            if (!File.Exists(ScenePath)) CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
         }
 
@@ -35,7 +34,7 @@ namespace BackroomsPvP.Editor
             AssetDatabase.Refresh();
             if (File.Exists(ScenePath))
             {
-                ValidateAndSavePrefab();
+                ValidateSavedTest();
                 Debug.Log("[BPVP] Scene already exists; preserving it.");
                 return;
             }
@@ -120,21 +119,21 @@ namespace BackroomsPvP.Editor
             EditorBuildSettings.scenes = scenes;
             EditorSceneManager.SaveScene(scene, ScenePath);
             AssetDatabase.SaveAssets();
-            ValidateAndSavePrefab();
+            AssetDatabase.ImportAsset(PrefabPath, ImportAssetOptions.ForceUpdate);
+            ValidateSavedTest();
+            PrefabUtility.SavePrefabAsset(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath));
             Debug.Log("[BPVP] Created LAN scene and player prefab.");
         }
 
-        private static void ValidateAndSavePrefab()
+        internal static void ValidateSavedTest()
         {
-            // NGO calculates its prefab ID on import. Persist and validate it before building.
-            AssetDatabase.ImportAsset(PrefabPath, ImportAssetOptions.ForceUpdate);
+            if (!File.Exists(ScenePath)) throw new FileNotFoundException("The saved LAN test scene is missing.", ScenePath);
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab == null || prefab.GetComponent<NetworkObject>() == null)
                 throw new InvalidOperationException("LAN player prefab or NetworkObject is missing.");
             var serialized = new SerializedObject(prefab.GetComponent<NetworkObject>());
             uint hash = serialized.FindProperty("GlobalObjectIdHash").uintValue;
             if (hash == 0) throw new InvalidOperationException("NGO prefab hash is zero; reimport the prefab before building.");
-            PrefabUtility.SavePrefabAsset(prefab);
             Debug.Log("[BPVP] Validated player prefab hash=" + hash);
         }
 
@@ -147,7 +146,7 @@ namespace BackroomsPvP.Editor
             VoiceRevisionChecks.Run();
             InputSequenceChecks.Run();
             ViewPositionChecks.Run();
-            CreateAssets();
+            ValidateSavedTest();
             string[] args = Environment.GetCommandLineArgs();
             int outputIndex = Array.IndexOf(args, "-lanBuildOutput");
             string output = outputIndex >= 0 && outputIndex + 1 < args.Length ? args[outputIndex + 1]

@@ -26,7 +26,7 @@ namespace BackroomsPvP.Editor
             type.DeclaringType!=null && Generated(type.DeclaringType);
         private static bool Generated(TypeDefinition type)=>type.CustomAttributes.Any(a=>a.AttributeType.FullName=="System.Runtime.CompilerServices.CompilerGeneratedAttribute") ||
             type.DeclaringType!=null && Generated(type.DeclaringType);
-        [MenuItem("BackroomsPvP/Run Rules Assembly Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Rules Assembly Checks")]
         public static void Run()
         {
             int checks=0;

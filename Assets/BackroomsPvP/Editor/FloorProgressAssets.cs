@@ -28,6 +28,10 @@ namespace BackroomsPvP.Editor
             EditorUtility.SetDirty(run.Exit); EditorSceneManager.SaveScene(SceneManager.GetActiveScene());
             Debug.Log("[BPVP-FLOOR-PROGRESS] Bound the current one-puzzle floor to its exit coordinator.");
         }
-        public static void Migrate() { RoomPrototypeBuilder.OpenScene(); FloorProgressChecks.Run(); }
+        public static void Migrate()
+        {
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
+            FloorProgressChecks.Run();
+        }
     }
 }

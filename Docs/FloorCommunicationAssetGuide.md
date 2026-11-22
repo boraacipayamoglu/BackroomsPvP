@@ -18,7 +18,7 @@ Missing, malformed or unsupported topology denies hosting, admission and round r
 
 1. Open the project in Unity 6000.6.6f1 and wait for compilation/imports.
 2. Choose **BackroomsPvP > Open Room Greybox**. Select **Room Session** and inspect **Room Layout > Communication**. It already points to **ThreeRoomCommunication**; no assignment is needed.
-3. Outside Play mode, choose **BackroomsPvP > Run Floor Communication Asset Checks** for the **40-case** check. The existing definition menu still runs 554 data cases. Room/arena builds run both automatically.
+3. Outside Play mode, choose **BackroomsPvP > Checks > Run Floor Communication Asset Checks** for the **40-case** check. The existing definition menu still runs 554 data cases. Room/arena builds run both automatically.
 4. Use the usual Play/Host or Host PvP flow. There is no new gameplay key. Matching local clients carry SERVICE-LOOP-v41; rebuild only when the Editor launcher reports a stale receipt.
 
 ## Coordinated engineering voice check

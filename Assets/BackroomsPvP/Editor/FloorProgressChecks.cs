@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class FloorProgressChecks
     {
-        [MenuItem("BackroomsPvP/Run Floor Progress Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Floor Progress Checks")]
         public static void Run()
         {
             int checks=0;void Check(bool ok,string reason){checks++;if(!ok)throw new InvalidOperationException("Floor progress: "+reason);}

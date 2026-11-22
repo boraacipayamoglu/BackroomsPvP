@@ -12,7 +12,7 @@ The doorway anchor defines the origin, facing and floor height for both layouts,
 
 1. Stop Play mode and choose **BackroomsPvP > Open Room Greybox**.
 2. Select **Room test completion** and inspect **Room Test Run > Wall Frame**. It points to **Shifting wall doorway anchor**. Use an upright, unit-scale anchor and rotate only about Y.
-3. To author a new doorway, move the static opening and its anchor together. Keep the prefab's dimensions and solid BoxCollider. Run **BackroomsPvP > Run Shifting Wall Checks** to check capsule clearance at the saved anchor in both layouts.
+3. To author a new doorway, move the static opening and its anchor together. Keep the prefab's dimensions and solid BoxCollider. Run **BackroomsPvP > Checks > Run Shifting Wall Checks** to check capsule clearance at the saved anchor in both layouts.
 4. Save the scene and build matching room clients. The normal Editor Play and host controls use the saved anchor automatically.
 
 ## Repeatable engineering checks

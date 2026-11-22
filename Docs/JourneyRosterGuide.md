@@ -32,7 +32,7 @@ In today's one-floor prototype, a new round is the fresh journey boundary. Later
 ## Unity Editor and repeatable checks
 
 1. Let Unity compile. No Inspector or scene edits are required.
-2. **BackroomsPvP > Run Journey Roster Checks** exercises construction, immutable original facts, independent connection IDs, future spectator-only binding, stale/duplicate rejection and closed snapshots.
+2. **BackroomsPvP > Checks > Run Journey Roster Checks** exercises construction, immutable original facts, independent connection IDs, future spectator-only binding, stale/duplicate rejection and closed snapshots.
 3. Continue using **BackroomsPvP > Open Room Greybox** and the existing local-client launcher. Matching v52 Windows clients/receipts are required; the launcher identifies stale builds.
 4. For the automated four-process check, run `Scripts/Test-JourneyRoster.ps1`; add `-NetworkConditions` for the existing verified simulation preset. Evidence stays in TestResults. It checks missing-mapping atomicity, actual capture/rescue/elimination, survivor/monster departures, lobby rejoin retention, new rounds and rehosting.
 

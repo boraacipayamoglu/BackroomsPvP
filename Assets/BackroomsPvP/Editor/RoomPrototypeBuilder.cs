@@ -18,6 +18,12 @@ namespace BackroomsPvP.Editor
         public static void OpenScene()
         {
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(ScenePath);
+        }
+
+        internal static bool OpenSceneForMigration()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
             CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
             RoomSpawnAssets.EnsureSpawns();
@@ -42,6 +48,7 @@ namespace BackroomsPvP.Editor
             PvpEntryAssets.Ensure();
             SecurityMapAssets.Ensure();
             FloorContentAssets.Ensure();
+            return true;
         }
 
         public static void CreateAssets()
@@ -111,24 +118,15 @@ namespace BackroomsPvP.Editor
             VoicePanelChecks.Run();
             VoiceScopeChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-            CreateAssets();
             EditorSceneManager.OpenScene(ScenePath);
-            RoomSpawnAssets.EnsureSpawns();
-            FloorCommunicationAssets.Ensure();
             FloorCommunicationAssets.CheckWiring();
-            VoiceBoundsAssets.Ensure();
             RoomSpawnChecks.Run();
             VoiceBoundsChecks.Run();
             VoiceBoundsAssets.CheckWiring();
             FloorTwoVoiceAssets.CheckWiring();
-            RoomCaptureAssets.Ensure();
             CaptureBindingChecks.Run();
             RoomCaptureAssets.CheckWiring();
             RoundLifecycleChecks.Run();
-            InteractionAssets.EnsurePanel();
-            PuzzleClueAssets.EnsureClues();
-            CodeTerminalAssets.EnsureTerminal();
-            PuzzleClueAssets.BindTerminal();
             PuzzleMappingChecks.Run();
             SymbolMessageChecks.Run();
             PvpLobbyChecks.Run();
@@ -138,23 +136,9 @@ namespace BackroomsPvP.Editor
             EscapeFinaleChecks.Run();
             DefenseChecks.Run();
             PuzzleMappingChecks.CheckWiring();
-            ExitDoorAssets.EnsureExit();
-            TestRunAssets.EnsureRun();
-            FloorProgressAssets.Ensure();
-            CluePrivacyAssets.Ensure();
             CluePrivacyChecks.Run();
             CluePrivacyChecks.CheckSetupIdempotence();
-            DefensePresentationAssets.Ensure();
-            ShiftingWallAssets.Ensure();
             DefensePresentationChecks.Run();
-            LevelBlockoutAssets.Ensure();
-            ServiceLoopAssets.Ensure();
-            RoomDeviceAssets.Ensure();
-            FacilityLevelAssets.Ensure();
-            CctvCameraAssets.Ensure();
-            PvpEntryAssets.Ensure();
-            SecurityMapAssets.Ensure();
-            FloorContentAssets.Ensure();
             CctvCameraChecks.Run();
             CctvCameraAssets.CheckWiring();
             PvpEntryChecks.Run();

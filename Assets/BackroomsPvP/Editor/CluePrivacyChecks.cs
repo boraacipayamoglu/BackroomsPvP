@@ -10,7 +10,7 @@ namespace BackroomsPvP.Editor
 {
     public static class CluePrivacyChecks
     {
-        [MenuItem("BackroomsPvP/Run Private Clue Binding Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Private Clue Binding Checks")]
         public static void Run()
         {
             int checks=0;

@@ -12,7 +12,7 @@ The generic decoder can validate sparse IDs, shared acoustic areas and partition
 
 ## Repeat checks
 
-1. Outside Play mode, choose **BackroomsPvP > Run Voice Profile Checks**. The351 assertions exercise the actual receiver, including valid-prefix/invalid-suffix atomicity, sparse/multiple-area definitions, high IDs, missing/malformed data, session independence and the legacy arena contract. Both room and arena build checks also run them.
+1. Outside Play mode, choose **BackroomsPvP > Checks > Run Voice Profile Checks**. The351 assertions exercise the actual receiver, including valid-prefix/invalid-suffix atomicity, sparse/multiple-area definitions, high IDs, missing/malformed data, session independence and the legacy arena contract. Both room and arena build checks also run them.
 2. Use **Build Windows Room Test** when the launcher reports a stale receipt. Matching current Windows clients are supplied after verification; no download or Mac build is needed for normal Editor work.
 3. For the optional developer regression, run:
 

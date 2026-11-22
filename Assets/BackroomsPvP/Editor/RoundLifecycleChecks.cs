@@ -7,7 +7,7 @@ namespace BackroomsPvP.Editor
 {
     public static class RoundLifecycleChecks
     {
-        [MenuItem("BackroomsPvP/Run Round Lifecycle Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Round Lifecycle Checks")]
         public static void Run()
         {
             int checks = 0;

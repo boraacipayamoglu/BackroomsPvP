@@ -28,4 +28,4 @@ Run these sequentially against a matching Windows room development build, with t
 
 Each uses four real local players and 51 commands, including all-member group audio, mute, room movement, capture/rescue/elimination, results, retained round permissions, malformed state, old/future round packets, leave/rejoin and stale-session rejection after rehost. Frames are synthetic; no microphone is opened. The optional preset configures 100 ms send delay, +/-20 ms jitter and 1% send loss.
 
-**BackroomsPvP > Run Voice Scope Checks** covers context, routing, key/focus rules and actual wire/parser boundaries. See [the recorded evidence](Verification/PartyVoiceEvidence.txt) for compilation, regressions, known limitations and exact counts.
+**BackroomsPvP > Checks > Run Voice Scope Checks** covers context, routing, key/focus rules and actual wire/parser boundaries. See [the recorded evidence](Verification/PartyVoiceEvidence.txt) for compilation, regressions, known limitations and exact counts.

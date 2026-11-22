@@ -10,7 +10,7 @@ The only runtime change moves the existing `UNITY_EDITOR || DEBUG` guard above a
 
 To repeat this engineering check when needed:
 
-1. Exit Play mode and choose **BackroomsPvP > Validate Windows Build Flavors**. Wait for both builds and the 84-check PASS in the Console.
+1. Exit Play mode and choose **BackroomsPvP > Checks > Validate Windows Build Flavors**. Wait for both builds and the 84-check PASS in the Console.
 2. From the project folder, run `.\Scripts\Test-BuildFlavors.ps1` in PowerShell. It requires hashes matching the inspected DLLs.
 3. Continue normal game iteration in the Editor. **Launch 3 Local Clients** continues to use the matching development build, not the separate nondevelopment artifact.
 

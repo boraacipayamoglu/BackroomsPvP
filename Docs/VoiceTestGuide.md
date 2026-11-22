@@ -54,7 +54,7 @@ Logs contain connection/state markers, not microphone samples. A custom `-logFil
 No Inspector changes are required. The existing LAN session adds the voice components automatically at runtime.
 
 1. Open this project in **Unity 6000.6.6f1** and let compilation finish.
-2. Choose **BackroomsPvP > Run Voice Audio Checks**. Expect the 165 policy checks and 7 PCM/buffer/resampling checks to pass.
+2. Choose **BackroomsPvP > Checks > Run Voice Audio Checks**. Expect the 165 policy checks and 7 PCM/buffer/resampling checks to pass.
 3. Choose **BackroomsPvP > Open LAN Test Scene**, enter Play, and Host or Join. Enable the microphone only when ready to speak.
 4. To rebuild, exit Play mode and use **Build Windows LAN Test** or **Build Apple Silicon LAN Test**. Both now include the voice slice. The Mac microphone purpose is configured in Player Settings; verify it in the generated app manifest when changing build settings.
 

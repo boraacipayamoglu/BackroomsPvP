@@ -19,7 +19,7 @@ To inspect or edit a future layout:
 1. Exit Play mode and open **BackroomsPvP > Open Room Greybox**.
 2. Select **Room 3 exit** in the Hierarchy. Its `ExitLandingVolume` shows `Local Min` and `Local Max`; the exit's `Landing` reference points to it.
 3. Enable Scene-view **Gizmos** to see the cyan wire volume when selected. Move the whole exit root to move the region and geometry together. Changing bounds alone changes only the finish region.
-4. Run **BackroomsPvP > Run Exit Landing Checks**. The room build also checks wiring, blocking/open geometry and floor continuity. Check the full playable route when authoring an actual new layout; room/acoustic zones, cells and devices remain separate future bindings.
+4. Run **BackroomsPvP > Checks > Run Exit Landing Checks**. The room build also checks wiring, blocking/open geometry and floor continuity. Check the full playable route when authoring an actual new layout; room/acoustic zones, cells and devices remain separate future bindings.
 
 The migration preserves existing geometry and placement. When the builder finds an already bound volume, it validates and preserves it. It only creates the legacy default automatically for recognized original landing geometry; a custom unbound exit must be authored explicitly rather than overwritten with guessed bounds.
 
@@ -36,7 +36,7 @@ To inspect future spawn edits (no setup is required for the shipped scene):
 1. Exit Play mode and choose **BackroomsPvP > Open Room Greybox**.
 2. Expand **Room Session > Player spawns**. Select the root to inspect all four references or move individual **Slot** children to edit foot positions.
 3. Keep the points on clear Room 1 floor, separated from walls, devices and each other. Select the root with Gizmos enabled for its cyan/red markers.
-4. Run **BackroomsPvP > Run Spawn Binding Checks**, then **Build Windows Room Test** to check actual scene references, clearance and floor support. Existing authored references are preserved; the migration does not repair malformed custom data by guessing.
+4. Run **BackroomsPvP > Checks > Run Spawn Binding Checks**, then **Build Windows Room Test** to check actual scene references, clearance and floor support. Existing authored references are preserved; the migration does not repair malformed custom data by guessing.
 
 ```powershell
 .\Scripts\Test-SpawnBinding.ps1

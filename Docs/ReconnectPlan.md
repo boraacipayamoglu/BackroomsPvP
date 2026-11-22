@@ -41,7 +41,7 @@ These functions live in the engine-independent Rules assembly. The host uses the
 
 The original policy checkpoint passed 38 policy checks, 86 build flavor checks, nine Rules assembly checks and a 12-phase neutral host/client test. [Policy checkpoint evidence](Verification/JourneyDisconnectPolicyEvidence.txt)
 
-**BackroomsPvP > Run Future Journey Disconnect Policy Checks** exercises the policy. `Scripts/Test-SpectatorRejoin.ps1` exercises the live feature.
+**BackroomsPvP > Checks > Run Future Journey Disconnect Policy Checks** exercises the policy. `Scripts/Test-SpectatorRejoin.ps1` exercises the live feature.
 
 Decision 079 selects LAN prototype identities before Steam and special-rescue eligibility for returning spectators. Decision 081 selects immediate follow of living teammates.
 

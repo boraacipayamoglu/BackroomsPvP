@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class SpectatorViewChecks
     {
-        [MenuItem("BackroomsPvP/Run Spectator View Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Spectator View Checks")]
         public static void Run()
         {
             int checks = 0;

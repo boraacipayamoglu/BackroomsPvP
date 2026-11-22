@@ -34,7 +34,7 @@ Main, north, service-circuit and three rear-alternative Transform paths are edit
 ## Open and use it in Unity
 
 1. Exit Play mode if necessary. Choose **BackroomsPvP > Open Room Greybox**. The saved scene is already wired; no manual prefab dragging or regeneration is needed.
-2. Inspect the level root with Scene Gizmos enabled. The ceiling is visible in Scene view; the stopped Game/overview view shows a cutaway. Choose **BackroomsPvP > Run Integrated Level Checks** to repeat the geometry/reference audit outside Play mode.
+2. Inspect the level root with Scene Gizmos enabled. The ceiling is visible in Scene view; the stopped Game/overview view shows a cutaway. Choose **BackroomsPvP > Checks > Run Integrated Level Checks** to repeat the geometry/reference audit outside Play mode.
 3. Press **Play**, then **Host** for a solo walk around the layout. This is enough to inspect passage clearance, station placement, ceiling height and clue readability. PvP role/outcome/defense checks require **Host PvP** and four joined players.
 4. For multiplayer on this PC, use **Host PvP**, then **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait until the host lobby shows **4/4 players ready**, then click **Start PvP test** in the Editor. The launcher validates the matching Windows build receipt. No download or Mac build is needed. See [LocalPvpTestGuide.md](LocalPvpTestGuide.md).
 5. Stop Play mode when finished; use **Local PvP > Stop Launched Clients** if any launched windows remain. Existing state cleanup/restart behavior still applies.

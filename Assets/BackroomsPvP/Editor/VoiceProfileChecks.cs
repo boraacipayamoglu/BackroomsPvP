@@ -9,7 +9,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoiceProfileChecks
     {
-        [MenuItem("BackroomsPvP/Run Voice Profile Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Voice Profile Checks")]
         public static void Run()
         {
             if(EditorApplication.isPlaying)throw new InvalidOperationException("Exit Play before isolated profile checks.");

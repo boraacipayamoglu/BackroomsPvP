@@ -140,7 +140,6 @@ namespace BackroomsPvP.Editor
             AssetDatabase.SaveAssets();
         }
 
-        [MenuItem("BackroomsPvP/Layout Trial/Rebuild Labyrinth Wall Surfaces")]
         public static void RebuildWallSurfaces()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play before rebuilding the wall surfaces.");

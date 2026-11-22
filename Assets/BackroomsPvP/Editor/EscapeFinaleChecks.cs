@@ -7,7 +7,7 @@ namespace BackroomsPvP.Editor
 {
     public static class EscapeFinaleChecks
     {
-        [MenuItem("BackroomsPvP/Run Escape Finale Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Escape Finale Checks")]
         public static void Run()
         {
             int checks = 0;

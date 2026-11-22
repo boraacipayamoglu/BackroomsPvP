@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class CctvWarningChecks
     {
-        [MenuItem("BackroomsPvP/Run CCTV Warning Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run CCTV Warning Checks")]
         public static void Run()
         {
             int checks = 0;

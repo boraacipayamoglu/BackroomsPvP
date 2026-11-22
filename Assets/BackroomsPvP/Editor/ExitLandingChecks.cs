@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class ExitLandingChecks
     {
-        [MenuItem("BackroomsPvP/Run Exit Landing Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Exit Landing Checks")]
         public static void Run()
         {
             int checks = 0;

@@ -11,7 +11,11 @@ namespace BackroomsPvP.Editor
     public static class LevelBlockoutAssets
     {
         public static void Migrate()
-        { RoomPrototypeBuilder.OpenScene();Ensure();LevelBlockoutChecks.Run(); }
+        {
+            if (!RoomPrototypeBuilder.OpenSceneForMigration()) return;
+            Ensure();
+            LevelBlockoutChecks.Run();
+        }
 
         public static void Ensure()
         {

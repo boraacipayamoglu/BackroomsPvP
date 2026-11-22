@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class SameSectorRadioChecks
     {
-        [MenuItem("BackroomsPvP/Run Same Sector Radio Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Same Sector Radio Checks")]
         public static void Run()
         {
             int checks=0;

@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class FloorCommunicationChecks
     {
-        [MenuItem("BackroomsPvP/Run Floor Communication Definition Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Floor Communication Definition Checks")]
         public static void Run()
         {
             int checks=0;

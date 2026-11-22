@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class PvpLobbyChecks
     {
-        [MenuItem("BackroomsPvP/Run PvP Lobby Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run PvP Lobby Checks")]
         public static void Run()
         {
             int checks = 0;

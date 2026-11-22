@@ -10,7 +10,7 @@ For optional inspection outside Play mode:
 
 1. Choose **BackroomsPvP > Open Room Greybox**.
 2. Open **Assets > BackroomsPvP > Prefabs > DefensePresentation** and select its root. Inspect the **Area** reference and **Defense Zone Volume** bounds/gizmo.
-3. Run **BackroomsPvP > Run Defense Zone Checks**. The normal room build runs these checks too.
+3. Run **BackroomsPvP > Checks > Run Defense Zone Checks**. The normal room build runs these checks too.
 
 For future authored reuse, keep this supplied asset as the default regression reference and use a prefab variant/copy assigned to the run's **Defense Prefab** field. Preserve its explicit references, marker footprint and valid floor/collider placement. Each peer needs the same authored content. This slice does not replicate arbitrary moving-root transforms or make voice/capture/CCTV/walls/the whole map relocatable; changing those systems needs their own bindings and checks. The old default geometry assertions intentionally protect the reference asset.
 

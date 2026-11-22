@@ -17,7 +17,7 @@ The current definition format bounds room IDs to 1-254 and area IDs to 0-254. Ro
 ## Optional Editor checks
 
 1. Open the project in Unity 6000.6.6f1 and let imports/compilation finish. Leave the supplied scene and references as they are.
-2. Outside Play mode, choose **BackroomsPvP > Run Floor Communication Definition Checks**. The Console reports **554 checks**. Both room and original-arena builds run them too.
+2. Outside Play mode, choose **BackroomsPvP > Checks > Run Floor Communication Definition Checks**. The Console reports **554 checks**. Both room and original-arena builds run them too.
 3. Choose **BackroomsPvP > Open Room Greybox**, enter Play and use the usual Host/Host PvP flow. There is no new gameplay control. Matching local clients already carry COMM-DEFINITION-v37; older room builds are rejected. Rebuild local clients only when the Editor launcher reports a stale receipt, not on every Play session.
 
 No new manual acceptance gate was introduced. The separate pending microphone/listening and play-feel checks remain pending.

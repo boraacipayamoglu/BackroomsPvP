@@ -24,7 +24,7 @@ The server captures the current puzzle variant ID after a successful new-round r
 
 1. Exit Play mode, wait for compilation and choose **BackroomsPvP > Open Room Greybox**. The exit's **Run** reference is already saved. No Inspector setup or new manual test is required.
 2. Ordinary **Host** retains the solo symbol/code/exit/restart test. **Host PvP** and the local-client launcher retain the four-player flow. Use matching current Windows clients; source receipts cover both gameplay DLLs.
-3. **BackroomsPvP > Run Floor Progress Checks** checks the immutable policy and current saved binding. The new policy's three-puzzle cases are data checks; they do not activate three puzzles in this scene.
+3. **BackroomsPvP > Checks > Run Floor Progress Checks** checks the immutable policy and current saved binding. The new policy's three-puzzle cases are data checks; they do not activate three puzzles in this scene.
 
 ## Verification boundary
 

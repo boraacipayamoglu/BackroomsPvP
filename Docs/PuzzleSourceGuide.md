@@ -19,7 +19,7 @@ The coordinator caches the accepted behaviour, progress publisher, inventory and
 ## Editor use
 
 1. Exit Play, allow compilation and open **BackroomsPvP > Open Room Greybox**. Existing source references are already saved; no Inspector assignment or new GameObject is required.
-2. **BackroomsPvP > Run Puzzle Slot Checks** validates the read-only contract and supported producer, including rejection of the unrelated test panel. Existing one-puzzle solo Host and four-player Host PvP controls are unchanged.
+2. **BackroomsPvP > Checks > Run Puzzle Slot Checks** validates the read-only contract and supported producer, including rejection of the unrelated test panel. Existing one-puzzle solo Host and four-player Host PvP controls are unchanged.
 3. Optional automated repeat: build the current Windows room player, then run the commands below one at a time from the project root. They use local clients, clean up their own processes and do not enable a microphone.
 
 ```powershell

@@ -8,7 +8,7 @@ namespace BackroomsPvP.Editor
 {
     public static class SecurityMapChecks
     {
-        [MenuItem("BackroomsPvP/Run Security Map Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Security Map Checks")]
         public static void Run()
         {
             int count=0;void Check(bool ok,string label){count++;if(!ok)throw new InvalidOperationException("Security map: "+label);}

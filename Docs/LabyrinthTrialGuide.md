@@ -63,4 +63,4 @@ These checks do not establish human layout preference, chase/rescue balance, phy
 ![Native first-person blockout](Verification/LabyrinthWalk.png)
 
 
-After you move a wall in Room Greybox, exit Play mode and choose **BackroomsPvP > Layout Trial > Rebuild Labyrinth Wall Surfaces**. Unity rebuilds the visible wall faces from the original wall boxes and refreshes the Floor 1 Security map when the footprint changes.
+For deliberate wall edits, run the Editor authoring method `BackroomsPvP.Editor.LabyrinthFitAssets.RebuildWallSurfaces` in a working copy. It rebuilds both wall meshes and refreshes the Floor 1 Security map. Review the geometry before bringing the edits into the playable level.

@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoicePanelChecks
     {
-        [MenuItem("BackroomsPvP/Run PvP Panel Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run PvP Panel Checks")]
         public static void Run()
         {
             int checks=0;

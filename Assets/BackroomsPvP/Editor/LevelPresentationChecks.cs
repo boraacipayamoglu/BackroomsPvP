@@ -7,7 +7,7 @@ namespace BackroomsPvP.Editor
 {
     public static class LevelPresentationChecks
     {
-        [MenuItem("BackroomsPvP/Run World Sign and Camera Mount Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run World Sign and Camera Mount Checks")]
         public static void Run()
         {
             int checks = 0;

@@ -31,7 +31,7 @@ namespace BackroomsPvP.Editor
                 architecture.SetValue(null, Enum.Parse(architecture.PropertyType, "ARM64"));
                 // Mono supports building this C# LAN slice from Windows for macOS.
                 PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
-                LanPrototypeBuilder.CreateAssets();
+                LanPrototypeBuilder.ValidateSavedTest();
                 string[] args = Environment.GetCommandLineArgs();
                 int outputIndex = Array.IndexOf(args, "-lanBuildOutput");
                 string output = outputIndex >= 0 && outputIndex + 1 < args.Length ? args[outputIndex + 1]

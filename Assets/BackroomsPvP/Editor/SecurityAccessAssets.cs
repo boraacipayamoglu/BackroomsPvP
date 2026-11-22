@@ -12,7 +12,6 @@ namespace BackroomsPvP.Editor
         private const float DoorWidth = 2.2f;
         private const float DoorHeight = 2.4f;
 
-        [MenuItem("BackroomsPvP/Layout Trial/Apply Security Access")]
         public static void Apply()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play before authoring security access.");

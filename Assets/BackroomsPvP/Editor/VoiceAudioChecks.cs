@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoiceAudioChecks
     {
-        [MenuItem("BackroomsPvP/Run Voice Audio Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Voice Audio Checks")]
         public static void Run()
         {
             FloorCommunicationChecks.Run();

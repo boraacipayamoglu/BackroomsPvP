@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoiceRoutingChecks
     {
-        [MenuItem("BackroomsPvP/Run Voice Routing Policy Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Voice Routing Policy Checks")]
         public static void Run()
         {
             int passed = 0;

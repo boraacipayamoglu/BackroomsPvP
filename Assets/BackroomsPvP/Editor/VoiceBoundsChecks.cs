@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class VoiceBoundsChecks
     {
-        [MenuItem("BackroomsPvP/Run Voice Bounds Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run Voice Bounds Checks")]
         public static void Run()
         {
             int checks = 0;

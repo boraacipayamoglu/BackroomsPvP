@@ -6,7 +6,7 @@ namespace BackroomsPvP.Editor
 {
     public static class ViewPositionChecks
     {
-        [MenuItem("BackroomsPvP/Run View Position Checks")]
+        [MenuItem("BackroomsPvP/Checks/Run View Position Checks")]
         public static void Run()
         {
             // A 4 m/s walk simulated at 50 Hz must render continuously at several display rates.
