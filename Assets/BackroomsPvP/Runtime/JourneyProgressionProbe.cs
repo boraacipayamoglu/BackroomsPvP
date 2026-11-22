@@ -253,10 +253,10 @@ namespace BackroomsPvP
             if (firstFloor) return new Vector3(-12 + offset, 0.1f, -2);
             return sector switch
             {
-                1 => new Vector3(-12 + offset, 0.1f, 30),
-                2 => new Vector3(12 + offset, 0.1f, 30),
-                3 => new Vector3(-12 + offset, 0.1f, 66),
-                4 => new Vector3(12 + offset, 0.1f, 66),
+                1 => new Vector3(-24 + offset, 0.1f, 30),
+                2 => new Vector3(24 + offset, 0.1f, 30),
+                3 => new Vector3(-24 + offset, 0.1f, 66),
+                4 => new Vector3(24 + offset, 0.1f, 66),
                 _ => throw new ArgumentOutOfRangeException(nameof(sector))
             };
         }

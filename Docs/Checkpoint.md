@@ -1,3 +1,11 @@
+# Branching industrial wings and expanded ventilation maze
+
+**ROUTE-STUDY-v62** is saved in Room Greybox. The industrial floor has narrow corridors, two approaches to Holding, and wider junctions around existing stations. Its outer walls follow the playable wings. The ventilation floor is 114 × 90 m. Two new passages connect to the fans from different directions. Low-visibility turns give survivors cover on approach. [Layouts and views](Verification/PlayableRouteLayouts.jpg)
+
+The longest sampled Floor 1 objective-to-exit walk is 160.5 m. The longest sampled Floor 2 walk to the open landing is 123 m. At 4 m/s these take about 40 and 31 seconds. They measure walking distance with the exit open. Search time, pursuit, and rescue add time. The 120-second timer still starts when the code is solved. A chase with four friends is the remaining balance check. [Journey test](JourneyTestGuide.md)
+
+The four-client journey, route, and security tests passed. A separate four-client chase traversed both fan approaches and the outer loop. [Verification record](Verification/RouteStudyEvidence.txt)
+
 # Corridor lighting on both floors
 
 Floor 1 has 36 ceiling strips in six straight rows. The spacing is 14 m across and 15 m between rows. Floor 2 has 35 fittings. Each long corridor has five strips on its centerline, 15 m apart. The fan junction has a mirrored pair. The ventilation floor and ceiling now use the industrial texture scale from Floor 1. [Compare player views](Verification/LightingAlignment.jpg)

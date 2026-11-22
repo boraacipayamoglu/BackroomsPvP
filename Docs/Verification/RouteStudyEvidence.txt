@@ -1,0 +1,27 @@
+Playable route trial, 2026-11-22. Unity 6000.6.6f1. ROUTE-STUDY-v62. Design reference 0d57af5.
+The final development build passed 5,571 level checks, 123 presentation checks and 38 room checks. All 457 build inputs matched the working project. The 315 Windows build files matched the published test client.
+Floor 1 uses the existing station positions. Its shortest sampled routes use a 0.25 m grid and an open exit. At 4 m/s the longest objective-to-landing estimate rose from 32.13 s to 40.13 s.
+Floor 2 comparison uses the same one-metre grid, collision mask and player capsule in both scenes. The maximum shortest path to the open landing rose from 111 m to 123 m. The three survivor starts moved from 101–105 m to 113–117 m. All four starts and three holding points were reachable.
+Fan junction test: unobstructed rays from sampled eye positions to a point on each approach. Before the two sight screens, 90 of 246 positions saw both. With the screens installed, 11 of 241 positions saw both. This measures geometric visibility in any direction.
+Floor 1 route and security runs used the same Floor 1 geometry. The normal journey preceded the final two Floor 2 sight screens. The simulated journey used the published Windows player. The chase used the final geometry with a temporary development input driver. Each owner moved its own character. The monster followed the south survivor, the second survivor took the north bend, and the third took the east outer loop. All four peers observed the movement.
+Human chase balance remains open.
+
+routes-level LevelLayout\1f2f7e51e01a40d8960037643fa9b5d0
+routes-final-security SecurityAccess\ad3684057e4e4304aa3f609ca3a957e1
+routes-final-journey JourneyProgression\c5ad4246b7a94ac181963d56dc04c532
+routes-publish-journey JourneyProgression-NetworkConditions\51f14f838adb464f83859e908641a08e
+routes-chase FanChase\39e6fef80eb346e19bae30ef5bd6a109
+
+Final Floor 1 travel samples
+Symbols standing feet: capsule-grid path=105.00m; 4m/s lower bound=26.25s
+Translation standing feet: capsule-grid path=160.50m; 4m/s lower bound=40.13s
+Code standing feet: capsule-grid path=104.50m; 4m/s lower bound=26.13s
+Switch standing feet: capsule-grid path=131.00m; 4m/s lower bound=32.75s
+Fuse standing feet: capsule-grid path=150.50m; 4m/s lower bound=37.63s
+Security standing feet: capsule-grid path=87.50m; 4m/s lower bound=21.88s
+Holding rescue inspection 0: capsule-grid path=103.25m; 4m/s lower bound=25.81s
+Holding rescue inspection 1: capsule-grid path=100.25m; 4m/s lower bound=25.06s
+Holding rescue inspection 2: capsule-grid path=97.25m; 4m/s lower bound=24.31s
+Panel inspection: capsule-grid path=30.50m; 4m/s lower bound=7.63s
+Exit inspection: capsule-grid path=4.00m; 4m/s lower bound=1.00s
+Landing inspection: capsule-grid path=0.00m; 4m/s lower bound=0.00s

@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-21. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
+Updated 2026-11-22. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -8,6 +8,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 
 | State | Work |
 | --- | --- |
+| Playable trial | Industrial corridor wings and a 114 � 90 m ventilation floor with two new fan approaches. Review navigation and chase balance with players. [Current layouts](Verification/PlayableRouteLayouts.jpg) |
 | Implemented and automatically verified | Aligned ceiling lights on both floors and corrected Floor 2 floor and ceiling texture scale. Player review pending. [Compare views](Verification/LightingAlignment.jpg) |
 | Implemented and automatically verified | Repaired overlapping wall faces, divided light fixtures and model mounts on both floors. Floor 2 retains both loops and the concealed exit. Unity checks and the four-client journeys passed. Player walkthrough remains open. [Verification](Verification/FloorFitEvidence.txt) · [Before and after](Verification/FloorFitViews.jpg) |
 | Implemented and automatically verified | The host starts the ventilation maze on Floor 2. Two long loops meet at several junctions. A bank of fans marks the central junction. Both loops lead to the hidden exit. The four-player checks cover the layout change, radio and final escape. [Test results](Verification/VentilationFloorEvidence.txt) |

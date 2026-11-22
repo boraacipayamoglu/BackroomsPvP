@@ -1,6 +1,8 @@
 # Labyrinth route study
 
-Design proposal. The player requested narrow corridors and frequent junctions on Floor 1. Floor 2 should be larger and have more connections near the ventilation fans. The dimensions and routes below are proposed for the first blockout.
+The playable trial uses **ROUTE-STUDY-v62**. [See the built layouts and player views](Verification/PlayableRouteLayouts.jpg).
+
+Original design proposal. The player requested narrow corridors and frequent junctions on Floor 1. Floor 2 should be larger and have more connections near the ventilation fans. The dimensions and routes below are proposed for the first blockout.
 
 ![Proposed routes on both floors](LabyrinthRouteStudy.png)
 

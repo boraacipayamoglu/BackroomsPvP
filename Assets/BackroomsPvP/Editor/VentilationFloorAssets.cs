@@ -259,23 +259,39 @@ namespace BackroomsPvP.Editor
             {
                 Require(rooms.CctvCameras.IsValid && run.HasDeviceLayout && rooms.Captures.IsValid && run.Exit.HasValidLanding, "moved devices");
                 foreach (var entry in floor.Entries) Require(Walk(entry.position, entry.position), "player entry clearance");
-                foreach (var x in new[] { -35f, 35f })
+                float expansion = (floor.transform.Find("Concrete slab").localScale.x - 90f) / 2f;
+                foreach (var x in new[] { -35f - expansion, 35f + expansion })
                 {
-                    float inner = Mathf.Sign(x) * 11.5f;
+                    float inner = Mathf.Sign(x) * (11.5f + expansion);
                     Vector3[] loop = { Feet(x, 6), Feet(x, 72), Feet(inner, 72), Feet(inner, 6), Feet(x, 6) };
                     for (int i = 1; i < loop.Length; i++) Require(Walk(loop[i - 1], loop[i]), "continuous long loop " + x + " leg " + i);
                     Require(Walk(Feet(inner, 72), Feet(0, 72)), "exit approach " + x);
                 }
                 Require(Walk(Feet(-12, 42), Feet(5, 42)) && Walk(Feet(7, 42), Feet(12, 42)), "central crossover");
-                Require(Physics.Linecast(Feet(-34, 6) + Vector3.up * 1.55f,
+                Require(Physics.Linecast(Feet(-34 - expansion, 6) + Vector3.up * 1.55f,
                     run.Exit.Label.transform.position, mask, QueryTriggerInteraction.Ignore), "exit hidden upon entry");
                 foreach (float side in new[] { -1f, 1f })
                     Require(!Physics.Linecast(new Vector3(side * 10.4f, 1.65f, 42),
                         new Vector3(side * 5.5f, 1.45f, 50.1f), mask, QueryTriggerInteraction.Ignore),
                         "fan landmark visible from each loop");
-                Require(Walk(Feet(12, 48), run.Terminal.StandingFeet), "terminal reachable from its loop");
-                Require(Walk(Feet(-36, 57), Feet(-37.85f, 57)) &&
-                    Walk(Feet(36, 30), Feet(37.85f, 30)), "both clue stations reachable from their loops");
+                Require(Walk(Feet(12 + expansion, 48), run.Terminal.StandingFeet), "terminal reachable from its loop");
+                Require(Walk(Feet(-36 - expansion, 57), Feet(-37.85f - expansion, 57)) &&
+                    Walk(Feet(36 + expansion, 30), Feet(37.85f + expansion, 30)), "both clue stations reachable from their loops");
+                if (expansion > 0)
+                {
+                    for (int slot = 0; slot < 3; slot++)
+                    {
+                        var holding = rooms.Captures.Anchor(slot).position;
+                        Require(Walk(Feet(-36 - expansion, holding.z), holding), "west holding approach " + slot);
+                    }
+                    foreach (var path in new[] {
+                        new[] { Feet(-12,18), Feet(-12,30), Feet(-7.8f,30), Feet(-7.8f,42) },
+                        new[] { Feet(14,42), Feet(14,54), Feet(0,54), Feet(0,60) } })
+                        for (int i = 1; i < path.Length; i++)
+                            Require(Walk(path[i-1], path[i]), "fan junction bypass");
+                    Require(rooms.TryGetVoiceProfile(Feet(-48,24),2,out int west,out _) && west == 1 &&
+                        rooms.TryGetVoiceProfile(Feet(48,66),2,out int east,out _) && east == 4, "expanded outer radio coverage");
+                }
                 Require(Physics.Linecast(Feet(0, 72) + Vector3.up, Feet(0, 77) + Vector3.up, mask,
                     QueryTriggerInteraction.Ignore), "locked door blocks the landing");
                 foreach (float side in new[] { -1f, 1f })

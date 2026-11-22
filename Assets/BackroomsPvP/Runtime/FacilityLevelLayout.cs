@@ -19,7 +19,7 @@ namespace BackroomsPvP
             {
                 bool Owns(Transform p)=>p!=null && p.IsChildOf(transform) && p!=transform && p.gameObject.activeInHierarchy &&
                     float.IsFinite(p.position.x) && float.IsFinite(p.position.z) && Mathf.Abs(p.position.y-0.1f)<0.01f;
-                if(!isActiveAndEnabled || Circuit==null || Circuit.Length<10 || Walks==null || Walks.Length!=8 || Cells==null || Cells.Length<40)return false;
+                if(!isActiveAndEnabled || Circuit==null || Circuit.Length<10 || Walks==null || Walks.Length!=8 || Cells==null || Cells.Length<(IsLabyrinth ? 30 : 40))return false;
                 foreach(var p in Circuit)if(!Owns(p))return false;
                 foreach(var walk in Walks)
                 { if(walk==null || string.IsNullOrEmpty(walk.Name) || walk.Points==null || walk.Points.Length<2)return false;

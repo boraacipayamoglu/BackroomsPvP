@@ -85,7 +85,8 @@ namespace BackroomsPvP
         public bool TryGetVoiceRoom(Vector3 feet, out int room)
         {
             room = 0;
-            return OwnsVoiceBounds && VoiceBounds.TryGetRegion(feet, out room, out _);
+            var bounds = FloorTwoLayout != null && FloorTwoLayout.Showing ? FloorTwoVoiceBounds : VoiceBounds;
+            return OwnsBounds(bounds) && bounds.TryGetRegion(feet, out room, out _);
         }
 
         public bool TryGetSpawnPosition(int slot, out Vector3 position)

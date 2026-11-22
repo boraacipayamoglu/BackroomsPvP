@@ -52,8 +52,10 @@ namespace BackroomsPvP
                     if(signal==null || signal==transform || !signal.gameObject.activeInHierarchy || !signal.IsChildOf(transform) ||
                         !ValidFrame(signal) || !Finite(signal.position.x) || !Finite(signal.position.y) || !Finite(signal.position.z) ||
                         signal.position.y<0.2f || signal.position.y>2.9f || signal==anchor)return false;
-                    if(!Owner.TryGetVoiceRoom(anchor.position,out int cameraSector) || cameraSector!=feed.Sector ||
-                        !Owner.TryGetVoiceRoom(signal.position,out int signalSector) || signalSector!=feed.Sector)return false;
+                    bool secondFloor = Owner.FloorTwoLayout != null && Owner.FloorTwoLayout.Showing;
+                    if (!Owner.TryGetVoiceRoom(anchor.position, out int cameraSector) || cameraSector == 0 ||
+                        !Owner.TryGetVoiceRoom(signal.position, out int signalSector) || signalSector != cameraSector ||
+                        (!secondFloor && cameraSector != feed.Sector)) return false;
                     for (int j = 0; j < i; j++) if (anchor==Anchor(j) || anchor==Signal(j) || signal==Anchor(j) || signal==Signal(j) ||
                         string.Equals(feed.Name,Feeds[j].Name,StringComparison.OrdinalIgnoreCase)) return false;
                 }

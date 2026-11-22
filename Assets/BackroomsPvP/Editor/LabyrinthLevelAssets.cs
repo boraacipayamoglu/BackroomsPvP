@@ -180,9 +180,24 @@ namespace BackroomsPvP.Editor
             foreach(var c in UnityEngine.Object.FindObjectsByType<BoxCollider>().Where(c=>c.enabled && !c.isTrigger && c.gameObject.activeInHierarchy &&
                 !c.transform.IsChildOf(run.Exit.DoorLeaf.transform) && c.bounds.min.y<0.5f && c.bounds.max.y>1.45f))
                 for(int z=Z(c.bounds.min.z);z<=Z(c.bounds.max.z);z++)for(int x=X(c.bounds.min.x);x<=X(c.bounds.max.x);x++)pixels[z*size+x]=new Color32(32,35,31,255);
-            // Paint floor first, then authored walls through the shared geometry fingerprint source.
-            for(int z=0;z<size;z++)for(int x=0;x<size;x++)
-                if(pixels[z*size+x].r==27)pixels[z*size+x]=floors[x<800?0:x<1000?1:2];
+            // Shade only the inside of the drawn wings. North-south boundary segments
+            // toggle the fill as each row crosses the perimeter of a corridor.
+            var edges = run.Session.Rooms.Level.Facility.GetComponentsInChildren<BoxCollider>()
+                .Where(c => c.name == "Wing boundary" && c.bounds.size.z > c.bounds.size.x)
+                .Select(c => c.bounds).ToArray();
+            for(int z=0;z<size;z++)
+            {
+                float worldZ=(z+0.5f)/20f-5;
+                var crossings=edges.Where(b=>worldZ>=b.min.z+0.21f && worldZ<b.max.z-0.21f)
+                    .Select(b=>X(b.center.x)).OrderBy(x=>x).ToArray();
+                int next=0;
+                for(int x=0;x<size;x++)
+                {
+                    while(next<crossings.Length && crossings[next]<=x)next++;
+                    if(pixels[z*size+x].r==27 && (edges.Length==0 || next%2==1))
+                        pixels[z*size+x]=floors[x<800?0:x<1000?1:2];
+                }
+            }
             var texture=new Texture2D(size,size,TextureFormat.RGBA32,false);texture.SetPixels32(pixels);texture.Apply();
             File.WriteAllBytes(SecurityMapAssets.ImagePath,texture.EncodeToPNG());UnityEngine.Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(SecurityMapAssets.ImagePath,ImportAssetOptions.ForceSynchronousImport);
