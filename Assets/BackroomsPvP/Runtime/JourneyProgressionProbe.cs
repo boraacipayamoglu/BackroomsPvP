@@ -24,8 +24,14 @@ namespace BackroomsPvP
             if (!command.StartsWith("journey-", StringComparison.Ordinal)) return false;
             var local = Local;
             if (command == "journey-return") return StepJourneyReturn(local);
-            if (command == "journey-interrupt" && slot == 1)
+            if ((command == "journey-interrupt" || command == "journey-last-rider-leaves") && slot == 1)
             {
+                if (command == "journey-last-rider-leaves" && !acted)
+                {
+                    Require(Run.BetweenFloors && !local.ElevatorReadyFor(Run.Stamp), "departing survivor already voted");
+                    acted = true;
+                    manager.Shutdown();
+                }
                 if (Offline()) Ack();
                 return true;
             }
@@ -89,6 +95,20 @@ namespace BackroomsPvP
                     Require(Run.Terminal.IsSolved != stale && Run.Exit.IsOpen != stale && Run.Finale.Started != stale,
                         "floor-local code or escape deadline");
                     break;
+                case "journey-partial-boarding":
+                    if (!acted && slot == 0)
+                    {
+                        acted = true;
+                        for (int i = 1; i <= 2; i++)
+                            Player(i).ResetForRunOnServer(Run.Exit.transform.TransformPoint(new Vector3(17.3f, 0.1f, i - 1)));
+                    }
+                    if (Elapsed < 1) return true;
+                    Require(Run.PvpRunning && Run.Lobby.Floor == 1 && Run.Exit.IsOpen && !Run.BetweenFloors,
+                        "elevator departed with a free survivor outside");
+                    if (slot == 0) Require(Run.Exit.ContainsLanding(Player(1).transform.position) &&
+                        Run.Exit.ContainsLanding(Player(2).transform.position) &&
+                        !Run.Exit.ContainsLanding(Player(3).transform.position), "partial boarding positions");
+                    break;
                 case "journey-land":
                     if (!acted && slot == 0)
                     {
@@ -115,6 +135,21 @@ namespace BackroomsPvP
                         acted = true;
                     }
                     if (Run.ElevatorReadyCount != 1) return true;
+                    break;
+                case "journey-ready-except-one":
+                    if (!acted && slot != 1)
+                    {
+                        acted = true;
+                        local.ConfirmElevatorReady();
+                    }
+                    if (Run.ElevatorReadyCount != 3) return true;
+                    Require(Run.BetweenFloors && local.ElevatorReadyFor(Run.Stamp) == (slot != 1), "three connected votes");
+                    break;
+                case "journey-last-rider-leaves":
+                    if (Run.BetweenFloors) return true;
+                    Require(Run.PvpRunning && Run.Lobby.Floor == 2 && Run.Stamp == firstFloorStamp + 4 &&
+                        Run.Lobby.Monster == firstFloor.Monster && Run.LastResult.Equals(previousJourneyResult),
+                        "last unready survivor leaving did not advance the original journey");
                     break;
                 case "journey-arrived":
                     // Leave one participant unready past the old automatic delay.

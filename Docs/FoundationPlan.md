@@ -168,6 +168,8 @@ Prefer serialized scene references and explicit composition at a level root to b
 
 The one-floor test runs Lobby → Running → Lobby. The optional two-floor test runs Lobby → Floor 1 → elevator descent with a Ready vote from every connected player → Floor 2 → Lobby with a result. Both floors use the same authored scene. [Journey test guide](JourneyTestGuide.md)
 
+`RoomJourneyProgression.cs` evaluates boarding, floor outcomes and elevator departure on the server. Capture and disconnect handlers request an immediate outcome check. The regular server update also checks for movement onto the landing and changes in the Ready count.
+
 Proposed flow once distinct floor scenes are available:
 
 ```mermaid

@@ -1,5 +1,7 @@
 # Floor 1 elevator
 
+On 23 November, the server outcome check moved from capture to journey progression. Two free survivors boarding while a third stayed outside kept Floor 1 active. When three players had voted and the last unready survivor disconnected, the server started Floor 2 after it detected the departure. These cases passed on the local saved scene and the shared GitHub layout. The latter used 100 ms send delay, 20 ms jitter and 1% configured packet loss. The shared layout is still the version selected for GitHub.
+
 **ELEVATOR-v63** closes the gate when all free survivors board. The shaft keeps moving until every connected player confirms Ready. The final vote starts the ventilation maze. [Cabin view](Verification/ElevatorCabin.jpg) | [Journey guide](JourneyTestGuide.md)
 
 Two four-player Windows journeys passed 57 steps each. The normal run preceded the cabin lighting adjustment. The final build passed with 100 ms send delay, 20 ms jitter and 1% configured packet loss. Both runs checked motion at three votes, shared voice, a returning spectator casting a fresh vote, monster departure, and final escape. All 461 build inputs and 315 installed player files matched. Human review of the ride and Ready button is pending.
