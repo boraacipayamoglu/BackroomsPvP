@@ -1,3 +1,14 @@
+Shared layout playtest preparation, 2026-11-23. Scene and client from 637e887.
+The isolated Editor and Windows player matched all 461 build inputs. Editor launcher passed four sessions and 108 checks. The Windows level suite passed 91 commands. Both survivor and monster clients walked both authored Holding approaches.
+At 0.5 m sample spacing, the shortest measured approach to the Holding rescue point was 22 m. The route avoiding a 3 m circle around the west guard position was 23 m. A ray at 1.65 m eye height reached the rescue spot from both the sampled west guard position and the shared approach.
+Between the selected north and south checkpoints on Floor 2, the half-metre capsule sample measured 52.5 m through the center and 124.5 m via the west outer loop. The sampled guard eye at the fan junction had a clear ray to 4 of 250 west-loop points.
+An initial northbound fixture stopped at the runtime shifting wall because its target was inside the wall's path. The final fixture places the checkpoint on the west side of the wall. The group playtest should use that checkpoint.
+In the final four-process fixture, a survivor client walked the outer loop north in 31.57 s and south in 31.64 s with the monster fixed at the fan junction. All four peers observed both finishes. The 13-command diagnostic passed with all four exits at zero. This tests movement and replication. The four-person trial checks route memory, active pursuit, and rescue under pressure.
+
+Editor launcher: EditorPlayLifecycle/c46c21e463a5442c9eec44493fbc1065
+Holding and level suite: LevelLayout/6d838b7ab7ec45058973ec852f0f0eae
+West outer loop: JourneyProgression/53038ef00c2847dc8b84c0d391ef5c26
+
 Playable route trial, 2026-11-22. Unity 6000.6.6f1. ROUTE-STUDY-v62. Design reference 0d57af5.
 The final development build passed 5,571 level checks, 123 presentation checks and 38 room checks. All 457 build inputs matched the working project. The 315 Windows build files matched the published test client.
 Floor 1 uses the existing station positions. Its shortest sampled routes use a 0.25 m grid and an open exit. At 4 m/s the longest objective-to-landing estimate rose from 32.13 s to 40.13 s.
