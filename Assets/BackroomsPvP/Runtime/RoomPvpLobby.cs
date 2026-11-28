@@ -26,6 +26,11 @@ namespace BackroomsPvP
 
         private void SpawnPvpLobby()
         {
+#if UNITY_EDITOR || DEBUG
+            showTrialOptions = trialFans = holdingSharedTurn = fanStartNorth = false;
+            trialMonsterIndex = 0;
+            trialMessage = "";
+#endif
             lobby.OnValueChanged += LobbyChanged;
             if (IsServer)
             {
@@ -193,8 +198,17 @@ namespace BackroomsPvP
                 return;
             }
             int depth = GUI.depth; GUI.depth = -20;
-            GUILayout.BeginArea(new Rect((Screen.width - 420) * 0.5f, (Screen.height - 300) * 0.5f, 420, 300), GUI.skin.box);
+            float lobbyHeight = Mathf.Min(360, Screen.height);
+            GUILayout.BeginArea(new Rect((Screen.width - 420) * 0.5f, (Screen.height - lobbyHeight) * 0.5f, 420, lobbyHeight), GUI.skin.box);
             GUILayout.Label("PVP LOBBY | " + Lobby.Count + "/4 players ready");
+#if UNITY_EDITOR || DEBUG
+            if (IsHost && Debug.isDebugBuild && showTrialOptions)
+            {
+                DrawNavigationTrialOptions();
+                GUILayout.EndArea(); GUI.depth = depth;
+                return;
+            }
+#endif
             GUILayout.Label("One random monster and three survivors on start.");
             bool entriesReady=Session!=null && Session.Rooms!=null && Session.Rooms.PvpEntries!=null && Session.Rooms.PvpEntries.IsValid;
             bool contentReady=Session!=null && Session.Rooms!=null && Session.Rooms.TryGetContentIdentity(out _);
@@ -215,6 +229,9 @@ namespace BackroomsPvP
             if (GUILayout.Button("Start PvP test")) TryStartPvpRound();
             if (GUILayout.Button("Start two-floor journey")) TryStartJourney();
             GUI.enabled = previous;
+#if UNITY_EDITOR || DEBUG
+            if (IsHost && Debug.isDebugBuild && GUILayout.Button("Navigation trials")) showTrialOptions = true;
+#endif
             GUILayout.Label(IsHost ? "Exactly four connected players are required." : "Waiting for the host to start.");
             GUILayout.EndArea(); GUI.depth = depth;
         }

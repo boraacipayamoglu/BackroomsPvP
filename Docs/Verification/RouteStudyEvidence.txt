@@ -36,3 +36,5 @@ Holding rescue inspection 2: capsule-grid path=97.25m; 4m/s lower bound=24.31s
 Panel inspection: capsule-grid path=30.50m; 4m/s lower bound=7.63s
 Exit inspection: capsule-grid path=4.00m; 4m/s lower bound=1.00s
 Landing inspection: capsule-grid path=0.00m; 4m/s lower bound=0.00s
+
+Navigation trials. Shared scene and mesh matched the tracked versions at b99545b. The Windows host and three clients passed all 17 commands and exited with code 0. Each peer checked the floor, player positions, roles, captures and free/prisoner state. Both Holding guard positions, both fan directions, a different monster, a repeat of Holding and an ordinary round ran in one session. Run Scripts/Test-CctvLifecycle.ps1 -NavigationTrials against the shared-layout Windows room player. Evidence folder: NavigationTrials/1bcb11717b5b458880309cc92ba091bc. Human route memory and pursuit are pending.

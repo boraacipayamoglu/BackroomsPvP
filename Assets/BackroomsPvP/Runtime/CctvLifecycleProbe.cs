@@ -81,6 +81,7 @@ namespace BackroomsPvP
         {
             var local = Local;
             if (StepSecurityAccess()) return;
+            if (StepNavigationTrial()) return;
             if (StepJourneyProgression()) return;
             if (StepSpectatorRejoin()) return;
             if (StepParticipantIdentity()) return;

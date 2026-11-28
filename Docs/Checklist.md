@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-22. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
+Updated 2026-11-29. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -43,6 +43,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented | Attacks, injury, capture, held rescue, protection and elimination; electrical defense; survivor CCTV station/lamp and eliminated first-person spectating |
 | Implemented | Safe two-layout shifting wall and automatic survivor-crossing trigger; Editor launcher, local multiplayer and network simulation tools |
 | Implemented foundation | Ordered input, immutable results, scoped voice, rules DLL and receipts, authored spawn/capture/exit/CCTV/clue/defense/voice bindings, wall presentation and communication data/asset |
+| Implemented and automatically verified | The host can start Holding rescue or Fan junction chase directly, change the guard position or direction, switch the monster, and repeat with the same group. The Windows host and three clients passed all 17 steps. |
 | Hands-on playtest pending | Test the east approach to Holding and the west route around the fans with four players. Record the landmark each runner remembers and whether the monster has to move to intercept them. [Playtest guide](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout) |
 | Next foundation | Continue separating session, journey and floor ownership. |
 | Designed for later | Three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles will need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. |

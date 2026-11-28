@@ -80,7 +80,7 @@ namespace BackroomsPvP
             life.Value = Life.Reset();
         }
 
-        private bool ReceiveHitOnServer(bool seen)
+        internal bool ReceiveHitOnServer(bool seen)
         {
             var run = RoomTestRun.Active;
             if (!IsServer || run == null || !run.PvpRunning || run.AssignedRole(OwnerClientId) != VoiceRole.Survivor) return false;
