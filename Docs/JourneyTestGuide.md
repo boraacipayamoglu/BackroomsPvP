@@ -1,12 +1,12 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching **ELEVATOR-v63** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
+Use the Room Greybox scene and matching **JOURNEY-CARD-v64** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)
 3. Solve the code to open the elevator. Keep one free survivor outside, then bring them inside. The doors close and Floor 1 ends when the last free survivor boards. A prisoner or an eliminated player can stay behind.
 4. In three windows, click **Ready for Floor 2**. Leave the fourth window at **3 / 4 ready**. Look through the gate and watch the shaft pass. Enable your microphone and hold **V** to talk with the group. Click **Ready for Floor 2** in the last window. Floor 2 starts for everyone. The monster and connected spectators each have a vote. A survivor who leaves loses their vote and must confirm again if they return during the ride.
-5. On Floor 2, verify the same player is the monster, the former prisoner starts with the other survivors at full health and zero captures, and an eliminated or rejoined survivor still spectates. Confirm the party conversation has switched back to normal round routing.
+5. On Floor 2, verify the same player is the monster, the former prisoner starts with the other survivors at full health and zero captures, and an eliminated or rejoined survivor still spectates. If a survivor carried the security card aboard, check that the same player can unlock a Floor 2 shortcut. If the card stayed behind, the Floor 2 stand is empty and all three shortcuts stay locked. Confirm the party conversation. has switched back to normal round routing.
 6. Follow the loops to find the symbol board, translation key, and terminal. Use the fan bank as a landmark. Find the exit beyond the north turns. Solve the fresh code and gather the remaining free survivors on the landing. The survivor win now returns everyone to the lobby. Exit Play mode to stop the local clients.
 
 **Start PvP test** still runs the one-floor test. A timeout or the loss of all free survivors ends either mode. A monster departure interrupts the journey without a winner, including during intermission. Returning survivors use their saved LAN profile and resume spectator-only access when gameplay resumes. [Spectator rejoin guide](SpectatorRejoinGuide.md)
@@ -24,3 +24,11 @@ The automated four-process fixture uses owner attack, rescue and code requests, 
 Use one line per run: **Guard position or direction | Landmark remembered | First sighting | Monster left position? | Rescue or arrival?** If two runners miss the same turn, inspect the view from that turn. If a stationary monster can cover both approaches in repeated runs, inspect that sightline. [Host's floor overview](Verification/PlayableRouteLayouts.jpg)
 
 In the Editor's half-metre route sample, the two approaches to the Holding rescue position were 22 m and 23 m. Both pass through the same final approach, and the sampled monster positions can see the rescue spot. The route through the fan junction was 52.5 m. The west outer loop was 124.5 m, about 18 seconds longer at the base walking speed of 4 m/s. A stationary monster at the sampled fan-junction position had a clear line to 4 of 250 points on the west loop. The chase and landmark checks with friends are pending.
+
+## Review the routes at eye height
+
+[Eight views of the shared layout](Verification/JourneyEyeHeightReview.jpg). The camera was 1.65 m above the floor. These are Editor views. A live chase is still needed to judge what players remember.
+
+- **Holding.** The east approach has a narrow break between two pale walls. The west approach uses the same concrete and light fixtures. If both rescuers miss the east turn, try one recessed yellow maintenance box visible before the turn. Keep the rescue route itself open.
+- **West loop.** Both ends look down a long, grey corridor toward a dark door. If runners confuse the ends when they reverse direction, try one short pipe crossing at the north return. One distinct feature gives them something specific to call out.
+- **Fans and exit.** The yellow fan blades are visible from two positions at the central junction. The locked exit label is legible on the final approach. Keep those views for comparison after the group trial.

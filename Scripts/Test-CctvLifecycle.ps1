@@ -27,6 +27,7 @@ param(
     [switch]$SpectatorRejoin,
     [switch]$JourneyProgression,
     [switch]$SecurityAccess,
+    [switch]$JourneyCard,
     [switch]$WallPresentation,
     [switch]$NavigationTrials,
     [switch]$LevelLayout,
@@ -70,6 +71,7 @@ if ($ParticipantIdentity) { $kind = 'ParticipantIdentity' + $(if ($NetworkCondit
 if ($JourneyRoster) { $kind = 'JourneyRoster' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($SpectatorRejoin) { $kind = 'SpectatorRejoin' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($JourneyProgression) { $kind = 'JourneyProgression' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
+if ($JourneyCard) { $kind = 'JourneyCard' }
 if ($SecurityAccess) { $kind = 'SecurityAccess' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 $resultFolder = Join-Path $projectRoot ('TestResults\' + $kind + '\' + [Guid]::NewGuid().ToString('N'))
@@ -360,6 +362,14 @@ try {
             'progress-complete','progress-retained','leave-client','rejoin-client','ready','progress-retained',
             'start-client','progress-pending','progress-source-wrong','stop-host','progress-source-cleanup','rehost','join-all','ready','progress-pending','stop-host','finish')
     }
+    if ($JourneyCard) {
+        $board = @('journey-code-position','journey-solve','journey-land')
+        $commands = @('ready','journey-start','security-initial','security-pickup','security-door1') + $board +
+            @('security-ride','security-carried','security-deny-door','security-door1','end-round','journey-start','security-reset') + $board +
+            @('security-ride','security-lost') + $board +
+            @('journey-final-result','journey-start','security-reset','security-pickup') + $board +
+            @('journey-ready-except-one','journey-last-rider-leaves','stop-host','finish')
+    }
     if ($NavigationTrials) {
         $commands = @('ready','trial-holding','end-round','trial-holding-alternate','end-round',
             'trial-fan','end-round','trial-fan-alternate','end-round','trial-fan-alternate-swap','end-round',
@@ -472,6 +482,7 @@ try {
     if ($PvpEntry) { $cases='accepted-roster-role-spawns,all-four-monster-identities,healthy-reset,prisoner-reset,invalid-start-atomicity,unchanged-admission,round-rejoin-rehost' }
     if ($FloorContent) { $cases='explicit-current-identity,malformed-missing-unsupported-start-atomicity,immutable-running-and-completed-identity,actual-admission-denial-no-slot-loss,host-start-guard,capture-reset,host-client-role-swap,round-rejoin-rehost' }
     if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost' }
+    if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

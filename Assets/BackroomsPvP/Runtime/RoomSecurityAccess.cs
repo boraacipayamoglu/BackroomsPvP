@@ -9,6 +9,8 @@ namespace BackroomsPvP
         public ulong Carrier;
         public Vector3 CardPosition;
         public byte OpenDoors;
+        public bool Lost;
+        public bool CanPickUp => !Lost && Carrier == ulong.MaxValue;
         public static SecurityAccessState At(Vector3 position) => new SecurityAccessState { Carrier = ulong.MaxValue, CardPosition = position };
         public bool IsOpen(int door) => (OpenDoors & (1 << door)) != 0;
 
@@ -17,10 +19,11 @@ namespace BackroomsPvP
             serializer.SerializeValue(ref Carrier);
             serializer.SerializeValue(ref CardPosition);
             serializer.SerializeValue(ref OpenDoors);
+            serializer.SerializeValue(ref Lost);
         }
 
         public bool Equals(SecurityAccessState other) => Carrier == other.Carrier &&
-            CardPosition.Equals(other.CardPosition) && OpenDoors == other.OpenDoors;
+            CardPosition.Equals(other.CardPosition) && OpenDoors == other.OpenDoors && Lost == other.Lost;
     }
 
     public sealed partial class RoomTestRun
@@ -57,9 +60,21 @@ namespace BackroomsPvP
             securityDoorViews = null;
         }
 
-        private void ResetSecurityAccess()
+        private void ResetSecurityAccess(bool nextFloor = false)
         {
-            if (IsServer && cardView != null) security.Value = SecurityAccessState.At(cardStand);
+            if (!IsServer || cardView == null) return;
+            var next = SecurityAccessState.At(cardStand);
+            if (nextFloor)
+            {
+                ulong carrier = security.Value.Carrier;
+                if (acceptedJourneyRoster.TryGetConnection(carrier, out var rider) &&
+                    rider.Mode == JourneyConnectionMode.RoundPlayer && rider.OriginalRole == JourneyRosterRole.Survivor &&
+                    NetworkManager.ConnectedClients.ContainsKey(carrier))
+                    next.Carrier = carrier;
+                else
+                    next.Lost = true;
+            }
+            security.Value = next;
         }
 
         private void SecurityChanged(SecurityAccessState before, SecurityAccessState after) => DrawSecurityAccess(after);
@@ -67,7 +82,7 @@ namespace BackroomsPvP
         private void DrawSecurityAccess(SecurityAccessState state)
         {
             if (cardView == null) return;
-            bool onFloor = PvpRunning && state.Carrier == ulong.MaxValue;
+            bool onFloor = PvpRunning && state.CanPickUp;
             Security.Card.transform.position = state.CardPosition;
             SetSecurityVisible(Security.Card, cardView, onFloor);
             for (int i = 0; i < securityDoorViews.Length; i++) SetSecurityVisible(Security.Doors[i], securityDoorViews[i], !state.IsOpen(i));
@@ -102,7 +117,7 @@ namespace BackroomsPvP
         internal string SecurityPrompt(BoxCollider hit, ulong owner)
         {
             if (!PvpRunning || cardView == null || hit == null) return null;
-            if (hit == Security.Card && security.Value.Carrier == ulong.MaxValue) return "E: take security card";
+            if (hit == Security.Card && security.Value.CanPickUp) return "E: take security card";
             int door = Array.IndexOf(Security.Doors, hit);
             if (door < 0 || security.Value.IsOpen(door)) return null;
             return HasSecurityCard(owner) ? "E: unlock security door" : "Locked: security card required";
@@ -113,7 +128,7 @@ namespace BackroomsPvP
             if (!IsServer || !PvpRunning || cardView == null || hit == null || player == null ||
                 AssignedRole(player.OwnerClientId) != VoiceRole.Survivor || !player.Life.IsFree) return;
             var next = security.Value;
-            if (hit == Security.Card && next.Carrier == ulong.MaxValue)
+            if (hit == Security.Card && next.CanPickUp)
             {
                 next.Carrier = player.OwnerClientId;
                 lastCardCarrierFeet = player.transform.position;

@@ -97,7 +97,7 @@ namespace BackroomsPvP
                 defense.Value = Defense.Reset(); warning.Value = default;
                 station.Value = Station.Change(ulong.MaxValue);
                 shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
-                ResetSecurityAccess();
+                ResetSecurityAccess(nextFloor);
                 escapeFinale.Value = Finale.Reset();
                 if(startingRoster.HasValue)acceptedPuzzleId=Terminal.PuzzleId;
                 return true;

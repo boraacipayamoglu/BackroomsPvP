@@ -30,11 +30,30 @@ namespace BackroomsPvP
                 if (Offline()) Ack();
                 return true;
             }
+            if (command == "security-ride" && Run != null && local != null && Run.BetweenFloors && !acted)
+            {
+                acted = true;
+                local.ConfirmElevatorReady();
+            }
             if (Run == null || local == null || !Run.PvpRunning) return true;
             var security = Run.Security;
             Require(security != null && security.HasBindings(Run), "missing security scene bindings");
             switch (command)
             {
+                case "security-ride":
+                    if (Run.Lobby.Floor != 2 || Elapsed < 0.6) return true;
+                    break;
+                case "security-carried": case "security-lost":
+                    Require(Run.Lobby.Floor == 2 && !security.Card.enabled && !security.Card.GetComponent<Renderer>().enabled &&
+                        security.Doors[0].enabled && security.Doors[1].enabled && security.Doors[2].enabled, "arrival card or door presentation");
+                    for (int i = 0; i < ids.Length; i++)
+                        Require(Run.HasSecurityCard(ids[i]) == (command == "security-carried" && i == 1), "arrival card ownership");
+                    if (slot == 0 && command == "security-lost")
+                    {
+                        Run.TryUseSecurityAccessOnServer(Player(2), security.Card);
+                        Require(!Run.HasSecurityCard(ids[2]), "lost card could be collected");
+                    }
+                    break;
                 case "security-initial":
                     cardHome = security.Card.transform.position;
                     Require(security.Card.enabled && security.Doors[0].enabled && security.Doors[1].enabled && security.Doors[2].enabled,
@@ -124,7 +143,8 @@ namespace BackroomsPvP
             int index = pickup || denied ? 0 : command[command.Length - 1] - '1';
             var target = pickup ? security.Card : security.Doors[index];
             Vector3 point = target.transform.position;
-            Vector3 feet = new Vector3(point.x, 0.1f, point.z + (pickup ? -1.55f : 1.55f));
+            Vector3 feet = point + (pickup ? Vector3.back : target.transform.forward) * 1.55f;
+            feet.y = 0.1f;
             string requested = Path.Combine(folder, sequence + "-interaction.ok");
             if (!acted && slot == 0)
             {

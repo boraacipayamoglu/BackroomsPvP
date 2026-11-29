@@ -150,6 +150,7 @@ namespace BackroomsPvP
                     Require(Run.PvpRunning && Run.Lobby.Floor == 2 && Run.Stamp == firstFloorStamp + 4 &&
                         Run.Lobby.Monster == firstFloor.Monster && Run.LastResult.Equals(previousJourneyResult),
                         "last unready survivor leaving did not advance the original journey");
+                    Require(!Run.HasSecurityCard(ids[1]) && !Run.Security.Card.enabled, "departed rider supplied a card");
                     break;
                 case "journey-arrived":
                     // Leave one participant unready past the old automatic delay.
