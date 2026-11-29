@@ -27,8 +27,8 @@ In the Editor's half-metre route sample, the two approaches to the Holding rescu
 
 ## Review the routes at eye height
 
-[Eight views of the shared layout](Verification/JourneyEyeHeightReview.jpg). The camera was 1.65 m above the floor. These are Editor views. A live chase is still needed to judge what players remember.
+[Eight views before the fan move](Verification/JourneyEyeHeightReview.jpg). The camera was 1.65 m above the floor. These are Editor views. A live chase is still needed to judge what players remember.
 
 - **Holding.** The east approach has a narrow break between two pale walls. The west approach uses the same concrete and light fixtures. If both rescuers miss the east turn, try one recessed yellow maintenance box visible before the turn. Keep the rescue route itself open.
 - **West loop.** Both ends look down a long, grey corridor toward a dark door. If runners confuse the ends when they reverse direction, try one short pipe crossing at the north return. One distinct feature gives them something specific to call out.
-- **Fans and exit.** The yellow fan blades are visible from two positions at the central junction. The locked exit label is legible on the final approach. Keep those views for comparison after the group trial.
+- **Fans and exit.** The twin yellow intakes face the south corridor. Around the corner, the single intake faces east. Ask the runner which set they passed before they turned. The locked exit label is legible on the final approach. [Current fan positions at eye height](Verification/FanCorner.jpg)

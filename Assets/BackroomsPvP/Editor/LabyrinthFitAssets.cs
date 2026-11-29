@@ -69,8 +69,6 @@ namespace BackroomsPvP.Editor
                 Part(finish, door.name + " header", new Vector3(point.x, 2.72f, point.z),
                     new Vector3(0.42f, 0.56f, 2.5f), wall);
             }
-            foreach (Transform fan in floor.transform.Find("Ventilation fan bank"))
-                fan.position += Vector3.forward * 0.03f;
 
             var fixtures = floor.transform.Cast<Transform>().Where(t => t.name == "Fluorescent fitting").ToArray();
             foreach (var fixture in fixtures)

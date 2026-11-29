@@ -13,6 +13,13 @@ namespace BackroomsPvP.Editor
         private const float Cell = 6;
         private static readonly Vector2Int[] Directions = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
 
+        // The twin intakes face south. The single intake faces east around the concrete return.
+        private static readonly Vector3[] FanCenters = {
+            new Vector3(-7.48f, 1.45f, 50.81f), new Vector3(-4.52f, 1.45f, 50.81f),
+            new Vector3(-2.81f, 1.45f, 53.55f)
+        };
+        private const string FanHousingPath = "Assets/BackroomsPvP/Materials/IndustrialLabyrinth/Recessed Fan Housing.asset";
+
         public static void Author()
         {
             var scene = EditorSceneManager.OpenScene(RoomPrototypeBuilder.ScenePath);
@@ -73,12 +80,13 @@ namespace BackroomsPvP.Editor
 
             var fans = new GameObject("Ventilation fan bank").transform;
             fans.SetParent(root.transform, false);
-            foreach (float x in new[] { -5.5f, 0, 5.5f })
+            for (int iFan = 0; iFan < FanCenters.Length; iFan++)
             {
                 var fan = new GameObject("Axial ventilation fan").transform;
                 fan.SetParent(fans, false);
-                fan.localPosition = new Vector3(x, 1.45f, 50.63f);
-                Part("Fan duct surround", fan, fan.position, new Vector3(2.7f, 2.64f, 0.26f), steel, false);
+                fan.localPosition = FanCenters[iFan];
+                var housing = Part("Fan duct surround", fan, fan.position, new Vector3(2.7f, 2.64f, 0.26f), steel, false);
+                housing.GetComponent<MeshFilter>().sharedMesh = AssetDatabase.LoadAssetAtPath<Mesh>(FanHousingPath);
                 Cylinder("Fan inset", fan, fan.position + Vector3.back * 0.16f, new Vector3(2.35f, 0.10f, 2.35f), yellow);
                 Cylinder("Shroud", fan, fan.position + Vector3.back * 0.26f, new Vector3(2.14f, 0.05f, 2.14f), steel);
                 for (int i = 0; i < 5; i++)
@@ -89,6 +97,8 @@ namespace BackroomsPvP.Editor
                     blade.transform.rotation = angle * Quaternion.Euler(0, 0, 19);
                 }
                 Cylinder("Hub", fan, fan.position + Vector3.back * 0.39f, new Vector3(0.48f, 0.09f, 0.48f), steel);
+                fan.localScale = new Vector3(1, 1, 0.55f);
+                if (iFan == 2) fan.localRotation = Quaternion.Euler(0, -90, 0);
             }
             foreach (var tile in tiles.OrderBy(tile => tile.y).ThenBy(tile => tile.x))
             {
@@ -217,6 +227,7 @@ namespace BackroomsPvP.Editor
             foreach (int z in new[] { 3, 7, 10, 12 }) Horizontal(-2, 2, z);
             Horizontal(-6, -4, 4);
             Horizontal(-1, 1, 8);
+            tiles.Add(new Vector2Int(0, 9)); // Passage beside the single fan.
             Vertical(0, 12, 13);
             return tiles;
         }
@@ -270,10 +281,27 @@ namespace BackroomsPvP.Editor
                 Require(Walk(Feet(-12, 42), Feet(5, 42)) && Walk(Feet(7, 42), Feet(12, 42)), "central crossover");
                 Require(Physics.Linecast(Feet(-34 - expansion, 6) + Vector3.up * 1.55f,
                     run.Exit.Label.transform.position, mask, QueryTriggerInteraction.Ignore), "exit hidden upon entry");
-                foreach (float side in new[] { -1f, 1f })
-                    Require(!Physics.Linecast(new Vector3(side * 10.4f, 1.65f, 42),
-                        new Vector3(side * 5.5f, 1.45f, 50.1f), mask, QueryTriggerInteraction.Ignore),
-                        "fan landmark visible from each loop");
+                var fans = floor.transform.Find("Ventilation fan bank");
+                Require(fans != null && fans.childCount == FanCenters.Length, "three mounted fan intakes");
+                var housingMesh = AssetDatabase.LoadAssetAtPath<Mesh>(FanHousingPath);
+                for (int i = 0; i < FanCenters.Length; i++)
+                {
+                    var fan = fans.GetChild(i);
+                    var forward = i == 2 ? Vector3.left : Vector3.forward;
+                    Require(Vector3.Distance(fan.localPosition, FanCenters[i]) < 0.02f &&
+                        Vector3.Dot(fan.forward, forward) > 0.999f && housingMesh != null &&
+                        fan.Find("Fan duct surround").GetComponent<MeshFilter>().sharedMesh == housingMesh &&
+                        fan.GetComponentsInChildren<Collider>().Length == 0, "fan pose and recessed housing " + i);
+                    var hub = fan.Find("Hub").position;
+                    var eye = i == 2 ? new Vector3(0, 1.65f, 55.5f) : new Vector3(-5, 1.65f, 44);
+                    Require(!Physics.Linecast(eye, hub, mask, QueryTriggerInteraction.Ignore), "approach can see fan " + i);
+                    foreach (float offset in new[] { -1.29f, 0, 1.29f })
+                    {
+                        var front = hub - forward * 0.3f + fan.right * offset;
+                        Require(Physics.Raycast(front, forward, out var hit, 0.65f, mask, QueryTriggerInteraction.Ignore) &&
+                            Vector3.Dot(hit.normal, -forward) > 0.99f, "concrete behind fan " + i);
+                    }
+                }
                 Require(Walk(Feet(12 + expansion, 48), run.Terminal.StandingFeet), "terminal reachable from its loop");
                 Require(Walk(Feet(-36 - expansion, 57), Feet(-37.85f - expansion, 57)) &&
                     Walk(Feet(36 + expansion, 30), Feet(37.85f + expansion, 30)), "both clue stations reachable from their loops");
