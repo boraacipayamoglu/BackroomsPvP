@@ -15,8 +15,8 @@ namespace BackroomsPvP.Editor
 
         // The twin intakes face south. The single intake faces east around the concrete return.
         private static readonly Vector3[] FanCenters = {
-            new Vector3(-7.48f, 1.45f, 50.81f), new Vector3(-4.52f, 1.45f, 50.81f),
-            new Vector3(-2.81f, 1.45f, 53.55f)
+            new Vector3(-7.27f, 1.45f, 50.81f), new Vector3(-4.31f, 1.45f, 50.81f),
+            new Vector3(-2.81f, 1.45f, 52.31f)
         };
         private const string FanHousingPath = "Assets/BackroomsPvP/Materials/IndustrialLabyrinth/Recessed Fan Housing.asset";
 
@@ -232,6 +232,32 @@ namespace BackroomsPvP.Editor
             return tiles;
         }
 
+        private static void CheckFanMargins(Transform fans)
+        {
+            var left = fans.GetChild(0).Find("Fan duct surround").GetComponent<Renderer>().bounds;
+            var right = fans.GetChild(1).Find("Fan duct surround").GetComponent<Renderer>().bounds;
+            var single = fans.GetChild(2).Find("Fan duct surround").GetComponent<Renderer>().bounds;
+
+            // Sample the three exposed concrete faces at housing height. The west return
+            // covers part of the south panel, so its visible edge differs from the box end.
+            float Face(Vector3 from, Vector3 direction)
+            {
+                Require(Physics.Raycast(from, direction, out var hit, 6, Physics.DefaultRaycastLayers,
+                    QueryTriggerInteraction.Ignore) && Vector3.Dot(hit.normal, -direction) > 0.999f,
+                    "fan wall face from " + from);
+                return direction == Vector3.forward ? hit.point.z : hit.point.x;
+            }
+            float west = Face(left.center + Vector3.back, Vector3.left);
+            float east = Face(single.center + Vector3.right, Vector3.left);
+            float south = Face(right.center + Vector3.back, Vector3.forward);
+            float leftMargin = left.min.x - west;
+            float cornerMargin = east - right.max.x;
+            float singleMargin = single.min.z - south;
+            Require(cornerMargin > 0 && Mathf.Abs(leftMargin - cornerMargin) < 0.001f &&
+                Mathf.Abs(singleMargin - cornerMargin) < 0.001f, "equal visible fan margins");
+            Debug.Log($"[BPVP-FANS] Outer margins {leftMargin:F3}, {cornerMargin:F3}, {singleMargin:F3} m; twin gap {right.min.x-left.max.x:F3} m.");
+        }
+
         private static Vector3 Feet(float x, float z) => new Vector3(x, 0.1f, z);
         private static RoomVoiceBounds.Region Region(int id, float left, float right, float south, float north) =>
             new RoomVoiceBounds.Region(id, id, new Vector3(left, -1, south), new Vector3(right, 4, north));
@@ -302,6 +328,7 @@ namespace BackroomsPvP.Editor
                             Vector3.Dot(hit.normal, -forward) > 0.99f, "concrete behind fan " + i);
                     }
                 }
+                if (expansion > 0) CheckFanMargins(fans);
                 Require(Walk(Feet(12 + expansion, 48), run.Terminal.StandingFeet), "terminal reachable from its loop");
                 Require(Walk(Feet(-36 - expansion, 57), Feet(-37.85f - expansion, 57)) &&
                     Walk(Feet(36 + expansion, 30), Feet(37.85f + expansion, 30)), "both clue stations reachable from their loops");
