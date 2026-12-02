@@ -1,5 +1,7 @@
 # Current development plan
 
+Current work follows the [wall, flashlight, and handheld map plan](WallFlashlightMapPlan.md), in that order. Save new implementation plans in this `Docs` folder and link them here.
+
 Live microphone acceptance remains pending in [VoiceContinuityGuide.md](VoiceContinuityGuide.md). Bora explicitly directed on 2026-10-26 to continue even when a manual check is needed; it is not a stop/approval gate and is not silently marked passed.
 
 Bora resumed foundation work on 2026-10-26. Input ordering, authored exit/spawn bindings and the initial round lifecycle/result extraction are checked; see [Checkpoint.md](Checkpoint.md). Continue through resolved work while human checks remain pending; ask about consequential unresolved gameplay.
