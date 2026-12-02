@@ -93,6 +93,7 @@ namespace BackroomsPvP.Editor
                 new Vector3(0.54f,1.02f,-0.05f),0.0135f,TextAnchor.UpperLeft);
             map.Note=Text("Static map note","GREEN 1 / BLUE 2 / RED 3: RADIO SECTORS\nAMBER: CHANGEABLE PASSAGE\nSTATIC PLAN - NO PLAYER TRACKING",new Vector3(-1.78f,-1.20f,-0.05f),0.008f,TextAnchor.MiddleLeft);
             map.Markers=Positions.Select((p,i)=>Text("Map marker "+i,i<9?(i+1).ToString():i==9?"E":"S",OnBoard(p)+Vector3.back*0.015f,0.018f)).ToArray();
+            foreach (var renderer in map.GetComponentsInChildren<Renderer>(true)) renderer.enabled = false;
             EditorUtility.SetDirty(facility);EditorSceneManager.SaveScene(SceneManager.GetActiveScene());AssetDatabase.SaveAssets();
             Debug.Log("[BPVP-SECURITY-MAP] Saved static geometry-derived diagram and public destinations; existing signs/landmarks retained. No player tracking or clues.");
         }

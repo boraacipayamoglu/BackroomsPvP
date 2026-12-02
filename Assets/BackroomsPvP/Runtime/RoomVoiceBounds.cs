@@ -117,6 +117,22 @@ namespace BackroomsPvP
                 return Finite(matrix.determinant) && Mathf.Abs(matrix.determinant) > 1e-8f;
             }
         }
+        // A sector can contain several acoustic regions. The paper shows only its letter.
+        internal bool TryGetMapExtent(int sector, out Bounds extent)
+        {
+            extent = default;
+            if (!HasAuthoredRegions || !ValidRegions()) return false;
+            bool found = false;
+            foreach (var region in regions)
+            {
+                if (sector != 0 && region.Room != sector) continue;
+                if (!found) extent.SetMinMax(region.Min, region.Max);
+                else { extent.Encapsulate(region.Min); extent.Encapsulate(region.Max); }
+                found = true;
+            }
+            return found;
+        }
+
         internal bool TryGetRegion(Vector3 worldFeet, out int room, out int area)
         {
             room = 0;

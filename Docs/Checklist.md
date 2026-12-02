@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-11-29. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
+Updated 2026-12-02. Checked items are implemented. The evidence column records automated verification and player acceptance. [Foundation plan](FoundationPlan.md) · [Current rules](CurrentRules.md)
 
 ## Completed and upcoming work at a glance
 
@@ -47,6 +47,7 @@ The detailed rows below distinguish user acceptance, automated verification and 
 | Implemented and automatically verified | A carried card reaches Floor 2. A card left behind or lost with a departing elevator rider stays lost for the journey. The four-player Windows test passed 34 steps, including a final escape without the card. [Security guide](SecurityAccessGuide.md) |
 | Reviewed at eye height | Eight shared-layout views cover Holding, the fans, both west-loop returns and the final exit. Landmark recognition during a chase is pending. [Route pictures](Verification/JourneyEyeHeightReview.jpg) |
 | Implemented | Two recessed fan intakes face south at the central Floor 2 junction. The pair is centered with 17 cm outer margins. The single intake is 17 cm from the same corner on the east wall. [Both approaches](Verification/FanCorner.jpg) |
+| Implemented | One collectible sector map per floor replaces the Security wall display. The owner raises it with M. Capture drops carried items, and Floor 2 supplies its own map at Security. [Guide](JourneyTestGuide.md#use-the-handheld-map) |
 | Hands-on playtest pending | Test the east approach to Holding and the west route around the fans with four players. Record the landmark each runner remembers and whether the monster has to move to intercept them. [Playtest guide](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout) |
 | Next foundation | Continue separating session, journey and floor ownership. |
 | Designed for later | Three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles will need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. |

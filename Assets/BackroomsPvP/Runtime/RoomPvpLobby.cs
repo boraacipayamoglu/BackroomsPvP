@@ -55,6 +55,7 @@ namespace BackroomsPvP
                 client.PlayerObject.TryGetComponent<LanPlayer>(out var monster)) monster.TurnOffFlashlightOnServer();
             UpdateHoldingMarkers();
             DrawSecurityAccess(security.Value);
+            DrawFloorMap();
             if (Session != null) Session.GetComponent<LanVoice>()?.PvpStateChanged();
         }
 
@@ -166,8 +167,8 @@ namespace BackroomsPvP
                 GUILayout.BeginArea(RolePanel, GUI.skin.box);
                 var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 string role = local != null && local.RejoinedSpectator ? "Spectator" : AssignedRole(NetworkManager.LocalClientId).ToString();
-                GUILayout.Label(Lobby.Floor > 0 ? "FLOOR " + Lobby.Floor + "/2 | You: " + role :
-                    "PVP TEST " + Lobby.Round + " | You: " + role);
+                GUILayout.Label("You: " + role);
+                if (local != null && HasFloorMap(local.OwnerClientId)) GUILayout.Label("Hold M to read your map");
                 if (local != null && HasSecurityCard(local.OwnerClientId)) GUILayout.Label("Carrying the security card");
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();

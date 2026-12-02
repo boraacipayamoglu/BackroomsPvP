@@ -5,6 +5,12 @@ namespace BackroomsPvP
     // A saved public diagram. No Update, player tracking, live objectives or gameplay authority.
     public sealed class SecurityFloorMap : MonoBehaviour
     {
+        // Keep the authored anchor and its editor references. The playable pickup replaces the wall display.
+        private void Awake()
+        {
+            foreach (var panel in GetComponentsInChildren<Renderer>(true)) panel.enabled = false;
+        }
+
         public FacilityLevelLayout Owner;
         public Renderer Face;
         public Texture2D Diagram;

@@ -1,6 +1,6 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching **JOURNEY-CARD-v64** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
+Use the Room Greybox scene and matching **FIELD-MAP-v65** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)
@@ -12,6 +12,16 @@ Use the Room Greybox scene and matching **JOURNEY-CARD-v64** Windows room client
 **Start PvP test** still runs the one-floor test. A timeout or the loss of all free survivors ends either mode. A monster departure interrupts the journey without a winner, including during intermission. Returning survivors use their saved LAN profile and resume spectator-only access when gameplay resumes. [Spectator rejoin guide](SpectatorRejoinGuide.md)
 
 The automated four-process fixture uses owner attack, rescue and code requests, synthetic voice, and controlled placement at the exit. It places two free survivors in the elevator while the third stays outside. Later, three players confirm Ready and the fourth, a survivor, disconnects. The remaining three must reach Floor 2 in the same journey. Run `Scripts/Test-CctvLifecycle.ps1 -JourneyProgression` or add `-NetworkConditions` to enable the transport preset. Physical microphone listening requires a human check.
+
+## Use the handheld map
+
+1. Start a PvP round. As a free survivor, visit Security. On Floor 1 the folded paper sits on a shelf at the former wall map. On Floor 2 the shelf is beside the CCTV station.
+2. Aim at the paper and press **E**. Once one survivor takes it, the shelf is empty for everyone. Click in the game to capture the mouse. Hold **M** to raise the map and release **M** to lower it.
+3. Read the sector letters with north at the top. The red mark moves with the carrier. Use voice to tell a friend where you are. The sheet has no printed passages or teammate markers.
+4. If the carrier is captured, the map and any carried security card drop at the capture site. Another free survivor can aim at each item and press **E**. A carrier who disconnects also drops the map.
+5. The map belongs to its floor. After the elevator ride, collect the next map at Floor 2 Security. A security card carried aboard still belongs to its survivor.
+
+[Handheld views from both floors](Verification/HandheldSectorMaps.jpg). The 29-step four-player Windows test covered competing owner pickup requests, a moving private marker, capture with both items, recovery by a teammate, a fresh pickup on the next floor, and a live carrier disconnect. To repeat, run `Scripts/Test-CctvLifecycle.ps1 -FieldMap` with the matching Windows room player. Evidence folder: `FieldMap/e3361685da9143428e130a78bb1de9c0`.
 
 ## Playtest navigation and chases on the shared layout
 

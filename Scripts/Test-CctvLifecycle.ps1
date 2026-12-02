@@ -28,6 +28,7 @@ param(
     [switch]$JourneyProgression,
     [switch]$SecurityAccess,
     [switch]$JourneyCard,
+    [switch]$FieldMap,
     [switch]$WallPresentation,
     [switch]$NavigationTrials,
     [switch]$LevelLayout,
@@ -71,6 +72,7 @@ if ($ParticipantIdentity) { $kind = 'ParticipantIdentity' + $(if ($NetworkCondit
 if ($JourneyRoster) { $kind = 'JourneyRoster' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($SpectatorRejoin) { $kind = 'SpectatorRejoin' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($JourneyProgression) { $kind = 'JourneyProgression' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
+if ($FieldMap) { $kind = 'FieldMap' }
 if ($JourneyCard) { $kind = 'JourneyCard' }
 if ($SecurityAccess) { $kind = 'SecurityAccess' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }); $SessionTrace=$true }
 if ($RehostCycles -gt 0) { $kind = 'RehostSoak' + $RehostCycles + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
@@ -370,6 +372,11 @@ try {
             @('journey-final-result','journey-start','security-reset','security-pickup') + $board +
             @('journey-ready-except-one','journey-last-rider-leaves','stop-host','finish')
     }
+    if ($FieldMap) {
+        $commands = @('ready','start-client','map-home','map-contest','end-round','start-client','map-home','map-pickup1','map-read','map-move','security-pickup',
+            'place-attack','capture','map-dropped','map-pickup2','end-round','journey-start','map-home','map-pickup1',
+            'journey-code-position','journey-solve','journey-land','security-ride','map-new-floor','map-pickup1','map-read','map-carrier-leaves','stop-host','finish')
+    }
     if ($NavigationTrials) {
         $commands = @('ready','trial-holding','end-round','trial-holding-alternate','end-round',
             'trial-fan','end-round','trial-fan-alternate','end-round','trial-fan-alternate-swap','end-round',
@@ -482,6 +489,7 @@ try {
     if ($PvpEntry) { $cases='accepted-roster-role-spawns,all-four-monster-identities,healthy-reset,prisoner-reset,invalid-start-atomicity,unchanged-admission,round-rejoin-rehost' }
     if ($FloorContent) { $cases='explicit-current-identity,malformed-missing-unsupported-start-atomicity,immutable-running-and-completed-identity,actual-admission-denial-no-slot-loss,host-start-guard,capture-reset,host-client-role-swap,round-rejoin-rehost' }
     if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost' }
+    if ($FieldMap) { $cases='single-owner-map,carrier-marker,capture-drop-both,recovery,floor-local-reset' }
     if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"

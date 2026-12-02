@@ -55,6 +55,7 @@ namespace BackroomsPvP
             CreateCctvWarning();
             CreateCctvStation();
             CreateCctvCameraIndicators();
+            SpawnFloorMap();
             SpawnSecurityAccess();
             CreateShiftingWall();
             CreateEscapeFinale();
@@ -76,6 +77,7 @@ namespace BackroomsPvP
             DestroyCctvWarning();
             DestroyCctvStation();
             DestroyCctvCameraIndicators();
+            DespawnFloorMap();
             DespawnSecurityAccess();
             DestroyShiftingWall();
             DestroyEscapeFinale();

@@ -1,6 +1,6 @@
 # Floor entry and the Security map
 
-Current layout and CCTV behavior are updated by the reversible [LabyrinthTrialGuide.md](LabyrinthTrialGuide.md). Earlier counts/screenshots below describe their dated checkpoints. Use matching LABYRINTH-CCTV-v47 / LIGHT-v12 clients now.
+For the current game, use the [handheld map instructions](JourneyTestGuide.md#use-the-handheld-map). The wall diagram was replaced by one collectible map for each floor. The rest of this page records the earlier static-map and role-entry checkpoint.
 
 Implementation started 2026-10-29; automated verification completed on 2026-10-30. **Implemented, compiled and automatically verified.** Human readability, chase balance, listening and FPS remain pending. Current room capability is **CONTENT-ID-v46**; the original arena stays **LIGHT-v11**. Use matching local clients.
 

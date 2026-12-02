@@ -158,3 +158,5 @@ The current foundation includes continuous input ordering and authored exit-land
 Current acceptance update: Bora accepted the earlier manual wall and spectator tests. Timed escape, optional network menu, mouse and automatic-wall feel checks retain their pending manual status. The 2026-10-26 foundation choices above establish future direction, not runtime implementation or new playtest acceptance. Additional layouts, cards, remote doors/traps, jumpscares and next-floor work remain outside the implemented scope.
 
 - [ ] Selected future foundation: each floor may define its own room count/layout and radio links. Preserve the current prototype during migration; selecting this does not implement additional floors or one-way radio. See decision 056.
+
+Atmosphere and UI polish direction (December 2026): use the same moderately lit, cold fluorescent facility appearance on both floors with local pockets of shadow. Players should use signs or the held map to identify a floor. Prototype a localized fan hum near the intakes and check speech intelligibility there. Review the normal HUD and test controls separately.

@@ -82,7 +82,8 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
-            if (IsServer) RoomTestRun.Active?.DropSecurityCardOnServer(OwnerClientId, transform.position);
+            if (IsServer) RoomTestRun.Active?.DropCarriedItemsOnServer(OwnerClientId, transform.position);
+            ClearHeldMap();
             RestoreCctvView();
             bool wasLocal = localViewActive;
             life.OnValueChanged -= LifeChanged;
@@ -227,6 +228,7 @@ namespace BackroomsPvP
                 LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset),
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
+            if (IsOwner) UpdateHeldMap();
             UpdateFlashlightPose();
             UpdateInteraction();
         }

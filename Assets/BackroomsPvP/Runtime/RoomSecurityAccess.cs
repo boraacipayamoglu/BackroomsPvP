@@ -117,6 +117,7 @@ namespace BackroomsPvP
         internal string SecurityPrompt(BoxCollider hit, ulong owner)
         {
             if (!PvpRunning || cardView == null || hit == null) return null;
+            if (hit == MapPickup && floorMap.Value.Carrier == ulong.MaxValue) return "E: take sector map";
             if (hit == Security.Card && security.Value.CanPickUp) return "E: take security card";
             int door = Array.IndexOf(Security.Doors, hit);
             if (door < 0 || security.Value.IsOpen(door)) return null;
@@ -128,6 +129,12 @@ namespace BackroomsPvP
             if (!IsServer || !PvpRunning || cardView == null || hit == null || player == null ||
                 AssignedRole(player.OwnerClientId) != VoiceRole.Survivor || !player.Life.IsFree) return;
             var next = security.Value;
+            if (hit == MapPickup)
+            {
+                if (floorMap.Value.Carrier == ulong.MaxValue)
+                    floorMap.Value = new MapLocation(player.OwnerClientId, floorMap.Value.Position);
+                return;
+            }
             if (hit == Security.Card && next.CanPickUp)
             {
                 next.Carrier = player.OwnerClientId;

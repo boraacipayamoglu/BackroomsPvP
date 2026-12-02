@@ -44,7 +44,7 @@ Selected future floor expansion: three puzzles available from the start, with su
 
 ## Floor entry and navigation
 
-Bora selected survivors starting together at an entrance, a separate monster start with no direct sightline, and a static map at Security plus world signs and landmarks. This is now implemented and automatically verified in ENTRY-MAP-v45; see [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md). Readability/chase balance remain pending.
+The original entry checkpoint used a static map at Security. In FIELD-MAP-v65, survivors still start together, the monster starts out of sight, and Security supplies one collectible map per floor. Only the carrier sees the sector letters and their live position while reading. Capture drops the map and any carried card at the capture site. See the [handheld map guide](JourneyTestGuide.md#use-the-handheld-map). Player readability and chase balance remain pending.
 
 ## Implemented provisional rules
 
