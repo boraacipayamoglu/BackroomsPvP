@@ -116,7 +116,7 @@ namespace BackroomsPvP.Editor
         }
         private static bool Clear(Vector3 feet) => !Physics.CheckCapsule(feet + Vector3.up * 0.35f, feet + Vector3.up * 1.65f,
             0.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-        private static void AuthorWalks(RoomLayout rooms, RoomTestRun run)
+        internal static void AuthorWalks(RoomLayout rooms, RoomTestRun run)
         {
             var f = rooms.Level.Facility;
             // Path data is measured against actual authored collision; never used as AI/navigation at runtime.
@@ -164,8 +164,15 @@ namespace BackroomsPvP.Editor
             rooms.Level.UtilityRoute=Save("Sector B local loop",P(-3.5f,7),P(-3,20),P(3,20),P(3.5f,7));
             rooms.Level.GeneratorRoute=Save("Sector C local loop",P(6.5f,7),P(12,17),P(6.5f,23),P(6.5f,7));
             // Sample supported points across all sectors without treating them as square rooms.
+            // A sample sealed inside a solid block is clear of walls but not part of the maze; keep only reachable ones.
+            var reached = new HashSet<Vector2Int>{Cell(f.Circuit[0].position)}; var frontier = new Queue<Vector2Int>(reached);
+            while (frontier.Count > 0)
+            {
+                var c = frontier.Dequeue(); foreach (var d in new[]{Vector2Int.right,Vector2Int.up,Vector2Int.left,Vector2Int.down})
+                { var next = c+d; if(next.x>=0 && next.y>=0 && next.x<width && next.y<depth && open[next.x,next.y] && reached.Add(next)) frontier.Enqueue(next); }
+            }
             f.Cells=Enumerable.Range(0,9).SelectMany(x=>Enumerable.Range(0,9).Select(z=>new Vector2Int(x,z)))
-                .Where(c=>Clear(new Vector3(-40+c.x*10,0.1f,c.y*10))).ToArray();
+                .Where(c=>Clear(new Vector3(-40+c.x*10,0.1f,c.y*10)) && reached.Contains(Cell(new Vector3(-40+c.x*10,0.1f,c.y*10)))).ToArray();
         }
         internal static void RefreshMap(RoomTestRun run, SecurityFloorMap map)
         {

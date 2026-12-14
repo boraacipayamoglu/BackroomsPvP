@@ -1,0 +1,34 @@
+Floor 1 wall fix, 2026-12-14. Unity 6000.6.6f1. WALL-FIX-v66. Base commit 4615019 plus uncommitted wall-fix changes.
+Floor 1 now has 237 listed walls plus 3 resized fixed walls (two shifting-junction jambs, central sightline baffle). All 240 are 0.42 m thick. Before: 405 wall colliders in three thicknesses.
+Wall checks passed 682 checks: listed walls, one thickness, hidden axis-aligned colliders, no duplicate collision on one line, joined surfaces baked, Floor 2 fan approach screen flush with its wall, and no pocket of 1 m2 or more reached only through an opening under 1.2 m (0.25 m grid, 0.35 m and 0.6 m capsules, Security doors open).
+Level checks passed 5,908 checks. Presentation 123, Security map 62, PvP entry 135, devices 14, CCTV pose wiring, floor fit, industrial landmarks, security access and ventilation floor checks passed.
+The room build passed all 60 check lines and wrote a new receipt (Builds/Rooms/BackroomsPvP.build.json).
+
+Re-seated items (moved to the new wall face): CCTV mounts 01-09 and their feeds 1.5 cm, Camera 10 0.485 m, SECTOR A and B 1.5 cm, Static map and Steel security frontage 8.5 cm, Code terminal, symbol clue, defense switch and fuse 3.5 cm, translation key, Room 1 panel and CCTV screen 1.5 cm, Yellow entrance frame 1.5 cm, Three yellow risers 0.985 m.
+SECTOR C lost its old wall and moved to x=35.00 on the wall face at z=36.79. Fluorescent strip 0 0 moved +0.43 m and strip 3 2 moved -0.45 m off new walls, with their lights.
+Floor 2: the fan approach screen was trimmed 0.015 m to its wall face. The reported 1.08 m gap lies inside the joined wall's thickness and isn't an opening.
+Route samples (Cells) now keep only points reachable from the circuit start.
+
+Walkable Floor 1 area (0.25 m grid, 0.35 m capsule): 2,343.6 m2 -> 2,231.5 m2.
+Area reached only through openings under 1.2 m, Security doors open: 28.9 m2 -> 0.1 m2.
+Area behind the three locked shortcuts: 20.5 m2 -> 16.5 m2.
+Long sightlines at z=0 and z=60 stay blocked. Holding stays closed north and south, and both side entrances stay open.
+
+Floor 1 travel samples (facility-travel.txt), before -> after
+Code standing feet: 104.50 m -> 102.00 m
+Fuse standing feet: 150.50 m -> 148.50 m
+Switch standing feet: 131.00 m -> 131.50 m
+Translation standing feet: 160.50 m -> 159.50 m
+Symbols 105.00 m, Security 87.50 m, Holding rescue 103.25 / 100.25 / 97.25 m, Panel 30.50 m, Exit 4.00 m: unchanged.
+
+Four-process fixtures on the new build, run one at a time; all peers exited 0:
+LevelLayout 91 commands PASS: LevelLayout/b53d8fc6f99242efa9980c09ee718b98
+JourneyProgression 66 commands PASS: JourneyProgression/e142a1ab910c4e5094b66f5b54d59d09
+JourneyProgression simulated network 66 commands PASS: JourneyProgression-NetworkConditions/c9927d5045354f4d8402b73a5241b76b
+NavigationTrials 17 commands PASS: NavigationTrials/a49a4def660e4687aca9d50a8458306d
+SecurityAccess 32 commands PASS: SecurityAccess/e2a3da1c245f4a08a726e5a68ce3c564
+FieldMap 29 commands PASS: FieldMap/5c20d5e545c64d48ae6e94ff881140dc
+
+Before/after views: six eye-height views and both floor plans rendered by LabyrinthWallViews from the committed and fixed scenes, with world text hidden. Saved: WallFix-3-east-wing, WallFix-5-north-west-wing, WallFix-6-west-wing (before/after), WallFix-floor-1-plan (before/after), WallFix-floor-2-plan-after.
+Not run: Editor launcher smoke (Test-EditorClients.ps1) and the original arena regressions. No shared runtime code changed except the room protocol string.
+Pending human checks: eye-level walkthrough of the wings, Holding approaches, doors, card stand, risers, signs and CCTV housings, and the Floor 2 fan approach screen.

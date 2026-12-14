@@ -72,7 +72,7 @@ namespace BackroomsPvP.Editor
             var material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));material.SetTexture("_BaseMap",diagram);material.SetColor("_BaseColor",Color.white);
             AssetDatabase.CreateAsset(material,MaterialPath);
             var root=new GameObject("Security - static public floor map");root.transform.SetParent(facility.transform,false);
-            root.transform.SetPositionAndRotation(new Vector3(-27.2f,1.5f,35.18f),Quaternion.Euler(0,180,0));
+            root.transform.SetPositionAndRotation(new Vector3(-27.2f,1.5f,35.265f),Quaternion.Euler(0,180,0));
             var map=root.AddComponent<SecurityFloorMap>();map.Owner=facility;facility.SecurityMap=map;
             map.Diagram=diagram;map.GeometryFingerprint=fingerprint;
             var backing=GameObject.CreatePrimitive(PrimitiveType.Cube);backing.name="Map frame";backing.transform.SetParent(root.transform,false);

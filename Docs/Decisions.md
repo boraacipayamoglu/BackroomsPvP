@@ -769,3 +769,7 @@ Bora selected two long loops, ventilation fans as a replaceable landmark, and an
 ## 091 - Require a Ready vote from each connected player during descent
 
 Floor 1 ends when all remaining free survivors board the open elevator. Everyone sees the descent and can use shared voice. The server starts Floor 2 when all connected players confirm Ready, including the monster, prisoners and spectators. A survivor who disconnects leaves the count. A spectator who reconnects during the ride must confirm again. [Journey guide](JourneyTestGuide.md)
+
+## 092 - Use one straight 0.42 m wall for Floor 1 (2026-12-14)
+
+Bora chose to close every gap that looks like a passage but is too narrow to use, to merge staggered fins into flat walls, and to use one wall thickness everywhere. Small route changes are allowed. Floor 1 walls are now an explicit list in the wall-fix builder. Each wall is 0.42 m thick and lies on a half-metre line, and the walls meet at square corners. Any opening that a player can see is at least 1.2 m wide. Security doors stay 0.45 m, and the moving shifting-wall panel keeps its tested size. [Wall fix plan](WallFixPlan.md) · [Verification](Verification/WallFixEvidence.txt)
