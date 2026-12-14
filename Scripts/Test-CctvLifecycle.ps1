@@ -135,8 +135,10 @@ try {
             'start-host','leave-client','rejoin-client','ready','stop-host','finish')
     }
     if ($JourneyProgression) {
-        $commands = @('ready','journey-start','journey-voice-prime') + $capture + @('target-client3','place-attack','capture',
-            'journey-code-position','journey-solve','journey-land','party-intermission','journey-arrived','journey-voice-stale','journey-voice-fresh',
+        # flashlight-first: the first F press after round start, after a rescue and after the elevator ride.
+        $journeyCapture = @('place-attack','capture','place-rescue','rescue','flashlight-first','protection-expired','place-attack','eliminate')
+        $commands = @('ready','journey-start','flashlight-first','journey-voice-prime') + $journeyCapture + @('target-client3','place-attack','capture',
+            'journey-code-position','journey-solve','journey-land','party-intermission','journey-arrived','flashlight-first','journey-voice-stale','journey-voice-fresh',
             'journey-radio-a','journey-radio-b','journey-radio-c','journey-radio-d','journey-radio-d-to-c','journey-radio-c-to-d',
             'station-place-peer2','station-enter2','station-warning7','station-exit2',
             'zone-place-switch','zone-activate','zone-place-fuse','zone-break','zone-place-repair','zone-repair',

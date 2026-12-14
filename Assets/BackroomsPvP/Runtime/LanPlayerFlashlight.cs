@@ -16,6 +16,8 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
         private Light flashlight;
         private float displayedPitch;
+        private bool flashlightWarmupPending;
+        public int FlashlightWarmedMaterials { get; private set; }
 
         public bool FlashlightIsOn => IsSpawned && FlashlightRoleAllowed && flashlightOn.Value;
         public bool FlashlightRoleAllowed => RoomTestRun.Active == null ||
@@ -44,7 +46,17 @@ namespace BackroomsPvP
             // A new player starts off. Existing players keep their state when another client joins.
             if (IsServer) { flashlightOn.Value = false; flashlightPitch.Value = 0; }
             displayedPitch = flashlightPitch.Value;
+            // Every local view, the monster's too, sees survivors' soft-shadowed beams. Warm once the scene objects exist.
+            flashlightWarmupPending = IsOwner;
+            FlashlightWarmedMaterials = 0;
             UpdateFlashlightPose();
+        }
+
+        private void WarmFlashlightShaders()
+        {
+            if (!flashlightWarmupPending) return;
+            flashlightWarmupPending = false;
+            FlashlightWarmedMaterials = FlashlightShaderWarmup.Warm(LocalCamera, flashlight);
         }
 
         public bool TryToggleFlashlight()

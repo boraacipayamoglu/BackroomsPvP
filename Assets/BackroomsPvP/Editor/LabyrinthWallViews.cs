@@ -15,7 +15,7 @@ namespace BackroomsPvP.Editor
     public static class LabyrinthWallViews
     {
         // Camera and look target (x, z) at the densest former defect sites on Floor 1. Both points are walkable before and after.
-        private static readonly (string name, Vector2 camera, Vector2 target)[] Views =
+        internal static readonly (string name, Vector2 camera, Vector2 target)[] Views =
         {
             ("1-code-wing", new Vector2(19.49f, 58.25f), new Vector2(24.26f, 61f)),
             ("2-switch-wing", new Vector2(-31.74f, 66.5f), new Vector2(-31.74f, 70f)),
