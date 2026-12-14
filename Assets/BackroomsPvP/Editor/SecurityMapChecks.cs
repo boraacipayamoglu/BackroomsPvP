@@ -18,7 +18,7 @@ namespace BackroomsPvP.Editor
             Check(map.GeometryFingerprint==SecurityMapAssets.Fingerprint(run),"map corresponds to current saved fixed geometry");
             Check(map.GetComponentsInChildren<Collider>(true).Length==0,"board/signs do not obstruct players or interactions");
             Check(map.Face.sharedMaterial.shader.name=="Universal Render Pipeline/Unlit","readable unlit diagram");
-            Check(Vector3.Distance(map.transform.position,new Vector3(-27.2f,1.5f,35.18f))<0.001f &&
+            Check(Vector3.Distance(map.transform.position,new Vector3(-27.2f,1.5f,35.265f))<0.001f &&
                 Quaternion.Angle(map.transform.rotation,Quaternion.Euler(0,180,0))<0.01f,"inside Security south wall");
             var stand=new Vector3(-27.2f,0.1f,39);
             Physics.SyncTransforms();

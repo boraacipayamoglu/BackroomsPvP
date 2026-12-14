@@ -1,8 +1,10 @@
 # Wall, flashlight, and handheld map plan
 
-Status as of 2026-12-02 — Planned. Do the steps in the order shown.
+Status as of 2026-12-14 — Step 1 is implemented and automatically verified (WALL-FIX-v66). Its player walkthrough is pending. Steps 2 and 3 are planned. Do the steps in the order shown.
 
 ## 1. Correct the walls on both floors
+
+Details and results: [wall fix plan](WallFixPlan.md).
 
 1. Find the walls in the four playtest screenshots. Check both floors for the same problems. Look for steps in straight wall faces, wall ends that extend into corridors, and gaps that look like passages but are too narrow to use.
 2. Align wall sections that must form a straight face. Clean up the wall ends and close false openings. Keep the deliberate turns, dead ends, and alternate routes.
