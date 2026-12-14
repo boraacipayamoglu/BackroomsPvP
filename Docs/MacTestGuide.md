@@ -5,15 +5,15 @@ Updated 2026-10-19. This is the same small connection/movement test as the Windo
 ## Transfer and connect
 
 1. Copy **BackroomsPvP-Mac-AppleSilicon.zip** to the Mac, for example with a USB drive or file sharing. Double-click the ZIP in Finder. Keep the complete extracted folder and `BackroomsPvP.app` together. Transfer the ZIP rather than unpacking the app on Windows first: the archive preserves executable permissions.
-2. Connect the Windows computer and Mac to the same local network. The Windows Wi-Fi address checked for this handoff is **192.168.2.33**; the port is **7777**. If Windows has reconnected to the network, run `ipconfig` there and use its current active IPv4 address.
+2. Connect the Windows computer and Mac to the same local network. On Windows, run `ipconfig` and note the active IPv4 address. The port is **7777**.
 3. On Windows, run the supplied `BackroomsPvP.exe` and click **Host** if it is not already hosting. Keep exactly one host using port 7777. Allow the app through Windows Firewall for the trusted private network if prompted.
 4. On the Mac, double-click **BackroomsPvP.app**. This development build is not notarized for public distribution. If macOS blocks it as an unidentified developer, first attempt opening it, then go to **System Settings > Privacy & Security > Open Anyway**, authenticate if asked, and confirm **Open** for this app.
 5. Allow **Local Network** access if macOS asks. If it was denied, enable BackroomsPvP in **System Settings > Privacy & Security > Local Network**, reopen the app and retry. On versions with this setting, denying it can prevent LAN connections.
-6. In the Mac's session panel, replace `127.0.0.1` with **192.168.2.33**, keep port **7777**, and click **Join**. The Windows host should show **2** connected players. Both machines should show the same walled scene and a cyan remote player.
+6. In the Mac's session panel, replace `127.0.0.1` with the Windows IPv4 address, keep port **7777**, and click **Join**. The Windows host should show **2** connected players. Both machines should show the same walled scene and a cyan remote player.
 7. Click in the world outside the top-left panel to capture the pointer. Use **WASD** and the **mouse/trackpad**; **Esc** releases the pointer. Move Windows while Mac stays idle, then reverse, then move both simultaneously. Verify each computer controls only its own player and sees the other's movement.
-8. On the Mac, disconnect and rejoin. Stop the Windows host and confirm the Mac receives a disconnection message. Host again, rejoin and repeat movement. Finally swap host/client: host on the Mac and enter the Mac's current LAN IP on Windows. Find that IP under the Mac's **System Settings > Network > active connection > Details > TCP/IP**. Record all results using the acceptance table in `TestGuide.md`.
+8. On the Mac, disconnect and rejoin. Stop the Windows host and confirm the Mac receives a disconnection message. Host again, rejoin and repeat movement. Finally swap host/client: host on the Mac and enter the Mac's current LAN IP on Windows. Find that IP under the Mac's **System Settings > Network > active connection > Details > TCP/IP**.
 
-The expected connection on the first pass is **Windows host 192.168.2.33:7777 <-> Mac client**. Do not use `127.0.0.1` between computers. Guest Wi-Fi or client isolation can block the test even when both machines share an SSID. Client motion has network/interpolation delay because prediction is not implemented.
+The expected connection on the first pass is **Windows host (its IPv4 address, port 7777) <-> Mac client**. Do not use `127.0.0.1` between computers. Guest Wi-Fi or client isolation can block the test even when both machines share an SSID. Client motion has network/interpolation delay because prediction is not implemented.
 
 ## If the app will not open
 

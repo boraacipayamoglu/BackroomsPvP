@@ -10,22 +10,24 @@ BackroomsPvP is a four-player LAN horror prototype in Unity. One human player is
 - Remote: `origin` = `github.com/boraacipayamoglu/BackroomsPvP`, branch `main`. Tag `layout-facility-rooms-2026-10-30` keeps the previous room-facility layout. `wip/capture-anchors-checkpoint` has already been merged.
 - Platform: Windows is the daily target. Build for Mac (Apple Silicon, original arena only) only when Bora plans a Mac test. Performance target: 1440p / 120 FPS on Bora's PC, with host and client measured separately. It has not been measured yet.
 
-## Working agreement with Bora (from Docs/Plan.md, CurrentRules.md, Checklist.md)
+## Working agreement with Bora
 
 - **Keep going through steps that can be verified automatically.** If a hands-on check is needed, record it as *pending* and continue with independent work. A pending manual check does not block work, and permission to continue does **not** mark it as passed.
 - **Ask before deciding consequential gameplay or design questions** that are still open, and when the next step depends on the result of a hands-on check. Don't invent rules, and don't import unspecified SCP mechanics.
-- **An idea in the docs is not permission to build it.** When Bora defers a request, add it to `Docs/DeferredFeatures.md`.
+- **An idea in the docs is not permission to build it.** When Bora defers a request, add it to section 5 (Ideas, not chosen) of `Docs/GamePlan.md`.
 - Report evidence at separate levels: **written / compiled / automatically verified / user-accepted**. In the Checklist, "Done" means that Bora accepted it hands-on. "Implemented and automatically verified" means it did not get a human check.
 - Work in small runnable slices that preserve behavior. Don't do a wholesale rewrite or add abstractions for deferred features (see `Docs/FoundationPlan.md`).
 - Under Codex, Bora committed and pushed verified checkpoints. In Claude Code, **commit or push only when Bora asks**, and never discard uncommitted work without asking.
 - Save new implementation plans in `Docs/` and link them from `Docs/Plan.md`.
+- **Test on one PC where that is enough:** the Editor, one Windows client, or several local processes. Use two physical computers only for network or platform checks (Bora, 2026-10-20).
+- **Keep the folder clean** (decision 094). Don't keep superseded documents, wrapper scripts or old output next to the current ones. Git history is the archive. Remove or replace a file when its content is replaced.
 
 ## Repository layout
 
 ```
 Assets/BackroomsPvP/
   Runtime/    ~150 scripts, Assembly-CSharp (no asmdef). Gameplay, networking, voice, probes.
-  Editor/     ~87 scripts, Assembly-CSharp-Editor. Scene builders (*Assets.cs), checks (*Checks.cs),
+  Editor/     ~90 scripts, Assembly-CSharp-Editor. Scene builders (*Assets.cs), checks (*Checks.cs),
               build pipeline, local-client launcher.
   Rules/      BackroomsPvP.Rules.asmdef. Engine-free policy types (noEngineReferences: true):
               InputSequenceGate, VoiceRevisionPolicy, JourneyRoster, LanParticipantRegistry,
@@ -33,8 +35,11 @@ Assets/BackroomsPvP/
   Prefabs/    LanPlayer, CctvHousing, DefensePresentation, ShiftingWallPresentation
   Scenes/     RoomGreybox.unity (the game, both floors, ~117k YAML lines), LanConnectionTest.unity (original diagnostic arena)
   Materials/IndustrialLabyrinth/  textures, materials, SurfaceMeshes.asset (generated tiled meshes)
-Scripts/      PowerShell build/test runners (Build-Windows.ps1, Test-*.ps1)
-Docs/         Rules, decisions, plans, per-feature guides, Verification/ evidence
+Assets/Settings/, Assets/InputSystem_Actions.inputactions, Assets/DefaultNetworkPrefabs.asset
+              Unity project assets. The Graphics, Quality and Input settings and both scenes reference them. Keep them.
+Scripts/      18 PowerShell runners: Build-Windows.ps1, Test-CctvLifecycle.ps1 (every four-process fixture),
+              Test-EditorClients.ps1, Test-Prototype.ps1 and single-purpose checks
+Docs/         GamePlan.md, Decisions.md, Checklist.md, the plans, 14 feature guides, Verification/ evidence
 Builds/, TestResults/, Library/, Logs/   Git-ignored outputs
 ```
 
@@ -73,26 +78,30 @@ There's no .NET SDK on this machine. **Compile and validate through Unity.** The
 .\Scripts\Test-EditorClients.ps1                 # receipt checks + Editor launcher smoke (expects [BPVP-LOCAL-CLIENT-CHECKS] PASS and 4x SMOKE PASS)
 .\Scripts\Test-CctvLifecycle.ps1 -JourneyProgression            # four-process fixtures; add -NetworkConditions for the sim preset
 .\Scripts\Test-CctvLifecycle.ps1 -FieldMap | -JourneyCard | -SecurityAccess | -LevelLayout | -NavigationTrials | -Station | ...
-.\Scripts\Test-Prototype.ps1 -Suite Rooms|Run|Exit|Code|Interaction|Symbols   # two-process smoke on the room build
-.\Scripts\Build-Windows.ps1 -Scene Lan; .\Scripts\Test-Prototype.ps1 -Suite All  # original arena regressions after shared-code changes
+.\Scripts\Test-Prototype.ps1 -Suite Run|Exit|Code|Interaction|Symbols   # two-process smoke on the room build (-Suite Rooms plays a tone)
+.\Scripts\Build-Windows.ps1 -Scene Lan; .\Scripts\Test-Prototype.ps1 -Suite Flashlight|Movement  # original arena regressions after shared-code changes (-Suite Voice and -Suite All play a tone)
 ```
 
 - **The room build is the main compile and validation gate.** `RoomPrototypeBuilder.BuildWindows` runs about 60 rule and wiring checks before `BuildPlayer`, and any failure aborts the build. The log is `TestResults/build-windows-Rooms.log`. Grep it for `[BPVP`, `error CS` and `Aborting batchmode`.
+- **One script runs every four-process fixture.** `Test-CctvLifecycle.ps1` takes one switch per fixture: `-Station`, `-Wall`, `-AutomaticWall`, `-WallPresentation`, `-Finale`, `-InputOrdering`, `-RoundLifecycle`, `-ExitBinding`, `-SpawnBinding`, `-CaptureBinding`, `-ClueBinding`, `-DefenseBinding`, `-DefensePresentation`, `-CctvPoseBinding`, `-PvpPanel`, `-PvpEntry`, `-FloorContent`, `-FloorProgress`, `-ParticipantIdentity`, `-JourneyRoster`, `-SpectatorRejoin`, `-JourneyProgression`, `-SecurityAccess`, `-JourneyCard`, `-FieldMap`, `-NavigationTrials`, `-LevelLayout`, `-SpectatorPerformance`, `-RehostCycles <n>`, and the voice fixtures `-VoiceBounds`, `-SameSectorRadio`, `-PartyVoice` and `-VoiceContinuity`. `-NetworkConditions` adds the simulated-network preset and `-SessionTrace` adds the connection trace. The one-line `Test-<Fixture>.ps1` wrappers were removed on 2026-12-14.
 - Run test scripts **one at a time**, because they share ports and result files. Each four-process run writes `peer-0..3.log` under `TestResults/<Kind>/<guid>/`.
 - **Build receipt:** `Builds/Rooms/BackroomsPvP.build.json` (schema 3) records the Unity version, room protocol, SHA-256 hashes of the saved project inputs (including the scene and `SurfaceMeshes.asset`) and both gameplay DLLs. **Any saved change to the scene or assets makes the local clients stale.** The launcher then refuses them and offers "Stop Play and build".
 - In the Editor: **BackroomsPvP > Open Room Greybox**; **BackroomsPvP > Checks > Run … Checks** (about 50 rule checks); **BackroomsPvP > Local PvP > Launch 3 Local Clients / Stop Launched Clients / Simulate Network**. For a four-player test on one PC: build the room test, enter Play mode, click **Host PvP**, launch 3 local clients, and at 4/4 click **Start PvP test** or **Start two-floor journey**. **Navigation trials** in the host lobby repeats the Holding rescue and fan-junction chase setups.
 - Record results as filtered evidence in `Docs/Verification/<Feature>Evidence.txt`, with a short step count and the evidence folder GUID. Commit evidence summaries, not raw logs or builds (`*.log` and `*.zip` are ignored).
 - **Known issues that are not regressions. Don't claim they are fixed:** three Unity Search indexing exceptions during Editor Play-lifecycle runs ("Editor 4/108, known 3 Search errors"), and an intermittent simulated join/pre-approval stall that is still unresolved.
-- Voice fixtures use synthetic packets and can play test tones. Physical microphone listening always needs a human check.
+- **Test tones:** `Test-Prototype.ps1 -Suite Rooms`, `-Suite Voice` and `-Suite All` play an audible 400 Hz tone. Bora dislikes it. Run those suites only when voice code changed, and tell Bora first. `Test-EditorClients.ps1` and the non-voice fixtures are silent. Voice fixtures use synthetic packets. Physical microphone listening always needs a human check.
+- Seven single-feature scripts (`Test-Attack.ps1`, `Test-Capture.ps1`, `Test-Cctv.ps1`, `Test-Defense.ps1`, `Test-Escape.ps1`, `Test-Lobby.ps1`, `Test-HostView.ps1`) each run one smoke test on the room build. They are silent and take one to two minutes each. All seven passed on WALL-FIX-v66 on 2026-12-14.
 
 ## Documentation map and conventions
 
-- **Order of authority:** `Docs/CurrentRules.md` (consolidated current rules) > `Docs/Decisions.md` (numbered history; the latest is **092**, so the next is **093**) > `Specification.md` / `Design.md` (older, may conflict). Bora's new explicit decisions take precedence: update `CurrentRules.md` and add a numbered decision.
-- **Status:** `Docs/Checklist.md` is the most current status table (2026-12-02). `Docs/Checkpoint.md` summarizes checkpoints but stops at ELEVATOR-v63 and doesn't yet cover v64/v65. `Docs/Progress.md` is a historical log that hasn't been updated since 2026-11-07.
-- **Plans:** `Docs/Plan.md` points to the active plan (`Docs/WallFlashlightMapPlan.md`). `Docs/DeferredFeatures.md` holds later ideas.
-- **Per feature:** a `Docs/<Feature>Guide.md` (how to test by hand plus the automated command) and `Docs/Verification/<Feature>Evidence.txt`. Images live in `Docs/Verification/*.jpg|png`. Key guides: `JourneyTestGuide.md`, `LocalPvpTestGuide.md`, `SecurityAccessGuide.md`, `LabyrinthTrialGuide.md`, `VoiceBoundsGuide.md`, `FoundationPlan.md`.
+- **Order of authority:** `Docs/GamePlan.md` (the game plan, approved by Bora on 2026-12-14: what the game is, the built rules and numbers, what Bora chose for later, ideas that are not chosen, and open decisions) > `Docs/Decisions.md` (numbered history; the latest is **094**, so the next is **095**). Bora's new explicit decisions take precedence: update `GamePlan.md` and add a numbered decision.
+- **Status:** `Docs/Checklist.md` is the status table: current work, what Bora accepted hands-on, what is only automatically verified, the pending hands-on checks, and what is next.
+- **Plans:** `Docs/Plan.md` points to the active plan (`Docs/WallFlashlightMapPlan.md`). `Docs/WallFixPlan.md` describes the Floor 1 wall list. `Docs/FoundationPlan.md` describes how the code should be organized. Later directions and ideas are in sections 4 and 5 of `Docs/GamePlan.md`.
+- **Guides (14):** `LocalPvpTestGuide.md` (four players on one PC), `JourneyTestGuide.md` (two floors, handheld map, playtest table), `SecurityAccessGuide.md`, `FlashlightTestGuide.md`, `SpectatorRejoinGuide.md`, `CodeTerminalTestGuide.md`, `PuzzleMappingTestGuide.md`, `AutomaticWallTestGuide.md`, `WallPresentationGuide.md`, `MouseControlsGuide.md`, `VoiceBoundsGuide.md`, `LobbyVoiceGuide.md`, `EscapeFinaleTestGuide.md`, `LabyrinthTrialGuide.md`. Also `MacTestGuide.md` and `PerformanceNotes.md`. A guide says how to test by hand and gives the automated command.
+- **Evidence:** `Docs/Verification/<Feature>Evidence.txt` and pictures, indexed in `Docs/Verification/README.md`. Only records from the labyrinth layout onward (2026-10-31) and records that a guide cites are kept.
+- **Removed on 2026-12-14 (decision 094):** the older overviews, rule documents, progress logs, guides for replaced layouts and their evidence. Don't recreate them. They are in the Git history at commit `54850b5`: `git show 54850b5:Docs/CurrentRules.md` prints one, and `git checkout 54850b5 -- <path>` restores one. Older entries in `Docs/Decisions.md` still name those files.
 - **Style of recent docs (follow it):** short, plain sentences in the present tense. Write decisions as "Bora chose/selected …". Use bold **UI labels** and keys. End with link pairs like `[Guide](X.md) · [Verification](Verification/X.txt)`. The README rewrite uses **Problem / Decision / How to verify**. Keep pending human checks explicit.
-- **Encoding trap:** `Docs/Checklist.md` and `Docs/Checkpoint.md` use CRLF line endings and contain a stray Windows-1252 `×` byte (0xD7, in "114 × 90"), while the rest of the text is UTF-8. The Edit/Write tools refuse these files. Edit them with a byte-preserving script, or fix the byte to UTF-8 deliberately and say so. Other `.md` files are UTF-8. `.gitattributes` sets LF for `*.md`, `*.cs`, `*.unity` and `*.asset`, and CRLF for `*.ps1`.
+- **Encoding:** every `.md` file is UTF-8 with LF line endings. `.gitattributes` sets LF for `*.md`, `*.cs`, `*.unity` and `*.asset`, and CRLF for `*.ps1`.
 
 ## Working with Unity YAML
 
@@ -102,8 +111,10 @@ There's no .NET SDK on this machine. **Compile and validate through Unity.** The
 
 ## Current state (2026-12-14)
 
-- **HEAD `4615019`**, three commits ahead of `origin/main` and not pushed (scene re-tile, README rewrite, this file). Before that: FIELD-MAP-v65 (one collectible handheld sector map per floor, hold **M**), JOURNEY-CARD-v64, fan intakes on Floor 2 and repeatable Navigation trials.
-- **Uncommitted: WALL-FIX-v66** (step 1 of the plan, decision 092). Floor 1 walls are now 237 straight 0.42 m walls from `LabyrinthWallFixAssets`. Mounted items have been re-seated, and the Floor 2 fan approach screen is trimmed. The room build passed, and so did the LevelLayout, JourneyProgression (normal and simulated), NavigationTrials, SecurityAccess and FieldMap fixtures. See `Docs/WallFixPlan.md` and `Docs/Verification/WallFixEvidence.txt`. The `Builds/Rooms` receipt matches these working-tree files. The player walkthrough is pending.
+- **The latest commit is the game plan and the folder cleanup** (decisions 093 and 094), pushed to `origin/main`. `Docs/GamePlan.md` is new. 207 tracked files are removed: 68 documents with one old picture and one PDF, 88 verification files, the Unity template leftovers (`Assets/Readme.asset`, `Assets/TutorialInfo/`, `Assets/Scenes/SampleScene.unity` and its entry in the build scene list) and 28 wrapper scripts. `Docs/Checklist.md`, `Docs/Plan.md`, `Docs/FoundationPlan.md` and the guides are trimmed to current content. No game rule, scene content or protocol changed.
+- **Before it:** WALL-FIX-v66 (`e522080`, Floor 1 rebuilt as 237 straight 0.42 m walls from `LabyrinthWallFixAssets`, decision 092; see `Docs/WallFixPlan.md`), the flashlight first-press fix (`69730f8`) and Bora's hands-on acceptance of it (`54850b5`, the last commit that holds the removed files). Earlier: FIELD-MAP-v65 (one collectible handheld sector map per floor, hold **M**), JOURNEY-CARD-v64, fan intakes on Floor 2 and repeatable Navigation trials.
+- **Builds after the cleanup (2026-12-14):** the room build passed all 60 check lines, and `Test-EditorClients.ps1` accepted its receipt (18 checks, 4 smoke runs). `Test-CctvLifecycle.ps1 -FieldMap` passed 29 commands. The seven single-feature scripts passed. The arena build and its Flashlight and Movement suites passed. The voice suites were not run.
+- **Local output:** old build archives and raw test output went to the Recycle Bin. `TestResults/` keeps the raw runs that the current evidence records cite, plus the latest runs. The old Codex scratch folder beside the project (`..\work`, 7.6 GB) went to the Recycle Bin too, on Bora's word.
 
 ## What comes next
 
@@ -113,6 +124,6 @@ Follow `Docs/WallFlashlightMapPlan.md` **in order** and record checks and result
 2. **Fix the cyan screen on the first flashlight press.** Done: Bora accepted it hands-on on 2026-12-14 (commit 69730f8). The cyan was the Editor's async shader-compilation placeholder for the first `_SHADOWS_SOFT` frame. `FlashlightShaderWarmup` now prepares those shaders when a local player spawns. Checks: `Scripts/Test-FlashlightShaders.ps1` and the `flashlight-first` steps in the JourneyProgression fixture. See `Docs/Verification/FlashlightFirstPressEvidence.txt`.
 3. **Improve the handheld map**: a paper map per floor drawn from the corrected walls in dark ink, with the same scale for the walls and the live dot, plus sector letters, a north mark and a provisional shifting-wall symbol. Check readability at first-person size. Code: `RoomFloorMap.cs`, `LanPlayerFieldMap.cs`, `SecurityMapAssets.cs`, `SecurityFloorMap.cs`.
 
-After that, from the Checklist: run a four-friend hands-on playtest (Holding east approach, west loop around the fans; see the JourneyTestGuide playtest table). The next foundation step is to continue separating session, journey and floor ownership. Designed for later: three puzzles per floor with gates that open by completed-puzzle count, and simultaneous-station puzzles with a slower solo fallback.
+After that, from the Checklist: run a four-friend hands-on playtest (Holding east approach, west loop around the fans; see the JourneyTestGuide playtest table). The next foundation step is to continue separating session, journey and floor ownership. Designed for later: three puzzles per floor with gates that open by completed-puzzle count, and simultaneous-station puzzles with a slower solo fallback. The open decisions in section 6 of `Docs/GamePlan.md` are being discussed with Bora one at a time, starting with the chase. Record each decision as a numbered entry and update the game plan.
 
-**Pending human checks (keep listed, never mark passed without Bora):** solo maze and camera appearance, live CCTV camera voice (T) and right-drag aim feel, physical listening for the newer voice rules (party, floor-fenced, same-sector), elevator ride and Ready button, timed-escape UI, mouse and automatic-wall feel, code-terminal appearance and mouse keypad, lighting acceptance, four-friend chase balance, and separate host and client 1440p/120 FPS measurements.
+**Pending human checks (keep listed, never mark passed without Bora):** the Floor 1 wall walkthrough, solo maze and camera appearance, live CCTV camera voice (T) and right-drag aim feel, physical listening for the newer voice rules (party, floor-fenced, same-sector), elevator ride and Ready button, timed-escape UI, mouse and automatic-wall feel, code-terminal appearance and mouse keypad, lighting acceptance, four-friend chase balance, and separate host and client 1440p/120 FPS measurements.

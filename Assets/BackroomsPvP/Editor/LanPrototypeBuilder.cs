@@ -111,7 +111,7 @@ namespace BackroomsPvP.Editor
             PlayerSettings.productName = "BackroomsPvP";
             PlayerSettings.runInBackground = true;
             // The runnable build entry point below passes its scene explicitly.
-            // Keep the template scene available and select the test scene first in Build Profiles.
+            // Keep the other listed scenes and select the test scene first in Build Profiles.
             var previous = EditorBuildSettings.scenes;
             var scenes = new EditorBuildSettingsScene[previous.Length + 1];
             scenes[0] = new EditorBuildSettingsScene(ScenePath, true);

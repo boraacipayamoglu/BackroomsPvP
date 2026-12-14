@@ -1,70 +1,16 @@
-Implementation/design update, 2026-11-01: selected future departures and spectator-only returns are captured in a data-only policy; 38 policy cases, build gates, compiled unchanged-code comparison and a two-peer smoke test pass. The v52 foundation separated participant identity, participation and admission. The v53 live integration uses those boundaries in the one-floor round. [Plan](ReconnectPlan.md).
-
-2026-11-01: **JOURNEY-ROSTER-v52** separates original participant IDs/roles from current connection bindings and modes. The server commits the roster only after a successful reset, retains a closed result snapshot and clears it on despawn. Life remains separate from connection state. Implemented, compiled and automatically verified: 138 roster checks, normal/simulated 47-command roster runs, selected existing regressions and Editor four cycles / 108 assertions pass. Known simulated join stall and recorded Search errors remain separate. At v52 every disconnect ended the round. [Guide](JourneyRosterGuide.md), decision 080.
-
-2026-11-01: LAN identity foundation **IDENTITY-v51** implemented; automatically verified: 116 identity checks, normal/simulated 28-command identity runs, selected gameplay/compatibility tests and Editor four cycles / 108 assertions pass. The retained simulated pre-approval stall remains unresolved. Persisted local profiles map to server session participant IDs, duplicate active claims are rejected, and the Editor launcher assigns distinct profiles. At v51 players rejoined through the lobby. LAN claims are not account authentication. Returning spectators may use future special rescues; promotion rules remain deferred. [Guide](LanIdentityGuide.md), decision 079.
-
-Implementation update, 2026-11-01: floor progression now observes an explicitly bound puzzle source through a read-only completion contract. The existing code terminal remains the sole supported producer; reset/code UI/result compatibility aliases remain. Selected native verification passes; an initial simulated rejoin timeout remains unresolved despite the passing unchanged repeat. Bora selected permanent future completion within a floor. [Guide](PuzzleSourceGuide.md).
-
-Implementation update, 2026-10-31: the current puzzle source now has a saved, explicitly owned slot inventory. Only the existing code terminal is supported; completion remains in its replicated state. World signs and CCTV mounts have also been corrected at Bora's request. Selected native verification passes; current sign/camera/feed renders were visually reviewed. [Guide](PuzzleSlotsAndMountsGuide.md).
-
-Implementation update, 2026-10-31: current exit, countdown and outcome readiness now share one floor-progress projection. Accepted round results retain the starting puzzle ID if a live reference is later lost. The pure completion policy covers future three-puzzle count gates and all-solved countdown eligibility; the playable scene still has one puzzle and one exit. New sections, puzzles, gates and items remain deferred while foundation work continues. See [FloorProgressGuide.md](FloorProgressGuide.md).
-
-Implementation update, 2026-10-30: explicit floor/layout identity is now bound to the current scene, with immutable accepted-round content and authoritative preflight guards. Current result tag and network shape are preserved; alternate IDs remain data only. Fixed journey/final escape and shared transition voice are selected future requirements, not a loader/phase implementation. See [FloorContentGuide.md](FloorContentGuide.md).
-
-Implementation update, 2026-10-30: separate accepted-role PvP entry feet and a static geometry-derived Security map are saved/compiled/automatically verified, with unchanged admission/neutral positions and current one-floor rules. Authored layout variants are selected future direction; no variant loader or new floor is implemented. See [FloorEntryAndNavigationGuide.md](FloorEntryAndNavigationGuide.md).
-
 # Game foundation review and migration plan
-
-Current radio update, 2026-10-29: Bora selected same-sector-only radio for the current facility, superseding the historical adjacent chain. See [SameSectorRadioGuide.md](SameSectorRadioGuide.md). The technical arena retains its legacy adapter.
-
-Implementation update, 2026-10-29: the shared 90 m facility expansion is saved/compiled/automatically verified. CCTV/switch/fuse placements now use required owned scene anchors, and capture destinations use authored local bounds. This enables the agreed distributed stations and holding area. Generic spatial/acoustic regions, topology fences and other floor ownership remain future foundation. See [FacilityLevelGuide.md](FacilityLevelGuide.md).
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-Implementation update,2026-10-28: after the important voice-code checkpoint, Bora selected and approved a30m-total-depth current-map expansion. Archives/Maintenance/Generator Gallery and a longer rear bypass are now saved/compiled/automatically verified with extended voice coverage and preserved front devices/rules. See [ServiceLoopGuide.md](ServiceLoopGuide.md). This expands the current floor; generic spatial regions, topology fences and other bindings remain future foundation.
+**Status on 2026-12-14.** The text below is the review as written on 2026-10-26. Updates recorded here until 2026-11-01 listed each finished slice. They are in the Git history at commit `54850b5`. Measured against the seven steps of the [implementation sequence](#small-implementation-sequence), those updates and the [checklist](Checklist.md) record this:
 
-Earlier implementation update, 2026-10-28: floor-aware voice-state parsing validates configured room/area pairs while retaining party independence and the legacy arena. Generic sparse/shared/partitioned decoder data passes351 checks; live topology capability remains guarded. See [VoiceProfileGuide.md](VoiceProfileGuide.md). Following this important coding block, Bora selected a30m-deep expansion of the current map; see [ServiceLoopPlan.md](ServiceLoopPlan.md).
-
-Earlier implementation update, 2026-10-28: the scene now binds a saved communication asset; cached immutable snapshots supply live profiles/routing, with explicit missing/unsupported capability denial and preserved party voice. Default topology and physical layout are unchanged. See [FloorCommunicationAssetGuide.md](FloorCommunicationAssetGuide.md).
-
-Earlier implementation update, 2026-10-28: engine-independent immutable floor communication data now separates rooms, acoustic membership and direct radio links. Current adapters preserve exact routing; alternate data topologies are verified. Runtime floor selection/spatial coverage/wire limits remain separate. See [FloorCommunicationGuide.md](FloorCommunicationGuide.md).
-
-Earlier implementation update, 2026-10-27: the shifting wall now has an explicit mesh/collider prefab and local owner, preserving both poses, sweep, queue/cooldown and trigger rules. Actual-prefab passages, exact full-noise-cycle rendered controls, normal/simulated owners and Editor cleanup are verified. Spatial wall bindings remain a separate step. See [WallPresentationGuide.md](WallPresentationGuide.md).
-
-Earlier implementation update, 2026-10-27: live voice room assignment now uses a required authored footprint with exact default edge ownership and server-authoritative replicated profiles. Transformed definitions, invalid-set denial, unchanged party/round permissions and Editor/network lifecycle are verified. Other physical template validators remain fixed; this does not complete second-layout support. See [VoiceBoundsGuide.md](VoiceBoundsGuide.md).
-
-Earlier implementation update, 2026-10-27: CCTV private-clue discovery now uses a required saved scene root rather than a global object name. Default surfaces, prepared layer/shadow lifecycle and viewer/voice permissions are preserved; rename/decoy, GPU redaction, rehost and Editor setup/lifetime are verified. See [PrivateClueBindingGuide.md](PrivateClueBindingGuide.md).
-
-Earlier implementation update, 2026-10-27: three capture positions now use required scene anchors with whole-set guards and no unknown-player fallback. Actual normal/simulated owner capture/rescue/elimination, marker/cleanup and existing outcome regressions passed; original default behavior is retained. See [CaptureAnchorGuide.md](CaptureAnchorGuide.md). This does not add new cells or floors.
-
-Earlier implementation update, 2026-10-27: opt-in development session tracing now records approval, pending state, scene synchronization and player/roster readiness, with per-instance ordering and owned scene subscriptions. It is off by default and absent from release IL; no gameplay, protocol or timeout change. Normal/simulated rehosts, voice/lobby/station and real Editor cleanup passed; the intermittent timeout did not recur and remains unresolved. See [SessionTraceGuide.md](SessionTraceGuide.md).
-
-Earlier implementation update, 2026-10-27: lifecycle suites now preserve a schema-1 join snapshot on success/failure without masking the original coordinator error or changing process cleanup. Both shell parser/failure-path checks and an actual simulated rehost passed. This is the first small machine-readable report, not full CI/reporting or a fix for the earlier intermittent join timeout. See [JoinDiagnosticsGuide.md](JoinDiagnosticsGuide.md).
-
-Earlier implementation update, 2026-10-27: shared PvP lobby/results voice is now implemented with explicit session/scope/run fencing in both audio directions, server filtering, normalized party participant contexts and retained round restrictions. Normal/simulated four-peer tests and actual Editor lifecycle pass; physical listening remains pending. See [LobbyVoiceGuide.md](LobbyVoiceGuide.md). No floor or general voice-service rewrite is implied.
-
-Earlier implementation update, 2026-10-27: the three fixed CCTV poses now use explicitly bound scene anchors, preserving defaults and separating fixed-feed validity from spectator privacy readiness. Normal/simulated actual-owner views, rendered redaction and Editor lifecycle are verified; see [CctvAuthoringGuide.md](CctvAuthoringGuide.md). Other map bindings and ownership extractions remain pending. Shared lobby/results voice is selected next in decision 048, not implemented by this camera slice.
-
-Earlier implementation update, 2026-10-26: InputSequenceGate and VoiceRevisionPolicy now live unchanged in an engine-independent rules assembly. Network types stay in their original assembly; schema-3 launcher receipts cover both gameplay DLLs. See [RulesAssemblyGuide.md](RulesAssemblyGuide.md). Bora selected a 1440p/120 FPS target, not a measured result; hiding other players' normal PvP diagnostics is now implemented as a separate presentation slice; see [PvpInformationGuide.md](PvpInformationGuide.md). Received profile data/voice permissions remain unchanged.
-
-Earlier implementation update, 2026-10-26: real Editor Play-mode exit now has 108 project assertions across domain reload on/off and station/spectator state. Three Unity Search indexing exceptions remain recorded separately; this is not a clean engine-error result. Bora explicitly permits continuation across pending manual checks. See [EditorLifecycleGuide.md](EditorLifecycleGuide.md).
-
-Earlier implementation update, 2026-10-26: a compiled build-flavor gate now validates functional diagnostic exclusion, unchanged network declarations and actual release/mixed joins. Existing probe guards remain; nondevelopment session startup avoids dynamically adding inert probes. See [BuildFlavorGuide.md](BuildFlavorGuide.md). This does not imply full release QA or completed assembly isolation.
-
-Earlier implementation update, 2026-10-26: the electrical defense now also has authored local foot bounds tied to its marker and targets, verified at default and translated placement. See [DefenseZoneGuide.md](DefenseZoneGuide.md). Future timeout/no-free-survivors failure scope is selected as ending the journey/returning to lobby; it is not a floor implementation.
-
-Earlier implementation update, 2026-10-26: electrical defense now has a checked prefab/presentation boundary, with default layout/appearance preserved. See [DefensePresentationGuide.md](DefensePresentationGuide.md). Live microphone acceptance remains pending; this independent slice does not mark it passed.
-
-Earlier implementation update, 2026-10-26: scoped voice context/buffer continuity is implemented and automatically verified; a short actual microphone/listening check is now required. See [VoiceContinuityGuide.md](VoiceContinuityGuide.md).
-
-Earlier implementation update, 2026-10-26: the first one-floor lifecycle/reset helpers and immutable result snapshot are verified. See [RoundLifecycleGuide.md](RoundLifecycleGuide.md). Session/journey/floor ownership is not implied complete.
-
-Earlier implementation update, 2026-10-26: authored spawn references now share admission/reset lookup, with 48 checks and normal/simulated four-process verification. See [LevelAuthoringGuide.md](LevelAuthoringGuide.md).
-
-Earlier implementation update, 2026-10-26: the first code slice now adds sequence protection to the existing continuous-input RPC. See [InputOrderingTestGuide.md](InputOrderingTestGuide.md) and the recorded verification. The review findings below retain their inspected baseline; the first authored exit-landing binding is now also implemented/verified (see [LevelAuthoringGuide.md](LevelAuthoringGuide.md)). Other spatial bindings and the remaining ownership extractions are still pending. No other proposed extraction is implied complete.
-
-Selected direction, 2026-10-27: future floors have their own room count/layout and radio links. The three-room chain is the current prototype adapter. Start with validated immutable communication data, then migrate scene selection and spatial/wire limits in separate verified slices. See decision 056.
+- Step 1: the [game plan](GamePlan.md) now holds the rules.
+- Step 2: ordered player input is built.
+- Step 3: saved scene data binds spawns, capture spots, the exit, cameras, clues, the defense zone and voice areas.
+- Step 4: partly built. Round lifecycle helpers, a fixed result, the journey roster and the two-floor journey exist. Separating session, journey and floor ownership continues and is the next foundation step.
+- Step 5: built for the electrical defense and the shifting wall.
+- Step 6: scoped voice continuity and the network preset are built. Physical listening and measured Internet play are not done.
+- Step 7: the rules assembly, the development and release build check and the build receipt are built. Floor 2 is the second authored layout.
 
 ## Recommendation
 
@@ -110,7 +56,7 @@ These are code/document findings and change risks. They are not claims of newly 
 
 | Priority / trigger | Evidence | Consequence and action |
 | --- | --- | --- |
-| Before more structural work | `Specification.md` and `Design.md` mix old eliminated-CCTV, future-only wall and wait-at-every-stage text with later amendments | Use [CurrentRules.md](CurrentRules.md) as the consolidated baseline. Keep chronological decisions/progress for history. |
+| Before more structural work | `Specification.md` and `Design.md` mix old eliminated-CCTV, future-only wall and wait-at-every-stage text with later amendments | Resolved on 2026-12-14: the [game plan](GamePlan.md) replaced these files. |
 | Early network correctness check | `LanPlayer.cs:153` sends unreliable input; its validation has run/life epochs but no within-epoch packet sequence | A delayed older packet can overwrite more recent axes/aim. Reproduce reversed/duplicate delivery and add a bounded sequence/freshness policy before implementing prediction. Do not make movement reliable merely to enforce order. |
 | Before a larger or second map | `RoomLayout.cs:11`, `EscapeRules.cs:8`, `RoomCapture.cs:8`, `DefenseState.cs:36`, `CctvRules.cs:17`, `WallCrossingTracker.cs:8` encode locations/room counts | A moved visual room could retain old voice, capture or outcome bounds. Extract validated scene bindings, starting with one spatial rule. |
 | Before floors/results | `RoomTestRun.cs:89` resets all feature and life state; `RoomPvpLobby.cs:93` returns directly to lobby and clears monster identity | Separate connection lifetime, a run's roster/roles/result, and floor-local objectives. Do not use the live lobby roster as a completed result record. |
@@ -267,7 +213,7 @@ Domain-reload-off needs deliberate static/event cleanup; this is particularly re
 
 ## Small implementation sequence
 
-Each row is a separate reviewable slice with its own checks and commit. These are proposed work items, not completed implementation.
+Each row is a separate reviewable slice with its own checks and commit. These were proposed work items when this was written. The status note at the top of this file says which are built.
 
 1. **Record the contract:** consolidate current rules, correct resolved-version reporting and record multi-floor journeys with one monster throughout, some simultaneous puzzles with a slower solo route, prisoner return and special eliminated-player rescue on selected floors. Keep the optional survival reward tentative and preserve unsettled recovery/failure details. This review supplies the documentation portion only.
 2. **Close the input-ordering gap:** first demonstrate reverse/duplicate arrival, then add sequence/freshness protection while preserving speed, collision, RPC authority and life/run fences. Update protocol/clients if the payload changes. This is the recommended first code slice and does not depend on floor choices.
@@ -277,7 +223,7 @@ Each row is a separate reviewable slice with its own checks and commit. These ar
 6. **Validate voice continuity and Internet feel early:** investigate scoped routing invalidation and run measured latency/voice checks before committing to large content production. Decide prediction/codec/Steam spikes from evidence; they may run before further component extraction when playtests identify a blocker.
 7. **Enforce ready boundaries:** isolate diagnostics, introduce minimal asmdefs/test reporting and check release builds/receipts. Add a second small authored test layout to prove reuse, not a full new floor progression system.
 
-Do not begin cards/traps, new monster types, jumpscares, permanent progression or general map generation as part of this foundation work. Their approved future seams are described above; their gameplay remains in [DeferredFeatures.md](DeferredFeatures.md).
+Do not begin cards/traps, new monster types, jumpscares, permanent progression or general map generation as part of this foundation work. Their approved future seams are described above; their gameplay remains in the [game plan](GamePlan.md).
 
 ## Alternatives and revisit conditions
 

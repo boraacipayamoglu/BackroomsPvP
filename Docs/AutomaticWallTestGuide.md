@@ -22,9 +22,9 @@ Puzzle information/progress, room voice boundaries and the existing escape rules
 
 ```powershell
 .\Scripts\Build-Windows.ps1 -Scene Rooms
-.\Scripts\Test-AutomaticWall.ps1
-.\Scripts\Test-AutomaticWall.ps1 -NetworkConditions -Port 8061
-.\Scripts\Test-ShiftingWall.ps1
+.\Scripts\Test-CctvLifecycle.ps1 -AutomaticWall
+.\Scripts\Test-CctvLifecycle.ps1 -AutomaticWall -NetworkConditions
+.\Scripts\Test-CctvLifecycle.ps1 -Wall
 ```
 
-Use a closed project or isolated copy for batch builds. **Run Automatic Wall Checks** covers crossing continuity, both directions, deadband/aperture bounds, teleport/life fences, cooldown equality, pending state and synchronized cooldown serialization. The four-player fixture checks actual owner movement, host/client survivors, monster exclusion, occupancy waits, ignored cooldown crossings, no delayed replay, teleports, puzzle preservation, rejoin and rehost. See `Verification/AutomaticWallEvidence.txt` for actual results. Manual feel and group balance remain distinct from automated acceptance. Earlier mouse/escape/menu manual checks remain pending.
+Use a closed project or isolated copy for batch builds. **Run Automatic Wall Checks** covers crossing continuity, both directions, deadband/aperture bounds, teleport/life fences, cooldown equality, pending state and synchronized cooldown serialization. The four-player fixture checks actual owner movement, host/client survivors, monster exclusion, occupancy waits, ignored cooldown crossings, no delayed replay, teleports, puzzle preservation, rejoin and rehost. See `Verification/AutomaticWallEvidence.txt` for actual results. Manual feel and group balance remain distinct from automated acceptance.
