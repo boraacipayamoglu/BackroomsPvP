@@ -791,3 +791,17 @@ Bora asked for the project folder to be as clean as possible, with no unneeded, 
 - Old build archives and raw test output. Git does not track them, so they went to the Recycle Bin. The old Codex scratch folder beside the project went there too.
 
 This changes decision 093, which kept the replaced files in the project as history. Git history is the archive now. Every removed tracked file is at commit `54850b5`. `git show 54850b5:Docs/CurrentRules.md` prints the old rules, and `git checkout 54850b5 -- Docs/CurrentRules.md` restores the file. The checklist is now a shorter table that keeps every state. No game rule, scene content or network protocol changed. After the removal, both Windows builds, the Editor launcher check, the four-player handheld-map fixture (`FieldMap/29f2bf8d5c3c427ba19667b86543ba9c`, 29 commands), the seven single-feature smoke scripts and the arena Flashlight and Movement suites passed. The voice suites were not run. [Checklist](Checklist.md) · [Game plan](GamePlan.md)
+
+## 095 - Draw the handheld map from the fixed walls (2026-12-14)
+
+Bora chose a paper map for each floor: the real walls in dark ink, the sector letters, a north mark, the carrier's dot at the same scale as the walls, and a provisional symbol at the shifting wall. Build **PAPER-MAP-v67** has it. Editor code draws each sheet from the floor's wall collision. After a wall change, **BackroomsPvP > Level > Redraw Handheld Maps** draws both sheets again, and the room build refuses a sheet that no longer matches the walls.
+
+Claude chose these details while building. Bora has not reviewed them:
+
+- A fixed wall is a full-height wall collider thinner than 0.8 m. Doors, the shifting wall and devices are not printed, so a door looks like an opening even when it is locked.
+- Floor that a survivor can reach from the entry is blank paper. Everything else inside the frame is shaded as solid ground. Each sector letter sits on solid ground inside its sector, so the dot never covers it.
+- The shifting wall is a blue ring with a dashed line along its doorway. A short legend names the dot and the ring.
+- The raised sheet is larger than before and covers about two thirds of the screen height. The dot is 4.8 mm wide on the paper, with a dark edge.
+- A round does not start when a floor's sheet is missing or invalid.
+
+The map rules did not change. There is one map per floor at Security, only its carrier sees it, and a captured or disconnected carrier drops it. It still shows no other players and no facing direction. The result is implemented and automatically verified. Bora's readability check, standing and walking, is pending. [Plan](WallFlashlightMapPlan.md) · [Guide](JourneyTestGuide.md#use-the-handheld-map) · [Verification](Verification/HandheldPaperMapEvidence.txt)

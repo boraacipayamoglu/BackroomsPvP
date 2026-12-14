@@ -1,0 +1,89 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d77bb2dc52fc81f4e8b273cc4d1beda0, type: 3}
+  m_Name: FloorTwoMapSheet
+  m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.FloorMapSheet
+  Floor: 2
+  Picture: {fileID: 2800000, guid: e483f5482d4fa1d409538b3d4857882b, type: 3}
+  PaperSize: {x: 0.32948774, y: 0.28}
+  World:
+    serializedVersion: 2
+    x: -52.41
+    y: 1.59
+    width: 104.82
+    height: 80.82001
+  Window:
+    serializedVersion: 2
+    x: -0.15174387
+    y: -0.120000005
+    width: 0.30348775
+    height: 0.23400001
+  ShiftingWall: {x: 0, y: 60}
+  Prints:
+  - Text: SECTOR MAP  /  FLOOR 2
+    Position: {x: -0.15174387, y: 0.127}
+    Height: 0.0075
+    Anchor: 3
+  - Text: N
+    Position: {x: 0.14174387, y: 0.127}
+    Height: 0.0075
+    Anchor: 5
+  - Text: YOU
+    Position: {x: -0.051, y: -0.13}
+    Height: 0.0055
+    Anchor: 3
+  - Text: SHIFTING WALL
+    Position: {x: -0.0019999994, y: -0.13}
+    Height: 0.0055
+    Anchor: 3
+  - Text: A
+    Position: {x: -0.08975501, y: -0.03484856}
+    Height: 0.01
+    Anchor: 4
+  - Text: B
+    Position: {x: 0.089755006, y: -0.052220497}
+    Height: 0.01
+    Anchor: 4
+  - Text: C
+    Position: {x: -0.08975501, y: 0.028848544}
+    Height: 0.01
+    Anchor: 4
+  - Text: D
+    Position: {x: 0.089755006, y: 0.028848544}
+    Height: 0.01
+    Anchor: 4
+  References:
+  - Name: Junction south-west
+    World: {x: -25, y: 19}
+    Paper: {x: -0.072383076, y: -0.06959243}
+    OpenPaper: {x: -0.06638308, y: -0.06959243}
+    WallPaper: {x: -0.07901337, y: -0.06380179}
+    Junction: 1
+  - Name: Corridor south-east
+    World: {x: 24, y: 22}
+    Paper: {x: 0.06948774, y: -0.060906466}
+    OpenPaper: {x: 0.06948774, y: -0.054906465}
+    WallPaper: {x: 0.060801778, y: -0.060906466}
+    Junction: 0
+  - Name: Corridor north-west
+    World: {x: -24, y: 62.5}
+    Paper: {x: -0.06948775, y: 0.05635411}
+    OpenPaper: {x: -0.06948775, y: 0.06235412}
+    WallPaper: {x: -0.07817372, y: 0.05864142}
+    Junction: 0
+  - Name: Junction north-east
+    World: {x: 25, y: 61}
+    Paper: {x: 0.07238307, y: 0.052011125}
+    OpenPaper: {x: 0.078383066, y: 0.052011125}
+    WallPaper: {x: 0.07817371, y: 0.05864142}
+    Junction: 1
+  WallFingerprint: 4F3E7361875F1163BF8507A6E016324D8109A0330E80A0EF420A876C3801563F

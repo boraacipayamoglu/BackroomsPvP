@@ -1,6 +1,6 @@
 # Wall, flashlight, and handheld map plan
 
-Status as of 2026-12-14 — Steps 1 and 2 are implemented and automatically verified (WALL-FIX-v66). Bora accepted step 2 hands-on. The step 1 walkthrough is pending. Step 3 is planned. Do the steps in the order shown.
+Status as of 2026-12-14 — All three steps are implemented and automatically verified. Steps 1 and 2 are build WALL-FIX-v66, and step 3 is build **PAPER-MAP-v67**. Bora accepted step 2 hands-on. The step 1 walkthrough and the step 3 readability check are pending.
 
 ## 1. Correct the walls on both floors
 
@@ -22,5 +22,13 @@ Result: the cyan screen was the Editor's shader-compilation placeholder. The fir
 1. Use the corrected wall geometry to make one paper map for each floor. Draw fixed walls in dark ink. Leave open space for corridors and doorways.
 2. Keep the sector letters, north mark, and live dot for the carrier. Use the same scale for the walls and the dot. Check the dot at known positions in corridors and at junctions.
 3. Use a small symbol at the shifting wall as a provisional design. Check both maps at normal first-person size. Make sure the wall lines, letters, and dot are easy to read while standing and walking.
+
+Result: each floor has a printed sheet that Editor code (`HandheldMapAssets`) draws from the floor's wall collision. Fixed walls are dark ink. Floor you can walk on is blank paper, and solid ground is shaded. Doors are drawn as openings. The carrier's red dot is placed with the frame that the walls were drawn in, so both use one scale. The sector letters sit on solid ground, where the dot never goes. A blue ring with a dashed line marks the shifting wall, and a short legend names the dot and the ring.
+
+Each sheet saves four check points, two in corridors and two at junctions. The four-player test stands the carrier on each one and measures the carrier's own 1920 × 1080 frame. The dot is on the saved point, and the distances from the dot to the printed walls match the collision around the carrier within 0.2 m. The room build compares each picture with the wall collision at about 56,000 places per floor.
+
+The checks also show that they catch a mistake. A sheet printed half a metre out of place, or two percent too large, disagrees with the walls at more than 2,000 places. A carrier placed one metre off the dot is refused in 31 of 32 cases. A wall that grows by ten centimetres makes the saved sheet stale, and the room build then stops.
+
+Bora's readability check while standing and walking is pending. After a wall change, run **BackroomsPvP > Level > Redraw Handheld Maps**. The Floor 1 wall builder runs it too. [Guide](JourneyTestGuide.md#use-the-handheld-map) · [Floor 1 view](Verification/HandheldPaperMap-floor-1.jpg) · [Floor 2 view](Verification/HandheldPaperMap-floor-2.jpg) · [Verification](Verification/HandheldPaperMapEvidence.txt)
 
 Record the checks and the results for each step in the [project checklist](Checklist.md).

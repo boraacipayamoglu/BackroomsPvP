@@ -375,9 +375,12 @@ try {
             @('journey-ready-except-one','journey-last-rider-leaves','stop-host','finish')
     }
     if ($FieldMap) {
-        $commands = @('ready','start-client','map-home','map-contest','end-round','start-client','map-home','map-pickup1','map-read','map-move','security-pickup',
-            'place-attack','capture','map-dropped','map-pickup2','end-round','journey-start','map-home','map-pickup1',
-            'journey-code-position','journey-solve','journey-land','security-ride','map-new-floor','map-pickup1','map-read','map-carrier-leaves','stop-host','finish')
+        # Each floor's sheet saves four check points. The carrier stands on each one with the map raised.
+        $dots = @('map-dot-0','map-dot-1','map-dot-2','map-dot-3')
+        $commands = @('ready','start-client','map-home','map-contest','end-round','start-client','map-home','map-pickup1','map-read','map-move') + $dots +
+            @('security-pickup','place-attack','capture','map-dropped','map-pickup2','end-round','journey-start','map-home','map-pickup1',
+            'journey-code-position','journey-solve','journey-land','security-ride','map-new-floor','map-pickup1','map-read') + $dots +
+            @('map-carrier-leaves','stop-host','finish')
     }
     if ($NavigationTrials) {
         $commands = @('ready','trial-holding','end-round','trial-holding-alternate','end-round',
@@ -491,7 +494,7 @@ try {
     if ($PvpEntry) { $cases='accepted-roster-role-spawns,all-four-monster-identities,healthy-reset,prisoner-reset,invalid-start-atomicity,unchanged-admission,round-rejoin-rehost' }
     if ($FloorContent) { $cases='explicit-current-identity,malformed-missing-unsupported-start-atomicity,immutable-running-and-completed-identity,actual-admission-denial-no-slot-loss,host-start-guard,capture-reset,host-client-role-swap,round-rejoin-rehost' }
     if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost' }
-    if ($FieldMap) { $cases='single-owner-map,carrier-marker,capture-drop-both,recovery,floor-local-reset' }
+    if ($FieldMap) { $cases='single-owner-map,carrier-marker,printed-walls-and-dot-at-eight-check-points,capture-drop-both,recovery,floor-local-reset' }
     if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
