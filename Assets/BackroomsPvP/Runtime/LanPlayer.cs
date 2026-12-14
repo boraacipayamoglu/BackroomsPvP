@@ -229,6 +229,7 @@ namespace BackroomsPvP
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
             if (IsOwner) UpdateHeldMap();
+            WarmFlashlightShaders();
             UpdateFlashlightPose();
             UpdateInteraction();
         }

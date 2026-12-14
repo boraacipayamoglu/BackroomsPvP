@@ -1,0 +1,32 @@
+Flashlight first press, 2026-12-14. Unity 6000.6.6f1, Direct3D12. Room protocol unchanged: BackroomsPvP-LAN-WALL-FIX-v66. Base commit e522080 plus uncommitted flashlight changes.
+
+Cause
+All authored lights are unshadowed (LevelBlockoutChecks). The flashlight is a soft-shadowed spot light, so its first visible frame is the first frame with URP's _SHADOWS_SOFT keyword. Measured in the Editor: _ADDITIONAL_LIGHT_SHADOWS is already on with the light off; only _SHADOWS_SOFT changes when the light turns on.
+Every lit surface in view then needs a new shader variant. The project has Asynchronous Shader Compilation on, so the Editor draws those surfaces in its cyan placeholder until they compile. Built players have no placeholder and load the variants on first use.
+Reproduction (windowed Editor, cold Library/ShaderCache, async on, player camera settings, Floor 1 code-wing view): first beam frame 230117 of 230400 pixels placeholder cyan; it cleared after about 2.1-2.2 s (150-215 frames). With async compilation off (batch mode) the same first frame renders correctly, and the frame took 2.7 s to compile.
+The camera pose, player model and light pose were not involved: the light sits 0.54 m in front of the eye, aligned with the view.
+
+Change
+FlashlightShaderWarmup renders every scene material once (inactive objects included, so Floor 2 is covered) on small quads far below the level, lit by a spot light with the flashlight's settings and soft shadows. It runs once when a player's own view spawns, for survivors and the monster. In the Editor it compiles synchronously, so joining may pause for a few seconds with a cold shader cache. The beam's look, the scene, the wire format and the rules are unchanged, so the protocol stays v66.
+
+Editor check (Scripts/Test-FlashlightShaders.ps1 -Control): FlashlightShaders/aa1c29001b364fbd88ed953f12133863
+Cold shader cache each case, 13 poses (start view, six wall-view points on Floor 1, the same points with Floor 2 shown), placeholder pixels in each pose's first beam frame:
+control (no warm-up): [230117,230117,0,0,0,0,0,0,0,0,0,0,0] (pose 1 is the same view while the pose-0 compile was still running)
+warm-up (14 materials in the edited scene): [0,0,0,0,0,0,0,0,0,0,0,0,0] PASS
+Image: FlashlightFirstPress.jpg
+
+Room build: Build-Windows.ps1 -Scene Rooms passed all 60 check lines; the receipt matches all 467 hashed inputs of the working tree.
+
+Four-process fixtures on the new build, run one at a time; all peers exited 0:
+JourneyProgression 69 commands PASS: JourneyProgression/279cd2b4000c4e54bffa4085473d52dd
+JourneyProgression simulated network 69 commands PASS: JourneyProgression-NetworkConditions/efc6156a47fa412fb76ee5319a148a83
+SecurityAccess 32 commands PASS (monster-flashlight-denied): SecurityAccess/ddd031cd132b4d38a30cf3cc0de68ff5
+New flashlight-first steps in JourneyProgression: after round start, after a rescue, and after the elevator ride. Each free survivor presses F once from off; the monster checks it is refused.
+Normal network: 7 first presses (slots 1-3 at round start and after the rescue on Floor 1, slots 2-3 on Floor 2). Lit on the first press in 0.07-0.10 s, light 0.54 m in front of the eye, 0.0 degrees from the view, 1257-25875 brightened pixels, 0 placeholder pixels, warm-up drew 56 materials.
+Simulated network: the same 7 first presses, lit in 0.26-0.63 s, 0 placeholder pixels.
+
+Original arena (shared LanPlayer code): Build-Windows.ps1 -Scene Lan, then Test-Prototype.ps1 -Suite All. Movement, Flashlight (6 phases, rendered beam 15701 pixels) and Voice (12 phases) PASS on host and client.
+Editor launcher (Test-EditorClients.ps1): local-client checks PASS (18, current receipt), 4x smoke PASS, cleanup PASS.
+
+Not covered automatically: Editor Play mode itself (the Editor check renders through the same URP path outside Play mode), and how the pause while joining feels with a cold cache.
+Pending human check: Bora's first F press on the host and on a local client after round start, after a rescue and after the elevator ride, with the screen staying clear.

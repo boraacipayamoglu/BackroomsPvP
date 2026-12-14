@@ -1,6 +1,6 @@
 # Wall, flashlight, and handheld map plan
 
-Status as of 2026-12-14 — Step 1 is implemented and automatically verified (WALL-FIX-v66). Its player walkthrough is pending. Steps 2 and 3 are planned. Do the steps in the order shown.
+Status as of 2026-12-14 — Steps 1 and 2 are implemented and automatically verified (WALL-FIX-v66). Their hands-on checks are pending. Step 3 is planned. Do the steps in the order shown.
 
 ## 1. Correct the walls on both floors
 
@@ -14,6 +14,8 @@ Details and results: [wall fix plan](WallFixPlan.md).
 
 1. Start a fresh PvP round. Record the first press of **F** on the host and on a local client. The reported screen turns cyan, and the flashlight starts to work after several toggles. Check the camera view, the player model, and the light position when the screen changes.
 2. Correct the cause. Check the first toggle after round start, after rescue, and after the elevator ride. Make sure the beam works on the first press and the screen stays clear. Check that the monster cannot use a flashlight.
+
+Result: the cyan screen was the Editor's shader-compilation placeholder. The first soft-shadowed light switches on a new shader keyword for every lit surface. Each player's view now prepares those shaders when it spawns. The camera, player model and light pose were correct. [Guide](FlashlightTestGuide.md) · [Verification](Verification/FlashlightFirstPressEvidence.txt)
 
 ## 3. Improve the handheld map
 
