@@ -29,4 +29,4 @@ Original arena (shared LanPlayer code): Build-Windows.ps1 -Scene Lan, then Test-
 Editor launcher (Test-EditorClients.ps1): local-client checks PASS (18, current receipt), 4x smoke PASS, cleanup PASS.
 
 Not covered automatically: Editor Play mode itself (the Editor check renders through the same URP path outside Play mode), and how the pause while joining feels with a cold cache.
-Pending human check: Bora's first F press on the host and on a local client after round start, after a rescue and after the elevator ride, with the screen staying clear.
+User-accepted: Bora checked the flashlight hands-on on 2026-12-14 and reported that it works fine.

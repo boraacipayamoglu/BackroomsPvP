@@ -1,6 +1,6 @@
 # Wall, flashlight, and handheld map plan
 
-Status as of 2026-12-14 — Steps 1 and 2 are implemented and automatically verified (WALL-FIX-v66). Their hands-on checks are pending. Step 3 is planned. Do the steps in the order shown.
+Status as of 2026-12-14 — Steps 1 and 2 are implemented and automatically verified (WALL-FIX-v66). Bora accepted step 2 hands-on. The step 1 walkthrough is pending. Step 3 is planned. Do the steps in the order shown.
 
 ## 1. Correct the walls on both floors
 
