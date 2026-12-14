@@ -1,6 +1,6 @@
 # Test a two-floor journey
 
-Use the Room Greybox scene and matching **WALL-FIX-v66** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
+Use the Room Greybox scene and matching **PAPER-MAP-v67** Windows room clients. Each floor has its own symbol mapping and 120-second escape timer. Floor 1 uses radio sectors A–C. Floor 2 is a ventilation maze with radio sectors A–D. Backed signs mark the sectors at the main junctions. Radio reaches survivors in the same sector.
 
 1. Open **Room Greybox**, enter Play mode and click **Host PvP**.
 2. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. Wait for **4/4**, then click **Start two-floor journey**. Use Alt+Tab and Esc to switch windows. [Local client setup](LocalPvpTestGuide.md)
@@ -17,11 +17,16 @@ The automated four-process fixture uses owner attack, rescue and code requests, 
 
 1. Start a PvP round. As a free survivor, visit Security. On Floor 1 the folded paper sits on a shelf at the former wall map. On Floor 2 the shelf is beside the CCTV station.
 2. Aim at the paper and press **E**. Once one survivor takes it, the shelf is empty for everyone. Click in the game to capture the mouse. Hold **M** to raise the map and release **M** to lower it.
-3. Read the sector letters with north at the top. The red mark moves with the carrier. Use voice to tell a friend where you are. The sheet has no printed passages or teammate markers.
-4. If the carrier is captured, the map and any carried security card drop at the capture site. Another free survivor can aim at each item and press **E**. A carrier who disconnects also drops the map.
-5. The map belongs to its floor. After the elevator ride, collect the next map at Floor 2 Security. A security card carried aboard still belongs to its survivor.
+3. Read the map with north at the top. Dark lines are the fixed walls. Light paper is floor you can walk on, and the darker shade is solid ground. Doors are drawn as openings, so a locked shortcut door looks open. The blue ring marks the shifting wall. The sector letters sit on solid ground.
+4. Find the red dot. It is the carrier, drawn at the same scale as the walls. Walk along a corridor and through a junction, and compare the dot with the walls around you. Use voice to tell a friend where you are. The sheet has no teammate markers.
+5. If the carrier is captured, the map and any carried security card drop at the capture site. Another free survivor can aim at each item and press **E**. A carrier who disconnects also drops the map.
+6. The map belongs to its floor. After the elevator ride, collect the next map at Floor 2 Security. A security card carried aboard still belongs to its survivor.
 
-[Handheld views from both floors](Verification/HandheldSectorMaps.jpg). The 29-step four-player Windows test covered competing owner pickup requests, a moving private marker, capture with both items, recovery by a teammate, a fresh pickup on the next floor, and a live carrier disconnect. To repeat, run `Scripts/Test-CctvLifecycle.ps1 -FieldMap` with the matching Windows room player. Evidence folder: `FieldMap/e3361685da9143428e130a78bb1de9c0`.
+Views from the carrier's eyes: [Floor 1](Verification/HandheldPaperMap-floor-1.jpg) · [Floor 2](Verification/HandheldPaperMap-floor-2.jpg). Reading the map at normal size while standing and walking is a pending hands-on check.
+
+The 37-step four-player Windows test covers competing owner pickup requests, the printed sheet, a moving private dot, capture with both items, recovery by a teammate, a fresh pickup on the next floor, and a live carrier disconnect. On each floor it also stands the carrier on four saved check points, two in corridors and two at junctions. There it measures the carrier's own frame: where the dot is drawn, and how far the printed walls are from the dot. As a control, it also compares the frame with places one metre off the dot in four directions. The same measurement must refuse at least two of them. To repeat, run `Scripts/Test-CctvLifecycle.ps1 -FieldMap` with the matching Windows room player. Evidence folder: `FieldMap/49af596f6f604a619578fc1cc4a4cb42`. [Verification](Verification/HandheldPaperMapEvidence.txt)
+
+Both sheets are drawn from the wall collision. After a wall change, choose **BackroomsPvP > Level > Redraw Handheld Maps**, then build the room test again. **BackroomsPvP > Checks > Run Handheld Map Checks** compares the saved pictures with the walls. The room build runs the same check and stops when a sheet no longer matches.
 
 ## Playtest navigation and chases on the shared layout
 

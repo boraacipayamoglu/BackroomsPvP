@@ -6,6 +6,7 @@ Machine-specific absolute paths in these records identify the original local run
 
 ## Records, newest first
 
+- [HandheldPaperMapEvidence.txt](HandheldPaperMapEvidence.txt) (2026-12-14): PAPER-MAP-v67 handheld paper maps drawn from the wall collision. The Editor and build checks with their controls, the four-player handheld-map fixture with the dot measured at eight check points, and the launcher, journey and arena runs. Bora's readability check is pending.
 - [WallFixEvidence.txt](WallFixEvidence.txt) (2026-12-14): WALL-FIX-v66 wall, level and build checks, and the four-player level, journey, navigation, security and handheld-map fixtures on the corrected walls.
 - [FlashlightFirstPressEvidence.txt](FlashlightFirstPressEvidence.txt) (2026-12-14): First-press shader counts in a cold Editor with and without the warm-up, and the journey, security, arena and launcher runs.
 - [RouteStudyEvidence.txt](RouteStudyEvidence.txt) (2026-11-30): Route lengths and sightlines for the Holding rescue and the Floor 2 fan junction, the level suite and the Editor launcher, as preparation for the shared-layout playtest.
@@ -35,4 +36,4 @@ Machine-specific absolute paths in these records identify the original local run
 
 ## Pictures
 
-The 18 pictures show the current floors: the wall-fix plans and views, the floor-fit repairs, the lighting, the elevator cabin, the route layouts, the eye-height views, the fan corner, the handheld maps and the flashlight's first frame.
+The 19 pictures show the current floors: the wall-fix plans and views, the floor-fit repairs, the lighting, the elevator cabin, the route layouts, the eye-height views, the fan corner, the handheld paper map of each floor as its carrier sees it, and the flashlight's first frame.

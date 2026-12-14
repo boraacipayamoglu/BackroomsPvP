@@ -21,7 +21,12 @@ namespace BackroomsPvP
     {
         private readonly NetworkVariable<MapLocation> floorMap = new(new MapLocation(ulong.MaxValue, default));
         internal BoxCollider MapPickup { get; private set; }
-        internal RoomVoiceBounds MapBounds => Lobby.Floor == 2 ? Session.Rooms.FloorTwoVoiceBounds : Session.Rooms.VoiceBounds;
+        // The printed sheet for each floor, drawn from its walls by HandheldMapAssets.
+        public FloorMapSheet FloorOneMap, FloorTwoMap;
+        internal FloorMapSheet MapSheet => Lobby.Floor == 2 ? FloorTwoMap : FloorOneMap;
+        public bool HasMapSheets => FloorOneMap != null && FloorOneMap.IsFor(1) &&
+            (Session == null || Session.Rooms == null || Session.Rooms.FloorTwoLayout == null ||
+                FloorTwoMap != null && FloorTwoMap.IsFor(2));
         public bool HasFloorMap(ulong id) => PvpRunning && id != ulong.MaxValue && floorMap.Value.Carrier == id;
         private SecurityFloorMap MapAnchor => Session?.Rooms?.Level?.Facility?.SecurityMap;
 
@@ -36,6 +41,7 @@ namespace BackroomsPvP
         private void SpawnFloorMap()
         {
             if (MapAnchor == null) return;
+            if (!HasMapSheets) Debug.LogError("[BPVP-FIELD-MAP] Missing or invalid floor map sheet; round start is blocked.");
             var paper = GameObject.CreatePrimitive(PrimitiveType.Cube);
             paper.name = "Folded sector map";
             paper.transform.SetParent(transform, true);

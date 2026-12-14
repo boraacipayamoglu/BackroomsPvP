@@ -117,8 +117,8 @@ namespace BackroomsPvP
                 return Finite(matrix.determinant) && Mathf.Abs(matrix.determinant) > 1e-8f;
             }
         }
-        // A sector can contain several acoustic regions. The paper shows only its letter.
-        internal bool TryGetMapExtent(int sector, out Bounds extent)
+        // A sector can contain several acoustic regions. The paper map shows only its letter. Sector 0 means the whole floor.
+        public bool TryGetMapExtent(int sector, out Bounds extent)
         {
             extent = default;
             if (!HasAuthoredRegions || !ValidRegions()) return false;

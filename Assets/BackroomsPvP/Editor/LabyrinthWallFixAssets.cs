@@ -282,6 +282,7 @@ namespace BackroomsPvP.Editor
             LabyrinthLevelAssets.AuthorWalks(rooms, run);
             Physics.SyncTransforms();
             LabyrinthLevelAssets.RefreshMap(run, facility.SecurityMap);
+            HandheldMapAssets.Regenerate(run);
             EditorUtility.SetDirty(facility);
             EditorUtility.SetDirty(rooms.Level);
             EditorUtility.SetDirty(rooms.CctvCameras);
@@ -299,6 +300,7 @@ namespace BackroomsPvP.Editor
             CctvCameraAssets.CheckWiring();
             PvpEntryChecks.Run();
             SecurityMapChecks.Run();
+            HandheldMapAssets.CheckWiring();
             LevelBlockoutChecks.Run();
         }
 

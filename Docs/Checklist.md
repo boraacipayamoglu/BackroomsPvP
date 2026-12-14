@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-12-14 for build **WALL-FIX-v66**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
+Updated 2026-12-14 for build **PAPER-MAP-v67**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
 
 | State | Meaning |
 | --- | --- |
@@ -15,7 +15,7 @@ Updated 2026-12-14 for build **WALL-FIX-v66**. [Game plan](GamePlan.md) · [Curr
 | --- | --- | --- |
 | Implemented and automatically verified | **Step 1, walls.** **WALL-FIX-v66** rebuilds Floor 1 as 237 straight 0.42 m walls with square corners. Staircases, posts, slits and fins are gone, and every visible opening is at least 1.2 m wide. Stations, doors and Holding are unchanged, and some walks are up to 3 m shorter. On Floor 2, the fan approach screen ends flush with its wall. | The room build and the four-player fixtures passed. Bora's walkthrough is pending. [Plan](WallFixPlan.md) · [Before](Verification/WallFix-floor-1-plan-before.jpg) · [After](Verification/WallFix-floor-1-plan-after.jpg) · [Verification](Verification/WallFixEvidence.txt) |
 | Done | **Step 2, flashlight.** The first **F** press lights the beam at once, and the screen stays clear. Each player's view prepares the soft-shadow shaders when it spawns. The monster still has no flashlight. | Bora checked it hands-on on 2026-12-14. The journey fixtures check the first press after round start, after a rescue and after the elevator ride. [Guide](FlashlightTestGuide.md) · [Before/after](Verification/FlashlightFirstPress.jpg) · [Verification](Verification/FlashlightFirstPressEvidence.txt) |
-| Next | **Step 3, handheld map.** A paper map per floor, drawn from the corrected walls. | [Plan](WallFlashlightMapPlan.md) |
+| Implemented and automatically verified | **Step 3, handheld map.** **PAPER-MAP-v67** prints one paper map per floor from the floor's wall collision. Fixed walls are dark ink, floor you can walk on is blank paper and solid ground is shaded. The carrier's red dot uses the same scale as the walls. The sheet keeps the sector letters and the north mark, and a blue ring marks the shifting wall. A later wall change only needs **BackroomsPvP > Level > Redraw Handheld Maps**. | The room build, the four-player map test, the two-floor journey test and the Editor launcher check passed. The map test stands the carrier on two corridor and two junction check points on each floor and measures the carrier's own frame. Bora's readability check is pending. [Plan](WallFlashlightMapPlan.md) · [Floor 1](Verification/HandheldPaperMap-floor-1.jpg) · [Floor 2](Verification/HandheldPaperMap-floor-2.jpg) · [Verification](Verification/HandheldPaperMapEvidence.txt) |
 
 ## Done
 
@@ -53,7 +53,7 @@ Bora has not accepted these hands-on. Where a hands-on check is open, the row na
 | Implemented and automatically verified | Repaired overlapping wall faces, divided light fixtures and model mounts on both floors. | Player walkthrough is open. [Verification](Verification/FloorFitEvidence.txt) · [Before and after](Verification/FloorFitViews.jpg) |
 | Implemented and automatically verified | **Two-floor journey.** A fresh puzzle on each floor, an elevator ride with shared voice, a **Ready** vote from every connected player, the same monster, returning prisoners and a final escape. | The elevator ride, the **Ready** button and live listening are pending. [Guide](JourneyTestGuide.md) · [Verification](Verification/JourneyEvidence.txt) · [Elevator](Verification/ElevatorCabin.jpg) |
 | Implemented and automatically verified | **Security card.** One card opens three shortcut doors and lets its carrier speak through the selected camera. A card carried into the elevator reaches Floor 2. The flashlight is for survivors only. | Live camera voice (**T**) and the feel of right-drag aiming are pending. [Guide](SecurityAccessGuide.md) · [Verification](Verification/SecurityAccessEvidence.txt) |
-| Implemented and automatically verified | **Handheld map.** One collectible sector map per floor. Its carrier raises it with **M**. Capture drops carried items. | Step 3 of the current plan improves its readability. [Guide](JourneyTestGuide.md#use-the-handheld-map) · [Views](Verification/HandheldSectorMaps.jpg) |
+| Implemented and automatically verified | **Handheld map.** One collectible paper map per floor. Its carrier raises it with **M**. It shows the fixed walls, the sector letters, north, the shifting wall and the carrier's own position. Capture drops carried items. | Reading it at normal size, standing and walking, is pending. [Guide](JourneyTestGuide.md#use-the-handheld-map) · [Floor 1](Verification/HandheldPaperMap-floor-1.jpg) · [Floor 2](Verification/HandheldPaperMap-floor-2.jpg) · [Verification](Verification/HandheldPaperMapEvidence.txt) |
 | Implemented and automatically verified | **Cameras.** Ten CCTV cameras with worn steel housings. The operator picks a view with **1**–**9** and **0** and can turn it by five degrees. The camera in use blinks. | Camera appearance and the usefulness of the ten views are pending. [Guide](SecurityAccessGuide.md) · [Verification](Verification/CctvFinishEvidence.txt) |
 | Implemented and automatically verified | **Code terminal window.** Four digit slots, a keypad, keyboard shortcuts and result messages. | In-game appearance and the mouse keypad are pending. [Guide](CodeTerminalTestGuide.md) · [Verification](Verification/CodeWindowEvidence.txt) |
 | Implemented and automatically verified | **Timed escape.** The correct code starts a 120-second countdown with red beacons. There is no speed boost. Expiry defeats everyone. | The timer, warning and result screens are pending. [Guide](EscapeFinaleTestGuide.md) · [Verification](Verification/LabyrinthTrialEvidence.txt) |
@@ -67,7 +67,7 @@ Bora has not accepted these hands-on. Where a hands-on check is open, the row na
 | Implemented and automatically verified | **Local test tools.** The Editor launcher refuses stale clients by their build receipt. A network preset adds 100 ms delay, 20 ms jitter and 1% loss. | A hands-on check of the network menu is optional. [Guide](LocalPvpTestGuide.md) · [Verification](Verification/LocalPvpLauncherEvidence.txt) |
 | Implemented and automatically verified | **Code foundations.** Ordered player input. Round lifecycle with a fixed result. An engine-free rules assembly. A check of development and release builds. Saved scene data for spawns, capture spots, the exit, cameras, clues, the defense zone, voice areas and floor identity, which blocks a start when it is missing. Floor progress and the puzzle source. Connection tracing and join snapshots. | The room build runs these rule checks on every build. No hands-on check is needed. [Foundation plan](FoundationPlan.md) |
 
-The latest full run is in [WallFixEvidence.txt](Verification/WallFixEvidence.txt) and [FlashlightFirstPressEvidence.txt](Verification/FlashlightFirstPressEvidence.txt). It covers the room build, the level walks, the two-floor journey with and without simulated network conditions, the navigation trials, the security card and the handheld map.
+The latest full run is in [WallFixEvidence.txt](Verification/WallFixEvidence.txt) and [FlashlightFirstPressEvidence.txt](Verification/FlashlightFirstPressEvidence.txt). It covers the room build, the level walks, the two-floor journey with and without simulated network conditions, the navigation trials, the security card and the handheld map. The runs on **PAPER-MAP-v67** are in [HandheldPaperMapEvidence.txt](Verification/HandheldPaperMapEvidence.txt).
 
 Two known issues are not regressions and are not fixed. Three Unity Search indexing exceptions appear during Editor Play-lifecycle runs. A join under simulated network conditions sometimes stalls before approval.
 
@@ -76,6 +76,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 | State | Check | Where |
 | --- | --- | --- |
 | Pending | Walk Floor 1 after the wall correction. | [Wall fix plan](WallFixPlan.md) |
+| Pending | Read the handheld map on both floors at normal size, standing and walking. Judge the wall lines, the letters, the dot and the shifting-wall symbol. Compare the dot with the walls around you in a corridor and at a junction. | [Journey guide](JourneyTestGuide.md#use-the-handheld-map) |
 | Pending | Look at the maze and the cameras alone. Judge navigation, landmarks and visual feel. | [Labyrinth guide](LabyrinthTrialGuide.md) |
 | Pending | Speak through a camera with **T** and try right-drag aiming. | [Security access guide](SecurityAccessGuide.md) |
 | Pending | Listen with real microphones: shared lobby, elevator and results voice, same-sector radio and voice after a floor change. | [Lobby voice guide](LobbyVoiceGuide.md) · [Journey guide](JourneyTestGuide.md) |
@@ -92,7 +93,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 | State | Work |
 | --- | --- |
-| Next | Finish the handheld map, then run the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
+| Next | Bora reads the new handheld map. Then run the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
 | Next | Foundation: continue separating session, journey and floor ownership. [Foundation plan](FoundationPlan.md) |
 | Later | Designed, not built: three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. [Game plan, section 4](GamePlan.md#4-chosen-not-built) |
 | Later | Ideas that are not chosen, such as progression items, jumpscares, remote doors and traps, and a survival reward. [Game plan, section 5](GamePlan.md#5-ideas-not-chosen) |

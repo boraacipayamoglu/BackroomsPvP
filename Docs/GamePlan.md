@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **WALL-FIX-v66**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **PAPER-MAP-v67**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -112,7 +112,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Cameras | One free survivor at a time uses the station in Security. It has ten views (**1**–**9** and **0**), and each view can be turned by up to 5 degrees. The camera in use blinks. Puzzle displays are hidden on the views. |
 | Warning lamp (**R**) | The camera operator flashes a yellow lamp at the selected camera for 3 seconds. Everyone sees it. The team shares a 45-second cooldown. |
 | Security card | One card, deeper in Sector A. Its carrier opens three shortcut doors, which stay open for the floor. Its carrier can also speak through the selected camera (hold **T**), and survivors and the monster near that camera hear it. |
-| Handheld map (**M**) | One paper map per floor, at Security. Only its carrier sees it. It shows the sector letters and the carrier's own position, with north at the top. It shows no walls and no other players. |
+| Handheld map (**M**) | One paper map per floor, at Security. Only its carrier sees it. It shows the floor's fixed walls in dark ink, the sector letters, a blue ring at the shifting wall (a provisional symbol) and the carrier's own position as a red dot, with north at the top. The walls and the dot use one scale. Doors are drawn as openings. It shows no other players. The sheets are drawn from the wall collision (decision 095). Implemented and automatically verified. Bora's readability check is pending. |
 | Dropped items | A carrier who is captured or disconnects drops the map and the card on the spot. Another free survivor can pick them up. |
 | Electrical defense | A switch in Auxiliary Power turns on one fixed zone for 8 seconds. The monster moves at half speed inside it and can still attack. The switch has a 20-second cooldown. |
 | Fuse | The monster breaks the fuse in Maintenance with an attack, and the defense stops working. A survivor repairs it by holding **E** for 2 seconds. |
@@ -137,7 +137,6 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 
 | What | Chosen direction | Still open |
 | --- | --- | --- |
-| Better handheld map | A paper map per floor with the real walls drawn in dark ink, sector letters, a north mark and a symbol for the shifting wall. It is the next step of the [current plan](WallFlashlightMapPlan.md). | Whether it is readable at first-person size. |
 | Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
 | Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
 | Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
@@ -189,7 +188,7 @@ Smaller open points are in the "Still open" column of section 4.
 
 ## 8. What happens next
 
-1. Finish the better handheld map. It is step 3 of the [current plan](WallFlashlightMapPlan.md).
+1. Bora reads the new handheld map on both floors, standing and walking. It is step 3 of the [current plan](WallFlashlightMapPlan.md), and it is implemented and automatically verified.
 2. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 3. Decide the open decisions in section 6, in order. Record each one as a numbered entry in [Decisions.md](Decisions.md) and update this plan.
 4. Pick the next thing to build from section 4.

@@ -6,6 +6,8 @@ Current work follows the [wall, flashlight, and handheld map plan](WallFlashligh
 
 Step 1, the wall correction, follows the [wall fix plan](WallFixPlan.md). It is implemented and automatically verified. The player walkthrough is pending.
 
-Step 2, the flashlight's first press, is done. Bora accepted it hands-on on 2026-12-14. Step 3, the handheld map, is next.
+Step 2, the flashlight's first press, is done. Bora accepted it hands-on on 2026-12-14.
+
+Step 3, the handheld map, is implemented and automatically verified as build **PAPER-MAP-v67**. Each floor's paper map is drawn from its wall collision. Bora's readability check is pending.
 
 The [checklist](Checklist.md) lists what is built and which hands-on checks are still pending. The [foundation plan](FoundationPlan.md) describes how the code should be organized.

@@ -57,6 +57,7 @@ namespace BackroomsPvP
         {
             if (!IsServer || transitionInProgress || Terminal == null || !Terminal.IsSpawned || Panel == null || !Panel.IsSpawned ||
                 Exit == null || !Exit.HasValidLanding || !HasValidPuzzleBindings || !HasCapturePositions || !HasDefensePresentation || !HasWallPresentation ||
+                MapPickup != null && !HasMapSheets ||
                 Session == null || Session.Rooms == null || !Session.Rooms.HasValidVoiceBounds || !Session.Rooms.HasValidCommunication ||
                 !Session.Rooms.TryGetContentIdentity(out var content))
             {
