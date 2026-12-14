@@ -24,7 +24,7 @@ With Unity closed, run these commands sequentially from the repository root:
 ./Scripts/Test-Prototype.ps1 -Suite Exit -BasePort 7862
 ```
 
-The build checks all 720 mappings and scene wiring. The Run fixture forces initial puzzle ID 0 on the host (answer 0120), reads the displayed key on each peer, checks changing mappings at two restarts, rejects the old answer with a current-run request, and preserves the mapping through reconnect. Code exercises submission validation and normal rehosting. Exit remains a collision-only fixture with automatic completion suppressed. See `Progress.md` for actual results.
+The build checks all 720 mappings and scene wiring. The Run fixture forces initial puzzle ID 0 on the host (answer 0120), reads the displayed key on each peer, checks changing mappings at two restarts, rejects the old answer with a current-run request, and preserves the mapping through reconnect. Code exercises submission validation and normal rehosting. Exit remains a collision-only fixture with automatic completion suppressed.
 
 The host Console/log records `[BPVP-PUZZLE] Started puzzle id=N`. To reproduce that initial mapping in a Windows development player:
 
@@ -32,4 +32,4 @@ The host Console/log records `[BPVP-PUZZLE] Started puzzle id=N`. To reproduce t
 & ./Builds/Rooms/BackroomsPvP.exe -lanHost -puzzleId 0
 ```
 
-Replace 0 with the reported ID (0â€“719). This debug option affects initial hosting, not in-session restart; a restart still changes the mapping. Invalid options are ignored. Normal Editor Play uses random selection. The ID identifies the mapping, not a whole gameplay replay.
+Replace 0 with the reported ID (0–719). This debug option affects initial hosting, not in-session restart; a restart still changes the mapping. Invalid options are ignored. Normal Editor Play uses random selection. The ID identifies the mapping, not a whole gameplay replay.

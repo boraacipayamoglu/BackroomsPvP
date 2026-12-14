@@ -1,6 +1,8 @@
 # Technical decisions
 
-For the consolidated current rules, read [CurrentRules.md](CurrentRules.md). Entries below preserve decisions at their recorded time; later accepted decisions supersede earlier conflicting proposals. Decision 032 records the foundation review and latest journey direction.
+For the current rules, read the [game plan](GamePlan.md). Entries below preserve decisions at their recorded time; later accepted decisions supersede earlier conflicting proposals. Decision 032 records the foundation review and latest journey direction.
+
+Older entries name documents, scripts and evidence files that were removed when the project folder was cleaned on 2026-12-14 (decision 094). Those files are in the Git history at commit `54850b5`.
 
 Updated: 2026-10-20. Networking/Steam sources were checked during the 2026-10-18/19 implementation; flashlight API and installed-package checks are recorded under decision 006.
 
@@ -635,7 +637,7 @@ Bora selected connected rooms/corridors with recognizable landmarks and loops, m
 
 Use an authored network of rooms, corridor junctions and asymmetric connections. Keep the southern entrance/service core, original shifting doorway and exit, distribute the boards/code/switch/fuse/CCTV, and give Holding west/east approaches that diverge outside it. Required world-device anchors keep spawned colliders/labels aligned; required local holding bounds replace the legacy Room-1-only destination assumption. Existing reach, held rescue, life/role, ownership and privacy rules remain. Keep the three communication sectors and adjacent radio chain; no implicit interior acoustic partitions. Current fixed CCTV feeds remain front-doorway views.
 
-The 90 m size is our selected blockout target, not a reported measurement of either reference game. See [FacilityLevelPlan.md](FacilityLevelPlan.md). No copied assets, runtime procedural generation, AI/PvE, new floors or deferred mechanics are selected.
+The 90 m size is our selected blockout target, not a reported measurement of either reference game. See FacilityLevelPlan.md. No copied assets, runtime procedural generation, AI/PvE, new floors or deferred mechanics are selected.
 
 ## 063 - Provisional larger-floor escape time (2026-10-29)
 
@@ -659,7 +661,7 @@ Represent this through explicit within-room graph links 1→1, 2→2, 3→3 in t
 
 ## 066 - Separated floor entry and physical navigation (2026-10-29)
 
-Bora selected survivors starting together at an entrance and the monster starting in a separate area with no direct sightline. Bora also requested a static floor map at Security plus some world signs and landmarks. These are selected next steps, not implemented by the radio change. Keep a static building map separate from player tracking, live objective arrows and puzzle answers. No new floor, spawn protection, countdown or random spawn policy is inferred. See [FloorEntryAndNavigationPlan.md](FloorEntryAndNavigationPlan.md) for the first authored placement, ownership and verification boundaries.
+Bora selected survivors starting together at an entrance and the monster starting in a separate area with no direct sightline. Bora also requested a static floor map at Security plus some world signs and landmarks. These are selected next steps, not implemented by the radio change. Keep a static building map separate from player tracking, live objective arrows and puzzle answers. No new floor, spawn protection, countdown or random spawn policy is inferred. See FloorEntryAndNavigationPlan.md for the first authored placement, ownership and verification boundaries.
 
 ## 067 - Authored layout variants for future journeys (2026-10-30)
 
@@ -712,11 +714,11 @@ Continue foundation work by exposing completion observation through `IPuzzleProg
 
 Bora superseded the proposal to restore a returning friend's playable role. For future multi-floor journeys, a disconnected survivor is removed from the free/active survivor count immediately; remaining survivors may continue and the existing no-free defeat rule applies. A returning original participant receives spectator access only while that journey remains ongoing. Shared puzzle/floor progress is retained. A monster disconnect ends the journey as interrupted with no winner, and everyone disconnecting ends it. There is no automatic monster replacement or active-role recovery.
 
-Current listen-server host loss still stops authority for everyone. Host/state migration, dedicated hosting, unrelated late guests, spectator-to-player promotion and special-rescue eligibility for departed players are separate decisions. The current one-floor prototype continues ending on any disconnect until identity, participation and admission integration are implemented. [ReconnectPlan.md](ReconnectPlan.md) records the implementation order and data-only policy boundary.
+Current listen-server host loss still stops authority for everyone. Host/state migration, dedicated hosting, unrelated late guests, spectator-to-player promotion and special-rescue eligibility for departed players are separate decisions. The current one-floor prototype continues ending on any disconnect until identity, participation and admission integration are implemented. ReconnectPlan.md records the implementation order and data-only policy boundary.
 
 ## 079 - LAN profiles first; returning spectators may be specially rescued (2026-11-01)
 
-Bora selected anonymous LAN prototype identities before Steam integration for the first spectator-rejoin foundation. Persist separate local profiles for same-PC tests and map them to host-assigned session participant numbers independently of connection IDs. This is not account authentication. Reject duplicate active claims; reset remembered mappings on host shutdown. Room capability becomes IDENTITY-v51; the existing arena retains LIGHT-v12. [LAN identity guide](LanIdentityGuide.md).
+Bora selected anonymous LAN prototype identities before Steam integration for the first spectator-rejoin foundation. Persist separate local profiles for same-PC tests and map them to host-assigned session participant numbers independently of connection IDs. This is not account authentication. Reject duplicate active claims; reset remembered mappings on host shutdown. Room capability becomes IDENTITY-v51; the existing arena retains LIGHT-v12. LanIdentityGuide.md.
 
 Bora also selected future special-rescue eligibility for returning spectators. Rejoining alone still grants only spectator access; a later explicit rescue opportunity may restore play. This supersedes the previously open eligibility question, without adding a rescue location, cost, timing, life reset or floor transition. Those details remain to be designed. No live mid-round rejoining or rescue promotion is enabled in this identity checkpoint.
 
@@ -724,7 +726,7 @@ Bora also selected future special-rescue eligibility for returning spectators. R
 
 Continue the approved rejoin foundation with a server-owned roster of four original participant IDs and one original monster. Connection bindings may depart or return in spectator mode without rewriting original facts. Life conditions stay independent: imprisonment/elimination is not a network disconnect, and a bound original player is not necessarily a free survivor. Closing a roster freezes it; lobby activity cannot resume an ended journey.
 
-The current one-floor coordinator prepares this roster before reset and commits it only on a successful start. A missing trusted identity mapping blocks the reset atomically. Accepted results close the roster; despawn/rehost clears it. Current disconnect outcomes, replicated snapshots and late-join rejection remain unchanged. Room capability is JOURNEY-ROSTER-v52 for the accepted roster/start contract, with the existing payload format and network declarations retained. The future spectator-rebind primitive remains outside live admission until permissions, cleanup and outcomes are integrated together. [Guide](JourneyRosterGuide.md).
+The current one-floor coordinator prepares this roster before reset and commits it only on a successful start. A missing trusted identity mapping blocks the reset atomically. Accepted results close the roster; despawn/rehost clears it. Current disconnect outcomes, replicated snapshots and late-join rejection remain unchanged. Room capability is JOURNEY-ROSTER-v52 for the accepted roster/start contract, with the existing payload format and network declarations retained. The future spectator-rebind primitive remains outside live admission until permissions, cleanup and outcomes are integrated together. JourneyRosterGuide.md.
 
 ## 081 - Returning survivors immediately watch living teammates (2026-11-07)
 
@@ -773,3 +775,19 @@ Floor 1 ends when all remaining free survivors board the open elevator. Everyone
 ## 092 - Use one straight 0.42 m wall for Floor 1 (2026-12-14)
 
 Bora chose to close every gap that looks like a passage but is too narrow to use, to merge staggered fins into flat walls, and to use one wall thickness everywhere. Small route changes are allowed. Floor 1 walls are now an explicit list in the wall-fix builder. Each wall is 0.42 m thick and lies on a half-metre line, and the walls meet at square corners. Any opening that a player can see is at least 1.2 m wide. Security doors stay 0.45 m, and the moving shifting-wall panel keeps its tested size. [Wall fix plan](WallFixPlan.md) · [Verification](Verification/WallFixEvidence.txt)
+
+## 093 - One game plan replaces the older overviews and rule documents (2026-12-14)
+
+Bora approved GamePlan.md as the main reference for the game. It keeps four kinds of statement apart: what is built, what Bora chose for later, ideas that are not chosen, and open decisions. It replaces GameOverview.md, Design.md, Specification.md, DeferredFeatures.md and CurrentRules.md. Those files stay in the project as history. No game rule changed. A new decision updates the game plan and gets a numbered entry here. [Game plan](GamePlan.md)
+
+## 094 - Clean the project folder and use Git history as the archive (2026-12-14)
+
+Bora asked for the project folder to be as clean as possible, with no unneeded, confusing or old parts. These parts were removed:
+
+- 68 documents, with one old route-study picture and the PDF copy of the overview: the five files that the game plan replaced, the progress logs, and the guides and plans for layouts and steps that the labyrinth replaced.
+- 88 verification records and pictures from before the labyrinth layout of 2026-10-31.
+- The Unity template leftovers: the readme asset, the tutorial scripts and the sample scene.
+- 28 one-line test scripts. Each one only passed a switch to `Scripts/Test-CctvLifecycle.ps1`, which runs the same fixture.
+- Old build archives and raw test output. Git does not track them, so they went to the Recycle Bin. The old Codex scratch folder beside the project went there too.
+
+This changes decision 093, which kept the replaced files in the project as history. Git history is the archive now. Every removed tracked file is at commit `54850b5`. `git show 54850b5:Docs/CurrentRules.md` prints the old rules, and `git checkout 54850b5 -- Docs/CurrentRules.md` restores the file. The checklist is now a shorter table that keeps every state. No game rule, scene content or network protocol changed. After the removal, both Windows builds, the Editor launcher check, the four-player handheld-map fixture (`FieldMap/29f2bf8d5c3c427ba19667b86543ba9c`, 29 commands), the seven single-feature smoke scripts and the arena Flashlight and Movement suites passed. The voice suites were not run. [Checklist](Checklist.md) · [Game plan](GamePlan.md)

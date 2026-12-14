@@ -11,7 +11,7 @@ The host admits only a disconnected original survivor during an active round. A 
 
 A monster departure interrupts the round without a winner. If every remaining free survivor is already on the unlocked landing, a teammate's departure can complete their escape. If the departure leaves zero free survivors, the monster wins under the existing escape deadline rules. Host loss closes the session. Future special rescue remains a separate mechanic.
 
-Run `Scripts/Test-SpectatorRejoin.ps1` for the four-player check. Add `-NetworkConditions` for the project's simulated delay and packet loss. The fixture uses two client-driven shutdowns to verify repeated return. It uses host-driven disconnects for the final teammate and outcome checks within the actual 120-second escape deadline. Use `Scripts/Test-Escape.ps1` to exercise the already-at-exit case.
+Run `Scripts/Test-CctvLifecycle.ps1 -SpectatorRejoin` for the four-player check. Add `-NetworkConditions` for the project's simulated delay and packet loss. The fixture uses two client-driven shutdowns to verify repeated return. It uses host-driven disconnects for the final teammate and outcome checks within the actual 120-second escape deadline. Use `Scripts/Test-Escape.ps1` to exercise the already-at-exit case.
 
 The simulated host can take about 30 seconds to register a client shutdown. Earlier logs also record an intermittent stall before the approval callback. Those traces locate the failure before game admission and leave its cause open.
 

@@ -15,4 +15,4 @@ Unity stores these values using local PlayerPrefs. Editor and standalone players
 
 ## Verification boundary
 
-See `Verification/MouseControlsEvidence.txt` and `Progress.md` for the actual compilation, UI and regression results. Human comfort/DPI preference remains personal. Earlier timed-escape and network-menu manual checks retain their existing status.
+See `Verification/MouseControlsEvidence.txt` for the actual compilation, UI and regression results. Human comfort/DPI preference remains personal.

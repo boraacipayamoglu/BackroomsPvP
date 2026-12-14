@@ -1,0 +1,211 @@
+# BackroomsPvP game plan
+
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **WALL-FIX-v66**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+
+This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
+
+| Status | Meaning | Section |
+| --- | --- | --- |
+| **Built** | In the game today. It passes the automated tests. | 2 and 3 |
+| **Chosen** | Bora chose the direction. It is not built. Details can still be open. | 4 |
+| **Idea** | Discussed, not chosen. Nobody builds it without a decision. | 5 |
+| **Open** | A question that needs Bora's decision. | 6 |
+
+"Built" does not mean Bora tried it by hand. The [Checklist](Checklist.md) tracks that.
+
+## 1. The game
+
+BackroomsPvP is a first-person horror game for four friends on PC. Three friends are survivors. They explore a huge labyrinth, solve a code puzzle and escape, one floor after another. The fourth friend is the monster and hunts them. There are no AI monsters. Talking is the survivors' main tool and their main risk, because the monster overhears nearby voice and the radio only reaches one sector. Between floors, everyone rides the elevator together and can talk freely.
+
+The game should feel tense while you play and funny when you talk about it afterwards. Five things carry that feeling:
+
+| What the game is about | How today's build delivers it |
+| --- | --- |
+| **Communication** | The puzzle's clues sit at three separate stations. Today they travel on foot, not by voice. See open decision 2. |
+| **Isolation** | The labyrinth is large. Radio and nearby voice stop at the sector line. |
+| **Paranoia** | Nothing shows survivors where the monster is. A hit they do not see coming captures them at once. |
+| **A human monster** | A friend chooses where to wait and when to strike. The same friend stays the monster for the whole journey. |
+| **Risk that matters** | Speaking can give you away. A rescue can be a trap. Splitting up is faster and more dangerous. |
+
+## 2. A round today
+
+**Before the round.** One friend clicks **Host PvP**. Three friends join over the local network. Everyone can talk (hold **V**). At **4/4** the host clicks **Start PvP test** for one floor, or **Start two-floor journey**. The game picks the monster at random.
+
+### As a survivor
+
+1. You start at the entrance with the other two survivors. You have a flashlight (**F**).
+2. You look for three stations. The symbol board shows four symbols. The translation key turns each symbol into a digit. The code terminal takes the four-digit code. The symbols and digits change every round and every floor.
+3. You talk. Hold **V** for nearby voice. It reaches 8 m, and the monster can overhear it. Hold **B** for radio. It reaches the survivors in your sector, and the monster cannot hear it.
+4. You can use the helpers. Security has a station with ten cameras and the floor's paper map (hold **M**). A security card lies deeper in Sector A. A switch in Auxiliary Power slows the monster in one zone.
+5. The monster hits you. If you could see it, you are injured, and the next hit captures you. If you could not see it, that one hit captures you.
+6. Your first capture puts you in Holding. A free teammate releases you by holding **E** for 2 seconds. Your second capture eliminates you, and you watch the others as a spectator.
+7. The correct code opens the exit and starts a 120-second countdown. Every survivor who is still free must reach the exit before it ends.
+8. In a journey, the exit of Floor 1 is an elevator. Everyone talks during the ride and clicks **Ready for Floor 2**. Prisoners come back healthy. Eliminated players keep watching.
+
+### As the monster
+
+1. You start alone and out of sight. You have no flashlight and no voice during the round. You walk exactly as fast as the survivors.
+2. You find survivors by sight and by overhearing nearby voice within 8 m. You can also see which camera is in use, because it blinks, and you can see the yellow warning lamps.
+3. You can wait at the places survivors must visit: the three stations, Security, Holding and the exit.
+4. You attack with the **left mouse button**. The reach is 2 m and the cooldown is 1 second.
+5. You can break the fuse in Maintenance. That switches off the survivors' electrical defense until one of them repairs it.
+6. You win when no survivor is free. If the countdown runs out, nobody wins.
+
+## 3. Rules and numbers
+
+Everything in this section is **Built**. The numbers are prototype settings, not final balance.
+
+### Players and movement
+
+| Rule | Today |
+| --- | --- |
+| Players | Exactly four: three survivors and one monster. The host cannot start with fewer. |
+| Monster choice | Random at the start. The same player stays the monster for the whole journey. |
+| Walking | 4 m/s for everyone. There is no sprint and no stamina. |
+| Network | LAN only. The host's computer runs the game and decides every outcome. |
+| Sound | Voice only. There are no footsteps or other game sounds yet. |
+
+### Voice
+
+| Rule | Today |
+| --- | --- |
+| Nearby voice (**V**) | Push to talk. It reaches 8 m inside the speaker's own sector. Free, injured and imprisoned survivors can use it. |
+| Radio (**B**) | Push to talk. It reaches every survivor in the same sector at any distance. It does not cross into another sector. |
+| Monster | Hears nearby voice within 8 m. Cannot speak and cannot hear the radio. |
+| Eliminated players | No voice and no game sound during the round. |
+| Shared voice | In the lobby, in the elevator and at the results, everyone hears everyone. This includes the monster and eliminated players. |
+| Microphone | Each player switches the microphone on by choice and can mute other players. |
+
+### Attack, capture and rescue
+
+| Rule | Today |
+| --- | --- |
+| Attack | Left click. 2 m reach. 1 second cooldown, also after a miss. |
+| Seen or unseen | The host checks whether the monster is inside the survivor's fixed 100-degree view cone with a clear line of sight. The flashlight and the field-of-view setting do not matter. |
+| Seen hit | A healthy survivor becomes injured. An injured survivor is captured. |
+| Unseen hit | The survivor is captured at once. |
+| Injury | It does not heal, and it does not slow the survivor. |
+| First capture | The survivor goes to Holding. |
+| Rescue | A free survivor holds **E** for 2 seconds within 2.5 m, with a clear line of sight. The rescued survivor is healthy and protected for 3 seconds. The capture count stays. |
+| Second capture | The survivor is eliminated for the rest of the journey. |
+| Spectating | Eliminated players watch the survivors and the monster in first person. Puzzle displays are hidden from them. |
+
+### Puzzle and escape
+
+| Rule | Today |
+| --- | --- |
+| Puzzle | One per floor. Read four symbols at the symbol board, translate them at the translation key and enter the four digits at the code terminal. |
+| Station places | On Floor 1 the three stations are in three different sectors: Records in A, Relay in B and Control in C. |
+| Who can do it | Any free survivor, at any station. One survivor can finish it alone. |
+| Mistakes and losses | A wrong code resets nothing. Progress survives capture, elimination and disconnects. |
+| Time limit | There is none until the code is entered. |
+| Escape | The correct code opens the exit and starts a 120-second countdown with flashing warnings. |
+| Survivors win | Every survivor who is still free is at the exit before the countdown ends. Prisoners and eliminated players do not block the win. |
+| Monster wins | No survivor is free. |
+| Nobody wins | The countdown ends first, or the monster's player leaves. |
+
+### Tools for survivors
+
+| Tool | Today |
+| --- | --- |
+| Flashlight (**F**) | Survivors only. |
+| Cameras | One free survivor at a time uses the station in Security. It has ten views (**1**–**9** and **0**), and each view can be turned by up to 5 degrees. The camera in use blinks. Puzzle displays are hidden on the views. |
+| Warning lamp (**R**) | The camera operator flashes a yellow lamp at the selected camera for 3 seconds. Everyone sees it. The team shares a 45-second cooldown. |
+| Security card | One card, deeper in Sector A. Its carrier opens three shortcut doors, which stay open for the floor. Its carrier can also speak through the selected camera (hold **T**), and survivors and the monster near that camera hear it. |
+| Handheld map (**M**) | One paper map per floor, at Security. Only its carrier sees it. It shows the sector letters and the carrier's own position, with north at the top. It shows no walls and no other players. |
+| Dropped items | A carrier who is captured or disconnects drops the map and the card on the spot. Another free survivor can pick them up. |
+| Electrical defense | A switch in Auxiliary Power turns on one fixed zone for 8 seconds. The monster moves at half speed inside it and can still attack. The switch has a 20-second cooldown. |
+| Fuse | The monster breaks the fuse in Maintenance with an attack, and the defense stops working. A survivor repairs it by holding **E** for 2 seconds. |
+| Shifting wall | One doorway has a wall with two positions. Each position leaves a 1.5 m passage. When a free survivor walks through, the wall moves to its other position once everyone is clear. Then it rests for 5 seconds. The monster does not trigger it. |
+
+### Floors and journeys
+
+| Rule | Today |
+| --- | --- |
+| Floor 1 | Industrial labyrinth, about 90 × 90 m, sectors A, B and C. Named places: Security, Records, Relay, Control, Maintenance, Auxiliary Power, Holding and Loading. |
+| Floor 2 | Ventilation maze, about 114 × 90 m, sectors A, B, C and D. Two long loops meet at several junctions. A bank of fans marks the central junction. The exit is hidden beyond the north junction. |
+| Start positions | Survivors start together at the entrance. The monster starts out of their sight. |
+| Journey | Floor 1, then the elevator, then Floor 2. Clearing Floor 2 ends the journey. |
+| Elevator | Floor 1 ends when the last free survivor boards. Floor 2 starts when every connected player has clicked **Ready for Floor 2**. |
+| Carried over | The monster stays the same. Free and imprisoned survivors start Floor 2 healthy with zero captures. Eliminated players stay spectators. A security card carried aboard stays with its carrier. A card left behind is lost. |
+| New on each floor | The puzzle's symbols and digits, the map and the locked shortcut doors. |
+| Leaving and rejoining | A survivor who disconnects is out. The same friend can come back as a spectator only. If the monster's player leaves, the journey ends with no winner. |
+
+## 4. Chosen, not built
+
+Bora chose these directions. None is built. Check the open details with Bora before building one.
+
+| What | Chosen direction | Still open |
+| --- | --- | --- |
+| Better handheld map | A paper map per floor with the real walls drawn in dark ink, sector letters, a north mark and a symbol for the shifting wall. It is the next step of the [current plan](WallFlashlightMapPlan.md). | Whether it is readable at first-person size. |
+| Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
+| Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
+| Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
+| Bringing back eliminated players | Some floors offer a way to rescue some eliminated survivors. | Who, how, how often and in what state they return. |
+| Layout variants | A small pool of handmade layouts, picked when a journey starts. | Everything. Each floor has one layout today. |
+| Look and sound | Both floors keep the same cold, moderately lit fluorescent look with pockets of shadow. A fan hum near the intakes is the first sound to try. | Whether speech stays clear near the fans. |
+| Steam | PC and Steam are the destination. | Everything. Nothing for Steam is installed or tested. |
+| Performance | 1440p at 120 FPS on Bora's PC, measured separately for the host and a client. | It is not measured yet. |
+
+## 5. Ideas, not chosen
+
+These came up in discussion. None is approved. Each needs a decision from Bora before anyone designs or builds it.
+
+| Idea | What it needs first |
+| --- | --- |
+| The monster replays a captured survivor's recorded voice | Consent, storage, deletion and mute rules. |
+| A jumpscare when a survivor is captured | The look, the sound and a player setting. |
+| Monster types, such as one that is visible only in a flashlight beam | The list of types, each type's rules and how a type is picked. |
+| Items found in new maze sections: defensive tools, speed boosts, keys | Effects, limits and whether they carry to the next floor. |
+| More uses for the security card, remote door control, traps set from the camera station | Which doors, the limits, the counters and safety against trapping players. |
+| A reward when the whole team survives a floor | Whether to have one, and what it is. |
+| More shifting walls and wall positions | Checks that every route and station stays reachable. |
+| A siren and a fuller elevator scene | Presentation choices. |
+| More players, or a second monster | A separate design and test. |
+| A new flashlight look, or batteries | A separate decision. |
+| Story: where the place comes from and who everyone is | Not decided. |
+
+## 6. Open decisions
+
+Suggested order. Items 1 to 3 come from reading the rules and numbers together. No full four-person round has been played yet to confirm them.
+
+1. **How should a chase work?** Everyone walks at 4 m/s, and nothing changes after a hit. On paper, a survivor with a head start cannot be caught in a corridor or a loop, and a survivor within 2 m cannot get away. A seen hit then delays the capture by about one second. Nobody hears anyone coming, because there are no footsteps.
+2. **Should the puzzle need talking?** On Floor 1 the three stations are in three sectors, and voice does not cross a sector line. A clue has to be walked from one station to the next. One survivor can do the whole puzzle alone.
+3. **What do silent players do?** The monster cannot speak for a whole floor. An eliminated player watches without voice until the journey ends. In a game for friends, that is a lot of quiet time.
+4. **How long should a floor and a journey take?** There is no target. A floor has no time limit until the code is entered.
+5. **Is it always exactly four players?** The host cannot start with three or five.
+6. **When does Steam work start?** Over the internet, each player's own movement would wait for the host's answer, and voice would be sent uncompressed. Both need work first.
+
+Smaller open points are in the "Still open" column of section 4.
+
+## 7. Not doing
+
+- AI monsters and PvE.
+- Procedurally generated mazes. Floors are handmade.
+- SCP mechanics that Bora has not chosen. SCP is an inspiration only.
+- Stopping friends from using an outside voice chat. The game cannot enforce that.
+- Protection against modified game clients. Hidden clues are hidden for normal play only.
+- Regular Mac builds. A Mac build is made only when a Mac test is planned.
+
+## 8. What happens next
+
+1. Finish the better handheld map. It is step 3 of the [current plan](WallFlashlightMapPlan.md).
+2. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
+3. Decide the open decisions in section 6, in order. Record each one as a numbered entry in [Decisions.md](Decisions.md) and update this plan.
+4. Pick the next thing to build from section 4.
+
+## Where things live
+
+| Document | What it holds |
+| --- | --- |
+| This plan | What the game is, what is built, what is chosen and what is open. |
+| [Checklist.md](Checklist.md) | What has been tested and what Bora has accepted by hand. |
+| [Decisions.md](Decisions.md) | The numbered history of decisions. |
+| [Plan.md](Plan.md) | The work in progress. |
+| [FoundationPlan.md](FoundationPlan.md) | How the code should be organized. |
+| The guides | How to test a feature by hand, and the command that checks it automatically. |
+| [Verification](Verification/README.md) | The recorded results of the automatic checks. |
+
+This plan replaces GameOverview.md, Design.md, Specification.md, DeferredFeatures.md and CurrentRules.md. Bora had the project folder cleaned on 2026-12-14 (decision 094), and those files were removed with the other old documents. They are in the Git history at commit `54850b5`. For example, `git show 54850b5:Docs/CurrentRules.md` prints the detailed rule wording as it stood that day.
+
+[Checklist](Checklist.md) · [Decisions](Decisions.md)
