@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **CHASE-SPEED-v68**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **SPRINT-v69**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -61,7 +61,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | --- | --- |
 | Players | Exactly four: three survivors and one monster. The host cannot start with fewer. |
 | Monster choice | Random at the start. The same player stays the monster for the whole journey. |
-| Walking | In a round, survivors walk at 4 m/s and the monster at 4.8 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. There is no sprint and no stamina yet (decision 097). |
+| Walking | In a round, survivors walk at 4 m/s and the monster at 4.8 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. Survivors sprint forward with **Shift** at 5.5 m/s for up to 3 seconds; the bar refills in 12 seconds after a 1-second pause (decision 097). |
 | Network | LAN only. The host's computer runs the game and decides every outcome. |
 | Sound | Voice only. There are no footsteps or other game sounds yet. |
 

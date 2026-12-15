@@ -2,6 +2,9 @@ ready
 start-client
 chase-baseline
 chase-speeds
+chase-sprint
+chase-sprint-timeout
+chase-sprint-denied
 chase-injury-stop
 end-round
 stop-host
