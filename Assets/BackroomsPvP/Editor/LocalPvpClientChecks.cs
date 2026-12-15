@@ -1,7 +1,9 @@
 using System;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using UnityEditor;
 using UnityEngine;
@@ -69,7 +71,38 @@ namespace BackroomsPvP.Editor
             Check(LocalPvpClients.WithoutRuntimeList(filled)!=LocalPvpClients.WithoutRuntimeList(filled.Replace("8","9")),"authored render settings still make a client stale");
             string render=File.ReadAllText(Path.Combine(LocalPvpClients.Root,LocalPvpClients.RenderSettingsPath));
             Check(LocalPvpClients.WithoutRuntimeList(render)!=render,"generated render list is found in the saved settings");
+            string[] unstable=UnstableMaterials();
+            Check(unstable.Length==0,"Unity would save these materials again on this computer: "+string.Join(", ",unstable));
             Debug.Log("[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=" + checks + "; current binary/source receipt and stale/malformed rejection.");
+        }
+
+        // URP copies _BaseColor to the hidden _Color in the Editor, for example when a Play session starts to host.
+        // The last digit can differ between Windows and a Mac. Unity then saves the material again when it closes,
+        // and the local clients become stale without an edit.
+        private static string[] UnstableMaterials() => AssetDatabase.FindAssets("t:Material",new[]{"Assets"})
+            .Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(path=>path.EndsWith(".mat",StringComparison.OrdinalIgnoreCase) && !KeepsSavedColor(path))
+            .OrderBy(path=>path,StringComparer.Ordinal).ToArray();
+        private static bool KeepsSavedColor(string path)
+        {
+            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+            var saved=Regex.Match(File.ReadAllText(Path.Combine(LocalPvpClients.Root,path)),@"- _Color: \{r: (\S+), g: (\S+), b: (\S+), a: (\S+)\}");
+            if(material==null || !saved.Success || !material.HasProperty("_Color") || !material.HasProperty("_BaseColor"))return true;
+            var copy=new Material(material);
+            try
+            {
+                copy.SetColor("_Color",copy.GetColor("_BaseColor"));
+                using var data=new SerializedObject(copy);
+                var colors=data.FindProperty("m_SavedProperties.m_Colors");
+                for(int i=0;i<colors.arraySize;i++)
+                {
+                    var entry=colors.GetArrayElementAtIndex(i);
+                    if(entry.FindPropertyRelative("first").stringValue!="_Color")continue;
+                    Color value=entry.FindPropertyRelative("second").colorValue;
+                    return Enumerable.Range(0,4).All(c=>float.Parse(saved.Groups[c+1].Value,CultureInfo.InvariantCulture).Equals(value[c]));
+                }
+                return false;
+            }
+            finally{UnityEngine.Object.DestroyImmediate(copy);}
         }
 
         // Checks the Mac client's files and receipt from either computer. It does not start the client.

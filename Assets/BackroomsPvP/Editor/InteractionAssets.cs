@@ -19,7 +19,7 @@ namespace BackroomsPvP.Editor
             root.transform.position = new Vector3(-5.38f, 1.5f, 3);
             root.AddComponent<NetworkObject>();
             var panel = root.AddComponent<RoomSwitch>();
-            var material = LanPrototypeBuilder.MaterialAsset("InteractionPanel", new Color(0.08f, 0.18f, 0.4f));
+            var material = LanPrototypeBuilder.MaterialAsset("InteractionPanel", new Color(0.09f, 0.18f, 0.4f));
             var plate = GameObject.CreatePrimitive(PrimitiveType.Cube);
             plate.name = "Panel body";
             plate.transform.SetParent(root.transform, false);
@@ -32,7 +32,7 @@ namespace BackroomsPvP.Editor
             indicator.transform.localScale = new Vector3(0.03f, 0.2f, 0.7f);
             UnityEngine.Object.DestroyImmediate(indicator.GetComponent<Collider>());
             panel.Indicator = indicator.GetComponent<Renderer>();
-            panel.Indicator.sharedMaterial = LanPrototypeBuilder.MaterialAsset("InteractionIndicator", new Color(0.55f, 0.12f, 0.08f));
+            panel.Indicator.sharedMaterial = LanPrototypeBuilder.MaterialAsset("InteractionIndicator", new Color(0.55f, 0.12f, 0.09f));
             var label = new GameObject("Panel label").AddComponent<TextMesh>();
             label.transform.SetParent(root.transform, false);
             label.transform.localPosition = new Vector3(-0.13f, 0.16f, 0);
