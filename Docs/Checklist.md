@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-12-15 for build **PAPER-MAP-v67**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
+Updated 2026-12-15 for build **CHASE-SPEED-v68**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
 
 | State | Meaning |
 | --- | --- |
@@ -87,6 +87,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 | Pending | Judge mouse feel and check that the setting survives an Editor restart. | [Mouse controls guide](MouseControlsGuide.md) |
 | Pending | Judge the feel of the automatic wall. | [Automatic wall guide](AutomaticWallTestGuide.md) |
 | Pending | Accept the lighting on both floors. | [Compare views](Verification/LightingAlignment.jpg) |
+| Pending | Try the chase speeds: walk as the monster and as a survivor, walk backwards, and injure a survivor to feel the 2-second stop. | [Chase plan](ChasePlan.md) |
 | Pending | Play a full round with four friends. Judge chase balance and camping. Test the east approach to Holding and the west route around the fans. Record the landmark each runner remembers and whether the monster has to move to intercept them. No complete four-human round has been accepted. | [Playtest guide](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout) |
 | Pending | Measure 1440p / 120 FPS on the host and on a client separately. The target is selected and not measured. | [Performance notes](PerformanceNotes.md) |
 
@@ -94,7 +95,8 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 | State | Work |
 | --- | --- |
-| Next | Bora walks both floors alone. Decide how a chase works, build a small version, then run the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
+| Implemented and automatically verified | **Chase slice 1, speeds.** **CHASE-SPEED-v68**, on branch `chase`. In a round the monster walks at 4.8 m/s and survivors at 4 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. The numbers are in `Settings/ChaseSettings.asset`. | The Mac room build, the four-player chase test and the Editor launcher check passed. The Windows checks are pending. Bora's try is pending. [Plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt) |
+| Next | Chase slices 2 to 4: sprint, lunge and footsteps, then the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
 | Next | Foundation: continue separating session, journey and floor ownership. [Foundation plan](FoundationPlan.md) |
 | Later | Designed, not built: three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. [Game plan, section 4](GamePlan.md#4-chosen-not-built) |
 | Later | Ideas that are not chosen, such as progression items, jumpscares, remote doors and traps, and a survival reward. [Game plan, section 5](GamePlan.md#5-ideas-not-chosen) |

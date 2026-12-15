@@ -1,6 +1,8 @@
 ready
 start-client
 chase-baseline
+chase-speeds
+chase-injury-stop
 end-round
 stop-host
 finish

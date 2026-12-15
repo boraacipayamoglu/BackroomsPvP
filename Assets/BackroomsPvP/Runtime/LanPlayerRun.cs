@@ -56,7 +56,7 @@ namespace BackroomsPvP
             RepositionEpoch++;
             serverAxes = Vector2.zero; serverYaw = 90; verticalVelocity = 0;
             lastServerInput = 0; nextInteraction = 0; flashlightPitch.Value = 0;
-            nextServerAttack = 0;
+            nextServerAttack = 0; ClearChaseOnServer();
             CancelRescueOnServer();
             controller.enabled = false;
             networkTransform.Teleport(position, Quaternion.Euler(0, 90, 0), transform.localScale);
