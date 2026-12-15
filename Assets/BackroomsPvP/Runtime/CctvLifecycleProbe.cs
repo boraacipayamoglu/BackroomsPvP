@@ -80,6 +80,7 @@ namespace BackroomsPvP
         private void Step()
         {
             var local = Local;
+            if (StepChase()) return;
             if (StepFlashlightFirst()) return;
             if (StepFieldMap()) return;
             if (StepSecurityAccess()) return;

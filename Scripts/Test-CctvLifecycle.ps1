@@ -31,6 +31,7 @@ param(
     [switch]$FieldMap,
     [switch]$WallPresentation,
     [switch]$NavigationTrials,
+    [switch]$Chase,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
@@ -63,6 +64,7 @@ if ($ClueBinding) { $kind = 'ClueBinding' + $(if ($NetworkConditions) { '-Networ
 if ($VoiceBounds) { $kind = 'VoiceBounds' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($NavigationTrials) { $kind = 'NavigationTrials' }
+if ($Chase) { $kind = 'Chase' }
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
@@ -382,6 +384,10 @@ try {
             'journey-code-position','journey-solve','journey-land','security-ride','map-new-floor','map-pickup1','map-read') + $dots +
             @('map-carrier-leaves','stop-host','finish')
     }
+    if ($Chase) {
+        # The Editor runner (BackroomsPvP.Editor.ChaseFixture.Run) reads the same list, also on the Mac.
+        $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\ChaseFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    }
     if ($NavigationTrials) {
         $commands = @('ready','trial-holding','end-round','trial-holding-alternate','end-round',
             'trial-fan','end-round','trial-fan-alternate','end-round','trial-fan-alternate-swap','end-round',
@@ -496,6 +502,7 @@ try {
     if ($LevelLayout) { $cases='integrated-world-devices,client-owned-survivor-and-monster-main-service-and-eight-facility-walks,two-holding-approaches,replicated-location-profiles,rear-proximity-radio,no-rear-wall-trigger,relocated-code-and-CCTV,physical-exit,three-private-feeds,rendered-level,rehost' }
     if ($FieldMap) { $cases='single-owner-map,carrier-marker,printed-walls-and-dot-at-eight-check-points,capture-drop-both,recovery,floor-local-reset' }
     if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
+    if ($Chase) { $cases = 'chase-rules-in-four-players' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

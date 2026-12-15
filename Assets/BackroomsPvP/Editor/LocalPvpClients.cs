@@ -190,7 +190,12 @@ namespace BackroomsPvP.Editor
         internal static Process StartProcess(string player, string logName, bool hidden, params string[] args)
         {
             string folder = Path.Combine(Root, "TestResults/EditorClients"); Directory.CreateDirectory(folder);
-            var all = args.Concat(new[] { "-screen-fullscreen", "0", "-screen-width", "960", "-screen-height", "600", "-logFile", Path.Combine(folder, logName + ".log") });
+            return StartProcessAt(player, Path.Combine(folder, logName + ".log"), hidden, args);
+        }
+        // The same launch with the log written to a chosen file, for fixtures that keep each run in its own folder.
+        internal static Process StartProcessAt(string player, string logPath, bool hidden, params string[] args)
+        {
+            var all = args.Concat(new[] { "-screen-fullscreen", "0", "-screen-width", "960", "-screen-height", "600", "-logFile", logPath });
             // Native executable arguments; no command shell or string evaluation is involved.
             var start = new ProcessStartInfo(ExecutablePath(player)) { WorkingDirectory = Path.GetDirectoryName(player), UseShellExecute = false,
                 CreateNoWindow = hidden, WindowStyle = hidden ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal,
