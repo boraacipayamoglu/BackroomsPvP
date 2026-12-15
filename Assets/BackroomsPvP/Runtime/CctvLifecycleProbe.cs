@@ -42,6 +42,7 @@ namespace BackroomsPvP
             { enabled = false; return; }
             folder = args[path + 1];
             originalVolume = AudioListener.volume; volume = 0.37f + slot * 0.1f; AudioListener.volume = volume;
+            ChaseSounds.Silent = true;
             manager = GetComponent<NetworkManager>(); session = GetComponent<LanSession>(); voice = GetComponent<LanVoice>();
             Application.targetFrameRate = 30;
             var run = FindAnyObjectByType<RoomTestRun>();

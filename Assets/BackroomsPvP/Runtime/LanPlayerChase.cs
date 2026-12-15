@@ -131,10 +131,10 @@ namespace BackroomsPvP
             var run = RoomTestRun.Active; var tuning = ChaseTuningOrNull();
             if (run == null || !run.PvpRunning || run.Stamp != stamp || tuning == null) return;
             var listener = NetworkManager.LocalClient?.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
-            if (listener == null || listener.Life.Condition == SurvivorCondition.Eliminated ||
+            if (listener == null || listener.Life.Condition == SurvivorCondition.Eliminated || listener.RejoinedSpectator ||
                 Vector3.Distance(listener.transform.position, transform.position) > tuning.FootstepRange) return;
             GrowlsHeard++;
-            AudioSource.PlayClipAtPoint(ChaseSounds.Growl, transform.position + Vector3.up * 1.2f, 0.9f);
+            if (!ChaseSounds.Silent) AudioSource.PlayClipAtPoint(ChaseSounds.Growl, transform.position + Vector3.up * 1.2f, 0.9f);
         }
 
         // Called every FixedUpdate: moves the lunge through its phases. A dash that runs out is a miss.

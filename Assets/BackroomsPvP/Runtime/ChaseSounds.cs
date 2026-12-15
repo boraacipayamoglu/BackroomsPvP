@@ -6,6 +6,9 @@ namespace BackroomsPvP
     // from a fixed seed, so every player hears the same sound.
     public static class ChaseSounds
     {
+        // Set by the four-player test windows. Growls and steps are still counted, but nothing plays.
+        public static bool Silent { get; set; }
+
         private const int Rate = 22050;
         private static AudioClip growl, footstep;
 

@@ -14,6 +14,15 @@ chase-lunge-seen
 chase-lunge-hit
 chase-lunge-protected
 chase-lunge-reset
+chase-footsteps
+place-attack
+capture
+place-rescue
+rescue
+protection-expired
+place-attack
+eliminate
+chase-footsteps-eliminated
 end-round
 stop-host
 finish
