@@ -39,6 +39,7 @@ The project is used on two computers, and this file is shared by both. Check the
 - Every `Scripts/*.ps1` check is still for Windows. When work on the Mac needs one of them, record the check as *pending on Windows* and continue with independent work.
 - The paths and tools in "Build and test" describe the Windows desktop. On the Mac, Unity is at `/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity`.
 - **Import noise:** the Editor empties `m_RuntimeSettings` in `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` when it saves that file. Unity fills the list again during a player build. Don't commit this change on its own. The build receipt ignores this list, so it does not make the clients stale.
+- **Material colors:** URP copies `_BaseColor` to a hidden `_Color`, and the last digit can differ between Windows and the Mac. Unity then saves the material again and the clients become stale. `InteractionPanel.mat` and `InteractionIndicator.mat` had this with a channel of 0.08, so they use 0.09. `LocalPvpClientChecks` names any material with this problem.
 
 ## Repository layout
 
