@@ -184,7 +184,7 @@ Smaller open points are in the "Still open" column of section 4.
 - SCP mechanics that Bora has not chosen. SCP is an inspiration only.
 - Stopping friends from using an outside voice chat. The game cannot enforce that.
 - Protection against modified game clients. Hidden clues are hidden for normal play only.
-- Regular Mac builds. A Mac build is made only when a Mac test is planned.
+- A Mac release. Bora tests on an Apple Silicon Mac for about a week from 2026-12-15, and Windows stays the main platform.
 
 ## 8. What happens next
 

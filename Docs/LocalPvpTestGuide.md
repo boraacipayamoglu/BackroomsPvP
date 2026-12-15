@@ -1,6 +1,6 @@
 # Run local PvP tests from the Editor
 
-The local launcher opens the three Windows clients needed to join your Editor host. At 4/4, choose **Start PvP test** or **Start two-floor journey**. Both assign roles randomly. [Journey test guide](JourneyTestGuide.md)
+The local launcher opens the three clients needed to join your Editor host. It works in the Windows Editor and in the Mac Editor (Apple Silicon). At 4/4, choose **Start PvP test** or **Start two-floor journey**. Both assign roles randomly. [Journey test guide](JourneyTestGuide.md)
 
 Use **BackroomsPvP > Open Room Greybox** to open the saved level. **Local PvP** contains the launch, stop and network simulation controls. Development diagnostics are under **Checks**.
 
@@ -11,13 +11,20 @@ The launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep you
 3. Once the Editor shows **4/4**, click **Start PvP test**. Use Alt+Tab and Esc to switch between players. The first world click captures the pointer; a separate click attacks.
 4. Choose **Local PvP > Stop Launched Clients** to close these three clients. They also close when Play mode ends, scripts reload or the Editor exits. The launcher does not close the Editor or game windows it did not launch.
 
-The launcher requires Windows Editor and an otherwise empty PvP lobby; it will refuse a second batch if clients are already present or still starting. Manually opened clients can still join normally.
+The launcher requires an otherwise empty PvP lobby; it will refuse a second batch if clients are already present or still starting. Manually opened clients can still join normally.
+
+## On a Mac
+
+1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test**. The first build takes the longest. It writes `Builds/RoomsMac/BackroomsPvP.app` and its receipt.
+2. Follow the four steps above. Use Cmd+Tab and Esc to switch between players.
+
+Build the client on the Mac itself. Git does not carry builds between the computers, and macOS can block an app that was copied from Windows. If macOS asks for **Microphone** access, allow it only when you want to test voice. If it asks for **Local Network** access, allow it when another computer joins. The four players on one Mac use `127.0.0.1`.
 
 ## When a client needs rebuilding
 
-If the saved scene or its meshes change after a build, **Launch 3 Local Clients** shows which file changed. Choose **Stop Play and build** to update the Windows client. When the build finishes, enter Play mode, click **Host PvP**, and launch the clients again. **Stay in Play** keeps the current session open.
+If the saved scene or its meshes change after a build, **Launch 3 Local Clients** shows which file changed. Choose **Stop Play and build** to update the client for the computer you are using. When the build finishes, enter Play mode, click **Host PvP**, and launch the clients again. **Stay in Play** keeps the current session open.
 
-You can also choose **BackroomsPvP > Build Windows Room Test** in Edit mode. The build writes `Builds/Rooms/BackroomsPvP.build.json`. Keep it with the client when copying a build. The launcher uses this receipt to check the Unity version, room protocol, saved gameplay inputs, and both gameplay libraries.
+On Windows you can also choose **BackroomsPvP > Build Windows Room Test** in Edit mode. The build writes `Builds/Rooms/BackroomsPvP.build.json`. Keep it with the client when copying a build. The launcher uses this receipt to check the Unity version, room protocol, saved gameplay inputs, and both gameplay libraries.
 
 Launch logs go to ignored `TestResults/EditorClients`. Only the processes started by this launcher are tracked for cleanup. The helper intentionally uses three real clients rather than AI or virtual players.
 
@@ -28,9 +35,11 @@ Launch logs go to ignored `TestResults/EditorClients`. Only the processes starte
 .\Scripts\Test-EditorClients.ps1
 ```
 
-These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs eighteen cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It also detects a corrupt/missing rules DLL using a receipt-only copy; installed clients are not modified. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
+These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs twenty-one cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It also detects a corrupt/missing rules DLL using a receipt-only copy; installed clients are not modified. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
 
 Bora accepted the Launch 3 Local Clients button with the Editor host on 2026-10-24. That reported UI result is separate from the automated compilation, receipt and process-cleanup checks. Results are recorded in `Verification/LocalPvpLauncherEvidence.txt`.
+
+The Mac commands for the same two checks are in the "Working on Mac" section of [CLAUDE.md](../CLAUDE.md).
 
 ## Lobby voice
 

@@ -75,6 +75,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 | State | Check | Where |
 | --- | --- | --- |
+| Pending | On the Mac, build the room client, launch the three local clients from the Editor and start a round at 4/4. | [Local PvP guide](LocalPvpTestGuide.md#on-a-mac) |
 | Pending | Walk Floor 1 after the wall correction. | [Wall fix plan](WallFixPlan.md) |
 | Pending | Read the handheld map on both floors at normal size, standing and walking. Judge the wall lines, the letters, the dot and the shifting-wall symbol. Compare the dot with the walls around you in a corridor and at a junction. | [Journey guide](JourneyTestGuide.md#use-the-handheld-map) |
 | Pending | Look at the maze and the cameras alone. Judge navigation, landmarks and visual feel. | [Labyrinth guide](LabyrinthTrialGuide.md) |

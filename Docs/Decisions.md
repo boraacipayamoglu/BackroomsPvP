@@ -805,3 +805,9 @@ Claude chose these details while building. Bora has not reviewed them:
 - A round does not start when a floor's sheet is missing or invalid.
 
 The map rules did not change. There is one map per floor at Security, only its carrier sees it, and a captured or disconnected carrier drops it. It still shows no other players and no facing direction. The result is implemented and automatically verified. Bora's readability check, standing and walking, is pending. [Plan](WallFlashlightMapPlan.md) · [Guide](JourneyTestGuide.md#use-the-handheld-map) · [Verification](Verification/HandheldPaperMapEvidence.txt)
+
+## 096 - Four-player tests also run on the Mac (2026-12-15)
+
+Bora works on an Apple Silicon Mac for about a week and wants to test the game there, with the same three extra windows as on Windows. **BackroomsPvP > Build Mac Room Test** builds the current game for the Mac with the same checks as the Windows build, and **Launch 3 Local Clients** opens the client for the computer it runs on. Windows stays the main platform, and the PowerShell checks stay on Windows.
+
+The build receipt now ignores two kinds of change that are not edits to the game: Finder's `.DS_Store` files, and the render settings list that Unity fills during a build and empties again in the Editor. No game rule, scene content or network protocol changed. On the Windows PC, the Mac and Windows room builds each passed all 61 check lines, the receipt checks passed for both clients (21 checks), and the Windows launcher passed its four smoke runs. The Mac client is not yet started on a Mac, and that check is pending. [Guide](LocalPvpTestGuide.md#on-a-mac)

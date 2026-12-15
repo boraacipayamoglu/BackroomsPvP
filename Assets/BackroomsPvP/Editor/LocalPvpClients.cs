@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using Unity.Netcode;
 using Unity.Netcode.Transports.UTP;
 using UnityEditor;
@@ -28,13 +29,22 @@ namespace BackroomsPvP.Editor
         internal static int TrackedClientCount => clients.Count;
         internal static Process[] TrackedClients => clients.ToArray();
         internal static string Root => Path.GetFullPath(Path.Combine(Application.dataPath, "..")).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-        internal static string PlayerPath => Path.Combine(Root, "Builds/Rooms/BackroomsPvP.exe");
+        private static bool OnMac => Application.platform == RuntimePlatform.OSXEditor;
+        internal static string PlayerPath => PlayerPathFor(OnMac);
+        internal static string PlayerPathFor(bool mac) => Path.Combine(Root, mac ? "Builds/RoomsMac/BackroomsPvP.app" : "Builds/Rooms/BackroomsPvP.exe");
+        private static bool IsMacPlayer(string player) => player.EndsWith(".app", StringComparison.OrdinalIgnoreCase);
+        private static string BuildMenuName(string player) => IsMacPlayer(player) ? "Build Mac Room Test" : "Build Windows Room Test";
+        // A Mac player is an app folder. The program and the gameplay libraries are inside it.
+        internal static string ExecutablePath(string player) => IsMacPlayer(player)
+            ? Path.Combine(player, "Contents/MacOS", Path.GetFileNameWithoutExtension(player)) : player;
+        internal static string ManagedFolder(string player) => IsMacPlayer(player)
+            ? Path.Combine(player, "Contents/Resources/Data/Managed")
+            : Path.Combine(Path.GetDirectoryName(player), Path.GetFileNameWithoutExtension(player) + "_Data/Managed");
         internal static string ReceiptPath(string player) => Path.ChangeExtension(player, ".build.json");
-        private static string RuntimePath(string player) => Path.Combine(Path.GetDirectoryName(player),
-            Path.GetFileNameWithoutExtension(player) + "_Data/Managed/Assembly-CSharp.dll");
+        private static string RuntimePath(string player) => Path.Combine(ManagedFolder(player), "Assembly-CSharp.dll");
         internal static string[] AssemblyInputs(string player)
         {
-            string managed=Path.GetDirectoryName(RuntimePath(player));
+            string managed=ManagedFolder(player);
             return new[]{"Assembly-CSharp.dll",RulesAssemblyChecks.FileName}.Select(name=>name+"|"+HashFile(Path.Combine(managed,name))).ToArray();
         }
 
@@ -48,7 +58,7 @@ namespace BackroomsPvP.Editor
                 if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(RebuildAfterPlay, false))
                 {
                     SessionState.EraseBool(RebuildAfterPlay);
-                    EditorApplication.delayCall += RoomPrototypeBuilder.BuildWindows;
+                    EditorApplication.delayCall += OnMac ? RoomPrototypeBuilder.BuildMac : RoomPrototypeBuilder.BuildWindows;
                 }
             };
         }
@@ -58,16 +68,28 @@ namespace BackroomsPvP.Editor
             using var file = File.OpenRead(path);
             return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "");
         }
+        internal const string RenderSettingsPath = "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset";
+        // Unity fills this list for a player build and can empty it again in the Editor. It is not authored data.
+        internal static string WithoutRuntimeList(string yaml) =>
+            Regex.Replace(yaml, @"(m_RuntimeSettings:\r?\n\s*m_List:)(?: \[\]|(?:\r?\n\s*- rid: -?\d+)+)", "$1");
+        private static string HashInput(string path)
+        {
+            string full = Path.Combine(Root, path);
+            if (path != RenderSettingsPath) return HashFile(full);
+            using var sha = SHA256.Create();
+            return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(WithoutRuntimeList(File.ReadAllText(full))))).Replace("-", "");
+        }
         internal static string[] SourceInputs()
         {
             var files = Directory.GetFiles(Path.Combine(Root, "Assets"), "*", SearchOption.AllDirectories)
                 .Select(path => path.Substring(Root.Length + 1).Replace('\\', '/'))
-                .Where(path => !path.Contains("/Editor/") && !path.EndsWith("/Editor.meta", StringComparison.Ordinal))
+                .Where(path => !path.Contains("/Editor/") && !path.EndsWith("/Editor.meta", StringComparison.Ordinal) &&
+                    !path.EndsWith("/.DS_Store", StringComparison.Ordinal)) // Finder writes these on a Mac.
                 .Concat(new[] { "Packages/manifest.json", "Packages/packages-lock.json", "ProjectSettings/ProjectVersion.txt",
                     "ProjectSettings/ProjectSettings.asset", "ProjectSettings/GraphicsSettings.asset", "ProjectSettings/QualitySettings.asset",
                     "ProjectSettings/DynamicsManager.asset", "ProjectSettings/TimeManager.asset", "ProjectSettings/InputManager.asset", "ProjectSettings/TagManager.asset" })
                 .Where(path => File.Exists(Path.Combine(Root, path))).OrderBy(path => path, StringComparer.Ordinal);
-            string[] inputs = files.Select(path => path + "|" + HashFile(Path.Combine(Root, path))).ToArray();
+            string[] inputs = files.Select(path => path + "|" + HashInput(path)).ToArray();
             if (!inputs.Any(input => input.StartsWith("Assets/BackroomsPvP/Runtime/LanSession.cs|", StringComparison.Ordinal)))
                 throw new InvalidOperationException("Runtime source is missing from the build fingerprint.");
             return inputs;
@@ -85,12 +107,12 @@ namespace BackroomsPvP.Editor
         }
         internal static string BuildProblem(string player, string json = null)
         {
-            if (!File.Exists(player) || !File.Exists(RuntimePath(player))) return "Build Windows Room Test first.";
+            if (!File.Exists(ExecutablePath(player)) || !File.Exists(RuntimePath(player))) return BuildMenuName(player) + " first.";
             try
             {
                 if (json == null)
                 {
-                    if (!File.Exists(ReceiptPath(player))) return "This client has no build receipt. Build Windows Room Test once.";
+                    if (!File.Exists(ReceiptPath(player))) return "This client has no build receipt. " + BuildMenuName(player) + " once.";
                     json = File.ReadAllText(ReceiptPath(player));
                 }
                 var receipt = JsonUtility.FromJson<Receipt>(json);
@@ -133,7 +155,7 @@ namespace BackroomsPvP.Editor
         {
             reason=null;
             needsBuild = false;
-            if (Application.platform != RuntimePlatform.WindowsEditor) { reason="This local launcher uses the Windows room client."; return false; }
+            if (!OnMac && Application.platform != RuntimePlatform.WindowsEditor) { reason="The local launcher works in the Windows and Mac Editor."; return false; }
             var run = RoomTestRun.Active;
             var manager = run != null ? run.GetComponent<NetworkManager>() : null;
             // The scene run and NetworkManager can live on different objects.
@@ -170,7 +192,7 @@ namespace BackroomsPvP.Editor
             string folder = Path.Combine(Root, "TestResults/EditorClients"); Directory.CreateDirectory(folder);
             var all = args.Concat(new[] { "-screen-fullscreen", "0", "-screen-width", "960", "-screen-height", "600", "-logFile", Path.Combine(folder, logName + ".log") });
             // Native executable arguments; no command shell or string evaluation is involved.
-            var start = new ProcessStartInfo(player) { WorkingDirectory = Path.GetDirectoryName(player), UseShellExecute = false,
+            var start = new ProcessStartInfo(ExecutablePath(player)) { WorkingDirectory = Path.GetDirectoryName(player), UseShellExecute = false,
                 CreateNoWindow = hidden, WindowStyle = hidden ? ProcessWindowStyle.Hidden : ProcessWindowStyle.Normal,
                 Arguments = string.Join(" ", all.Select(arg => "\"" + arg.Replace("\"", "\\\"") + "\"")) };
             return Process.Start(start);
@@ -182,7 +204,7 @@ namespace BackroomsPvP.Editor
             {
                 try
                 {
-                    if (!process.HasExited && (!process.CloseMainWindow() || !process.WaitForExit(500)))
+                    if (!process.HasExited && (OnMac || !process.CloseMainWindow() || !process.WaitForExit(500)))
                     { process.Kill(); process.WaitForExit(2000); }
                     process.Dispose();
                 }

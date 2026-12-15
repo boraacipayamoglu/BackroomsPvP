@@ -31,6 +31,7 @@ The project uses URP **17.6.0**, Input System **1.20.0**, Netcode for GameObject
 
 - **Solo check:** Use **Host** in the Editor. The scene and its setup are included. Press **Esc** to access the diagnostic symbol pad in this mode.
 - **Four players on one Windows PC:** In Edit mode, choose **BackroomsPvP > Build Windows Room Test** to make the local clients. Enter Play mode and click **Host PvP**. At **1/4**, choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**. The three clients join the Editor host automatically. At **4/4**, choose **Start PvP test** or **Start two-floor journey**. [Local PvP setup](Docs/LocalPvpTestGuide.md)
+- **Four players on one Mac (Apple Silicon):** Follow the same steps, but choose **BackroomsPvP > Build Mac Room Test** to make the local clients.
 - **Separate Windows PCs on the same LAN:** Copy the complete Windows room build folder to each PC. One player selects **Host PvP**. The others enter the host's LAN address and port and click **Join**. [Four-player LAN walkthrough](Docs/JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 - **Original diagnostic arena:** Use **Build Windows LAN Test** or **Build Apple Silicon LAN Test**. The Apple Silicon command builds the original arena. [Mac setup](Docs/MacTestGuide.md)
 
