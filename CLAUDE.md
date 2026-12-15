@@ -22,6 +22,15 @@ BackroomsPvP is a four-player LAN horror prototype in Unity. One human player is
 - **Test on one PC where that is enough:** the Editor, one Windows client, or several local processes. Use two physical computers only for network or platform checks (Bora, 2026-10-20).
 - **Keep the folder clean** (decision 094). Don't keep superseded documents, wrapper scripts or old output next to the current ones. Git history is the archive. Remove or replace a file when its content is replaced.
 
+## Working on Mac
+
+The project is used on two computers, and this file is shared by both. Check the platform at the start of a session: macOS is Bora's MacBook (Apple Silicon), and Windows is the desktop PC.
+
+- **Start:** run `git pull` before any work. **End:** push, so that the other computer has the work. Claude still asks Bora before each commit and push.
+- **Four-player PvP tests happen on the Windows desktop.** **Launch 3 Local Clients** refuses to run outside the Windows Editor, and every `Scripts/*.ps1` check is for Windows. When work on the Mac needs one of them, record the check as *pending on Windows* and continue with independent work.
+- The paths and tools in "Build and test" describe the Windows desktop. On the Mac, Unity is at `/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity`.
+- **Import noise:** the Editor empties `m_RuntimeSettings` in `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` when it saves that file. Unity fills the list again during a player build. Don't commit this change on its own.
+
 ## Repository layout
 
 ```
