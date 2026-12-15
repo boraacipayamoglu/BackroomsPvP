@@ -37,7 +37,7 @@ Launch logs go to ignored `TestResults/EditorClients`. Only the processes starte
 
 These batch commands need the project closed in the Editor, or an isolated validation copy. The check runs twenty-one cases against the actual receipt/binary, including stale source/protocol/Unity/hash, malformed/missing data and an actual temporary file change. It also detects a corrupt/missing rules DLL using a receipt-only copy; installed clients are not modified. It runs in a fresh Editor session after build callbacks restore temporary settings. The launcher smoke uses the same executable/argument/process path for three clients, plus a standalone test host, and checks the real twelve-phase lobby/role/movement/permission/reconnect/restart fixture. Two additional fixture-owned processes check that cleanup stops a managed client while leaving an untracked sentinel alive; the fixture then closes its sentinel itself.
 
-Bora accepted the Launch 3 Local Clients button with the Editor host on 2026-10-24. That reported UI result is separate from the automated compilation, receipt and process-cleanup checks. Results are recorded in `Verification/LocalPvpLauncherEvidence.txt`.
+Bora accepted the Launch 3 Local Clients button with the Editor host on Windows on 2026-10-24 and on the Mac on 2026-12-15. That reported UI result is separate from the automated compilation, receipt and process-cleanup checks. Results are recorded in `Verification/LocalPvpLauncherEvidence.txt`.
 
 The Mac commands for the same two checks are in the "Working on Mac" section of [CLAUDE.md](../CLAUDE.md).
 
