@@ -55,7 +55,7 @@ namespace BackroomsPvP.Editor
             string scratch=Path.Combine(LocalPvpClients.Root,"TestResults/ReceiptCopies",Guid.NewGuid().ToString("N"));
             string fake=Path.Combine(scratch,"ReceiptOnly.exe"),managed=Path.Combine(scratch,"ReceiptOnly_Data/Managed");Directory.CreateDirectory(managed);
             File.WriteAllBytes(fake,Array.Empty<byte>());
-            string sourceManaged=Path.Combine(Path.GetDirectoryName(player),Path.GetFileNameWithoutExtension(player)+"_Data/Managed");
+            string sourceManaged=LocalPvpClients.ManagedFolder(player);
             foreach(string name in new[]{"Assembly-CSharp.dll",RulesAssemblyChecks.FileName})File.Copy(Path.Combine(sourceManaged,name),Path.Combine(managed,name));
             Check(LocalPvpClients.BuildProblem(fake,original)==null,"copied receipt-only libraries validate");
             string rules=Path.Combine(managed,RulesAssemblyChecks.FileName);byte[] bytes=File.ReadAllBytes(rules);
@@ -63,8 +63,17 @@ namespace BackroomsPvP.Editor
             Check(LocalPvpClients.BuildProblem(fake,original)!=null,"actual rules DLL corruption rejected");
             File.Delete(rules);Check(LocalPvpClients.BuildProblem(fake,original)!=null,"actual rules DLL removal rejected");
             File.WriteAllBytes(rules,bytes);Check(LocalPvpClients.BuildProblem(fake,original)==null,"restored rules DLL validates again");
+            const string filled="  m_RuntimeSettings:\n      m_List:\n      - rid: 1\n      - rid: -2\n  m_AssetVersion: 8\n";
+            const string emptied="  m_RuntimeSettings:\n      m_List: []\n  m_AssetVersion: 8\n";
+            Check(LocalPvpClients.WithoutRuntimeList(filled)==LocalPvpClients.WithoutRuntimeList(emptied),"Unity's generated render list does not make a client stale");
+            Check(LocalPvpClients.WithoutRuntimeList(filled)!=LocalPvpClients.WithoutRuntimeList(filled.Replace("8","9")),"authored render settings still make a client stale");
+            string render=File.ReadAllText(Path.Combine(LocalPvpClients.Root,LocalPvpClients.RenderSettingsPath));
+            Check(LocalPvpClients.WithoutRuntimeList(render)!=render,"generated render list is found in the saved settings");
             Debug.Log("[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=" + checks + "; current binary/source receipt and stale/malformed rejection.");
         }
+
+        // Checks the Mac client's files and receipt from either computer. It does not start the client.
+        public static void RunMacFiles() => RunForPlayer(LocalPvpClients.PlayerPathFor(true));
 
         // Batch validation uses the same process/argument launcher and the real lobby fixture.
         public static void RunSmoke()

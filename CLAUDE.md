@@ -8,7 +8,7 @@ BackroomsPvP is a four-player LAN horror prototype in Unity. One human player is
 
 - **Unity 6000.6.6f1** (`d20c9ac777da`), URP 17.6.0, Input System 1.20.0, Netcode for GameObjects 2.13.3. `manifest.json` requests Unity Transport 2.6.0, but the lockfile resolves the built-in **6.6.0**. Older prose that says "2.6.0 installed" is wrong. Don't change package versions unless Bora asks.
 - Remote: `origin` = `github.com/boraacipayamoglu/BackroomsPvP`, branch `main`. Tag `layout-facility-rooms-2026-10-30` keeps the previous room-facility layout. `wip/capture-anchors-checkpoint` has already been merged.
-- Platform: Windows is the daily target. Build for Mac (Apple Silicon, original arena only) only when Bora plans a Mac test. Performance target: 1440p / 120 FPS on Bora's PC, with host and client measured separately. It has not been measured yet.
+- Platform: Windows is the daily target. Bora also tests on an Apple Silicon Mac for about a week from 2026-12-15 (decision 096). Performance target: 1440p / 120 FPS on Bora's PC, with host and client measured separately. It has not been measured yet.
 
 ## Working agreement with Bora
 
@@ -27,9 +27,18 @@ BackroomsPvP is a four-player LAN horror prototype in Unity. One human player is
 The project is used on two computers, and this file is shared by both. Check the platform at the start of a session: macOS is Bora's MacBook (Apple Silicon), and Windows is the desktop PC.
 
 - **Start:** run `git pull` before any work. **End:** push, so that the other computer has the work. Claude still asks Bora before each commit and push.
-- **Four-player PvP tests happen on the Windows desktop.** **Launch 3 Local Clients** refuses to run outside the Windows Editor, and every `Scripts/*.ps1` check is for Windows. When work on the Mac needs one of them, record the check as *pending on Windows* and continue with independent work.
+- **Four-player PvP tests work on both computers** (decision 096). On the Mac, **BackroomsPvP > Build Mac Room Test** writes `Builds/RoomsMac/BackroomsPvP.app` and its receipt, and **Launch 3 Local Clients** opens that client. Build it on the Mac, not on Windows: builds are Git-ignored, and an app copied from Windows can be blocked by macOS.
+- **Checks on the Mac** (close Unity first, run from the project folder, one at a time). The first builds the client with all the room checks. The second starts four hidden clients and expects `[BPVP-LOCAL-CLIENT-CHECKS] PASS` and 4x SMOKE PASS.
+
+  ```bash
+  UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
+  mkdir -p TestResults
+  "$UNITY" -batchmode -quit -projectPath "$PWD" -buildTarget OSXUniversal -executeMethod BackroomsPvP.Editor.RoomPrototypeBuilder.BuildMac -logFile TestResults/build-mac-Rooms.log
+  "$UNITY" -batchmode -quit -projectPath "$PWD" -executeMethod BackroomsPvP.Editor.LocalPvpClientChecks.RunSmoke -logFile TestResults/editor-clients.log
+  ```
+- Every `Scripts/*.ps1` check is still for Windows. When work on the Mac needs one of them, record the check as *pending on Windows* and continue with independent work.
 - The paths and tools in "Build and test" describe the Windows desktop. On the Mac, Unity is at `/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity`.
-- **Import noise:** the Editor empties `m_RuntimeSettings` in `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` when it saves that file. Unity fills the list again during a player build. Don't commit this change on its own.
+- **Import noise:** the Editor empties `m_RuntimeSettings` in `Assets/Settings/UniversalRenderPipelineGlobalSettings.asset` when it saves that file. Unity fills the list again during a player build. Don't commit this change on its own. The build receipt ignores this list, so it does not make the clients stale.
 
 ## Repository layout
 
@@ -104,7 +113,7 @@ There's no .NET SDK on this machine. **Compile and validate through Unity.** The
 
 ## Documentation map and conventions
 
-- **Order of authority:** `Docs/GamePlan.md` (the game plan, approved by Bora on 2026-12-14: what the game is, the built rules and numbers, what Bora chose for later, ideas that are not chosen, and open decisions) > `Docs/Decisions.md` (numbered history; the latest is **095**, so the next is **096**). Bora's new explicit decisions take precedence: update `GamePlan.md` and add a numbered decision.
+- **Order of authority:** `Docs/GamePlan.md` (the game plan, approved by Bora on 2026-12-14: what the game is, the built rules and numbers, what Bora chose for later, ideas that are not chosen, and open decisions) > `Docs/Decisions.md` (numbered history; the latest is **096**, so the next is **097**). Bora's new explicit decisions take precedence: update `GamePlan.md` and add a numbered decision.
 - **Status:** `Docs/Checklist.md` is the status table: current work, what Bora accepted hands-on, what is only automatically verified, the pending hands-on checks, and what is next.
 - **Plans:** `Docs/Plan.md` points to the active plan (`Docs/WallFlashlightMapPlan.md`). `Docs/WallFixPlan.md` describes the Floor 1 wall list. `Docs/FoundationPlan.md` describes how the code should be organized. Later directions and ideas are in sections 4 and 5 of `Docs/GamePlan.md`.
 - **Guides (14):** `LocalPvpTestGuide.md` (four players on one PC), `JourneyTestGuide.md` (two floors, handheld map, playtest table), `SecurityAccessGuide.md`, `FlashlightTestGuide.md`, `SpectatorRejoinGuide.md`, `CodeTerminalTestGuide.md`, `PuzzleMappingTestGuide.md`, `AutomaticWallTestGuide.md`, `WallPresentationGuide.md`, `MouseControlsGuide.md`, `VoiceBoundsGuide.md`, `LobbyVoiceGuide.md`, `EscapeFinaleTestGuide.md`, `LabyrinthTrialGuide.md`. Also `MacTestGuide.md` and `PerformanceNotes.md`. A guide says how to test by hand and gives the automated command.

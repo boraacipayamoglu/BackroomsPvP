@@ -109,7 +109,12 @@ namespace BackroomsPvP.Editor
         }
 
         [MenuItem("BackroomsPvP/Build Windows Room Test")]
-        public static void BuildWindows()
+        public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, LocalPvpClients.PlayerPathFor(false));
+
+        [MenuItem("BackroomsPvP/Build Mac Room Test")]
+        public static void BuildMac() => LanMacBuilder.WithAppleSilicon(() => Build(BuildTarget.StandaloneOSX, LocalPvpClients.PlayerPathFor(true)));
+
+        private static void Build(BuildTarget target, string defaultOutput)
         {
             RulesAssemblyChecks.Run();
             JourneyDisconnectChecks.Run();
@@ -173,7 +178,7 @@ namespace BackroomsPvP.Editor
             VoiceRevisionChecks.Run();
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-lanBuildOutput");
-            string output = index >= 0 && index + 1 < args.Length ? args[index + 1] : Path.GetFullPath("Builds/Rooms/BackroomsPvP.exe");
+            string output = index >= 0 && index + 1 < args.Length ? args[index + 1] : defaultOutput;
             Directory.CreateDirectory(Path.GetDirectoryName(output));
             // Input System temporarily changes preloadedAssets during BuildPlayer and restores it later.
             // Fingerprint the saved authoring inputs before those build callbacks run.
@@ -181,7 +186,7 @@ namespace BackroomsPvP.Editor
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath }, locationPathName = output,
-                target = BuildTarget.StandaloneWindows64, options = BuildOptions.Development
+                target = target, options = BuildOptions.Development
             });
             if (report.summary.result != BuildResult.Succeeded) throw new Exception("Room build failed: " + report.summary.result);
             // Persist the Input System's restored preloaded assets before another Play session validates the client.

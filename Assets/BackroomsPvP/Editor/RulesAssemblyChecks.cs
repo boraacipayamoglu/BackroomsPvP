@@ -53,7 +53,7 @@ namespace BackroomsPvP.Editor
         }
         public static void CheckBuilt(string player)
         {
-            string path=Path.Combine(Path.GetDirectoryName(player),Path.GetFileNameWithoutExtension(player)+"_Data/Managed/"+FileName);
+            string path=Path.Combine(LocalPvpClients.ManagedFolder(player),FileName);
             using var module=ModuleDefinition.ReadModule(path);
             if(module.Assembly.Name.Name!=Name || module.AssemblyReferences.Any(a=>!Standard(a.Name)) ||
                 !module.Types.Where(t=>t.Name!="<Module>" && !Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)))
