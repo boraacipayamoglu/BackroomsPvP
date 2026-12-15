@@ -1,3 +1,16 @@
+Mac room client, 2026-12-15, PAPER-MAP-v67
+Run on Bora's MacBook (Apple Silicon, macOS 27.2.1, Unity 6000.6.6f1) at commit 92eef9a. The working tree also had two materials, InteractionIndicator.mat and InteractionPanel.mat, that Unity had saved again with trailing spaces and a last-digit color rounding.
+RoomPrototypeBuilder.BuildMac in batch mode exited 0: 61 PASS lines, no FAIL lines, ARM64 player and schema-3 receipt saved. Runtime SHA256: 96BF1DEAC8BB49C0508E7E03188A3E7BCFE06C2AB41063EB72B36AD4D484CAE0
+LocalPvpClientChecks.RunSmoke in a fresh batch session exited 0. This is the first time the Mac room client ran on a Mac.
+[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=21; current binary/source receipt and stale/malformed rejection.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=0 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=1 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=2 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
+[BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
+All four clients passed the twelve-phase lobby fixture. No client process was left running.
+The clients ran hidden, with a standalone host. Not covered: the Editor as host, the Launch 3 Local Clients menu on the Mac, graphics, sound, the microphone and the controls. Those wait for Bora's hands-on check.
+
 Editor menu and saved assets, 2026-11-22
 In an isolated copy, compared hashes of the saved Assets files covered by the launcher receipt before and after opening both scenes, running all 49 registered diagnostics, and building the Windows room and LAN players. The build-flavor diagnostic included a release player. All comparisons matched. The Mac build was not run.
 The Local PvP launch command reached 4/4 in four Editor Play sessions and passed 108 checks, including stopping the clients on Play exit. This run logged no Unity Search exceptions.

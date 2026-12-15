@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-12-14 for build **PAPER-MAP-v67**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
+Updated 2026-12-15 for build **PAPER-MAP-v67**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
 
 | State | Meaning |
 | --- | --- |
@@ -64,7 +64,7 @@ Bora has not accepted these hands-on. Where a hands-on check is open, the row na
 | Implemented and automatically verified | **Journey roster and saved LAN profiles.** The host keeps the original players and roles apart from who is connected. Duplicate claims are rejected. A survivor who leaves loses free participation. | [Roster](Verification/JourneyRosterEvidence.txt) · [Identity](Verification/LanIdentityEvidence.txt) · [Departure policy](Verification/JourneyDisconnectPolicyEvidence.txt) |
 | Implemented and automatically verified | **Navigation trials.** The host starts **Holding rescue** or **Fan junction chase** directly, changes the guard position or direction, switches the monster and repeats with the same group. | The four-friend playtest uses them. [Playtest guide](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout) |
 | Implemented and automatically verified | **Mouse controls.** Saved sensitivity from 0.25x to 3.00x and optional vertical inversion. | Editor persistence and the preferred feel are pending. [Guide](MouseControlsGuide.md) |
-| Implemented and automatically verified | **Local test tools.** The Editor launcher refuses stale clients by their build receipt. A network preset adds 100 ms delay, 20 ms jitter and 1% loss. | A hands-on check of the network menu is optional. [Guide](LocalPvpTestGuide.md) · [Verification](Verification/LocalPvpLauncherEvidence.txt) |
+| Implemented and automatically verified | **Local test tools.** The Editor launcher refuses stale clients by their build receipt. A network preset adds 100 ms delay, 20 ms jitter and 1% loss. The Mac has its own room build and uses the same launcher. | The Mac room build and four hidden Mac clients passed on Bora's MacBook on 2026-12-15. The hands-on Mac check is pending. A hands-on check of the network menu is optional. [Guide](LocalPvpTestGuide.md) · [Verification](Verification/LocalPvpLauncherEvidence.txt) |
 | Implemented and automatically verified | **Code foundations.** Ordered player input. Round lifecycle with a fixed result. An engine-free rules assembly. A check of development and release builds. Saved scene data for spawns, capture spots, the exit, cameras, clues, the defense zone, voice areas and floor identity, which blocks a start when it is missing. Floor progress and the puzzle source. Connection tracing and join snapshots. | The room build runs these rule checks on every build. No hands-on check is needed. [Foundation plan](FoundationPlan.md) |
 
 The latest full run is in [WallFixEvidence.txt](Verification/WallFixEvidence.txt) and [FlashlightFirstPressEvidence.txt](Verification/FlashlightFirstPressEvidence.txt). It covers the room build, the level walks, the two-floor journey with and without simulated network conditions, the navigation trials, the security card and the handheld map. The runs on **PAPER-MAP-v67** are in [HandheldPaperMapEvidence.txt](Verification/HandheldPaperMapEvidence.txt).
@@ -75,7 +75,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 | State | Check | Where |
 | --- | --- | --- |
-| Pending | On the Mac, build the room client, launch the three local clients from the Editor and start a round at 4/4. | [Local PvP guide](LocalPvpTestGuide.md#on-a-mac) |
+| Pending | On the Mac, host in the Editor, launch the three local clients and start a round at 4/4. The client is built, and its automatic checks passed. | [Local PvP guide](LocalPvpTestGuide.md#on-a-mac) |
 | Pending | Walk Floor 1 after the wall correction. | [Wall fix plan](WallFixPlan.md) |
 | Pending | Read the handheld map on both floors at normal size, standing and walking. Judge the wall lines, the letters, the dot and the shifting-wall symbol. Compare the dot with the walls around you in a corridor and at a junction. | [Journey guide](JourneyTestGuide.md#use-the-handheld-map) |
 | Pending | Look at the maze and the cameras alone. Judge navigation, landmarks and visual feel. | [Labyrinth guide](LabyrinthTrialGuide.md) |
