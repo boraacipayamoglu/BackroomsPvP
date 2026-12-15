@@ -6,7 +6,7 @@ Machine-specific absolute paths in these records identify the original local run
 
 ## Records, newest first
 
-- [ChaseEvidence.txt](ChaseEvidence.txt) (2026-12-15): The chase (decision 097), one entry per slice. Slice 1, CHASE-SPEED-v68: the four-player chase test measures walking speeds and the monster's stop after an injury on the Mac.
+- [ChaseEvidence.txt](ChaseEvidence.txt) (2026-12-15): The chase (decision 097), one entry per slice. Slice 1, CHASE-SPEED-v68: walking speeds and the monster's stop after an injury. Slice 2, SPRINT-v69: the sprint, stamina and the input timeout. Measured by the four-player chase test on the Mac.
 - [HandheldPaperMapEvidence.txt](HandheldPaperMapEvidence.txt) (2026-12-14): PAPER-MAP-v67 handheld paper maps drawn from the wall collision. The Editor and build checks with their controls, the four-player handheld-map fixture with the dot measured at eight check points, and the launcher, journey and arena runs. Bora's readability check is pending.
 - [WallFixEvidence.txt](WallFixEvidence.txt) (2026-12-14): WALL-FIX-v66 wall, level and build checks, and the four-player level, journey, navigation, security and handheld-map fixtures on the corrected walls.
 - [FlashlightFirstPressEvidence.txt](FlashlightFirstPressEvidence.txt) (2026-12-14): First-press shader counts in a cold Editor with and without the warm-up, and the journey, security, arena and launcher runs.

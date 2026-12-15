@@ -27,3 +27,37 @@ Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients
 -Finale, -DefenseBinding, -JourneyProgression, and Test-Defense.ps1, which use the changed probes or a monster that walks.
 Not run: the simulated-network variant.
 Hands-on: Bora's try of the speeds with Launch 3 Local Clients is pending.
+
+Slice 2, sprint, 2026-12-15. Room protocol BackroomsPvP-LAN-SPRINT-v69 (was CHASE-SPEED-v68). Base commit 5fe1758.
+What changed: a survivor holds Shift with the mouse captured to sprint forward at 5.5 m/s. The Shift flag rides the
+sequenced input packet; the host steps the stamina every physics step and drains it only while a free survivor moves
+forward with Shift held. A full bar lasts 3 s. It refills in 12 s after a 1 s pause, and an empty bar must refill
+1 s before the next sprint. The monster cannot sprint. A backward sprint is a backward walk and does not drain.
+Missing input for 0.25 s stops the sprint. A new round fills the bar. Survivors see a 160 x 10 bar above the life box.
+
+Red first: the chase fixture with the three sprint steps did not compile (no sprint argument, no StaminaFraction).
+
+Test layout: the shifting wall crosses the start room's south strip at x = -5.6 ("Shifting junction south"), so a first
+straight 4.5 s sprint stopped there after 10.2 m. The long sprints now run in a circle (120 degrees per second) and the
+host adds up the path.
+
+After the change:
+  BuildMac: BUILD SUCCEEDED, 63 check lines PASS, 0 FAIL, no compile error.
+  ChaseFixture.Run, twice: [BPVP-CHASE-FIXTURE] PASS commands=11, folders TestResults/Chase/a15bf5d4dc0a4c3fa2c931cb2f6da523
+    and 7ea49df24796423f82681012c850dab7. Both runs:
+    [BPVP-CHASE] speeds monster forward=4.80 back=2.88 diagonal=2.88; survivor forward=4.00 back=2.40 diagonal=2.40 m/s
+    [BPVP-CHASE] sprint: 16.66 m in the first 3 s, 6.00 m in the next 1.5 s with Shift held
+    [BPVP-CHASE] sprint: stamina 1.00 after 13 s of rest
+    [BPVP-CHASE] sprint timeout: the survivor moved for 1.20 s after 1.0 s of input
+    [BPVP-CHASE] sprint timeout: stamina 0.59 at the stop, 0.73 two seconds later
+    [BPVP-CHASE] sprint denied: monster 4.80 m/s with Shift, survivor backwards 2.40 m/s with Shift
+    The same step also checks: Shift held while standing does not drain, Shift at the CCTV station does not drain,
+    and the bar reads empty 3.2 s into the sprint.
+  The sprint and timeout lines above come from an earlier run of the same build (Chase/a591a2f8f4874b2aafdcca087a9f43bf).
+  Speeds are divided by the physics time between samples. Divided by a fixed 0.5 s, they read up to 4% off (4.61 to 4.99
+  for 4.8), because a half-second window holds 24 to 26 physics steps.
+  LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
+
+Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase,
+and -InputOrdering, whose input packet gained the sprint flag.
+Hands-on: Bora's try of the sprint is pending.

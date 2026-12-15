@@ -36,6 +36,7 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         private Vector2 testAxes;
+        private bool testSprint;
         private double testInputExpiresAt;
 #endif
 
@@ -128,6 +129,7 @@ namespace BackroomsPvP
             }
             if (!GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) { SetCursorLocked(false); return; }
             Vector2 axes = Vector2.zero;
+            bool sprint = false;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
 #if UNITY_EDITOR || DEBUG
@@ -149,6 +151,7 @@ namespace BackroomsPvP
                 {
                     axes.x = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
                     axes.y = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
+                    sprint = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                     if (keyboard.fKey.wasPressedThisFrame) TryToggleFlashlight();
                 }
                 if (mouse != null)
@@ -161,7 +164,7 @@ namespace BackroomsPvP
                 }
             }
 #if UNITY_EDITOR || DEBUG
-            if (Time.realtimeSinceStartupAsDouble < testInputExpiresAt) axes = testAxes;
+            if (Time.realtimeSinceStartupAsDouble < testInputExpiresAt) { axes = testAxes; sprint = testSprint; }
 #endif
 #if UNITY_EDITOR || DEBUG
             if (SuspendTestInputSending) return;
@@ -170,18 +173,18 @@ namespace BackroomsPvP
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint);
             }
         }
 
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false)
         {
-            SubmitInputRpc(axes, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch);
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
-        private void SubmitInputRpc(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
+        private void SubmitInputRpc(Vector2 axes, bool sprint, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
             ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
@@ -190,6 +193,7 @@ namespace BackroomsPvP
             axes.x = Mathf.Clamp(axes.x, -1f, 1f);
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
+            serverSprint = sprint && Life.IsFree;
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
@@ -199,11 +203,13 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
+            StepStaminaOnServer(GameplayAllowed && !UsingCctvStation && Life.IsFree &&
+                Time.realtimeSinceStartupAsDouble - lastServerInput <= InputTimeout);
             if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
             if (UsingCctvStation) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
             UpdateRescueOnServer();
             Vector3 before = transform.position;
-            if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
+            if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) { serverAxes = Vector2.zero; serverSprint = false; }
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
             if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * ServerMoveSpeed(serverAxes);
@@ -273,11 +279,11 @@ namespace BackroomsPvP
         }
 
         // Test driver calls this each frame; ownership and server validation still apply.
-        public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0)
+        public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0, bool sprint = false)
         {
             if (!Debug.isDebugBuild) return;
             if (!IsSpawned || !IsOwner || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
-            testAxes = axes;
+            testAxes = axes; testSprint = sprint;
             lookYaw = yaw % 360f;
             lookPitch = Mathf.Clamp(pitch, -85f, 85f);
             testInputExpiresAt = Time.realtimeSinceStartupAsDouble + 0.15;

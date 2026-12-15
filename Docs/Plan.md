@@ -10,6 +10,6 @@ Step 2, the flashlight's first press, is done. Bora accepted it hands-on on 2026
 
 Step 3, the handheld map, is implemented and automatically verified as build **PAPER-MAP-v67**. Each floor's paper map is drawn from its wall collision. Bora's readability check is pending.
 
-Next is the [chase plan](ChasePlan.md): a faster monster, a survivor sprint, a monster lunge and footsteps. Bora approved it on 2026-12-15 (decision 097). The [chase build plan](ChaseBuildPlan.md) lists the steps. Slice 1, speeds, is implemented and automatically verified as **CHASE-SPEED-v68** on branch `chase`. The order of the work after it is in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
+Next is the [chase plan](ChasePlan.md): a faster monster, a survivor sprint, a monster lunge and footsteps. Bora approved it on 2026-12-15 (decision 097). The [chase build plan](ChaseBuildPlan.md) lists the steps. Slice 1, speeds (**CHASE-SPEED-v68**), and slice 2, sprint (**SPRINT-v69**), are implemented and automatically verified on branch `chase`. The order of the work after it is in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
 
 The [checklist](Checklist.md) lists what is built and which hands-on checks are still pending. The [foundation plan](FoundationPlan.md) describes how the code should be organized.
