@@ -811,3 +811,17 @@ The map rules did not change. There is one map per floor at Security, only its c
 Bora works on an Apple Silicon Mac for about a week and wants to test the game there, with the same three extra windows as on Windows. **BackroomsPvP > Build Mac Room Test** builds the current game for the Mac with the same checks as the Windows build, and **Launch 3 Local Clients** opens the client for the computer it runs on. Windows stays the main platform, and the PowerShell checks stay on Windows.
 
 The build receipt now ignores two kinds of change that are not edits to the game: Finder's `.DS_Store` files, and the render settings list that Unity fills during a build and empties again in the Editor. No game rule, scene content or network protocol changed. On the Windows PC, the Mac and Windows room builds each passed all 61 check lines, the receipt checks passed for both clients (21 checks), and the Windows launcher passed its four smoke runs. Later that day, on Bora's MacBook, the Mac room build passed the same 61 check lines, the receipt checks passed (21 checks), and four hidden Mac clients passed the lobby smoke runs. Bora then hosted in the Mac Editor, launched the three clients, started a round and accepted it. [Guide](LocalPvpTestGuide.md#on-a-mac) · [Verification](Verification/LocalPvpLauncherEvidence.txt)
+
+## 097 - A faster monster, a survivor sprint, a monster lunge and footsteps (2026-12-15)
+
+Everyone walked at 4 m/s, so a monster could not catch a survivor with a head start, and a survivor who turned to run was captured by one unseen hit. Bora chose to combine three changes: a faster monster, a survivor sprint and a monster lunge. Bora then approved Claude's rules and numbers, with footsteps:
+
+- The monster walks at 4.8 m/s. Survivors still walk at 4 m/s. Everyone moves backwards at 60% speed.
+- A survivor sprints with **Shift** at 5.5 m/s for up to 3 seconds. Stamina starts to refill 1 second after the sprint and fills in 12 seconds.
+- The monster lunges with the right mouse button: a 0.3-second warning growl, then a straight dash of about 3.6 m. A miss stops the monster for 1.5 seconds. The cooldown is 8 seconds.
+- A hit that injures stops the monster for 2 seconds.
+- The electrical defense halves every monster speed, including the dash.
+- Walking survivors and the monster sound the same, heard within 12 m. A sprint is heard within 18 m. Standing still is silent.
+- Injury still does not slow a survivor ([decision 018](#018---persistent-injury-and-a-two-second-rescue-hold)).
+
+The numbers are starting points. A simulation of straight chases at 4.8 m/s gave 17 seconds and 77 m for a 10 m lead. The first proposal's 4.6 m/s was too slow once the sprint was added. The four-friend playtest sets the final numbers. Footsteps soften the rule that nothing shows survivors where the monster is, and Bora accepted that. Nothing is built yet. [Chase plan](ChasePlan.md) · [Game plan](GamePlan.md)

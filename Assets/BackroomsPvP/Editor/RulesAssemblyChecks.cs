@@ -15,7 +15,8 @@ namespace BackroomsPvP.Editor
             "BackroomsPvP.FloorAcousticRegion","BackroomsPvP.FloorRadioLink","BackroomsPvP.FloorCommunicationDefinition","BackroomsPvP.FloorContentIdentity","BackroomsPvP.FloorPuzzleProgress",
             "BackroomsPvP.FutureJourneyDisconnectPolicy","BackroomsPvP.JourneyDepartureOutcome",
             "BackroomsPvP.LanJoinPayload","BackroomsPvP.LanParticipantRegistry",
-            "BackroomsPvP.JourneyRoster","BackroomsPvP.JourneyRosterMember","BackroomsPvP.JourneyRosterRole","BackroomsPvP.JourneyConnectionMode"};
+            "BackroomsPvP.JourneyRoster","BackroomsPvP.JourneyRosterMember","BackroomsPvP.JourneyRosterRole","BackroomsPvP.JourneyConnectionMode",
+            "BackroomsPvP.ChaseTuning","BackroomsPvP.ChaseRules","BackroomsPvP.ChaseStamina","BackroomsPvP.ChaseLunge","BackroomsPvP.LungePhase"};
         [Serializable] private sealed class Definition
         {
             public string name="";public string[] references=Array.Empty<string>(),precompiledReferences=Array.Empty<string>();
@@ -40,8 +41,9 @@ namespace BackroomsPvP.Editor
                 typeof(LanJoinPayload).Assembly==assembly && typeof(LanParticipantRegistry).Assembly==assembly &&
                 typeof(JourneyRoster).Assembly==assembly && typeof(JourneyRosterMember).Assembly==assembly &&
                 typeof(JourneyRosterRole).Assembly==assembly && typeof(JourneyConnectionMode).Assembly==assembly &&
-                typeof(FloorPuzzleProgress).Assembly==assembly && typeof(FloorContentIdentity).Assembly==assembly && typeof(FloorCommunicationDefinition).Assembly==assembly && typeof(FloorAcousticRegion).Assembly==assembly && typeof(FloorRadioLink).Assembly==assembly,
-                "selected policies, communication, identity and roster models owned by rules assembly");
+                typeof(FloorPuzzleProgress).Assembly==assembly && typeof(FloorContentIdentity).Assembly==assembly && typeof(FloorCommunicationDefinition).Assembly==assembly && typeof(FloorAcousticRegion).Assembly==assembly && typeof(FloorRadioLink).Assembly==assembly &&
+                typeof(ChaseTuning).Assembly==assembly && typeof(ChaseRules).Assembly==assembly && typeof(ChaseStamina).Assembly==assembly && typeof(ChaseLunge).Assembly==assembly && typeof(LungePhase).Assembly==assembly,
+                "selected policies, communication, identity, roster and chase models owned by rules assembly");
             Check(assembly.GetReferencedAssemblies().All(a=>Standard(a.Name)),"compiled rules depend only on standard library");
             Check(assembly.GetTypes().Where(t=>!Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)),"only selected policy/communication/identity/roster types");
             var runtime=typeof(LanPlayer).Assembly;

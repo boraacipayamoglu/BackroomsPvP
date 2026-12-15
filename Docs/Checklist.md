@@ -94,7 +94,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 | State | Work |
 | --- | --- |
-| Next | Bora reads the new handheld map. Then run the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
+| Next | Bora walks both floors alone. Decide how a chase works, build a small version, then run the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
 | Next | Foundation: continue separating session, journey and floor ownership. [Foundation plan](FoundationPlan.md) |
 | Later | Designed, not built: three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. [Game plan, section 4](GamePlan.md#4-chosen-not-built) |
 | Later | Ideas that are not chosen, such as progression items, jumpscares, remote doors and traps, and a survival reward. [Game plan, section 5](GamePlan.md#5-ideas-not-chosen) |
