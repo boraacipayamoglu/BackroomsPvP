@@ -96691,6 +96691,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BackroomsPvP.RoomTestRun
   ShowTopMostFoldoutHeaderGroup: 1
   cctvHousingPrefab: {fileID: 189593355373279401, guid: 5cf0f12f8ccd9eb46831e888cabf5a4a, type: 3}
+  Chase: {fileID: 11400000, guid: 30f9d596cb5e948d1a9c98431352bbc5, type: 2}
   DefensePrefab: {fileID: 6447701907546645884, guid: 7fdde4f13a66df94d872e4ecec342abe, type: 3}
   FloorOneMap: {fileID: 11400000, guid: f18d483a082e4414da7e6e737d2cea90, type: 2}
   FloorTwoMap: {fileID: 11400000, guid: ddf46e031b781e34e856ac869c958fca, type: 2}

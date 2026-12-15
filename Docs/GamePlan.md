@@ -137,6 +137,7 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 
 | What | Chosen direction | Still open |
 | --- | --- | --- |
+| Chase | The monster walks at 4.8 m/s. Survivors sprint with **Shift** (5.5 m/s for 3 seconds). The monster lunges with the right mouse button. A hit that injures stops the monster for 2 seconds. Everyone moves backwards at 60% speed. Footsteps are heard within 12 m, a sprint within 18 m. Decision 097. [Chase plan](ChasePlan.md) | The final numbers, after the four-friend playtest. |
 | Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
 | Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
 | Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
@@ -168,7 +169,7 @@ These came up in discussion. None is approved. Each needs a decision from Bora b
 
 Suggested order. Items 1 to 3 come from reading the rules and numbers together. No full four-person round has been played yet to confirm them.
 
-1. **How should a chase work?** Everyone walks at 4 m/s, and nothing changes after a hit. On paper, a survivor with a head start cannot be caught in a corridor or a loop, and a survivor within 2 m cannot get away. A seen hit then delays the capture by about one second. Nobody hears anyone coming, because there are no footsteps.
+1. **How should a chase work?** Decided on 2026-12-15 (decision 097): a faster monster, a survivor sprint, a monster lunge and footsteps. See the chase row in section 4 and the [chase plan](ChasePlan.md).
 2. **Should the puzzle need talking?** On Floor 1 the three stations are in three sectors, and voice does not cross a sector line. A clue has to be walked from one station to the next. One survivor can do the whole puzzle alone.
 3. **What do silent players do?** The monster cannot speak for a whole floor. An eliminated player watches without voice until the journey ends. In a game for friends, that is a lot of quiet time.
 4. **How long should a floor and a journey take?** There is no target. A floor has no time limit until the code is entered.
@@ -188,10 +189,14 @@ Smaller open points are in the "Still open" column of section 4.
 
 ## 8. What happens next
 
-1. Bora reads the new handheld map on both floors, standing and walking. It is step 3 of the [current plan](WallFlashlightMapPlan.md), and it is implemented and automatically verified.
-2. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
-3. Decide the open decisions in section 6, in order. Record each one as a numbered entry in [Decisions.md](Decisions.md) and update this plan.
-4. Pick the next thing to build from section 4.
+Bora chose this order on 2026-12-15. The chase comes before the playtest, because the rules already show that a monster cannot catch a survivor who has a head start.
+
+1. Bora walks both floors alone with the local clients. This covers the walls, the handheld map, the lighting, the code terminal, the shifting wall, the elevator and the escape countdown. It does not depend on step 2. [Pending checks](Checklist.md#pending-hands-on-checks)
+2. Decide how a chase works (open decision 1 in section 6). Done on 2026-12-15: decision 097 and the [chase plan](ChasePlan.md).
+3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Bora tries each slice.
+4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
+5. Decide the other open decisions in section 6, in order. Record each one the same way.
+6. Build three puzzles per floor from section 4. Separate the floor code first, then add one gate and one puzzle at a time.
 
 ## Where things live
 
