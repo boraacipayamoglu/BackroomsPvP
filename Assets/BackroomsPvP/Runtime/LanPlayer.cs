@@ -161,6 +161,7 @@ namespace BackroomsPvP
                     lookPitch = Mathf.Clamp(lookPitch - delta.y, -85f, 85f);
                     // A click that only captures the mouse must not also swing.
                     if (alreadyLocked && mouse.leftButton.wasPressedThisFrame) RequestAttack(lookYaw, lookPitch);
+                    if (alreadyLocked && mouse.rightButton.wasPressedThisFrame) RequestLunge();
                 }
             }
 #if UNITY_EDITOR || DEBUG
@@ -205,6 +206,7 @@ namespace BackroomsPvP
             if (!IsSpawned || !IsServer || !controller.enabled) return;
             StepStaminaOnServer(GameplayAllowed && !UsingCctvStation && Life.IsFree &&
                 Time.realtimeSinceStartupAsDouble - lastServerInput <= InputTimeout);
+            AdvanceLungeOnServer();
             if (!GameplayAllowed) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
             if (UsingCctvStation) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); CancelRescueOnServer(); return; }
             UpdateRescueOnServer();
@@ -212,6 +214,7 @@ namespace BackroomsPvP
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) { serverAxes = Vector2.zero; serverSprint = false; }
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
             if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); return; }
+            if (DashOnServer()) { hostView.RecordStep(before, transform.position); return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * ServerMoveSpeed(serverAxes);
             if (RoomTestRun.Active != null) velocity *= RoomTestRun.Active.DefenseSpeed(this);
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
