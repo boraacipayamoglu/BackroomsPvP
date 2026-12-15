@@ -36,6 +36,7 @@ namespace BackroomsPvP
                 case "chase-sprint-denied": ChaseSprintDenied(); return true;
                 default:
                     if (StepLunge()) return true;
+                    if (StepFootsteps()) return true;
                     throw new InvalidOperationException("unknown chase command " + command);
             }
         }

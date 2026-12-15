@@ -99,3 +99,32 @@ After the change:
 Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase, and
 Test-Attack.ps1, Test-Capture.ps1 and Test-Defense.ps1, because the strike code moved.
 Hands-on: Bora's try of the lunge, and whether the growl is audible and readable, is pending.
+
+Slice 4, footsteps, 2026-12-16. Room protocol BackroomsPvP-LAN-FOOTSTEPS-v71 (was LUNGE-v70). Base commit faac7a5.
+What changed: every client follows every player's replicated position. Each 1.6 m of travel by a free survivor or the
+monster is one step. The local player hears another player's step when the round runs, the listener is not eliminated
+or a returning spectator, and the walker is within 12 m (18 m while sprinting), through walls. The step plays from a 3D
+source at the walker's feet that fades linearly to silence at that range. A player hears their own steps at half volume.
+Standing still makes no steps, and a jump of more than 3 m in one frame (placement, capture) is not a step. The step
+sound is generated in code (ChaseSounds), so no sound file changed. An eliminated player also hears no growl now.
+The four-player test windows play no growl or step sound (ChaseSounds.Silent); they still count both. Bora heard the
+sounds during the first run and asked what they were; non-voice fixtures stay silent.
+
+Red first: the chase fixture with the two footstep steps did not compile (no FootstepsHeard).
+
+After the change:
+  BuildMac: BUILD SUCCEEDED, 63 check lines PASS, 0 FAIL, no compile error.
+  ChaseFixture.Run, twice: [BPVP-CHASE-FIXTURE] PASS commands=28, folders TestResults/Chase/ae741bbf7d234bc49915775d2e240a48
+    and 2a9827dd4fff402da43abb4c1fc3c18f (silent).
+    Survivor A walks 6 m east, sprints 6 m west, stands 2 s; then the monster walks 6 m. Steps heard of each:
+    [BPVP-CHASE] footsteps slot=0: A walking 3, A sprinting 4, A standing 0, monster walking 0     (monster, about 9 m)
+    [BPVP-CHASE] footsteps slot=1: A walking 0, A sprinting 0, A standing 0, monster walking 3     (A itself)
+    [BPVP-CHASE] footsteps slot=2: A walking 3, A sprinting 4, A standing 0, monster walking 3     (about 6 m)
+    [BPVP-CHASE] footsteps slot=3: A walking 0, A sprinting 3, A standing 0, monster walking 3     (about 13 m, corridor)
+    After a capture, a rescue and a second capture eliminate slot 1, slot 2 walks and the monster lunges:
+    [BPVP-CHASE] footsteps eliminated slot=1: steps 0, growls 0, at 5.6 m
+    [BPVP-CHASE] footsteps eliminated slot=3: steps 3, growls 1, at 5.8 m
+  LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
+
+Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase.
+Hands-on: hearing the steps and the growl through speakers, their loudness and direction, is Bora's check.

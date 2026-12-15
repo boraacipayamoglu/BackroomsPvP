@@ -227,6 +227,7 @@ namespace BackroomsPvP
         private void LateUpdate()
         {
             if (!IsSpawned) return;
+            UpdateFootsteps();
             if (IsOwner && LocalCamera != null && !UpdateCctvView())
             {
                 // Host presentation interpolates one physics step behind. Client NGO already interpolates.

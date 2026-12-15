@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **LUNGE-v70**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **FOOTSTEPS-v71**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -63,7 +63,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Monster choice | Random at the start. The same player stays the monster for the whole journey. |
 | Walking | In a round, survivors walk at 4 m/s and the monster at 4.8 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. Survivors sprint forward with **Shift** at 5.5 m/s for up to 3 seconds; the bar refills in 12 seconds after a 1-second pause (decision 097). |
 | Network | LAN only. The host's computer runs the game and decides every outcome. |
-| Sound | Voice only. There are no footsteps or other game sounds yet. |
+| Sound | Voice, the monster's growl before a lunge, and footsteps. Every 1.6 m of walking by a free survivor or the monster is a step. Other players hear it through walls within 12 m, or 18 m while the walker sprints. Eliminated players hear no steps and no growl (decision 097). |
 
 ### Voice
 
