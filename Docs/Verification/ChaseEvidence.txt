@@ -61,3 +61,41 @@ After the change:
 Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase,
 and -InputOrdering, whose input packet gained the sprint flag.
 Hands-on: Bora's try of the sprint is pending.
+
+Slice 3, lunge, 2026-12-15. Room protocol BackroomsPvP-LAN-LUNGE-v70 (was SPRINT-v69). Base commit 92f77f5.
+What changed: the monster presses the right mouse button to lunge. The host plays a growl at the monster for every player
+within 12 m who is not eliminated. After 0.3 s the monster dashes 0.4 s at 9 m/s in the direction it faced when the
+dash began. Each physics step of the dash strikes like an attack (2 m reach, no fuse). A hit ends the lunge, follows the
+normal seen/unseen rules, and starts the 8 s cooldown; a seen injury also stops the monster for 2 s. A miss, a wall or a
+protected survivor ends the lunge as a miss: the monster stands 1.5 s. Attacks are refused during the whole lunge. The
+electrical zone halves the dash. A new round starts with a ready lunge. The monster's HUD shows "RMB: lunge | ready" or
+the seconds left. The growl is generated in code (ChaseSounds), so no sound file changed. The attack's strike moved
+into StrikeOnServer, which the attack and the dash share.
+
+Red first: the chase fixture with the eight lunge steps did not compile (no SendTestLunge, LungePhaseOnServer,
+LungeReadyAt or GrowlsHeard).
+
+Fixes on the way to green: the protected step needs the rescuer to aim at the prisoner (it still faced west from the
+previous step). Dash lengths come from the host's own count of each dash step, because a frame can hold two physics
+steps and the frame-polled distance read one or two steps short (3.24 m for 3.6).
+
+After the change:
+  BuildMac: BUILD SUCCEEDED, 63 check lines PASS, 0 FAIL, no compile error.
+  ChaseFixture.Run, twice: [BPVP-CHASE-FIXTURE] PASS commands=19, folders TestResults/Chase/8e428c713b694661b318759a84b142ec
+    and d5c3c0819327461e8f5c3de9445652f2.
+    [BPVP-CHASE] lunge miss: warning 0.34 s, dash 3.60 m in 0.38 s, then 0.000 m while stopped
+    [BPVP-CHASE] lunge wall: dash 1.26 m, nearest x -16.86 (wall face -17.29), stood 1.54 s, moved 0.000 m
+    [BPVP-CHASE] defense zone: monster walks 2.40 m/s, dash 1.80 m
+    [BPVP-CHASE] lunge denied: survivor and stale requests started nothing
+    [BPVP-CHASE] lunge seen: hit 0.48 s after the request, result HitSeen, moved 0.000 m while stopped
+    [BPVP-CHASE] lunge hit: listeners at 8.5 m and 56.6 m
+    [BPVP-CHASE] lunge hit: captured 0.47 s after the request, cooldown left 5.9 s, attack feedback 3->4
+    [BPVP-CHASE] lunge protected: result Protected, target Healthy captures 1
+    [BPVP-CHASE] lunge reset: the round ended in phase Warning; the new round starts ready
+    The hit step also checks that the target and the 8.5 m listener heard one growl, the far listener none, that a second
+    lunge is refused inside the cooldown, and that a normal attack works after its own 1 s cooldown.
+  LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
+
+Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase, and
+Test-Attack.ps1, Test-Capture.ps1 and Test-Defense.ps1, because the strike code moved.
+Hands-on: Bora's try of the lunge, and whether the growl is audible and readable, is pending.

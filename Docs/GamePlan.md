@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **SPRINT-v69**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **LUNGE-v70**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -47,7 +47,7 @@ The game should feel tense while you play and funny when you talk about it after
 1. You start alone and out of sight. You have no flashlight and no voice during the round. You walk exactly as fast as the survivors.
 2. You find survivors by sight and by overhearing nearby voice within 8 m. You can also see which camera is in use, because it blinks, and you can see the yellow warning lamps.
 3. You can wait at the places survivors must visit: the three stations, Security, Holding and the exit.
-4. You attack with the **left mouse button**. The reach is 2 m and the cooldown is 1 second.
+4. You attack with the **left mouse button**. The reach is 2 m and the cooldown is 1 second. You lunge with the **right mouse button**: a growl, then a short dash that strikes like an attack.
 5. You can break the fuse in Maintenance. That switches off the survivors' electrical defense until one of them repairs it.
 6. You win when no survivor is free. If the countdown runs out, nobody wins.
 
@@ -81,6 +81,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Rule | Today |
 | --- | --- |
 | Attack | Left click. 2 m reach. 1 second cooldown, also after a miss. |
+| Lunge | Right click. Survivors within 12 m hear a growl. After 0.3 seconds the monster dashes 0.4 seconds at 9 m/s and strikes along the way. A hit follows the attack rules and starts an 8-second cooldown. A miss, a wall or a protected survivor leaves the monster standing for 1.5 seconds. The electrical zone halves the dash. No attack during a lunge (decision 097). |
 | Seen or unseen | The host checks whether the monster is inside the survivor's fixed 100-degree view cone with a clear line of sight. The flashlight and the field-of-view setting do not matter. |
 | Seen hit | A healthy survivor becomes injured. An injured survivor is captured. |
 | Unseen hit | The survivor is captured at once. |

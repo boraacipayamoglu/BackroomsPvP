@@ -1,6 +1,6 @@
 # Current prototype checklist
 
-Updated 2026-12-15 for build **SPRINT-v69**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
+Updated 2026-12-15 for build **LUNGE-v70**. [Game plan](GamePlan.md) · [Current plan](Plan.md) · [Decisions](Decisions.md)
 
 | State | Meaning |
 | --- | --- |
@@ -88,6 +88,7 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 | Pending | Judge the feel of the automatic wall. | [Automatic wall guide](AutomaticWallTestGuide.md) |
 | Pending | Accept the lighting on both floors. | [Compare views](Verification/LightingAlignment.jpg) |
 | Pending | Try the chase speeds: walk as the monster and as a survivor, walk backwards, and injure a survivor to feel the 2-second stop. |
+| Pending | Try the lunge as the monster: hit a survivor from behind and from the front, miss in the open and into a wall, and lunge inside the electrical zone. As a survivor, judge whether the growl warns you in time. | [Chase plan](ChasePlan.md) |
 | Pending | Try the sprint: hold **Shift** as a survivor, run the bar out, and check that the bar is easy to read. Outrun the monster from a short head start. | [Chase plan](ChasePlan.md) | [Chase plan](ChasePlan.md) |
 | Pending | Play a full round with four friends. Judge chase balance and camping. Test the east approach to Holding and the west route around the fans. Record the landmark each runner remembers and whether the monster has to move to intercept them. No complete four-human round has been accepted. | [Playtest guide](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout) |
 | Pending | Measure 1440p / 120 FPS on the host and on a client separately. The target is selected and not measured. | [Performance notes](PerformanceNotes.md) |
@@ -98,7 +99,8 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 | --- | --- |
 | Implemented and automatically verified | **Chase slice 1, speeds.** **CHASE-SPEED-v68**, on branch `chase`. In a round the monster walks at 4.8 m/s and survivors at 4 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. The numbers are in `Settings/ChaseSettings.asset`. | The Mac room build, the four-player chase test and the Editor launcher check passed. The Windows checks are pending. Bora's try is pending. [Plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt) |
 | Implemented and automatically verified | **Chase slice 2, sprint.** **SPRINT-v69**, on branch `chase`. A survivor holds **Shift** to sprint forward at 5.5 m/s for up to 3 seconds. The bar refills in 12 seconds after a 1-second pause, and an empty bar needs 1 second back before the next sprint. Survivors see the bar above the life box. The monster cannot sprint. | The Mac room build, the four-player chase test and the Editor launcher check passed. The Windows checks are pending, including the input-ordering test, because the input packet changed. Bora's try is pending. [Plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt) |
-| Next | Chase slices 3 and 4: lunge and footsteps, then the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
+| Implemented and automatically verified | **Chase slice 3, lunge.** **LUNGE-v70**, on branch `chase`. The monster presses the **right mouse button**: a growl that survivors within 12 m hear, then after 0.3 s a 0.4 s dash at 9 m/s that strikes like an attack. A hit starts an 8-second cooldown. A miss, a wall or a protected survivor leaves the monster standing for 1.5 seconds. The electrical zone halves the dash. | The Mac room build, the four-player chase test and the Editor launcher check passed. The Windows checks are pending, including the attack, capture and defense smoke tests, because the strike code moved. Bora's try is pending. [Plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt) |
+| Next | Chase slice 4: footsteps, then the four-friend playtest. [Game plan, section 8](GamePlan.md#8-what-happens-next) |
 | Next | Foundation: continue separating session, journey and floor ownership. [Foundation plan](FoundationPlan.md) |
 | Later | Designed, not built: three puzzles available from the start. Each completed puzzle opens the next gate into another labyrinth section, and all three are required to start the timer. Some puzzles need simultaneous stations with a slower solo fallback. The playable floor still has one puzzle. [Game plan, section 4](GamePlan.md#4-chosen-not-built) |
 | Later | Ideas that are not chosen, such as progression items, jumpscares, remote doors and traps, and a survival reward. [Game plan, section 5](GamePlan.md#5-ideas-not-chosen) |

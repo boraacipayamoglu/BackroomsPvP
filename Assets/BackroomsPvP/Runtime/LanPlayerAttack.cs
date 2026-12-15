@@ -40,16 +40,27 @@ namespace BackroomsPvP
                 !AttackGeometry.Finite(AttackCooldown) || AttackCooldown < 0.1f ||
                 !AttackGeometry.Finite(SurvivorViewAngle) || SurvivorViewAngle <= 0 || SurvivorViewAngle > 180) return;
             double now = Time.realtimeSinceStartupAsDouble;
-            if (now < nextServerAttack || MonsterStopped) return; // A stopped monster cannot swing (decision 097).
+            // A stopped monster cannot swing, and neither can one in the middle of a lunge (decision 097).
+            if (now < nextServerAttack || MonsterStopped || lunge.Busy) return;
             nextServerAttack = now + AttackCooldown; // A missed swing also consumes the cooldown.
-            var result = AttackTestResult.Miss;
-            LanPlayer target = null;
             Vector3 eye = transform.TransformPoint(cameraOffset);
             Vector3 aim = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
+            var result = StrikeOnServer(eye, aim, true, out var target);
+            StopAfterSeenInjury(result, target);
+            AttackFeedbackRpc(result, target != null ? target.OwnerClientId : ulong.MaxValue, false, stamp);
+            if (target != null) target.AttackFeedbackRpc(result, OwnerClientId, true, stamp);
+        }
+
+        // One strike from the eye along aim, within AttackReach. Shared by the attack and each step of a lunge's dash;
+        // the lunge cannot break the defense fuse.
+        private AttackTestResult StrikeOnServer(Vector3 eye, Vector3 aim, bool allowFuse, out LanPlayer target)
+        {
+            var result = AttackTestResult.Miss;
+            target = null;
             if (Physics.Raycast(eye, aim, out var hit, AttackReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
             {
                 var fuse = hit.collider.GetComponent<DefenseTarget>();
-                if (fuse != null && fuse.Kind == DefenseTargetKind.Fuse && fuse.Run == RoomTestRun.Active &&
+                if (allowFuse && fuse != null && fuse.Kind == DefenseTargetKind.Fuse && fuse.Run == RoomTestRun.Active &&
                     AttackGeometry.InReach(fuse.transform.position - eye, AttackReach) && fuse.Run.BreakDefenseOnServer())
                     result = AttackTestResult.FuseDisabled;
                 var candidate = hit.collider.GetComponentInParent<LanPlayer>();
@@ -71,10 +82,15 @@ namespace BackroomsPvP
                     }
                 }
             }
-            if (result == AttackTestResult.HitSeen && target.Life.Condition == SurvivorCondition.Injured && RoomTestRun.Active.HasChaseSettings)
+            return result;
+        }
+
+        // A seen hit that injures stops the monster (decision 097).
+        private void StopAfterSeenInjury(AttackTestResult result, LanPlayer target)
+        {
+            if (result == AttackTestResult.HitSeen && target != null && target.Life.Condition == SurvivorCondition.Injured &&
+                RoomTestRun.Active.HasChaseSettings)
                 StopMonsterOnServer(RoomTestRun.Active.Chase.Tuning.InjuryStopSeconds);
-            AttackFeedbackRpc(result, target != null ? target.OwnerClientId : ulong.MaxValue, false, stamp);
-            if (target != null) target.AttackFeedbackRpc(result, OwnerClientId, true, stamp);
         }
 
         [Rpc(SendTo.Owner, InvokePermission = RpcInvokePermission.Server)]
@@ -89,7 +105,7 @@ namespace BackroomsPvP
         {
             if (RoomTestRun.Active == null || !RoomTestRun.Active.PvpRunning) return;
             string text = CanAttack ? "LMB: attack | " + AttackReach.ToString("0.#") + " m | cooldown " +
-                AttackCooldown.ToString("0.#") + " s" : "Seen hit: injury. Unseen hit: capture.";
+                AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : "Seen hit: injury. Unseen hit: capture.";
             if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
             {
                 string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.FuseDisabled ? "Defense fuse disabled" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :

@@ -6,6 +6,14 @@ chase-sprint
 chase-sprint-timeout
 chase-sprint-denied
 chase-injury-stop
+chase-lunge-miss
+chase-lunge-wall
+chase-defense
+chase-lunge-denied
+chase-lunge-seen
+chase-lunge-hit
+chase-lunge-protected
+chase-lunge-reset
 end-round
 stop-host
 finish

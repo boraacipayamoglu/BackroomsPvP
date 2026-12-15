@@ -14,6 +14,23 @@ namespace BackroomsPvP
             NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
         private readonly NetworkVariable<bool> sprinting = new NetworkVariable<bool>(false,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
+        private ChaseLunge lunge;
+        private Vector3 dashDirection;
+        private bool dashAimed;
+        private uint lungeStamp;
+        private double nextLocalLunge;
+        private readonly NetworkVariable<double> lungeReadyAt = new NetworkVariable<double>(0,
+            NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+
+        // Owner and server, in server time. The monster's HUD counts down to it.
+        public double LungeReadyAt => lungeReadyAt.Value;
+        // How many growls this client's own player has heard from this monster.
+        public int GrowlsHeard { get; private set; }
+        internal LungePhase LungePhaseOnServer => lunge.Phase;
+        // Server only. How far the latest dash moved the monster across the floor.
+        internal float LastDashDistanceOnServer { get; private set; }
+        // The lunge runs on physics steps, so the dash always takes the same number of steps.
+        private static double FixedNow => Time.fixedTimeAsDouble;
 
         // Owner and server. 1 is a full bar.
         public float StaminaFraction => staminaFraction.Value;
@@ -39,10 +56,11 @@ namespace BackroomsPvP
         private void ClearChaseOnServer()
         {
             monsterStoppedUntil = 0; serverSprint = sprintingNow = false;
+            lunge = ChaseLunge.Fresh(); dashAimed = false;
             var tuning = ChaseTuningOrNull();
             stamina = tuning != null ? ChaseStamina.Full(tuning) : new ChaseStamina { Seconds = 1, SinceSprint = 1 };
             if (!IsServer || !IsSpawned) return;
-            staminaFraction.Value = 1; sprinting.Value = false;
+            staminaFraction.Value = 1; sprinting.Value = false; lungeReadyAt.Value = 0;
         }
 
         // Called every FixedUpdate. Stamina drains only while a free survivor moves forward with Shift held.
@@ -66,7 +84,7 @@ namespace BackroomsPvP
         {
             var run = RoomTestRun.Active;
             if (run == null || !run.PvpRunning || !run.HasChaseSettings) return WalkSpeed;
-            if (MonsterStopped) return 0;
+            if (MonsterStopped || lunge.Stopped(FixedNow)) return 0;
             bool monster = run.AssignedRole(OwnerClientId) == VoiceRole.Monster;
             return ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
         }
@@ -85,5 +103,97 @@ namespace BackroomsPvP
             GUI.DrawTexture(fill, Texture2D.whiteTexture);
             GUI.color = previous;
         }
+
+        // Right mouse button, for the monster with the mouse captured. A short local delay stops repeated requests.
+        private bool RequestLunge()
+        {
+            if (!IsOwner || !CanAttack || Time.realtimeSinceStartupAsDouble < nextLocalLunge) return false;
+            nextLocalLunge = Time.realtimeSinceStartupAsDouble + 0.25;
+            LungeRpc(inputStamp, inputLifeEpoch);
+            return true;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        private void LungeRpc(uint stamp, uint epoch, RpcParams rpcParams = default)
+        {
+            var tuning = ChaseTuningOrNull();
+            if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !CanAttack || !AcceptPlayerInput(stamp, epoch) ||
+                tuning == null || !GameplayAllowed || !Life.IsFree || MonsterStopped || !lunge.TryStart(tuning, FixedNow)) return;
+            dashAimed = false; lungeStamp = stamp;
+            lungeReadyAt.Value = NetworkManager.ServerTime.Time + tuning.LungeWarningSeconds + tuning.LungeDashSeconds + tuning.LungeCooldownSeconds;
+            LungeWarningRpc(stamp);
+        }
+
+        // The growl, heard at the monster by every player within footstep range who is not eliminated.
+        [Rpc(SendTo.Everyone, InvokePermission = RpcInvokePermission.Server)]
+        private void LungeWarningRpc(uint stamp)
+        {
+            var run = RoomTestRun.Active; var tuning = ChaseTuningOrNull();
+            if (run == null || !run.PvpRunning || run.Stamp != stamp || tuning == null) return;
+            var listener = NetworkManager.LocalClient?.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+            if (listener == null || listener.Life.Condition == SurvivorCondition.Eliminated ||
+                Vector3.Distance(listener.transform.position, transform.position) > tuning.FootstepRange) return;
+            GrowlsHeard++;
+            AudioSource.PlayClipAtPoint(ChaseSounds.Growl, transform.position + Vector3.up * 1.2f, 0.9f);
+        }
+
+        // Called every FixedUpdate: moves the lunge through its phases. A dash that runs out is a miss.
+        private void AdvanceLungeOnServer()
+        {
+            var tuning = ChaseTuningOrNull();
+            if (tuning == null || !lunge.Busy) return;
+            bool dashing = lunge.Dashing;
+            lunge.Advance(tuning, FixedNow);
+            if (dashing && !lunge.Dashing) PublishLungeReadyAt();
+        }
+
+        private void PublishLungeReadyAt() =>
+            lungeReadyAt.Value = NetworkManager.ServerTime.Time + System.Math.Max(0, lunge.ReadyAt - FixedNow);
+
+        // One physics step of the dash, in place of walking. The direction is the monster's look when the dash began.
+        // Each step strikes along the dash. A survivor hit ends it; a protected survivor or a wall ends it as a miss.
+        private bool DashOnServer()
+        {
+            var tuning = ChaseTuningOrNull(); var run = RoomTestRun.Active;
+            if (tuning == null || !lunge.Dashing) return false;
+            if (!dashAimed) { dashAimed = true; dashDirection = Quaternion.Euler(0, serverYaw, 0) * Vector3.forward; LastDashDistanceOnServer = 0; }
+            float step = tuning.LungeDashSpeed * run.DefenseSpeed(this) * Time.fixedDeltaTime;
+            Vector3 start = transform.position;
+            if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            verticalVelocity += -20f * Time.fixedDeltaTime;
+            controller.Move(dashDirection * step + Vector3.up * (verticalVelocity * Time.fixedDeltaTime));
+            Vector3 moved = transform.position - start; moved.y = 0;
+            LastDashDistanceOnServer += moved.magnitude;
+            var result = StrikeOnServer(PhysicalEye, dashDirection, false, out var target);
+            if (result == AttackTestResult.HitSeen || result == AttackTestResult.HitUnseen)
+            {
+                lunge.EndWithHit(tuning, FixedNow);
+                nextServerAttack = Time.realtimeSinceStartupAsDouble + AttackCooldown;
+                StopAfterSeenInjury(result, target);
+            }
+            else if (result == AttackTestResult.Protected || moved.magnitude < 0.25f * step) lunge.EndWithMiss(tuning, FixedNow);
+            if (target != null)
+            {
+                AttackFeedbackRpc(result, target.OwnerClientId, false, lungeStamp);
+                target.AttackFeedbackRpc(result, OwnerClientId, true, lungeStamp);
+            }
+            if (!lunge.Dashing) PublishLungeReadyAt();
+            return true;
+        }
+
+        private string LungeHudText()
+        {
+            double left = lungeReadyAt.Value - NetworkManager.ServerTime.Time;
+            return "RMB: lunge | " + (left > 0.05 ? left.ToString("0.0") + " s" : "ready");
+        }
+
+#if UNITY_EDITOR || DEBUG
+        // Test driver: the real owner RPC with a chosen stamp. The server still checks role, stamp and timing.
+        public bool SendTestLunge(uint stamp)
+        {
+            if (!Debug.isDebugBuild || !IsSpawned || !IsOwner) return false;
+            LungeRpc(stamp, Life.Epoch); return true;
+        }
+#endif
     }
 }
