@@ -9,7 +9,10 @@ LocalPvpClientChecks.RunSmoke in a fresh batch session exited 0. This is the fir
 [BPVP-LOCAL-CLIENT-SMOKE] PASS slot=3 exit=0; real lobby/roles/restart/reconnect.
 [BPVP-LOCAL-CLIENT-CLEANUP] PASS managed client stopped; untracked sentinel remains alive. Two fixture-owned cleanup probes only.
 All four clients passed the twelve-phase lobby fixture. No client process was left running.
-The clients ran hidden, with a standalone host. Not covered: the Editor as host, the Launch 3 Local Clients menu on the Mac, graphics, sound, the microphone and the controls. Those wait for Bora's hands-on check.
+The clients ran hidden, with a standalone host. Not covered by this run: the Editor as host, the Launch 3 Local Clients menu on the Mac, graphics, sound, the microphone and the controls.
+The client was built again later that day from a clean tree at commit 3bb6bc2: 61 PASS lines and 21 receipt checks. The hidden client run was not repeated.
+Hands-on, 2026-12-15: Bora hosted in the Mac Editor, used Launch 3 Local Clients and started a role test round in two sessions, one before and one after the second build. The Editor logs show all four players connected and round 1 started in both sessions, with no exceptions. Bora reported that it works nicely.
+This accepts the Mac launcher flow. It does not accept the two-floor journey, voice listening, the map, lighting or performance, which keep their own pending checks.
 
 Editor menu and saved assets, 2026-11-22
 In an isolated copy, compared hashes of the saved Assets files covered by the launcher receipt before and after opening both scenes, running all 49 registered diagnostics, and building the Windows room and LAN players. The build-flavor diagnostic included a release player. All comparisons matched. The Mac build was not run.
