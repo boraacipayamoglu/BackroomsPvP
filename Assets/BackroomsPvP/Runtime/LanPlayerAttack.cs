@@ -40,7 +40,7 @@ namespace BackroomsPvP
                 !AttackGeometry.Finite(AttackCooldown) || AttackCooldown < 0.1f ||
                 !AttackGeometry.Finite(SurvivorViewAngle) || SurvivorViewAngle <= 0 || SurvivorViewAngle > 180) return;
             double now = Time.realtimeSinceStartupAsDouble;
-            if (now < nextServerAttack) return;
+            if (now < nextServerAttack || MonsterStopped) return; // A stopped monster cannot swing (decision 097).
             nextServerAttack = now + AttackCooldown; // A missed swing also consumes the cooldown.
             var result = AttackTestResult.Miss;
             LanPlayer target = null;
@@ -71,6 +71,8 @@ namespace BackroomsPvP
                     }
                 }
             }
+            if (result == AttackTestResult.HitSeen && target.Life.Condition == SurvivorCondition.Injured && RoomTestRun.Active.HasChaseSettings)
+                StopMonsterOnServer(RoomTestRun.Active.Chase.Tuning.InjuryStopSeconds);
             AttackFeedbackRpc(result, target != null ? target.OwnerClientId : ulong.MaxValue, false, stamp);
             if (target != null) target.AttackFeedbackRpc(result, OwnerClientId, true, stamp);
         }

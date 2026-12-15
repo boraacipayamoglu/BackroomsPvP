@@ -145,7 +145,8 @@ namespace BackroomsPvP
             {
                 float moved = Vector3.Distance(monsterBefore, Player(MonsterSlot).transform.position);
                 bool slow = phase == 2 || phase == 8;
-                if (moved < (slow ? 1.6f : 3.3f) || moved > (slow ? 2.4f : 4.6f)) { Fail("monster movement=" + moved); return; }
+                float monsterScale = Run.Chase.Tuning.MonsterWalk / Run.Chase.Tuning.SurvivorWalk; // The monster is faster (decision 097).
+                if (moved < (slow ? 1.6f : 3.3f) * monsterScale || moved > (slow ? 2.4f : 4.6f) * monsterScale) { Fail("monster movement=" + moved); return; }
                 if (slow)
                 {
                     float survivor = Vector3.Distance(survivorBefore, Player(2).transform.position);

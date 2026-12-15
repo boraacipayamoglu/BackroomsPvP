@@ -1,0 +1,29 @@
+Chase, decision 097. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch chase.
+
+Slice 1, speeds, 2026-12-15. Room protocol BackroomsPvP-LAN-CHASE-SPEED-v68 (was PAPER-MAP-v67). Base commit 38e2ea8.
+What changed: in a running PvP round the host moves the monster at 4.8 m/s and survivors at 4 m/s. Moving backwards
+(any input with a backward part) is 60% of that speed. A seen hit that injures stops the monster for 2 seconds: walk
+input does nothing and a swing is refused. The numbers come from Assets/BackroomsPvP/Settings/ChaseSettings.asset.
+Outside a PvP round, and in the original arena, every player keeps WalkSpeed (4 m/s) in every direction.
+
+Red first: the chase fixture with the two new steps, before the change.
+  [BPVP-CHASE] speeds monster forward=4.00 back=4.00 diagonal=4.00; survivor forward=4.00 back=4.00 diagonal=4.00 m/s
+  FAIL step=3 slot=0 chase-speeds: monster walks forward at 4.8 m/s, measured 3.999999
+
+After the change:
+  BuildMac: BUILD SUCCEEDED, 63 check lines PASS, 0 FAIL, no compile error.
+  ChaseFixture.Run (BackroomsPvP > Local PvP > Run Chase Test): [BPVP-CHASE-FIXTURE] PASS commands=8
+    folder TestResults/Chase/c33d0a70828743dcabfe4d4e98c240d6
+    [BPVP-CHASE] speeds monster forward=4.80 back=2.88 diagonal=2.88; survivor forward=4.00 back=2.40 diagonal=2.40 m/s
+    [BPVP-CHASE] injury stop: monster moved 0.000 m while stopped; feedback 1->1
+    [BPVP-CHASE] after the stop the monster moved 1.21 m in 0.45 s
+  The host times each speed over the middle 0.5 s of a 1.2 s walk, so input latency is not counted.
+  LocalPvpClientChecks.RunSmoke: [BPVP-LOCAL-CLIENT-CHECKS] PASS checks=22, 4x SMOKE PASS, cleanup PASS.
+
+Tests updated for the faster monster: EscapeFinaleProbe expects 0.8 s at MonsterWalk (3.84 m). DefenseBindingProbe and
+DefenseSmokeProbe scale the monster's expected distance by MonsterWalk / SurvivorWalk (1.2).
+
+Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase,
+-Finale, -DefenseBinding, -JourneyProgression, and Test-Defense.ps1, which use the changed probes or a monster that walks.
+Not run: the simulated-network variant.
+Hands-on: Bora's try of the speeds with Launch 3 Local Clients is pending.

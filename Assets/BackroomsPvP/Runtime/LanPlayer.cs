@@ -83,6 +83,7 @@ namespace BackroomsPvP
         public override void OnNetworkDespawn()
         {
             if (IsServer) RoomTestRun.Active?.DropCarriedItemsOnServer(OwnerClientId, transform.position);
+            ClearChaseOnServer();
             ClearHeldMap();
             RestoreCctvView();
             bool wasLocal = localViewActive;
@@ -205,7 +206,7 @@ namespace BackroomsPvP
             if (Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) serverAxes = Vector2.zero;
             transform.rotation = Quaternion.Euler(0f, serverYaw, 0f);
             if (!Life.IsFree) { serverAxes = Vector2.zero; verticalVelocity = 0; hostView.Reset(transform.position); return; }
-            Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * WalkSpeed;
+            Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * ServerMoveSpeed(serverAxes);
             if (RoomTestRun.Active != null) velocity *= RoomTestRun.Active.DefenseSpeed(this);
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             verticalVelocity += -20f * Time.fixedDeltaTime;
