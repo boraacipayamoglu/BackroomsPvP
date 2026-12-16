@@ -128,3 +128,38 @@ After the change:
 
 Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase.
 Hands-on: hearing the steps and the growl through speakers, their loudness and direction, is Bora's check.
+
+Full Mac set, 2026-12-16, after the chase guide (FOOTSTEPS-v71, base commit 3aa0307, docs only since then):
+  BuildMac: Build Finished, Result: Success. 63 check lines PASS, 0 FAIL.
+  ChaseFixture.Run: [BPVP-CHASE-FIXTURE] PASS commands=28, folder TestResults/Chase/7a92cc5b87f2426d8a99c72f4b1104bf.
+  LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
+
+Pending on Windows for the whole chase branch: Build-Windows.ps1 -Scene Rooms; Test-EditorClients.ps1;
+Test-CctvLifecycle.ps1 -Chase, -InputOrdering (the input packet gained the sprint flag), -JourneyProgression,
+-NavigationTrials and -Finale; the seven single-feature scripts (Test-Attack, Test-Capture, Test-Cctv, Test-Defense,
+Test-Escape, Test-Lobby, Test-HostView); and the arena build with Test-Prototype.ps1 -Suite Flashlight and -Suite Movement.
+Hands-on, pending: Bora's try of each slice and the listening check (Docs/ChaseTestGuide.md).
+
+Final review of the branch, 2026-12-16. A separate reviewer read 7231ac5..3aa0307 (code under Assets/ and Scripts/).
+No critical issue. Three fixes, each with a check that failed first:
+  1. The attack test (Test-Attack.ps1, AttackSmokeProbe) phase 11 swung twice at a survivor facing the monster. The
+     first hit injured, the 2 s injury stop refused the second swing. Phase 11 now checks the 1 s cooldown with two
+     misses. Red on the Mac: "FAIL phase=11 slot=0 feedback count=1 expected=2". After: phase 11 passes on every run.
+     The Mac runs used a local copy of Test-Attack.ps1 with the same arguments (five copies of the Mac room client).
+     Two of four runs passed all slots; in the other two, one copy reached phase 18 and then crossed the probe's
+     85 s limit, counted from its own start. The Windows run stays pending.
+  2. Footstep rhythm gave the monster away: at one 1.6 m stride the monster stepped 3.0 times a second and a walking
+     survivor 2.5. The chase plan says listeners "do not know who". ChaseRules.FootstepStride now gives the monster a
+     1.92 m stride (1.6 x 4.8 / 4), so both walk at 2.5 steps a second. A sprint keeps 1.6 m and steps faster.
+     Red: chase fixture "the monster walking 1.5 s made 4 steps, a survivor 3", and the rule check did not compile.
+     After: [BPVP-CHASE] footsteps slot=2: A walking 3, A sprinting 4, A standing 0, monster walking 3 (both 1.5 s).
+  3. Checking the chase numbers built a new 17-number list on each call, several times per player per physics step on
+     the host and once per player per frame on clients. ChaseTuning.IsValid now checks field by field. Red: the new
+     rule check "checking the numbers makes no garbage: 8192 bytes for 1000 checks". After: passes.
+  After the fixes: BuildMac 63 PASS, 0 FAIL ([BPVP-CHASE-CHECKS] PASS checks=556); ChaseFixture.Run PASS commands=28,
+  folder TestResults/Chase/1e6bdad676694273b457a0b6fe113a07; LocalPvpClientChecks.RunSmoke 22 checks and 4x SMOKE PASS.
+Deferred, not fixed (minor): see the Checklist and the rulings. A glancing dash slides along walls and past bodies
+0.35-0.7 m off its line (a playtest note); the lunge HUD says "ready" during the 2 s injury stop; the sprinting flag
+stays set in the lobby after a round ends mid-sprint (no effect); footstep and growl ranges come from each client's
+own settings asset (the build receipt keeps local clients equal); the growl goes to every client and each filters by
+distance (positions are already public); the Editor's Run Chase Test blocks the Editor while it runs.

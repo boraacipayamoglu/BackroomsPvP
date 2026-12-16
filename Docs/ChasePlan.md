@@ -1,6 +1,6 @@
 # Chase plan
 
-Status as of 2026-12-15: **approved by Bora, with footsteps ([decision 097](Decisions.md)).** Nothing is built yet. This is step 3 of the order in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
+Status as of 2026-12-16: **approved by Bora, with footsteps ([decision 097](Decisions.md)), and built** on branch `chase` as CHASE-SPEED-v68, SPRINT-v69, LUNGE-v70 and FOOTSTEPS-v71. All four slices are automatically verified on the Mac. The Windows checks and Bora's tries are pending. [Chase guide](ChaseTestGuide.md) This is step 3 of the order in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
 
 ## Problem
 

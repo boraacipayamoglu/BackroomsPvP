@@ -20,6 +20,15 @@ namespace BackroomsPvP.Editor
 
             var t = ChaseTuning.Default();
             Check(t.IsValid(out string problem), "default tuning valid: " + problem);
+            // The host checks the numbers several times per player per physics step, and every client once per frame.
+            t.IsValid(out _);
+            // Unity's runtime reports no per-thread allocation count, so this compares the heap size, with no collection between.
+            int collections = GC.CollectionCount(0);
+            long before = GC.GetTotalMemory(false);
+            for (int i = 0; i < 1000; i++) t.IsValid(out _);
+            long allocated = GC.GetTotalMemory(false) - before;
+            Check(GC.CollectionCount(0) != collections || allocated < 4096,
+                "checking the numbers makes no garbage: " + allocated + " bytes for 1000 checks");
 
             // Speeds before the defense multiplier.
             Check(ChaseRules.MoveSpeed(t, false, 1, false) == 4f && ChaseRules.MoveSpeed(t, true, 1, false) == 4.8f, "walk speeds");
@@ -29,6 +38,9 @@ namespace BackroomsPvP.Editor
             Check(Near(ChaseRules.MoveSpeed(t, false, -1, true), 2.4f) && ChaseRules.MoveSpeed(t, false, 0, true) == 4f,
                 "no sprint backwards or sideways");
             Check(ChaseRules.MoveSpeed(t, false, 0, false) == 4f, "pure strafe is full speed");
+            // Walking survivors and the monster sound the same (decision 097), so they step at the same rhythm.
+            Check(Near(t.SurvivorWalk / ChaseRules.FootstepStride(t, false), t.MonsterWalk / ChaseRules.FootstepStride(t, true), 1e-5) &&
+                  ChaseRules.FootstepStride(t, false) == t.FootstepStride, "walking steps per second are the same for every role");
 
             // Stamina: three seconds of sprint at 50 Hz, then the exhausted latch.
             var s = ChaseStamina.Full(t);

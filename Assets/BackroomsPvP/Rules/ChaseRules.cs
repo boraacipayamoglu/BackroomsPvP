@@ -9,5 +9,10 @@ namespace BackroomsPvP
             float speed = monster ? t.MonsterWalk : sprinting && forwardAxis > 0 ? t.SprintSpeed : t.SurvivorWalk;
             return forwardAxis < 0 ? speed * t.BackwardFactor : speed;
         }
+
+        // Metres per footstep. A walking survivor and the walking monster sound the same, so the monster's longer stride
+        // keeps the same steps per second at its faster walk. A sprint keeps the survivor's stride and so steps faster.
+        public static float FootstepStride(ChaseTuning t, bool monster) =>
+            monster ? t.FootstepStride * t.MonsterWalk / t.SurvivorWalk : t.FootstepStride;
     }
 }
