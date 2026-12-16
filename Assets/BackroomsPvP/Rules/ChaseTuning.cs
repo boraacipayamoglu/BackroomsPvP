@@ -27,11 +27,17 @@ namespace BackroomsPvP
             return true;
         }
 
+        private static bool Usable(float value) => !float.IsNaN(value) && !float.IsInfinity(value) && value >= 0;
+
         public bool IsValid(out string problem)
         {
             problem = null;
-            foreach (float value in Values)
-                if (float.IsNaN(value) || float.IsInfinity(value) || value < 0) { problem = "every number must be finite and not negative"; return false; }
+            // Field by field, not through Values: the host checks the numbers every physics step, so this must make no garbage.
+            if (!(Usable(SurvivorWalk) && Usable(MonsterWalk) && Usable(BackwardFactor) && Usable(SprintSpeed) && Usable(StaminaSeconds) &&
+                  Usable(StaminaRefillSeconds) && Usable(StaminaRefillDelay) && Usable(StaminaRestartSeconds) && Usable(InjuryStopSeconds) &&
+                  Usable(LungeWarningSeconds) && Usable(LungeDashSeconds) && Usable(LungeDashSpeed) && Usable(LungeMissStopSeconds) &&
+                  Usable(LungeCooldownSeconds) && Usable(FootstepRange) && Usable(SprintFootstepRange) && Usable(FootstepStride)))
+            { problem = "every number must be finite and not negative"; return false; }
             if (SurvivorWalk <= 0 || MonsterWalk <= 0 || SprintSpeed <= 0 || LungeDashSpeed <= 0 ||
                 Math.Max(Math.Max(SurvivorWalk, MonsterWalk), Math.Max(SprintSpeed, LungeDashSpeed)) > 20)
                 problem = "speeds must be above 0 and at most 20 m/s";

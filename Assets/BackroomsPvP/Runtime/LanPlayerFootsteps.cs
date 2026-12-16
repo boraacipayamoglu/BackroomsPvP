@@ -3,7 +3,7 @@ using UnityEngine;
 namespace BackroomsPvP
 {
     // Footsteps (decision 097). Every client follows every player's replicated position and plays one step for each
-    // FootstepStride of travel by a free survivor or the monster. Only this client's own player is the listener:
+    // stride of travel by a free survivor or the monster (ChaseRules.FootstepStride: walking sounds the same for both). Only this client's own player is the listener:
     // it hears steps within FootstepRange, or SprintFootstepRange while the walker sprints, through walls.
     // Eliminated players and returning spectators hear none. A player's own steps play at half volume.
     public sealed partial class LanPlayer
@@ -28,8 +28,9 @@ namespace BackroomsPvP
             // A placement or a capture moves a player in one frame. That is not walking.
             if (travel.magnitude > TeleportDistance) { strideTravel = 0; return; }
             strideTravel += travel.magnitude;
-            if (strideTravel < tuning.FootstepStride) return;
-            strideTravel -= tuning.FootstepStride;
+            float stride = ChaseRules.FootstepStride(tuning, run.AssignedRole(OwnerClientId) == VoiceRole.Monster);
+            if (strideTravel < stride) return;
+            strideTravel -= stride;
             PlayFootstep(tuning);
         }
 

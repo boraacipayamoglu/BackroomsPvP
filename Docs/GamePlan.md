@@ -53,7 +53,7 @@ The game should feel tense while you play and funny when you talk about it after
 
 ## 3. Rules and numbers
 
-Everything in this section is **Built**. The numbers are prototype settings, not final balance.
+Everything in this section is **Built**. The numbers are prototype settings, not final balance. The chase numbers (walking, sprint, lunge, footsteps) are set in `ChaseSettings.asset` and are revisited after the four-friend playtest.
 
 ### Players and movement
 
@@ -63,7 +63,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Monster choice | Random at the start. The same player stays the monster for the whole journey. |
 | Walking | In a round, survivors walk at 4 m/s and the monster at 4.8 m/s. Everyone moves backwards at 60% speed. A seen hit that injures stops the monster for 2 seconds. Survivors sprint forward with **Shift** at 5.5 m/s for up to 3 seconds; the bar refills in 12 seconds after a 1-second pause (decision 097). |
 | Network | LAN only. The host's computer runs the game and decides every outcome. |
-| Sound | Voice, the monster's growl before a lunge, and footsteps. Every 1.6 m of walking by a free survivor or the monster is a step. Other players hear it through walls within 12 m, or 18 m while the walker sprints. Eliminated players hear no steps and no growl (decision 097). |
+| Sound | Voice, the monster's growl before a lunge, and footsteps. A survivor steps every 1.6 m and the monster every 1.92 m, so walking sounds the same for both: 2.5 steps a second. A sprint steps faster. Other players hear it through walls within 12 m, or 18 m while the walker sprints. Eliminated players hear no steps and no growl (decision 097). |
 
 ### Voice
 
@@ -138,7 +138,6 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 
 | What | Chosen direction | Still open |
 | --- | --- | --- |
-| Chase | The monster walks at 4.8 m/s. Survivors sprint with **Shift** (5.5 m/s for 3 seconds). The monster lunges with the right mouse button. A hit that injures stops the monster for 2 seconds. Everyone moves backwards at 60% speed. Footsteps are heard within 12 m, a sprint within 18 m. Decision 097. [Chase plan](ChasePlan.md) | The final numbers, after the four-friend playtest. |
 | Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
 | Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
 | Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
@@ -170,7 +169,7 @@ These came up in discussion. None is approved. Each needs a decision from Bora b
 
 Suggested order. Items 1 to 3 come from reading the rules and numbers together. No full four-person round has been played yet to confirm them.
 
-1. **How should a chase work?** Decided on 2026-12-15 (decision 097): a faster monster, a survivor sprint, a monster lunge and footsteps. See the chase row in section 4 and the [chase plan](ChasePlan.md).
+1. **How should a chase work?** Decided on 2026-12-15 (decision 097): a faster monster, a survivor sprint, a monster lunge and footsteps. Built as FOOTSTEPS-v71: see the walking, sound and lunge rows in section 3, the [chase plan](ChasePlan.md) and the [chase guide](ChaseTestGuide.md).
 2. **Should the puzzle need talking?** On Floor 1 the three stations are in three sectors, and voice does not cross a sector line. A clue has to be walked from one station to the next. One survivor can do the whole puzzle alone.
 3. **What do silent players do?** The monster cannot speak for a whole floor. An eliminated player watches without voice until the journey ends. In a game for friends, that is a lot of quiet time.
 4. **How long should a floor and a journey take?** There is no target. A floor has no time limit until the code is entered.
@@ -194,7 +193,7 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 
 1. Bora walks both floors alone with the local clients. This covers the walls, the handheld map, the lighting, the code terminal, the shifting wall, the elevator and the escape countdown. It does not depend on step 2. [Pending checks](Checklist.md#pending-hands-on-checks)
 2. Decide how a chase works (open decision 1 in section 6). Done on 2026-12-15: decision 097 and the [chase plan](ChasePlan.md).
-3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Bora tries each slice.
+3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Built and automatically verified on branch `chase` (FOOTSTEPS-v71). Bora tries each slice. [Chase guide](ChaseTestGuide.md)
 4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 5. Decide the other open decisions in section 6, in order. Record each one the same way.
 6. Build three puzzles per floor from section 4. Separate the floor code first, then add one gate and one puzzle at a time.

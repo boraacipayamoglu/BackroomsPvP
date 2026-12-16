@@ -40,7 +40,8 @@ namespace BackroomsPvP
         private int AHeard(int window) => stepCounts[window * 2 + 2] - stepCounts[window * 2];
         private int MonsterHeard(int window) => stepCounts[window * 2 + 3] - stepCounts[window * 2 + 1];
 
-        // A walks 6 m (1.0-2.5 s), sprints 6 m back (3.5-4.6 s), stands 2 s, then the monster walks 6 m (7.6-8.85 s).
+        // A walks 6 m (1.0-2.5 s), sprints 6 m back (3.5-4.6 s), stands 2 s, then the monster walks 7.2 m (7.6-9.1 s).
+        // Both walks last 1.5 s: walking survivors and the monster must sound the same, so they make as many steps.
         // The windows leave gaps, so a step that arrives a little late still lands in its own window.
         private void ChaseFootsteps()
         {
@@ -53,7 +54,7 @@ namespace BackroomsPvP
                 Require(Physics.Raycast(FarListener + Vector3.up, Vector3.down, 2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore),
                     "no floor under the far listener");
                 for (int i = 1; i < 4; i++) Require(Player(i).Life.IsFree, "footsteps need free survivors");
-                Player(0).ResetForRunOnServer(new Vector3(-10, 0.1f, 3.5f));
+                Player(0).ResetForRunOnServer(new Vector3(-9.5f, 0.1f, 3.5f));
                 Player(1).ResetForRunOnServer(StepWest);
                 Player(2).ResetForRunOnServer(new Vector3(-12, 0.1f, 1.5f));
                 Player(3).ResetForRunOnServer(FarListener);
@@ -64,11 +65,11 @@ namespace BackroomsPvP
                 // Ends facing east, so the next steps can capture A from behind.
                 Local.SubmitTestInput(walk || sprint ? Vector2.up : Vector2.zero, sprint ? 270 : 90, 0, sprint);
             }
-            if (slot == 0) Local.SubmitTestInput(t >= 7.6 && t < 8.85 ? Vector2.up : Vector2.zero, 270);
+            if (slot == 0) Local.SubmitTestInput(t >= 7.6 && t < 9.1 ? Vector2.up : Vector2.zero, 270);
             // Slot 2 rescues A in the next steps from just south of Holding, so it ends looking north.
             if (slot == 2) Local.SubmitTestInput(Vector2.zero, 0);
             MarkSteps(0, 0.9); MarkSteps(1, 3.2); MarkSteps(2, 5.0); MarkSteps(3, 5.2);
-            if (t < 9.5) return;
+            if (t < 9.8) return;
             // Windows: 0 = A walks, 1 = A sprints, 2 = gap, then A stands from 5.2 s to the end and the monster walks.
             int walkHeard = AHeard(0), sprintHeard = AHeard(1), still = Player(1).FootstepsHeard - stepCounts[6];
             int monsterHeard = Player(0).FootstepsHeard - stepCounts[7];
@@ -80,7 +81,8 @@ namespace BackroomsPvP
                 Require(walkHeard == 0, "the listener 13 m away heard " + walkHeard + " walking steps");
                 Require(sprintHeard >= 2, "the listener 13 m away heard " + sprintHeard + " sprinting steps, expected 2 or more");
             }
-            if (slot == 2) Require(monsterHeard >= 3, "a survivor near the monster heard " + monsterHeard + " of its steps");
+            if (slot == 2 || slot == 3) Require(monsterHeard >= 3, "slot " + slot + " heard " + monsterHeard + " of the monster's steps");
+            if (slot == 2) Require(monsterHeard == walkHeard, "the monster walking 1.5 s made " + monsterHeard + " steps, a survivor " + walkHeard + ": the rhythm tells them apart");
             if (slot == 1) Require(walkHeard == 0 && sprintHeard == 0, "a player's own steps were counted");
             Ack();
         }

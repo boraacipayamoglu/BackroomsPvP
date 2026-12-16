@@ -87,14 +87,15 @@ namespace BackroomsPvP
                 else if (phase == 13) local.SendTestRawAttack(90, 0, oldStamp);
                 else
                 {
-                    local.SendTestRawAttack(phase == 9 ? -90 : 90, 0, Run.Stamp);
-                    if (phase == 11) for (int i = 0; i < 12; i++) local.SendTestRawAttack(90, 0, Run.Stamp);
+                    // Phase 11 checks the cooldown with misses: a seen hit now stops the monster for 2 s (decision 097).
+                    local.SendTestRawAttack(phase == 9 || phase == 11 ? -90 : 90, 0, Run.Stamp);
+                    if (phase == 11) for (int i = 0; i < 12; i++) local.SendTestRawAttack(-90, 0, Run.Stamp);
                 }
                 if (slot == 0 && (phase == 12 || phase == 13 || phase == 18))
                     foreach (var player in FindObjectsByType<LanPlayer>()) player.SendTestAttackFeedback(oldStamp);
             }
             if (phase == 11 && within >= 1.95 && !secondAttack && manager.LocalClientId == Monster)
-            { secondAttack = true; local.SendTestRawAttack(90, 0, Run.Stamp); }
+            { secondAttack = true; local.SendTestRawAttack(-90, 0, Run.Stamp); }
             if (!checkedPhase && within >= 2.3) Check(local);
         }
 
@@ -125,7 +126,7 @@ namespace BackroomsPvP
         private void Check(LanPlayer local)
         {
             bool blocked = phase == 0 || phase == 10 || phase == 12 || phase == 13 || phase == 18;
-            bool miss = phase == 7 || phase == 8 || phase == 9;
+            bool miss = phase == 7 || phase == 8 || phase == 9 || phase == 11;
             bool involved = manager.LocalClientId == Monster || (!miss && manager.LocalClientId == Target);
             int expected = blocked || !involved ? 0 : phase == 11 ? 2 : 1;
             if (local.AttackFeedbackCount - baseline != expected)
