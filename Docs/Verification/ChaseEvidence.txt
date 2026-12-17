@@ -163,3 +163,17 @@ Deferred, not fixed (minor): see the Checklist and the rulings. A glancing dash 
 stays set in the lobby after a round ends mid-sprint (no effect); footstep and growl ranges come from each client's
 own settings asset (the build receipt keeps local clients equal); the growl goes to every client and each filters by
 distance (positions are already public); the Editor's Run Chase Test blocks the Editor while it runs.
+
+Longer lunge (decision 098), 2026-12-16. Base commit 50856c9. Protocol stays FOOTSTEPS-v71: only the host uses the dash numbers.
+What changed: the dash is 11 m/s for 0.44 s, 4.84 m (was 9 m/s for 0.4 s, 3.6 m), in ChaseSettings.asset and the defaults.
+The fixture now takes the expected dash from the saved numbers.
+The first build failed at "Chase: 5 m lead: 13.3 s". The simulated monster lunged at a sprinting survivor and from the edge
+of its reach, so it missed. It now lunges only from where even a sprint cannot escape the dash (2 m + (11 - 5.5) x 0.44 s).
+The band for "after an injury, empty bar" is 10-15 s (was 11-15 s).
+  BuildMac: 63 check lines PASS, 0 FAIL. [BPVP-CHASE-CHECKS] PASS checks=556; 5m=6.7s 10m=16.8s 20m=35.0s afterInjury=12.7-18.3s.
+  ChaseFixture.Run: PASS commands=28, folder TestResults/Chase/5bfd91e2efc446129bec5bdef30af3ec.
+    [BPVP-CHASE] lunge miss: warning 0.33 s, dash 4.84 m in 0.43 s, then 0.000 m while stopped
+    [BPVP-CHASE] lunge wall: dash 1.26 m, nearest x -16.86 (wall face -17.29), stood 1.51 s, moved 0.000 m
+    [BPVP-CHASE] defense zone: monster walks 2.40 m/s, dash 2.42 m
+  LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
+Pending: Bora's try of the longer lunge, and the Windows checks listed above.

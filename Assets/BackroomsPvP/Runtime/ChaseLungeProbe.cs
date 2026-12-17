@@ -63,7 +63,10 @@ namespace BackroomsPvP
             }
         }
 
-        // No target: the dash covers 3.6 m, then the monster stands 1.5 s although it holds walk input, and cannot swing.
+        // The full dash in the open, from the saved numbers.
+        private float FullDash => Run.Chase.Tuning.LungeDashSpeed * Run.Chase.Tuning.LungeDashSeconds;
+
+        // No target: the dash covers its full length, then the monster stands 1.5 s although it holds walk input, and cannot swing.
         private void ChaseLungeMiss()
         {
             if (slot != 0) { if (Elapsed > 1) Ack(); return; }
@@ -81,7 +84,7 @@ namespace BackroomsPvP
             if (t < recover + 1.4) return;
             float dash = monster.LastDashDistanceOnServer, still = Flat(chaseSamples[0], monster.transform.position);
             Debug.Log($"[BPVP-CHASE] lunge miss: warning {At(LungePhase.Dash) - lungeMark:0.00} s, dash {dash:0.00} m in {recover - At(LungePhase.Dash):0.00} s, then {still:0.000} m while stopped");
-            Require(Mathf.Abs(dash - 3.6f) <= 0.5f, "the dash covered " + dash + " m, expected 3.6");
+            Require(Mathf.Abs(dash - FullDash) <= 0.3f, "the dash covered " + dash + " m, expected " + FullDash);
             Require(still < 0.1f, "the monster walked " + still + " m during the miss stop");
             Require(monster.AttackFeedbackCount == lungeCount, "a swing during the miss stop was not refused");
             Ack();
@@ -142,7 +145,7 @@ namespace BackroomsPvP
             Debug.Log($"[BPVP-CHASE] defense zone: monster walks {chaseSpeeds[1]:0.00} m/s, dash {dash:0.00} m");
             Require(Run.DefenseActive && area.ContainsFeet(monster.transform.position), "the monster left the active zone");
             Require(Mathf.Abs(chaseSpeeds[1] - 2.4f) <= 0.3f, "the monster walked " + chaseSpeeds[1] + " m/s in the zone, expected 2.4");
-            Require(Mathf.Abs(dash - 1.8f) <= 0.4f, "the dash in the zone covered " + dash + " m, expected 1.8");
+            Require(Mathf.Abs(dash - FullDash / 2) <= 0.3f, "the dash in the zone covered " + dash + " m, expected " + FullDash / 2);
             Ack();
         }
 

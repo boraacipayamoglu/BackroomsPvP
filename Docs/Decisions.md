@@ -825,3 +825,7 @@ Everyone walked at 4 m/s, so a monster could not catch a survivor with a head st
 - Injury still does not slow a survivor ([decision 018](#018---persistent-injury-and-a-two-second-rescue-hold)).
 
 The numbers are starting points. A simulation of straight chases at 4.8 m/s gave 17 seconds and 77 m for a 10 m lead. The first proposal's 4.6 m/s was too slow once the sprint was added. The four-friend playtest sets the final numbers. Footsteps soften the rule that nothing shows survivors where the monster is, and Bora accepted that. Nothing is built yet. [Chase plan](ChasePlan.md) · [Game plan](GamePlan.md)
+
+## 098 - A faster and longer lunge (2026-12-16)
+
+Bora likes the chase changes and asked for a lunge that is a bit faster and goes further. Claude chose the numbers: the dash is 11 m/s for 0.44 seconds, about 4.8 m. It was 9 m/s for 0.4 seconds, 3.6 m. The warning, the cooldown, the stop after a miss and every other chase number stay the same. In the simulated straight chase, a 10 m lead lasts 16.8 seconds. The four-friend playtest still sets the final numbers. [Chase plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt)

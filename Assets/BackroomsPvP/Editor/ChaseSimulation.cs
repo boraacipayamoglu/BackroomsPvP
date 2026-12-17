@@ -3,8 +3,8 @@ using System;
 namespace BackroomsPvP.Editor
 {
     // A straight-line chase at the game's 50 Hz, as in the chase plan. The survivor runs straight ahead and sprints
-    // whenever the stamina rules allow. The monster lunges as soon as a walking survivor is in dash range. There are no
-    // corners, doors, slowing zone, lost sight or human mistakes, and no warning before the dash.
+    // whenever the stamina rules allow. The monster lunges as soon as the dash reaches even a sprinting survivor: from
+    // further away, a sprint that returns during the dash makes it miss. There are no corners, doors, slowing zone, lost sight or human mistakes, and no warning before the dash.
     public static class ChaseSimulation
     {
         public const float Reach = 2f; // LanPlayer.AttackReach
@@ -19,7 +19,7 @@ namespace BackroomsPvP.Editor
             stamina.Seconds = (float)Math.Max(0, Math.Min(t.StaminaSeconds, startStamina));
             var dash = ChaseLunge.Fresh();
             double gap = lead, time = 0, metres = 0, stop = initialStop;
-            double dashRange = Reach + (t.LungeDashSpeed - t.SurvivorWalk) * t.LungeDashSeconds;
+            double dashRange = Reach + (t.LungeDashSpeed - t.SprintSpeed) * t.LungeDashSeconds;
             while (time < Limit)
             {
                 bool sprinting = stamina.Step(t, sprint, Dt);
