@@ -29,7 +29,7 @@ Bora chose three things together on 2026-12-15: a faster monster, a survivor spr
 | --- | --- |
 | Use | The monster presses the **right mouse button**. |
 | Warning | 0.3 seconds with a short growl that nearby players hear. The monster keeps walking. |
-| Dash | Straight ahead for 0.4 seconds at 9 m/s, about 3.6 m. The direction is fixed when the dash starts, so a sidestep or a corner beats it. Walls stop it. |
+| Dash | Straight ahead for 0.44 seconds at 11 m/s, about 4.8 m ([decision 098](Decisions.md); it was 3.6 m at 9 m/s). The direction is fixed when the dash starts, so a sidestep or a corner beats it. Walls stop it. |
 | Hit | The first survivor within the normal 2 m reach is hit. The seen and unseen rules are the same as for a normal attack. |
 | Miss | The monster stands still for 1.5 seconds. A hit on a protected survivor counts as a miss. |
 | Cooldown | 8 seconds, after a hit or a miss. |
@@ -64,6 +64,8 @@ A simulation ran straight chases at the game's 50 Hz. The survivor sprints whene
 | Monster 4.6 with sprint and lunge | 12 s, 55 m | 26 s, 111 m | 55 s, 237 m | 19–29 s |
 | **Monster 4.8 with sprint and lunge** | **7 s, 34 m** | **17 s, 77 m** | **36 s, 155 m** | **13–19 s** |
 | Monster 5.0 with sprint and lunge | 6 s, 28 m | 12 s, 56 m | 26 s, 111 m | 9–14 s |
+
+The table uses the first lunge (3.6 m). With the longer lunge of decision 098, the 4.8 m/s monster needs 6.7 s, 16.8 s and 35.0 s for the three leads, and 13–18 s after an injury. The simulated monster now lunges only from where even a sprint cannot escape the dash.
 
 Each cell shows the time and the distance that the survivor runs before the hit. After an injury, the low value is for an empty stamina bar and the high value is for a full one.
 

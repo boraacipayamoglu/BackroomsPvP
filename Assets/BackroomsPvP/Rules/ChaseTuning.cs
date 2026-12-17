@@ -9,7 +9,7 @@ namespace BackroomsPvP
         public float SurvivorWalk = 4f, MonsterWalk = 4.8f, BackwardFactor = 0.6f;
         public float SprintSpeed = 5.5f, StaminaSeconds = 3f, StaminaRefillSeconds = 12f, StaminaRefillDelay = 1f, StaminaRestartSeconds = 1f;
         public float InjuryStopSeconds = 2f;
-        public float LungeWarningSeconds = 0.3f, LungeDashSeconds = 0.4f, LungeDashSpeed = 9f, LungeMissStopSeconds = 1.5f, LungeCooldownSeconds = 8f;
+        public float LungeWarningSeconds = 0.3f, LungeDashSeconds = 0.44f, LungeDashSpeed = 11f, LungeMissStopSeconds = 1.5f, LungeCooldownSeconds = 8f;
         public float FootstepRange = 12f, SprintFootstepRange = 18f, FootstepStride = 1.6f;
 
         public static ChaseTuning Default() => new ChaseTuning();

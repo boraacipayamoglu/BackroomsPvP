@@ -23,8 +23,8 @@ MonoBehaviour:
     StaminaRestartSeconds: 1
     InjuryStopSeconds: 2
     LungeWarningSeconds: 0.3
-    LungeDashSeconds: 0.4
-    LungeDashSpeed: 9
+    LungeDashSeconds: 0.44
+    LungeDashSpeed: 11
     LungeMissStopSeconds: 1.5
     LungeCooldownSeconds: 8
     FootstepRange: 12

@@ -83,14 +83,14 @@ namespace BackroomsPvP.Editor
             lunge.Advance(t, 10.29);
             Check(lunge.Phase == LungePhase.Warning && !lunge.Dashing, "still warning before 10.3");
             lunge.Advance(t, 10.3);
-            Check(lunge.Dashing && Near(lunge.PhaseEndsAt, 10.7), "dash until 10.7");
-            lunge.Advance(t, 10.7);
-            Check(lunge.Phase == LungePhase.Recover && lunge.Stopped(10.7) && Near(lunge.PhaseEndsAt, 12.2) && Near(lunge.ReadyAt, 18.7),
-                "a dash that runs out is a miss: stopped until 12.2, ready at 18.7");
-            Check(lunge.Stopped(12.19) && !lunge.TryStart(t, 12.19), "stopped and refused during the miss stop");
-            lunge.Advance(t, 12.2);
-            Check(lunge.Phase == LungePhase.Ready && !lunge.Stopped(12.2), "the miss stop ends at 12.2");
-            Check(!lunge.TryStart(t, 18.69) && lunge.TryStart(t, 18.7), "cooldown ends at 18.7");
+            Check(lunge.Dashing && Near(lunge.PhaseEndsAt, 10.74), "dash until 10.74");
+            lunge.Advance(t, 10.74);
+            Check(lunge.Phase == LungePhase.Recover && lunge.Stopped(10.74) && Near(lunge.PhaseEndsAt, 12.24) && Near(lunge.ReadyAt, 18.74),
+                "a dash that runs out is a miss: stopped until 12.24, ready at 18.74");
+            Check(lunge.Stopped(12.23) && !lunge.TryStart(t, 12.23), "stopped and refused during the miss stop");
+            lunge.Advance(t, 12.24);
+            Check(lunge.Phase == LungePhase.Ready && !lunge.Stopped(12.24), "the miss stop ends at 12.24");
+            Check(!lunge.TryStart(t, 18.73) && lunge.TryStart(t, 18.74), "cooldown ends at 18.74");
             lunge = ChaseLunge.Fresh();
             lunge.TryStart(t, 10); lunge.Advance(t, 10.3);
             lunge.EndWithHit(t, 10.5);
@@ -103,12 +103,12 @@ namespace BackroomsPvP.Editor
             Check(lunge.Phase == LungePhase.Ready, "a late update still ends the miss stop");
             lunge = ChaseLunge.Fresh();
             lunge.TryStart(t, 10); lunge.Advance(t, 11);
-            Check(lunge.Phase == LungePhase.Recover && Near(lunge.ReadyAt, 18.7), "one late update passes warning and dash in order");
+            Check(lunge.Phase == LungePhase.Recover && Near(lunge.ReadyAt, 18.74), "one late update passes warning and dash in order");
             foreach (double invalid in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity, -1 })
                 Check(!ChaseLunge.Fresh().TryStart(t, invalid), "invalid time refused");
             var noWarning = t.Copy(); noWarning.LungeWarningSeconds = 0;
             lunge = ChaseLunge.Fresh();
-            Check(lunge.TryStart(noWarning, 5) && lunge.Dashing && Near(lunge.PhaseEndsAt, 5.4), "a warning of 0 goes straight to the dash");
+            Check(lunge.TryStart(noWarning, 5) && lunge.Dashing && Near(lunge.PhaseEndsAt, 5.44), "a warning of 0 goes straight to the dash");
             Check(t.LungeWarningSeconds == 0.3f, "copy does not change the original");
 
             // Invalid numbers are refused.
@@ -133,7 +133,7 @@ namespace BackroomsPvP.Editor
             double five = Caught(t, 5, true, true, t.StaminaSeconds, 0, 6, 9, "5 m lead");
             double ten = Caught(t, 10, true, true, t.StaminaSeconds, 0, 15, 20, "10 m lead");
             double twenty = Caught(t, 20, true, true, t.StaminaSeconds, 0, 33, 39, "20 m lead");
-            double hitEmpty = Caught(t, 1.5, true, true, 0, t.InjuryStopSeconds, 11, 15, "after an injury, empty bar");
+            double hitEmpty = Caught(t, 1.5, true, true, 0, t.InjuryStopSeconds, 10, 15, "after an injury, empty bar");
             double hitFull = Caught(t, 1.5, true, true, t.StaminaSeconds, t.InjuryStopSeconds, 17, 21, "after an injury, full bar");
             var today = t.Copy(); today.MonsterWalk = today.SurvivorWalk;
             Check(!ChaseSimulation.Chase(today, 10, false, false, 0, 0).HasValue, "today's rules never catch a head start");

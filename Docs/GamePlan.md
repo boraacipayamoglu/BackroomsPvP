@@ -81,7 +81,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Rule | Today |
 | --- | --- |
 | Attack | Left click. 2 m reach. 1 second cooldown, also after a miss. |
-| Lunge | Right click. Survivors within 12 m hear a growl. After 0.3 seconds the monster dashes 0.4 seconds at 9 m/s and strikes along the way. A hit follows the attack rules and starts an 8-second cooldown. A miss, a wall or a protected survivor leaves the monster standing for 1.5 seconds. The electrical zone halves the dash. No attack during a lunge (decision 097). |
+| Lunge | Right click. Survivors within 12 m hear a growl. After 0.3 seconds the monster dashes about 4.8 m (0.44 seconds at 11 m/s, decision 098) and strikes along the way. A hit follows the attack rules and starts an 8-second cooldown. A miss, a wall or a protected survivor leaves the monster standing for 1.5 seconds. The electrical zone halves the dash. No attack during a lunge (decision 097). |
 | Seen or unseen | The host checks whether the monster is inside the survivor's fixed 100-degree view cone with a clear line of sight. The flashlight and the field-of-view setting do not matter. |
 | Seen hit | A healthy survivor becomes injured. An injured survivor is captured. |
 | Unseen hit | The survivor is captured at once. |
@@ -156,6 +156,7 @@ These came up in discussion. None is approved. Each needs a decision from Bora b
 | The monster replays a captured survivor's recorded voice | Consent, storage, deletion and mute rules. |
 | A jumpscare when a survivor is captured | The look, the sound and a player setting. |
 | Monster types, such as one that is visible only in a flashlight beam | The list of types, each type's rules and how a type is picked. |
+| A monster with clones that can swap places with one of them. Bora leans towards this one (2026-12-18). Bora wants each monster to have several mechanics of its own, so that it feels unique. | How many clones, what they do, how survivors can tell them apart, and the swap's cooldown and warning. |
 | Items found in new maze sections: defensive tools, speed boosts, keys | Effects, limits and whether they carry to the next floor. |
 | More uses for the security card, remote door control, traps set from the camera station | Which doors, the limits, the counters and safety against trapping players. |
 | A reward when the whole team survives a floor | Whether to have one, and what it is. |
