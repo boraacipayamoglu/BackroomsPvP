@@ -157,42 +157,77 @@ namespace BackroomsPvP.Editor
 
         internal const float RoadLandmarkDepth = 0.6f;
 
-        // Iron-bar gates and keys (Bora 2026-12-18). Which openings get a gate follows from road, nook and room kinds that only
-        // the drawing tools know; check5.py checks that rule. Here: every gate stands across one opening between two areas,
-        // in its wall line, away from card doors and the shifting wall; six are locked; with them shut and no card, every
-        // place a round needs is reached from both starts and no walk between stations is more than 25% longer; four keys.
+        // The areas whose every door or entrance has a gate (Bora 2026-12-19); elsewhere only the six locked gates.
+        internal static readonly string[] GatedAreas = { "Station 1", "Station 2", "Station 3", "Holding", "Security", "Exit" };
+
+        // Iron-bar gates, open doorways and keys (Bora 2026-12-18 and 12-19). Which openings exist follows from road, nook and
+        // room kinds that only the drawing tools know; check5.py checks that every one is a gate or a doorway. Here: every gate
+        // and doorway stands across one opening between two areas, in its wall line, away from card doors and the shifting wall;
+        // a gate stands only at a door of a station or Holding, an entrance of Security or the Exit, or is one of the six locked
+        // ones, and every such door and entrance has one; no doorway is at those places. With the locked gates shut and no
+        // card, every place a round needs is reached from both starts and no walk between stations is more than 25% longer; four keys.
         private static void CheckGates(FloorOneMap map, Action<bool, string> check)
         {
             check(map.bars.Length > 0, "the drawing has iron-bar gates");
-            check(map.bars.Select(b => b.n).Distinct().Count() == map.bars.Length, "every gate has its own name");
+            check(map.doorways.Length > 0, "the drawing has open doorways");
+            var names = map.bars.Select(b => b.n).Concat(map.doorways.Select(d => d.n)).ToList();
+            check(names.Distinct().Count() == names.Count, "every gate and doorway has its own name");
             var used = new HashSet<Vector2Int>();
-            var wrong = new List<string>();
-            foreach (var b in map.bars)
+            List<string> Misplaced(IEnumerable<(string n, float[] r)> openings)
             {
-                var cells = FloorOneMap.Cells(b.r).ToList();
-                bool alongX = FloorOneMap.AlongX(b.r);
-                var across = alongX ? Vector2Int.up : Vector2Int.right; var along = alongX ? Vector2Int.right : Vector2Int.up;
-                float depth = alongX ? b.r[3] - b.r[1] : b.r[2] - b.r[0];
-                var first = cells.OrderBy(c => c.x + c.y).First(); var last = cells.OrderBy(c => c.x + c.y).Last();
-                string area = map.RoomAt(first)?.n;
-                // One side of the row belongs to the gate's own area, the other side to another area, over the whole width.
-                bool sameA = cells.All(c => map.IsFree(c + across) && map.RoomAt(c + across).n == area), sameB = cells.All(c => map.IsFree(c - across) && map.RoomAt(c - across).n == area);
-                bool otherA = cells.All(c => map.IsFree(c + across) && map.RoomAt(c + across).n != area), otherB = cells.All(c => map.IsFree(c - across) && map.RoomAt(c - across).n != area);
-                bool ok = Mathf.Abs(depth - FloorOneMap.Cell) < 0.001f && cells.All(map.IsFree) && cells.All(c => map.RoomAt(c).n == area) &&
-                    !map.IsFree(first - along) && !map.IsFree(last + along) && ((sameA && otherB) || (sameB && otherA)) && cells.All(used.Add);
-                var centre = new Vector2((b.r[0] + b.r[2]) / 2, (b.r[1] + b.r[3]) / 2);
-                ok &= map.doors.All(d => Vector2.Distance(centre, new Vector2(d.at[0], d.at[1])) > 2f);
-                if (!ok) wrong.Add(b.n);
+                var wrong = new List<string>();
+                foreach (var (n, r) in openings)
+                {
+                    var cells = FloorOneMap.Cells(r).ToList();
+                    bool alongX = FloorOneMap.AlongX(r);
+                    var across = alongX ? Vector2Int.up : Vector2Int.right; var along = alongX ? Vector2Int.right : Vector2Int.up;
+                    float depth = alongX ? r[3] - r[1] : r[2] - r[0];
+                    var first = cells.OrderBy(c => c.x + c.y).First(); var last = cells.OrderBy(c => c.x + c.y).Last();
+                    string area = map.RoomAt(first)?.n;
+                    // One side of the row belongs to its own area, the other side to another area, over the whole width.
+                    bool sameA = cells.All(c => map.IsFree(c + across) && map.RoomAt(c + across).n == area), sameB = cells.All(c => map.IsFree(c - across) && map.RoomAt(c - across).n == area);
+                    bool otherA = cells.All(c => map.IsFree(c + across) && map.RoomAt(c + across).n != area), otherB = cells.All(c => map.IsFree(c - across) && map.RoomAt(c - across).n != area);
+                    bool ok = Mathf.Abs(depth - FloorOneMap.Cell) < 0.001f && cells.All(map.IsFree) && cells.All(c => map.RoomAt(c).n == area) &&
+                        !map.IsFree(first - along) && !map.IsFree(last + along) && ((sameA && otherB) || (sameB && otherA)) && cells.All(used.Add);
+                    var centre = new Vector2((r[0] + r[2]) / 2, (r[1] + r[3]) / 2);
+                    ok &= map.doors.All(d => Vector2.Distance(centre, new Vector2(d.at[0], d.at[1])) > 2f);
+                    if (!ok) wrong.Add(n);
+                }
+                return wrong;
             }
-            check(wrong.Count == 0, "every gate is 0.5 m deep across one opening between two areas, in its wall line, on its own and away from the card doors and the shifting wall; not " +
-                string.Join(", ", wrong.Take(4)));
-            bool Touches(FloorOneMap.Bar b, string room) => FloorOneMap.Cells(b.r).Any(c => map.RoomAt(c).n == room || FloorOneMap.Sides.Any(s => map.IsFree(c + s) && map.RoomAt(c + s).n == room));
-            var doorsOf = new[] { "Station 1", "Station 2", "Station 3", "Holding" }.ToDictionary(n => n, n => map.bars.Count(b => Touches(b, n)));
-            check(doorsOf["Station 1"] == 2 && doorsOf["Station 2"] == 2 && doorsOf["Station 3"] == 2 && doorsOf["Holding"] == 3,
-                "both doors of each station and the three doors of Holding have a gate: " + string.Join(", ", doorsOf.Select(p => p.Key + " " + p.Value)));
+            var wrongGates = Misplaced(map.bars.Select(b => (b.n, b.r)));
+            check(wrongGates.Count == 0, "every gate is 0.5 m deep across one opening between two areas, in its wall line, on its own and away from the card doors and the shifting wall; not " +
+                string.Join(", ", wrongGates.Take(4)));
+            var wrongDoorways = Misplaced(map.doorways.Select(d => (d.n, d.r)));
+            check(wrongDoorways.Count == 0, "every open doorway is 0.5 m deep across one opening between two areas, in its wall line, on no gate and away from the card doors and the shifting wall; not " +
+                string.Join(", ", wrongDoorways.Take(4)));
+            bool Touches(float[] r, string room) => FloorOneMap.Cells(r).Any(c => map.RoomAt(c).n == room || FloorOneMap.Sides.Any(s => map.IsFree(c + s) && map.RoomAt(c + s).n == room));
+            bool Important(float[] r) => GatedAreas.Any(n => Touches(r, n));
+            var stray = map.bars.Where(b => !b.locked && !Important(b.r)).Select(b => b.n).ToList();
+            check(stray.Count == 0, "a gate stands only at a door of a station or Holding, an entrance of Security or the Exit, or is locked; not " + string.Join(", ", stray.Take(4)));
+            var gatedDoorways = map.doorways.Where(d => Important(d.r)).Select(d => d.n).ToList();
+            check(gatedDoorways.Count == 0, "no open doorway is a door of a station or Holding or an entrance of Security or the Exit; not " + string.Join(", ", gatedDoorways.Take(4)));
+            // Every border between free floor of such an area and free floor of another area, away from the card doors and the
+            // shifting wall, is closed by a gate. A nook (an area whose rectangles are all at most 4 by 4 m) opens without one.
+            bool Nook(string area) => map.rooms.Where(r => r.n == area).All(r => r.r[2] - r.r[0] <= 4 && r.r[3] - r.r[1] <= 4);
+            var gateCells = new HashSet<Vector2Int>(map.bars.SelectMany(b => FloorOneMap.Cells(b.r)));
+            var ungated = new List<string>();
+            foreach (var c in map.CarvedCells.Where(c => map.IsFree(c) && GatedAreas.Contains(map.RoomAt(c).n)))
+                foreach (var side in FloorOneMap.Sides)
+                {
+                    var n = c + side;
+                    if (!map.IsFree(n) || map.RoomAt(n).n == map.RoomAt(c).n || Nook(map.RoomAt(n).n)) continue;
+                    var border = (FloorOneMap.Centre(c) + FloorOneMap.Centre(n)) / 2;
+                    if (map.doors.Any(d => Vector2.Distance(new Vector2(border.x, border.z), new Vector2(d.at[0], d.at[1])) <= 2f)) continue;
+                    if (!gateCells.Contains(c) && !gateCells.Contains(n)) ungated.Add(map.RoomAt(c).n + " at " + border);
+                }
+            check(ungated.Count == 0, "every door of the stations and Holding and every entrance of Security and the Exit has a gate; open: " + string.Join(", ", ungated.Take(4)));
+            var doorsOf = GatedAreas.ToDictionary(n => n, n => map.bars.Count(b => Touches(b.r, n)));
+            check(doorsOf["Station 1"] == 2 && doorsOf["Station 2"] == 2 && doorsOf["Station 3"] == 2 && doorsOf["Holding"] == 3 && doorsOf["Security"] > 0 && doorsOf["Exit"] > 0,
+                "both doors of each station, the three doors of Holding and the entrances of Security and the Exit have a gate: " + string.Join(", ", doorsOf.Select(p => p.Key + " " + p.Value)));
             var locked = map.bars.Where(b => b.locked).ToList();
             check(locked.Count == 6, "exactly six gates are locked, not " + locked.Count);
-            check(locked.All(b => !new[] { "Station 1", "Station 2", "Station 3", "Holding", "Exit", "Start", "Monster start" }.Any(n => Touches(b, n))), "no station, Holding, exit or start door is locked");
+            check(locked.All(b => !new[] { "Station 1", "Station 2", "Station 3", "Holding", "Exit", "Start", "Monster start" }.Any(n => Touches(b.r, n))), "no station, Holding, exit or start door is locked");
 
             // With the six locked gates shut and no card.
             Vector3 P(float[] a) => new Vector3(a[0], 0, a[1]);
@@ -213,7 +248,8 @@ namespace BackroomsPvP.Editor
                 longer.Add(a + "-" + b + " " + open.ToString("0") + " -> " + shut.ToString("0") + " m");
                 check(open > 0 && shut <= 1.25f * open + 0.01f, "locked gates make the walk " + a + " to " + b + " at most 25% longer: " + open.ToString("0") + " -> " + shut.ToString("0") + " m");
             }
-            Debug.Log("[BPVP-FLOOR1-MAP] gates=" + map.bars.Length + " locked=" + locked.Count + "; " + string.Join("; ", longer));
+            Debug.Log("[BPVP-FLOOR1-MAP] gates=" + map.bars.Length + " locked=" + locked.Count + " doorways=" + map.doorways.Length + "; " + string.Join("; ", longer) +
+                "; gates: " + string.Join(", ", map.bars.Select(b => b.n + (b.locked ? " (locked)" : ""))));
 
             // Keys: four, not in a road (a corner of a room or a nook), on no gate, more than 30 m walk from the start with the locked gates shut.
             var keys = map.items.Where(i => i.n == "Key").ToList();

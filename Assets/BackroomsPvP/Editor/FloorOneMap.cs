@@ -28,8 +28,9 @@ namespace BackroomsPvP.Editor
         [Serializable] internal sealed class Door { public string n, k; public float[] at, r; }          // k: card, shifting; r: the opening
         [Serializable] internal sealed class Gate { public string n; public float[] r; }
         [Serializable] internal sealed class Bar { public string n; public float[] r; public bool locked; }     // an iron-bar gate across an opening
+        [Serializable] internal sealed class Doorway { public string n; public float[] r; }   // an open doorway: a frame and the wall above 2.4 m
         [Serializable] internal sealed class Picture { public string file; public float x0, y0, k; }     // pixel = (x0 + x*k, y0 - z*k) from the top left
-        public Room[] rooms; public Block[] solids, mesh; public Spot[] items, landmarks; public Door[] doors; public Gate[] gates; public Bar[] bars; public Picture[] picture;
+        public Room[] rooms; public Block[] solids, mesh; public Spot[] items, landmarks; public Door[] doors; public Gate[] gates; public Bar[] bars; public Doorway[] doorways; public Picture[] picture;
 
         internal readonly struct Face
         {
@@ -56,7 +57,7 @@ namespace BackroomsPvP.Editor
             catch (ArgumentException e) { throw new InvalidOperationException("New Floor 1 drawing: not readable JSON: " + e.Message); }
             if (map == null || map.rooms == null || map.rooms.Length == 0) throw new InvalidOperationException("New Floor 1 drawing: there are no rooms");
             map.solids ??= new Block[0]; map.mesh ??= new Block[0]; map.items ??= new Spot[0]; map.landmarks ??= new Spot[0];
-            map.doors ??= new Door[0]; map.gates ??= new Gate[0]; map.bars ??= new Bar[0]; map.picture ??= new Picture[0];
+            map.doors ??= new Door[0]; map.gates ??= new Gate[0]; map.bars ??= new Bar[0]; map.doorways ??= new Doorway[0]; map.picture ??= new Picture[0];
             foreach (var room in map.rooms)
             {
                 Grid(room.r, "room " + room.n);
@@ -76,6 +77,7 @@ namespace BackroomsPvP.Editor
             foreach (var door in map.doors) Grid(door.r, "door " + door.n);
             foreach (var gate in map.gates) Grid(gate.r, "gate " + gate.n);
             foreach (var bar in map.bars) Grid(bar.r, "iron-bar gate " + bar.n);
+            foreach (var doorway in map.doorways) Grid(doorway.r, "doorway " + doorway.n);
             foreach (var spot in map.items.Concat(map.landmarks))
                 if (spot.at == null || spot.at.Length != 2) throw new InvalidOperationException("New Floor 1 drawing: " + spot.n + " needs two numbers [x, z]");
             map.Prepare();

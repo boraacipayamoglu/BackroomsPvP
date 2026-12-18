@@ -15,11 +15,11 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 | **Shift** | Sprint forward (survivor) |
 | **Space** | Jump, about 1 m high |
 | **Left Ctrl** or **C**, hold | Crouch: 1.1 m high, slower, no sprint |
-| **E**, hold | Lift a gate, pull an open gate down, or as the monster break a locked gate |
+| **E**, hold | Survivor: pull a gate up, or pull an open one down. With the crouch key held: lift it halfway to duck under. Monster: punch a gate |
 | **F** | Flashlight (survivor) |
 | **M**, hold | The map with your place on it |
 | **1** / **2** | Start again as a survivor / as the monster |
-| **N** | Dark sight on or off (monster) |
+| **N** | Dark sight off or on (monster). It starts on |
 | **H** | Hide or show the text |
 | **Esc**, then click | Free the mouse, then catch it again |
 
@@ -38,25 +38,29 @@ A blue strip under the ceiling marks the shifting wall. Pink strips mark the pla
 | Stand in the ring | Is the flickering tube alone enough to find your way? | |
 | Pass the pipes, the rubble and the warning lamps on the roads | Do they help you remember a road? Is the rubble too small? | |
 | Find the red lamp, the hanging cables and the dripping water | Do they fit the laundry, the dark ward and the pump hall? | |
-| Press **N** as the monster in a dark area | Should the monster see in the dark? Today it has no flashlight. | |
+| Walk the dark areas as the monster | Is the dark sight too strong or too weak? | |
 | Look for things for five minutes | Fun or a chore? Which places are unfair? | |
 | Walk through Cell Row, then around it | Does the short way feel risky? | |
-| Lift gates on your way, as a survivor and as the monster | Are 1 second and half a second right? Are 81 gates too many? | |
-| Pull a gate down behind you | Is half a second right? Should it stay possible for the monster? | |
+| Pull a gate up, and let go halfway once | Does going down and pulling feel like work? Is 1.5 seconds right? | |
+| Keep the crouch key held, lift a gate halfway and duck under it. Stop and turn under it | Do you still get slow or stuck anywhere? | |
+| Punch gates as the monster, unlocked and locked | Is one punch of 0.6 seconds right? Do the bars still move too much? | |
+| Walk a whole round | Are 20 gates, about 7 on a round, the right number? | |
 | Find a key and open a locked gate. Break one as the monster | Are 6 locked gates and 4 keys right? Is 4 seconds right for breaking? | |
-| Jump onto a desk, a bed and a wash trough. Crouch behind them | Is 1 m too high? Is crouching slow enough? | |
+| Jump onto a desk, a bed and a wash trough, and climb on from there. Crouch behind them | Is 1 m too high? Is crouching slow enough? | |
 | Stand in the Boiler Plant, the Pump Hall and the Shelves | Do the higher halls feel different from the roads? | |
 
 The areas have the colours and names of the [map picture](FloorOneMap.png). Name the area when something is wrong. The change goes into the drawing, and the same menu item builds the new version.
 
 ## Gates and keys
 
-Every doorway between a road and a room has a gate of iron bars, and so do the doors of the stations and Holding. All gates start closed. You see and shine through the bars.
+Gates of iron bars stand only at important places: the doors of the stations, Holding, Security and the exit, and six locked places. That is 20 gates. Every other room entrance is an open doorway. All gates start closed. You see and shine through the bars.
 
-- Stand within 1.5 m, look at the gate and hold **E**. A survivor lifts it in 1 second, the monster in half a second. It stays open until someone pulls it down, which takes half a second.
-- Six gates are locked and show a lock box. Three close nooks whose item you see through the bars. Three close shortcuts into the Pump Hall, the Boiler Plant and the Dark Ward.
-- Four keys lie on the floor: in a corner of the Lockers, the crate bay, the broken niche and the guard post. A key opens one locked gate and is used up. The screen shows how many keys you carry.
-- The monster cannot take keys. It holds **E** for 4 seconds to break a locked gate. A broken gate stays open. In the game everyone within 25 m hears this; the test floor shows a line of text.
+- **Lift:** stand within 1.5 m, look at the gate and hold **E**. You go down and take the lower bar, which takes a third of a second. Then you pull: the gate comes up with you, slowly at first and faster as you stand, and clunks into a latch after about 1.5 seconds. Let go before the latch and it falls shut. The view does not shake or tilt. You move slowly while you grab and pull.
+- **Duck under:** keep **Ctrl** or **C** held while you hold **E**. The gate stops at about 1.55 m and stays there. Crouch-walk through at normal crouch speed, with **E** held or released. The gate stays up while you are under it and falls shut when you are through. Let go of the crouch key while holding **E** and you stand up with the gate into the latch.
+- **Pull down:** as a survivor, hold **E** for a third of a second at an open gate. The latch lets go and the gate falls. It never falls onto a body in the opening.
+- **Locked:** six gates show a lock box. Three close nooks whose item you see through the bars. Three close shortcuts into the Pump Hall, the Boiler Plant and the Dark Ward.
+- **Keys:** four lie on the floor: in a corner of the Lockers, the crate bay, the broken niche and the guard post. A key opens one locked gate and is used up. The screen shows how many keys you carry.
+- **Monster:** it only punches. Hold **E** at a closed gate: one punch, about 0.6 seconds, slams an unlocked gate up into its latch. The gate is not damaged, and a survivor can pull it down again. A locked gate takes three punches over 4 seconds and is broken for good. The monster cannot pull a gate down, duck under one or take keys. In the game everyone within 25 m hears each punch; the test floor shows a line of text.
 
 These numbers are first numbers. No station, card place, key or the exit is behind a locked gate.
 

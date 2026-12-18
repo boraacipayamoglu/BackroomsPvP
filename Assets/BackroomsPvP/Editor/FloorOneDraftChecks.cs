@@ -54,7 +54,7 @@ namespace BackroomsPvP.Editor
             var root = FloorOneDraft.Build(map);
             int Count(string part) => root.Find(part) == null ? -1 : root.Find(part).childCount;
             int Things(string name) => root.Find("Things").Cast<Transform>().Count(t => t.name == name);
-            foreach (string part in new[] { "Floor", "Walls", "Blocks", "Surfaces", "Ceilings", "Ceiling stops", "Card doors", "Gates", "Marks", "Things", "Signs", "Landmarks" })
+            foreach (string part in new[] { "Floor", "Walls", "Blocks", "Surfaces", "Ceilings", "Ceiling stops", "Card doors", "Gates", "Doorways", "Marks", "Things", "Signs", "Landmarks" })
                 Check(root.Find(part) != null, "the root has a part called " + part);
             Check(Count("Walls") == map.Walls().Count && root.Find("Walls").GetComponentsInChildren<Renderer>().Length == 0, "every wall is an invisible collider");
             // The strips for the shifting wall and the later gates hang just under the (lowest) ceiling over them.
@@ -64,6 +64,7 @@ namespace BackroomsPvP.Editor
             Physics.SyncTransforms();
             CheckHeights(root, map, Check);
             CheckGates(root, map, Check);
+            CheckDoorways(root, map, Check);
             var doors = map.doors.Where(d => d.k == "card").Select(d => Rect.MinMaxRect(d.r[0], d.r[1], d.r[2], d.r[3])).ToList();
             bool InCardDoor(Vector2Int c) => doors.Any(r => Distance(r, FloorOneMap.Centre(c)) < Radius + 0.01f);
             var misfits = map.BodyPlaces().Where(c => !Fits(c) && !InCardDoor(c)).Take(5).ToList();
@@ -163,6 +164,13 @@ namespace BackroomsPvP.Editor
                     walker = Object.FindAnyObjectByType<FloorDraftWalker>();
                     if (walker == null) return;
                     Time.captureDeltaTime = Step;
+                    LiveStart();
+                    phase = "live";
+                    return;
+                }
+                if (phase == "live")
+                {
+                    if (!LiveTick()) return;
                     walker.Restart(false);
                     var route = new List<Vector3>();
                     legEnds = new List<int>(); legs = new List<(float, float)>();
@@ -202,6 +210,82 @@ namespace BackroomsPvP.Editor
             }
         }
 
+        // The duck-under pass once more in real Play-mode frames (physics stepping between them), one Step per frame through the
+        // player's controls: from both sides of a 2.5 m gate, E held throughout.
+        private static FloorDraftWalker.Gate liveGate;
+        private static int liveSide, liveFrame, liveStill, liveStops;
+        private static string livePart;
+        private static float liveLast, liveEnter, liveTime;
+        private static List<string> liveTrace, liveResults;
+        private static Vector3 liveBefore;
+        private static float LiveHalf => Mathf.Min(liveGate.Opening.size.x, liveGate.Opening.size.z) / 2;
+        private static Vector3 LiveNormal => liveGate.Opening.size.x < liveGate.Opening.size.z ? Vector3.right : Vector3.forward;
+        private static float LiveP => -liveSide * Vector3.Dot(walker.transform.position - new Vector3(liveGate.Opening.center.x, 0, liveGate.Opening.center.z), LiveNormal);
+
+        private static void LiveStart()
+        {
+            var body = new HashSet<Vector2Int>(walkMap.PlacesBesideGates());
+            bool Has(FloorDraftWalker.Gate g, float side)
+            {
+                var n = g.Opening.size.x < g.Opening.size.z ? Vector3.right : Vector3.forward;
+                return body.Contains(FloorOneMap.CellAt(new Vector3(g.Opening.center.x, 0, g.Opening.center.z) + n * side));
+            }
+            liveGate = walker.Gates.First(g => !g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));
+            liveSide = -1; liveResults = new List<string>();
+            walker.enabled = false;
+            LiveBegin();
+        }
+
+        private static void LiveBegin()
+        {
+            walker.Restart(false);
+            var look = -LiveNormal * liveSide;
+            walker.PlaceAt(new Vector3(liveGate.Opening.center.x, 0, liveGate.Opening.center.z) + LiveNormal * liveSide, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            livePart = "settle"; liveFrame = 0; liveStill = 0; liveLast = -1; liveEnter = -1; liveTime = 0; liveStops = 0; liveTrace = new List<string>();
+        }
+
+        // One frame; true when the live passes are done.
+        private static bool LiveTick()
+        {
+            float dt = Time.deltaTime; liveFrame++;
+            var c = new FloorDraftWalker.Controls { Crouch = true, Use = true };
+            switch (livePart)
+            {
+                case "settle":
+                    walker.Move(Vector2.zero, false, dt);
+                    if (liveFrame >= 5) { livePart = "hold"; liveFrame = 0; }
+                    return false;
+                case "hold":
+                    walker.Step(c, dt);
+                    liveStill = Mathf.Abs(liveGate.Lift - liveLast) < 1e-5f && liveGate.Lift > 0.3f ? liveStill + 1 : 0; liveLast = liveGate.Lift;
+                    if (liveStill >= 10 || liveFrame > 200) { livePart = "walk"; liveFrame = 0; }
+                    return false;
+                case "walk":
+                {
+                    c.Axes = Vector2.up;
+                    var before = new Vector3(walker.transform.position.x, 0, walker.transform.position.z);
+                    walker.Step(c, dt); liveTime += dt;
+                    var now = new Vector3(walker.transform.position.x, 0, walker.transform.position.z);
+                    float p = LiveP;
+                    if (liveEnter < 0 && p >= -LiveHalf - Radius) liveEnter = liveTime;
+                    if (Vector3.Distance(before, now) < 0.2f * FloorDraftWalker.CrouchSpeed * dt) liveStops++;
+                    if (liveFrame % 5 == 0) liveTrace.Add(p.ToString("0.00") + "@" + (liveGate.Lift * FloorDraftWalker.GateHeight).ToString("0.00") + (walker.Lifting ? "L" : ""));
+                    bool through = p >= LiveHalf + 1;
+                    if (!through && liveTime < 6) return false;
+                    float seconds = through ? liveTime - liveEnter : -1, expected = (2 * LiveHalf + Radius + 1) / FloorDraftWalker.CrouchSpeed;
+                    liveResults.Add("side " + liveSide + ": " + (through ? seconds.ToString("0.00") + " s" : "not through") + ", stops " + liveStops);
+                    Check(through && Mathf.Abs(seconds - expected) <= 0.05f * expected + 2 * dt && liveStops == 0,
+                        "in real frames, crouched with E held, a body passes under the held gate " + liveGate.Name + " from side " + liveSide + " at the crouch speed: " +
+                        (2 * LiveHalf + Radius + 1).ToString("0.00") + " m in " + expected.ToString("0.00") + " s, not " + seconds.ToString("0.00") + " s with " + liveStops + " stopped frames; trace " + string.Join(" ", liveTrace));
+                    if (liveSide == -1) { liveSide = 1; LiveBegin(); return false; }
+                    Debug.Log("[BPVP-FLOOR1-WALK] live duck under, E held, " + liveGate.Name + ": " + string.Join("; ", liveResults));
+                    walker.enabled = true;
+                    return true;
+                }
+            }
+            return true;
+        }
+
         private static void End(int exitCode)
         {
             code = exitCode; phase = "exit";
@@ -221,11 +305,11 @@ namespace BackroomsPvP.Editor
                 " m (cut corners down to 90%), not " + walker.Metres.ToString("0"));
             float moving = walker.Seconds - walker.HoldSeconds;
             Check(Mathf.Abs(walker.Metres / moving - 4f) < 0.1f, "a survivor walks 4 m/s while not holding E, not " + walker.Metres / moving);
-            // The walker lifts every gate on its way, with E, like a player.
+            // The walker lifts every gate on its way, with E, like a player, each to its latch.
             var onWay = walker.Gates.Where(g => walker.Route.Any(p => g.Opening.Contains(new Vector3(p.x, 1, p.z)))).ToList();
             Check(onWay.Count > 0 && walker.GatesOpened == onWay.Count && onWay.All(g => g.Open && !g.LockedAtStart) &&
-                Mathf.Abs(walker.HoldSeconds - onWay.Count * FloorDraftWalker.SurvivorLiftSeconds) < onWay.Count * Step + 0.01f,
-                "the round lifts every gate on its way (" + onWay.Count + "), " + FloorDraftWalker.SurvivorLiftSeconds + " s each, none locked; lifted " + walker.GatesOpened + " in " + walker.HoldSeconds.ToString("0.00") + " s");
+                Mathf.Abs(walker.HoldSeconds - onWay.Count * FloorDraftWalker.LatchSeconds) < onWay.Count * Step + 0.01f,
+                "the round lifts every gate on its way (" + onWay.Count + "), " + FloorDraftWalker.LatchSeconds + " s each to the latch, none locked; lifted " + walker.GatesOpened + " in " + walker.HoldSeconds.ToString("0.00") + " s");
             roundGates = onWay.Count;
             var report = new List<string>();
             for (int i = 0; i < legs.Count; i++)
@@ -544,32 +628,176 @@ namespace BackroomsPvP.Editor
         {
             void Face(FloorDraftWalker.Gate g, float side) => Face3(g, side, 1f);
             int Hold(int most, Func<bool> done, Action every = null) => Hold3(most, done, every);
+            void Release(int steps) { for (int i = 0; i < steps; i++) walker.Interact(false, Step); }
+            const float H = FloorDraftWalker.GateHeight;
+            bool Shut(FloorDraftWalker.Gate g) => g.Lift == 0 && !g.Open && CollidersOn(g) && Mathf.Abs(g.Bars.localPosition.y) < 0.001f;
             var open = gates.First(g => !g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));
-            // Survivor: lift 1.0 s, walk through; a body in the opening stops the pull-down; pull down 0.5 s; no jumping or crouching through.
+            Debug.Log("[BPVP-FLOOR1-WALK] gate tests at " + open.Name + ", locked gate tests at " + gates.First(g => g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f)).Name);
+            DuckUnder(map, gates, open, Normal, Flat, Has, Across, Face3);
+
+            // Survivor (Bora 2026-12-19): the body does the work, seen as the eye height. Down to the crouch to grab the lower bar
+            // (the gate does not move), then the gate comes up with the eye, slow at first and faster as the legs straighten, on
+            // over the head into the latch at about 1.5 s. No shake and no tilt: the view direction stays as the mouse left it.
             walker.Restart(false); Face(open, -1);
-            int n = Hold(200, () => open.Open);
-            Check(Took(n, FloorDraftWalker.SurvivorLiftSeconds) && CollidersOff(open) && Mathf.Abs(open.Bars.localPosition.y - FloorDraftWalker.GateHeight) < 0.001f,
-                "a survivor lifts a gate in " + FloorDraftWalker.SurvivorLiftSeconds + " s, fully into the wall piece, collider off (" + n * Step + " s)");
-            walker.Interact(false, Step); Forward(50);
-            Check(Across(open) > 0.3f, "a survivor walks through the lifted gate");
+            var view = walker.Eye.transform.rotation;
+            var curve = new List<float>(); var eyes = new List<float>(); var heights = new List<float>();
+            float turned = 0, barsAside = 0;
+            int n = Hold(200, () => open.Open, () =>
+            {
+                curve.Add(open.Lift); eyes.Add(walker.EyeHeight); heights.Add(controller.height);
+                turned = Mathf.Max(turned, Quaternion.Angle(view, walker.Eye.transform.rotation));
+                barsAside = Mathf.Max(barsAside, Mathf.Abs(open.Bars.localPosition.x) + Mathf.Abs(open.Bars.localPosition.z));
+            });
+            float At(List<float> list, float seconds) => list.Count == 0 ? -1 : list[Mathf.Clamp(Mathf.RoundToInt(seconds / Step) - 1, 0, list.Count - 1)];
+            int firstUp = curve.FindIndex(v => v > 0), low = eyes.FindIndex(e => e <= FloorDraftWalker.CrouchEye + 0.005f), stood = eyes.FindIndex(e => e >= FloorDraftWalker.StandEye - 0.001f);
+            Check(n > 0 && turned < 0.01f && barsAside < 0.0001f, "no shake and no tilt while a survivor lifts: the view turns " + turned.ToString("0.000") + " degrees, the bars move " + barsAside.ToString("0.0000") + " m aside");
+            Check(n > 0 && low >= 0 && Mathf.Abs((low + 1) * Step - FloorDraftWalker.GrabSeconds) <= Step + 0.001f && firstUp >= low && Mathf.Abs(At(heights, FloorDraftWalker.GrabSeconds) - FloorDraftWalker.CrouchHeight) < 0.01f,
+                "the survivor first goes down to the crouch (eye " + FloorDraftWalker.CrouchEye + " m after " + ((low + 1) * Step).ToString("0.00") + " s, body " + At(heights, FloorDraftWalker.GrabSeconds).ToString("0.00") +
+                " m) and only then does the gate move (" + ((firstUp + 1) * Step).ToString("0.00") + " s)");
+            bool together = true;
+            for (int i = Mathf.Max(1, firstUp + 1); i < Mathf.Max(1, stood); i++) together &= eyes[i] > eyes[i - 1] && curve[i] > curve[i - 1];
+            float pull = FloorDraftWalker.PullEnd - FloorDraftWalker.GrabSeconds, third = pull / 3, g0 = FloorDraftWalker.GrabSeconds;
+            float firstThird = At(curve, g0 + third), middleThird = At(curve, g0 + 2 * third) - At(curve, g0 + third);
+            Check(n > 0 && stood > firstUp && together && Mathf.Abs(At(curve, (stood + 1) * Step) - FloorDraftWalker.StandUpLift) < 0.03f && Mathf.Abs(heights[stood] - FloorDraftWalker.StandHeight) < 0.01f,
+                "then the eye and the gate rise together until the body stands (" + ((stood + 1) * Step).ToString("0.00") + " s, gate " + At(curve, (stood + 1) * Step).ToString("0.00") + ", body " + (stood >= 0 ? heights[stood] : 0).ToString("0.00") + " m)");
+            Check(n > 0 && middleThird > 1.5f * firstThird, "slow at first, faster as the legs straighten: the middle third of the pull lifts " + middleThird.ToString("0.00") + ", the first " + firstThird.ToString("0.00"));
+            Check(n > 0 && Mathf.Abs(n * Step - FloorDraftWalker.LatchSeconds) <= 0.05f && curve.Max() > 1.005f && open.Lift == 1 && CollidersOff(open) &&
+                Mathf.Abs(open.Bars.localPosition.y - H) < 0.001f, "it goes over the head into the latch (up to " + (curve.Count > 0 ? curve.Max() : 0).ToString("0.000") + ") and is latched after " + (n * Step).ToString("0.00") +
+                " s, about " + FloorDraftWalker.LatchSeconds + ", fully in the wall piece, collider off");
+            Release(40);
+            Check(open.Open && open.Lift == 1 && Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f, "a latched gate stays up when E is let go; the survivor stands");
+            Forward(50);
+            Check(Across(open) > 0.3f, "a survivor walks through the latched gate");
+            var numbers = new List<string> { "survivor: eye at the crouch " + ((low + 1) * Step).ToString("0.00") + " s, gate moves " + ((firstUp + 1) * Step).ToString("0.00") + " s, standing " + ((stood + 1) * Step).ToString("0.00") +
+                " s at lift " + At(curve, (stood + 1) * Step).ToString("0.00") + ", pull thirds " + firstThird.ToString("0.00") + "/" + middleThird.ToString("0.00") + "/" + (1 - At(curve, g0 + 2 * third)).ToString("0.00") +
+                ", peak " + curve.Max().ToString("0.000") + ", latched " + (n * Step).ToString("0.00") + " s" };
+            // A standing body in the opening keeps a released gate up; it falls once the body has left.
             walker.PlaceAt(Flat(open.Opening.center), Mathf.Atan2(Normal(open).x, Normal(open).z) * Mathf.Rad2Deg);
             walker.Interact(false, Step);
-            n = Hold(50, () => !open.Open);
-            Check(n < 0 && open.Open && walker.GateText.Contains("stand"), "a gate is not pulled down on a body in the opening (" + walker.GateText + ")");
+            n = Hold(40, () => !open.Open);
+            float lowest = open.Lift;
+            for (int i = 0; i < 60; i++) { walker.Interact(false, Step); lowest = Mathf.Min(lowest, open.Lift); }
+            Check(n > 0 && !open.Open && lowest >= 1 - 0.0001f, "a released gate stays up over a standing body in its opening (lowest " + (lowest * H).ToString("0.00") + " m)");
+            Forward(50); Release(60);
+            Check(Across(open) > 0.3f && Shut(open) && !open.Locked, "and falls shut once the body has left (" + (open.Lift * H).ToString("0.00") + " m; body " + Across(open).ToString("0.00") + " m across, rest " + (open.RestOnBody() * H).ToString("0.00") + ")");
+            // Let go at 60%: it falls back by its weight, fast, and the body goes back to standing.
             Face(open, -1);
-            n = Hold(200, () => !open.Open);
-            Check(Took(n, FloorDraftWalker.PullDownSeconds) && CollidersOn(open) && Mathf.Abs(open.Bars.localPosition.y) < 0.001f, "a survivor pulls an open gate down in " + FloorDraftWalker.PullDownSeconds + " s (" + n * Step + " s)");
+            n = Hold(200, () => open.Lift >= 0.6f);
+            int fell = 0; walker.Interact(false, Step);
+            for (fell = 1; fell < 100 && open.Lift > 0; fell++) walker.Interact(false, Step);
+            Release(20);
+            Check(n > 0 && Shut(open) && fell * Step < 0.8f && Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f && Mathf.Abs(controller.height - FloorDraftWalker.StandHeight) < 0.001f,
+                "let go at 60% the gate falls shut by its weight in " + (fell * Step).ToString("0.00") + " s and the body stands again (eye " + walker.EyeHeight.ToString("0.00") + ")");
+            numbers.Add("fall from 60% " + (fell * Step).ToString("0.00") + " s");
+            // Let go while grabbing: the body comes back up; crouch held, it stays crouched.
+            Face(open, -1); Hold(10, () => false); float half = walker.EyeHeight; Release(30);
+            Check(open.Lift == 0 && half < FloorDraftWalker.StandEye - 0.1f && Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f, "let go while grabbing, the gate has not moved and the body comes back up (" + half.ToString("0.00") + " -> " + walker.EyeHeight.ToString("0.00") + ")");
+            // Going down and pulling: at most 1.5 m/s, no sprint, no jump.
+            Face(open, -1);
+            float fastest = 0, floorY = walker.transform.position.y; bool sprinted = false, jumpedLifting = false;
+            for (int i = 0; i < 25; i++)
+            {
+                var before = Flat(walker.transform.position);
+                walker.Step(new FloorDraftWalker.Controls { Use = true, Sprint = true, Jump = i == 10, Axes = new Vector2(1, 0) }, Step);
+                if (i == 10) jumpedLifting |= !walker.Lifting;
+                jumpedLifting |= walker.transform.position.y > floorY + 0.2f;   // a jump would rise 1 m within the next steps
+                fastest = Mathf.Max(fastest, Vector3.Distance(before, Flat(walker.transform.position)) / Step); sprinted |= walker.Sprinting;
+            }
+            bool cappedStill = walker.Lifting;
+            Release(60);
+            Check(cappedStill && fastest <= FloorDraftWalker.LiftMoveSpeed + 0.05f && fastest > 0.5f && !sprinted && !jumpedLifting, "going down and pulling, a survivor moves at most " + FloorDraftWalker.LiftMoveSpeed + " m/s (" +
+                fastest.ToString("0.00") + "), cannot sprint (" + sprinted + ") or jump (" + jumpedLifting + ")");
+            // Crouch held: the gate stops at the duck height and the eye stays low; let go of crouch with E held and the body stands
+            // up with the gate to the latch. Holding at the duck height there is no speed cap.
+            Face(open, -1);
+            var crouchHeld = new FloorDraftWalker.Controls { Use = true, Crouch = true };
+            float eyeHigh = 0; int held = -1;
+            for (int i = 1; i <= 120 && held < 0; i++) { walker.Step(crouchHeld, Step); eyeHigh = Mathf.Max(eyeHigh, walker.EyeHeight); if (walker.Holding) held = i; }
+            Hold(20, () => false);   // (Interact alone: the crouch key stays as it was)
+            Check(held > 0 && Mathf.Abs(open.Lift - FloorDraftWalker.DuckLift) < 0.001f && eyeHigh <= FloorDraftWalker.CrouchEye + 0.001f && !open.Open && walker.Holding,
+                "crouch held, the gate stops at the duck height " + (open.Lift * H).ToString("0.00") + " m after " + (held * Step).ToString("0.00") + " s and stays; the eye stays at " + eyeHigh.ToString("0.00") + " m");
+            float holdSpeed = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                var before = Flat(walker.transform.position);
+                walker.Step(new FloorDraftWalker.Controls { Use = true, Crouch = true, Axes = new Vector2(1, 0) }, Step);
+                holdSpeed = Mathf.Max(holdSpeed, Vector3.Distance(before, Flat(walker.transform.position)) / Step);
+            }
+            bool stillHolding = walker.Holding && !walker.Lifting;
+            Face(open, -1);
+            for (int i = 0; i < 120 && !walker.Holding; i++) walker.Step(crouchHeld, Step);
+            n = -1;
+            for (int i = 1; i <= 60 && n < 0; i++) { walker.Step(new FloorDraftWalker.Controls { Use = true }, Step); if (open.Open) n = i; }
+            Release(30);
+            Check(stillHolding && Mathf.Abs(holdSpeed - FloorDraftWalker.CrouchSpeed) < 0.05f, "holding at the duck height there is no speed cap: " + holdSpeed.ToString("0.00") + " m/s crouched");
+            Check(n > 0 && open.Lift == 1 && n * Step <= FloorDraftWalker.LatchSeconds - FloorDraftWalker.PullEnd + 0.4f && Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f,
+                "let go of crouch with E held: the body stands up and the gate goes on to the latch (" + n * Step + " s more)");
+            numbers.Add("duck height " + (FloorDraftWalker.DuckLift * H).ToString("0.00") + " m held after " + (held * Step).ToString("0.00") + " s, on to the latch " + (n * Step).ToString("0.00") + " s; lifting speed " + fastest.ToString("0.00") + ", holding speed " + holdSpeed.ToString("0.00") + " m/s");
+            // Pulling down: a tug shorter than 0.3 s does nothing; a 0.3 s tug frees the latch and the gate falls by its weight; no shake.
+            Face(open, -1);
+            Hold(8, () => false); Release(10);
+            bool stays = open.Open && open.Lift == 1;
+            float tugAside = 0;
+            n = Hold(60, () => !open.Open, () => tugAside = Mathf.Max(tugAside, Mathf.Abs(open.Bars.localPosition.x) + Mathf.Abs(open.Bars.localPosition.z)));
+            for (fell = 0; fell < 100 && open.Lift > 0; fell++) walker.Interact(false, Step);
+            numbers.Add("tug " + (n * Step).ToString("0.00") + " s, then a fall from the top " + (fell * Step).ToString("0.00") + " s");
+            Check(stays && Took(n, FloorDraftWalker.TugSeconds) && Shut(open) && fell * Step < 0.8f && tugAside < 0.0001f, "a short tug does not free the latch (" + stays + "); a " + FloorDraftWalker.TugSeconds + " s tug does (" +
+                n * Step + " s), without a shake, and the gate falls shut in " + (fell * Step).ToString("0.00") + " s");
             Face(open, -1); walker.SetCrouch(true); Forward(60);
             float crouched = Across(open); walker.SetCrouch(false);
             Face(open, -1);
             for (int k = 0; k < 4; k++) { walker.Jump(); Forward(40); }
             Check(crouched < -0.3f && Across(open) < -0.3f, "nobody passes a closed gate crouching (" + crouched.ToString("0.00") + ") or jumping (" + Across(open).ToString("0.00") + ")");
-            // Monster: lift 0.5 s.
-            walker.Restart(true); Face(open, -1);
-            n = Hold(200, () => open.Open);
-            Check(Took(n, FloorDraftWalker.MonsterLiftSeconds), "the monster lifts an unlocked gate in " + FloorDraftWalker.MonsterLiftSeconds + " s (" + n * Step + " s)");
+            open.Set(FloorDraftWalker.DuckLift);
+            Face(open, -1); Forward(60);
+            float standing = Across(open);
+            walker.SetCrouch(true); Face(open, -1); Forward(80);
+            float ducked = Across(open); walker.SetCrouch(false);
+            open.Set(0);
+            Check(standing < -0.3f && ducked > 0.3f, "under a gate at the duck height a standing body stops (" + standing.ToString("0.00") + ") and a crouched one passes (" + ducked.ToString("0.00") + ")");
 
-            // Locked: no key, a key from the floor, unlocked for good; the monster breaks it and it stays broken.
+            // Monster (Bora 2026-12-19): punch only. Dark sight on from the start.
+            walker.Restart(true);
+            bool sightAtStart = walker.DarkSight, off = !walker.SetDarkSight(!walker.DarkSight), on = walker.SetDarkSight(!walker.DarkSight);
+            Check(sightAtStart && off && on, "the monster starts with dark sight on; N turns it off and on again");
+            // One punch (wind-up, hit) and the gate flies up into its latch, undamaged; crouching changes nothing. The bars shake a
+            // little at the hit (JoltShakeMetres) and the view does not.
+            Face(open, -1); walker.SetCrouch(true);
+            var monsterView = walker.Eye.transform.rotation;
+            string punchText = ""; float shake = 0, viewTurn = 0; int hit = -1, steps = 0;
+            n = Hold(100, () => open.Open && hit > 0 && steps * Step >= FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.JoltShakeSeconds, () =>
+            {
+                steps++;
+                if (hit < 0 && walker.GatesOpened > 0) { hit = steps; punchText = walker.GateText; }
+                shake = Mathf.Max(shake, Mathf.Abs(open.Bars.localPosition.x));
+                viewTurn = Mathf.Max(viewTurn, Quaternion.Angle(monsterView, walker.Eye.transform.rotation));
+            });
+            int latchedAt = -1;
+            walker.SetCrouch(false);
+            Check(hit > 0 && Mathf.Abs(hit * Step - FloorDraftWalker.PunchWindUpSeconds) <= Step + 0.001f && open.Open && open.Lift == 1 && !open.Broken && open.Jolts == 0 &&
+                open.Bars.gameObject.activeSelf && open.Bars.GetComponent<Renderer>().enabled && CollidersOff(open) && punchText.Contains(FloorDraftWalker.BreakHeardMetres.ToString("0") + " m"),
+                "the monster punches an unlocked gate: the hit at " + (hit * Step).ToString("0.00") + " s, the gate flies up into its latch, undamaged; '" + punchText + "'");
+            Release(1); walker.Restart(true); Face(open, 1);
+            open.Reset();
+            latchedAt = Hold(100, () => open.Open);
+            Check(Took(latchedAt, FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.PunchFlySeconds), "one punch takes " + (latchedAt * Step).ToString("0.00") + " s to the latch, about " +
+                (FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.PunchFlySeconds) + ", from either side");
+            Check(shake > 0.003f && shake <= FloorDraftWalker.JoltShakeMetres + 0.0001f && viewTurn < 0.01f, "the punch shakes the bars at most " + FloorDraftWalker.JoltShakeMetres + " m (" + shake.ToString("0.0000") +
+                ", a third of the old 0.03 m) and not the monster's view (" + viewTurn.ToString("0.000") + " degrees)");
+            numbers.Add("monster punch: hit " + (hit * Step).ToString("0.00") + " s, latched " + (latchedAt * Step).ToString("0.00") + " s, bars shake " + shake.ToString("0.000") + " m");
+            Release(1);
+            n = Hold(60, () => !open.Open);
+            Check(n < 0 && open.Open && open.Lift == 1, "the monster cannot pull an open gate down (" + walker.GateText + ")");
+            Release(1);
+            walker.Monster = false; Face(open, -1);
+            n = Hold(60, () => !open.Open); Release(60);
+            Check(Took(n, FloorDraftWalker.TugSeconds) && Shut(open), "a survivor pulls a punched gate down again");
+            // Let go during the wind-up: no punch.
+            walker.Restart(true); Face(open, -1);
+            Hold(10, () => false); Release(30);
+            Check(Shut(open) && walker.GatesOpened == 0, "let go before the hit, the monster's punch does not land");
+
+            // Locked: no key, a key from the floor, unlocked for good; the monster breaks it in three punches and it stays broken.
             var locked = gates.First(g => g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));
             walker.Restart(false); Face(locked, -1);
             n = Hold(100, () => locked.Open || !locked.Locked);
@@ -582,17 +810,32 @@ namespace BackroomsPvP.Editor
             walker.Interact(true, Step);
             bool unlocked = walker.Keys == 0 && !locked.Locked && !locked.Locks.gameObject.activeSelf;
             n = Hold(200, () => locked.Open);
-            Check(unlocked && Took(n + 1, FloorDraftWalker.SurvivorLiftSeconds), "a key unlocks the gate at once, is used up, and the gate lifts as usual (" + (n + 1) * Step + " s)");
+            Check(unlocked && Took(n + 1, FloorDraftWalker.LatchSeconds), "a key unlocks the gate at once, is used up, and the gate lifts as usual (" + (n + 1) * Step + " s)");
             walker.Interact(false, Step);
-            n = Hold(200, () => !locked.Open); walker.Interact(false, Step);
+            n = Hold(200, () => !locked.Open); Release(60);
             int again = Hold(200, () => locked.Open);
-            Check(Took(n, FloorDraftWalker.PullDownSeconds) && Took(again, FloorDraftWalker.SurvivorLiftSeconds) && walker.Keys == 0 && !locked.Locked, "the gate stays unlocked: pulled down and lifted again without a key");
+            Check(Took(n, FloorDraftWalker.TugSeconds) && Took(again, FloorDraftWalker.LatchSeconds) && walker.Keys == 0 && !locked.Locked, "the gate stays unlocked: pulled down and lifted again without a key");
             walker.Restart(true); Face(locked, -1);
-            string heard = "";
-            n = Hold(400, () => locked.Broken, () => { if (heard == "") heard = walker.GateText; });
-            Check(Took(n, FloorDraftWalker.MonsterBreakSeconds) && locked.Open && CollidersOff(locked) && !locked.Bars.gameObject.activeSelf && locked.Bent.gameObject.activeSelf &&
-                heard.Contains(FloorDraftWalker.BreakHeardMetres.ToString("0") + " m"), "the monster breaks a locked gate in " + FloorDraftWalker.MonsterBreakSeconds + " s and everyone within " +
-                FloorDraftWalker.BreakHeardMetres + " m is told (" + n * Step + " s, '" + heard + "')");
+            var heard = new List<string>(); var jolts = new List<float>(); steps = 0; bool bends = true, stood2 = true; float breakShake = 0;
+            n = Hold(400, () => locked.Broken, () =>
+            {
+                steps++;
+                if (!locked.Broken && !CollidersOn(locked)) stood2 = false;
+                breakShake = Mathf.Max(breakShake, Mathf.Abs(locked.Bars.localPosition.x));
+                if (locked.Jolts > jolts.Count)
+                {
+                    jolts.Add(steps * Step); heard.Add(walker.GateText);
+                    bends &= locked.Bends.Length == FloorDraftWalker.BreakJolts && locked.Bends[locked.Jolts - 1].gameObject.activeSelf && !locked.Bars.GetComponent<Renderer>().enabled &&
+                        locked.Bends.Count(b => b.gameObject.activeSelf) == 1;
+                }
+            });
+            bool onTime = jolts.Count == FloorDraftWalker.BreakJolts && jolts.Zip(FloorDraftWalker.BreakJoltTimes, (a, b) => Mathf.Abs(a - b) <= Step + 0.001f).All(x => x);
+            Check(Took(n, FloorDraftWalker.MonsterBreakSeconds) && onTime && bends && stood2 && locked.Open && CollidersOff(locked) && !locked.Bars.gameObject.activeSelf && locked.Bent.gameObject.activeSelf &&
+                heard.Count == FloorDraftWalker.BreakJolts && heard.All(h => h.Contains(FloorDraftWalker.BreakHeardMetres.ToString("0") + " m")) && breakShake <= FloorDraftWalker.JoltShakeMetres + 0.0001f,
+                "the monster breaks a locked gate in " + FloorDraftWalker.MonsterBreakSeconds + " s with three punches at " + string.Join(", ", jolts.Select(j => j.ToString("0.00"))) +
+                " s, the bars bending at each and holding until they give, shaking at most " + breakShake.ToString("0.000") + " m; each punch is heard within " + FloorDraftWalker.BreakHeardMetres + " m (" + string.Join(" | ", heard) + ")");
+            numbers.Add("break " + (n * Step).ToString("0.00") + " s, punches at " + string.Join("/", jolts.Select(j => j.ToString("0.00"))) + " s");
+            Debug.Log("[BPVP-FLOOR1-WALK] gates: " + string.Join("; ", numbers));
             walker.Interact(false, Step); Forward(60);
             Check(Across(locked) > 0.3f, "the monster walks through the broken gate");
             walker.Monster = false; Face(locked, 1);
@@ -600,7 +843,190 @@ namespace BackroomsPvP.Editor
             Check(n < 0 && locked.Broken && locked.Open && walker.GateText.ToLowerInvariant().Contains("broken"), "a broken gate cannot be pulled down (" + walker.GateText + ")");
             walker.Restart(true); walker.PlaceAt(keyAt, 0); walker.Move(Vector2.zero, false, Step);
             Check(walker.Keys == 0 && key.gameObject.activeSelf, "the monster cannot take a key");
+            walker.Restart(false);
+        }
 
+        // Duck under (Bora 2026-12-19: "when still pressing e you go very slowly under the gate or get stuck"). By the player's
+        // own controls (FloorDraftWalker.Step): crouched, hold E at a closed gate until it holds still, then walk through with E
+        // held. From both sides, at a 2.0 m, a 2.5 m and a 3.0 m gate (the 3.0 m one built on free floor for the check).
+        private static void DuckUnder(FloorOneMap map, FloorDraftWalker.Gate[] gates, FloorDraftWalker.Gate open, Func<FloorDraftWalker.Gate, Vector3> Normal,
+            Func<Vector3, Vector3> Flat, Func<FloorDraftWalker.Gate, float, bool> Has, Func<FloorDraftWalker.Gate, float> Across, Action<FloorDraftWalker.Gate, float, float> Face)
+        {
+            float Width(FloorDraftWalker.Gate g) => Mathf.Max(g.Opening.size.x, g.Opening.size.z);
+            var narrow = gates.First(g => Mathf.Abs(Width(g) - 2f) < 0.01f && Has(g, -1.2f) && Has(g, 1.2f));
+            var wide = WideTestGate(map, gates);
+            var all = new[] { narrow, open, wide };
+            var saved = walker.Gates;
+            walker.Gates = gates.Concat(new[] { wide }).ToArray();
+            var results = new List<string>();
+            foreach (var g in all)
+                foreach (float side in new[] { -1f, 1f })
+                    foreach (bool keepE in new[] { true, false })
+                    {
+                        walker.Restart(false);
+                        g.Locked = false; g.Locks.gameObject.SetActive(false);   // a locked 2.0 m gate, opened with a key
+                        var (seconds, stops, lowest, trace, shut) = DuckPass(g, side, Normal, Flat, Across, Face, keepE: keepE);
+                        float depth = Mathf.Min(g.Opening.size.x, g.Opening.size.z), expected = (depth + Radius + 1) / FloorDraftWalker.CrouchSpeed;
+                        string what = Width(g).ToString("0.0") + " m gate " + g.Name + " from side " + side + (keepE ? ", E held" : ", E let go");
+                        results.Add(what + ": " + (seconds < 0 ? "not through" : seconds.ToString("0.00") + " s") + ", stops " + stops + ", lowest bars " + (lowest * FloorDraftWalker.GateHeight).ToString("0.00") + " m" + (shut ? ", shut after" : ", NOT shut after"));
+                        Check(seconds > 0 && Mathf.Abs(seconds - expected) <= 0.05f * expected + 2 * Step && stops == 0,
+                            "crouched, a body passes under the held " + what + " at the crouch speed: " + (depth + Radius + 1).ToString("0.00") + " m in " + expected.ToString("0.00") +
+                            " s, not " + seconds.ToString("0.00") + " s with " + stops + " stopped steps; trace " + trace);
+                        Check(lowest >= FloorDraftWalker.DuckLift - 0.0001f && shut, "the " + what + " stays up while the body is in its opening (lowest " + (lowest * FloorDraftWalker.GateHeight).ToString("0.00") +
+                            " m) and falls shut once it has left (" + shut + ")");
+                        g.Reset();
+                    }
+            Debug.Log("[BPVP-FLOOR1-WALK] duck under: " + string.Join("; ", results));
+            // How players come at it: looking up or down, off the middle, walking at once while the gate is pulled, frame times.
+            var slow = new List<string>(); int tries = 0;
+            foreach (float pitch in new[] { -35f, 0f, 30f })
+                foreach (float offset in new[] { 0f, 0.6f })
+                    foreach (bool atOnce in new[] { false, true })
+                        foreach (float dt in new[] { Step, 1 / 120f })
+                        {
+                            walker.Restart(false);
+                            var (s, st, lo, tr, sh) = DuckPass(open, -1, Normal, Flat, Across, Face, pitch, offset, atOnce, dt);
+                            float expected = (Mathf.Min(open.Opening.size.x, open.Opening.size.z) + Radius + 1) / FloorDraftWalker.CrouchSpeed; tries++;
+                            if (s < 0 || (!atOnce && (Mathf.Abs(s - expected) > 0.05f * expected + 2 * dt || st > 0)) || !sh)
+                                slow.Add($"pitch {pitch} offset {offset} atOnce {atOnce} dt {dt:0.000}: {(s < 0 ? "stuck" : s.ToString("0.00") + " s")} stops {st} shut {sh} [{tr}]");
+                            open.Reset();
+                        }
+            Check(slow.Count == 0, "looking up or down, off the middle, walking at once, at 50 and 120 frames a second, a crouched body never gets stuck under a held gate: " +
+                slow.Count + " of " + tries + " slow or stuck: " + string.Join(" | ", slow.Take(3)));
+            // Changing its mind under the gate: halt, turn round, back out, let go of E, try to stand up; never stuck, the gate
+            // up while the body is under it and shut after.
+            foreach (var kind in new[] { "halt", "turn", "back", "release", "stand" })
+                foreach (float dt in new[] { Step, 1 / 120f })
+                {
+                    walker.Restart(false);
+                    var (ok, report) = DuckScenario(open, kind, dt, Normal, Flat, Across, Face);
+                    results.Add(kind + " " + dt.ToString("0.000") + ": " + report);
+                    Check(ok, "under a held gate a crouched body can " + kind + " and get out without stopping (" + dt.ToString("0.000") + " s frames): " + report);
+                    open.Reset();
+                }
+            Debug.Log("[BPVP-FLOOR1-WALK] duck under, changing its mind: " + string.Join("; ", results.Skip(12)));
+            walker.Gates = saved;
+            walker.Restart(false);
+            Object.DestroyImmediate(wide.Bars.parent.gameObject);
+            Physics.SyncTransforms();
+        }
+
+        // A 3.0 m gate across free floor with 3 m of body places on both sides, at least 5 m from every drawn gate and doorway.
+        private static FloorDraftWalker.Gate WideTestGate(FloorOneMap map, FloorDraftWalker.Gate[] gates)
+        {
+            var body = new HashSet<Vector2Int>(map.PlacesBesideGates());
+            var openings = map.bars.Select(b => b.r).Concat(map.doorways.Select(d => d.r)).Select(r => new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2)).ToList();
+            foreach (var c in body.OrderBy(c => c.x).ThenBy(c => c.y))
+            {
+                float x0 = c.x * FloorOneMap.Cell, z0 = c.y * FloorOneMap.Cell;
+                var rect = new[] { x0, z0, x0 + 3f, z0 + 0.5f };
+                var mid = new Vector3(x0 + 1.5f, 0, z0 + 0.25f);
+                if (openings.Any(o => Vector3.Distance(o, mid) < 5)) continue;
+                bool ok = true;
+                for (float x = x0 - 0.25f; x < x0 + 3.5f && ok; x += 0.5f)
+                    for (float z = z0 - 2.75f; z < z0 + 3.5f && ok; z += 0.5f)
+                    {
+                        var cell = FloorOneMap.CellAt(new Vector3(x, 0, z));
+                        ok = body.Contains(cell) && map.Ceiling(cell) >= 3f;
+                    }
+                if (!ok) continue;
+                var root = GameObject.Find(FloorOneDraft.RootName).transform.Find("Gates");
+                return FloorOneDraft.TestGate(map, root, "Test gate 3.0 m", rect);
+            }
+            throw new InvalidOperationException("no free floor for a 3.0 m test gate");
+        }
+
+        // From `side`, 1 m before the gate, crouched: hold E until the gate stands still, then walk forward with E held until the
+        // body is 1 m past the far side of the opening. Seconds from the near side of the opening (-1 when not through in 6 s),
+        // steps without movement in between, the lowest the bars came while the body was under them, and a trace every 0.1 s.
+        private static (float seconds, int stops, float lowest, string trace, bool shut) DuckPass(FloorDraftWalker.Gate g, float side, Func<FloorDraftWalker.Gate, Vector3> Normal,
+            Func<Vector3, Vector3> Flat, Func<FloorDraftWalker.Gate, float> Across, Action<FloorDraftWalker.Gate, float, float> Face,
+            float pitch = 0, float offset = 0, bool atOnce = false, float dt = Step, bool keepE = true)
+        {
+            Face(g, side, 1f);
+            if (offset != 0)
+            {
+                var along = Vector3.Cross(Normal(g), Vector3.up);
+                var look = -Normal(g) * side;
+                walker.PlaceAt(walker.transform.position + along * offset, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+            }
+            var c = new FloorDraftWalker.Controls { Crouch = true, Use = true, LookUp = -pitch, Axes = atOnce ? Vector2.up : Vector2.zero };
+            float last = -1; int still = 0;
+            for (int i = 0; i < 4 / dt && still < 10 && !atOnce; i++) { walker.Step(c, dt); c.LookUp = 0; still = Mathf.Abs(g.Lift - last) < 1e-5f && g.Lift > 0.3f ? still + 1 : 0; last = g.Lift; }
+            float half = Mathf.Min(g.Opening.size.x, g.Opening.size.z) / 2;
+            float P() => -side * Across(g);
+            c.Axes = Vector2.up;
+            float enter = -1, lowest = g.Lift; int stops = 0;
+            var trace = new List<string>();
+            int every = Mathf.RoundToInt(0.1f / dt);
+            var controller = walker.GetComponent<CharacterController>();
+            bool hit = false;
+            for (int k = 0; k < 6 / dt; k++)
+            {
+                var before = Flat(walker.transform.position);
+                if (!keepE && P() >= -half - Radius) c.Use = false;   // let go of E once the body is in the opening
+                walker.Step(c, dt); c.LookUp = 0;
+                hit |= (controller.collisionFlags & CollisionFlags.Sides) != 0;
+                float p = P(), moved = Vector3.Distance(before, Flat(walker.transform.position));
+                if (enter < 0 && p >= -half - Radius) enter = k * dt;
+                if (!atOnce && moved < 0.2f * FloorDraftWalker.CrouchSpeed * dt) stops++;
+                if (p > -half - Radius && p < half + Radius) lowest = Mathf.Min(lowest, g.Lift);
+                if (k % every == 0) { trace.Add(p.ToString("0.00") + "@" + (g.Lift * FloorDraftWalker.GateHeight).ToString("0.00") + (walker.Lifting ? "L" : "") + (walker.Aimed() == g ? "A" : "") + (hit ? "S" : "")); hit = false; }
+                if (p >= half + 1)
+                {
+                    // Past it, facing away (E as it was): the gate falls shut within 1.5 s.
+                    float seconds = (k + 1) * dt - enter;
+                    c.Axes = Vector2.zero;
+                    for (int i = 0; i < 1.5f / dt && g.Lift > 0; i++) walker.Step(c, dt);
+                    return (seconds, stops, lowest, string.Join(" ", trace), g.Lift == 0 && !g.Open);
+                }
+            }
+            return (-1, stops, lowest, string.Join(" ", trace), false);
+        }
+
+        // A pass that changes its mind under the gate (E held throughout unless "release"): from side -1, crouched, the gate held;
+        // walk to the bars' plane, then halt 1 s and go on / turn round and walk back / back out with S / let go of E 0.5 s and go
+        // on / try to stand up and go on. Reports where the body ended, how long each part took and every stopped step.
+        private static (bool ok, string report) DuckScenario(FloorDraftWalker.Gate g, string kind, float dt, Func<FloorDraftWalker.Gate, Vector3> Normal,
+            Func<Vector3, Vector3> Flat, Func<FloorDraftWalker.Gate, float> Across, Action<FloorDraftWalker.Gate, float, float> Face)
+        {
+            Face(g, -1, 1f);
+            var c = new FloorDraftWalker.Controls { Crouch = true, Use = true };
+            for (int i = 0; i < 1.6f / dt; i++) walker.Step(c, dt);
+            float half = Mathf.Min(g.Opening.size.x, g.Opening.size.z) / 2;
+            float P() => Across(g);
+            var log = new List<string>();
+            int stops = 0; bool through = true; float lowest = g.Lift;
+            float Run(Func<bool> done, float most, bool countStops = true)
+            {
+                float t = 0;
+                for (; t < most && !done(); t += dt)
+                {
+                    var before = Flat(walker.transform.position);
+                    walker.Step(c, dt); c.Turn = 0;
+                    if (Mathf.Abs(P()) < half + Radius) lowest = Mathf.Min(lowest, g.Lift);
+                    if (countStops && c.Axes != Vector2.zero && Vector3.Distance(before, Flat(walker.transform.position)) < 0.2f * FloorDraftWalker.CrouchSpeed * dt) stops++;
+                }
+                through &= done() || !countStops;
+                return done() ? t : -1;
+            }
+            c.Axes = Vector2.up;
+            log.Add("to the bars " + Run(() => P() >= 0, 4).ToString("0.00"));
+            switch (kind)
+            {
+                case "halt": c.Axes = Vector2.zero; Run(() => false, 1, false); log.Add("lift after 1 s halt " + (g.Lift * 2.4f).ToString("0.00")); c.Axes = Vector2.up; log.Add("out ahead " + Run(() => P() >= half + 1, 6).ToString("0.00")); break;
+                case "turn":
+                    c.Axes = Vector2.zero;
+                    for (int i = 0; i < 25; i++) { c.Turn = 180f / 25; walker.Step(c, dt); }
+                    c.Turn = 0; c.Axes = Vector2.up;
+                    log.Add("turned, lift " + (g.Lift * 2.4f).ToString("0.00") + ", out behind " + Run(() => P() <= -half - 1, 6).ToString("0.00")); break;
+                case "back": c.Axes = Vector2.down; log.Add("out behind " + Run(() => P() <= -half - 1, 6).ToString("0.00")); break;
+                case "release": c.Use = false; c.Axes = Vector2.zero; Run(() => false, 0.5f, false); log.Add("released, bars at " + (g.Lift * 2.4f).ToString("0.00")); c.Axes = Vector2.up; log.Add("out ahead " + Run(() => P() >= half + 1, 6).ToString("0.00")); break;
+                case "stand": c.Crouch = false; c.Axes = Vector2.zero; Run(() => false, 0.3f, false); log.Add("stand " + (walker.Crouching ? "refused" : "done") + ", bars " + (g.Lift * 2.4f).ToString("0.00")); c.Axes = Vector2.up; log.Add("out ahead " + Run(() => P() >= half + 1, 6).ToString("0.00")); break;
+            }
+            c.Use = false; c.Axes = Vector2.zero; Run(() => false, 1.5f, false);
+            bool ok = through && stops == 0 && Mathf.Abs(P()) > half + 0.5f && g.Lift == 0 && lowest >= FloorDraftWalker.DuckLift - 0.0001f;
+            return (ok, string.Join(", ", log) + ", stops " + stops + ", lowest under it " + (lowest * 2.4f).ToString("0.00") + ", at " + P().ToString("0.00") + ", gate after 1.5 s " + (g.Lift * 2.4f).ToString("0.00"));
         }
 
         // With graphics only: what the walker's own eye shows in Play mode, lit, dark with the flashlight, and as the monster.
@@ -626,7 +1052,7 @@ namespace BackroomsPvP.Editor
             Picture("survivor-lit", "Cell Row", () => { });
             Picture("survivor-dark", "Dark Ward", () => { });
             Picture("survivor-flashlight", "Dark Ward", () => walker.ToggleFlashlight());
-            Picture("monster-dark", "Pillar Ring", () => { });
+            Picture("monster-dark", "Pillar Ring", () => walker.SetDarkSight(false));
             Picture("monster-dark-sight", "Pillar Ring", () => walker.SetDarkSight(true));
             walker.Restart(false);
         }
@@ -727,7 +1153,8 @@ namespace BackroomsPvP.Editor
         private static void CheckHeights(Transform root, FloorOneMap map, Action<bool, string> check)
         {
             var probes = new List<GameObject>();
-            var wallPieces = root.Find("Gates") == null ? new MeshFilter[0] : root.Find("Gates").GetComponentsInChildren<MeshFilter>().Where(f => f.name == "Wall piece").ToArray();
+            var wallPieces = new[] { "Gates", "Doorways" }.Where(part => root.Find(part) != null)
+                .SelectMany(part => root.Find(part).GetComponentsInChildren<MeshFilter>()).Where(f => f.name == "Wall piece").ToArray();
             foreach (var filter in new[] { "Surfaces", "Ceilings", "Card doors" }.SelectMany(part => root.Find(part).GetComponentsInChildren<MeshFilter>()).Concat(wallPieces))
                 {
                     var probe = new GameObject("Probe " + filter.name) { layer = ProbeLayer };
@@ -742,8 +1169,8 @@ namespace BackroomsPvP.Editor
             float Up(Vector3 from) => Physics.Raycast(from + new Vector3(0.013f, 0, 0.007f), Vector3.up, out var hit, 20, mask) ? hit.point.y : -1;
             try
             {
-                // Each room's ceiling at its own height, over every cell of it (under a gate the wall piece comes first; see the gates).
-                var underGate = new HashSet<Vector2Int>(map.bars.SelectMany(g => FloorOneMap.Cells(g.r)));
+                // Each room's ceiling at its own height, over every cell of it (under a gate or doorway the wall piece comes first; see the gates).
+                var underGate = new HashSet<Vector2Int>(map.bars.Select(g => g.r).Concat(map.doorways.Select(d => d.r)).SelectMany(FloorOneMap.Cells));
                 var wrong = map.CarvedCells.Where(c => !map.IsFull(c) && !map.IsGrate(c) && !underGate.Contains(c))
                     .Where(c => Mathf.Abs(Up(FloorOneMap.Centre(c) + Vector3.up * 0.05f) - map.Ceiling(c)) > 0.01f).Take(4).ToList();
                 check(wrong.Count == 0, "every room's ceiling is at its h; not over " + string.Join(" ", wrong.Select(c => map.RoomAt(c).n + " " + FloorOneMap.Centre(c) +
@@ -844,11 +1271,11 @@ namespace BackroomsPvP.Editor
                 }
                 check(hanging.Count == 0, "the lamps, the tube, the cables, the drop and the card doors follow the local ceiling; not " + string.Join(" | ", hanging.Take(4)));
 
-                // Above every gate the opening is closed from 2.4 m up to the ceiling, seen from both sides: rays toward the gate from
-                // 0.75 m on each side, at three places across and every 0.25 m from 2.45 m up to that side's ceiling, meet a surface.
-                var gateParts = root.Find("Gates") == null ? new List<Transform>() : root.Find("Gates").Cast<Transform>().ToList();
+                // Above every gate and open doorway the opening is closed from 2.4 m up to the ceiling, seen from both sides: rays toward
+                // it from 0.75 m on each side, at three places across and every 0.25 m from 2.45 m up to that side's ceiling, meet a surface.
+                var gateParts = new[] { "Gates", "Doorways" }.Where(part => root.Find(part) != null).SelectMany(part => root.Find(part).Cast<Transform>()).ToList();
                 var gaps = new List<string>();
-                foreach (var bar in map.bars)
+                foreach (var bar in map.bars.Select(b => (b.n, b.r)).Concat(map.doorways.Select(d => (d.n, d.r))))
                 {
                     var t = gateParts.FirstOrDefault(g => g.name == bar.n);
                     if (t == null) { gaps.Add(bar.n + " missing"); continue; }
@@ -862,7 +1289,7 @@ namespace BackroomsPvP.Editor
                                 if (!Physics.Raycast(floor + Vector3.up * y, -side * t.forward, 1.0f, mask)) { gaps.Add(bar.n + " side " + side + " at " + y.ToString("0.00") + " m under " + ceiling); break; }
                         }
                 }
-                check(map.bars.Length > 0 && gaps.Count == 0, "above every gate the wall piece closes the opening up to the local ceiling from both sides; open: " + string.Join(" | ", gaps.Take(4)));
+                check(map.bars.Length > 0 && map.doorways.Length > 0 && gaps.Count == 0, "above every gate and open doorway the wall piece closes the opening up to the local ceiling from both sides; open: " + string.Join(" | ", gaps.Take(4)));
             }
             finally { foreach (var probe in probes) Object.DestroyImmediate(probe); Physics.SyncTransforms(); }
         }
@@ -910,10 +1337,49 @@ namespace BackroomsPvP.Editor
             check(gates.Length > 0 && see.Count == 0, "a ray passes between two bars and stops at a bar; not at " + string.Join(", ", see.Take(4)));
             check(gates.Length > 0 && pass.Count == 0, "a body-sized capsule stops at the bars from both sides; not at " + string.Join(", ", pass.Take(4)));
             // The ceilings stop a body: straight up from every free cell, the first thing on the body-stop layer is the ceiling.
-            var gateCells = new HashSet<Vector2Int>(map.bars.SelectMany(b => FloorOneMap.Cells(b.r)));
+            var gateCells = new HashSet<Vector2Int>(map.bars.Select(b => b.r).Concat(map.doorways.Select(d => d.r)).SelectMany(FloorOneMap.Cells));
             var stops = map.CarvedCells.Where(c => map.IsFree(c) && !gateCells.Contains(c)).Where(c => !Physics.Raycast(FloorOneMap.Centre(c) + Vector3.up * 1f, Vector3.up, out var h, 10, 1 << 2, QueryTriggerInteraction.Ignore) ||
                 Mathf.Abs(h.point.y - map.Ceiling(c)) > 0.01f).Take(4).ToList();
             check(root.Find("Ceiling stops") != null && root.Find("Ceiling stops").childCount > 0 && stops.Count == 0, "every ceiling stops a jumping body; not over " + string.Join(" ", stops.Select(FloorOneMap.Centre)));
+        }
+
+        // Every open doorway of the drawing once (Bora 2026-12-19): a frame and a wall piece from 2.4 m to the ceiling over it,
+        // no bars, nothing a body meets in the opening, and a body-sized capsule passes it from both sides.
+        private static void CheckDoorways(Transform root, FloorOneMap map, Action<bool, string> check)
+        {
+            var built = root.Find("Doorways") == null ? new List<Transform>() : root.Find("Doorways").Cast<Transform>().ToList();
+            check(map.doorways.Length > 0 && built.Count == map.doorways.Length && map.doorways.All(d => built.Count(t => t.name == d.n) == 1),
+                "every open doorway of the drawing is built once: " + built.Count + " built, " + map.doorways.Length + " drawn");
+            var wrong = new List<string>(); var filled = new List<string>(); var blocked = new List<string>();
+            foreach (var d in map.doorways)
+            {
+                var t = built.FirstOrDefault(x => x.name == d.n);
+                if (t == null) continue;
+                float width = FloorOneMap.AlongX(d.r) ? d.r[2] - d.r[0] : d.r[3] - d.r[1];
+                float top = FloorOneMap.Cells(d.r).Max(c => map.Ceiling(c));
+                var piece = t.Find("Wall piece"); var stop = piece != null ? piece.GetComponent<BoxCollider>() : null;
+                bool ok = t.Find("Bars") == null && t.Find("Bent") == null && t.Find("Frame") != null && t.Find("Frame").GetComponentsInChildren<Renderer>().Length >= 2 &&
+                    t.Find("Frame").GetComponentsInChildren<Collider>().Length == 0 && stop != null && piece.GetComponent<Renderer>() != null &&
+                    Mathf.Abs(stop.bounds.min.y - FloorDraftWalker.GateHeight) < 0.01f && Mathf.Abs(stop.bounds.max.y - top) < 0.01f &&
+                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * 0.42f) < 0.02f && piece.gameObject.layer == FloorOneDraft.BodyOnlyLayer;
+                if (!ok) wrong.Add(d.n);
+                var centre = new Vector3((d.r[0] + d.r[2]) / 2, 0, (d.r[1] + d.r[3]) / 2);
+                var inside = Physics.OverlapBox(centre + Vector3.up * 1.2f, new Vector3((d.r[2] - d.r[0]) / 2 - 0.02f, 1.15f, (d.r[3] - d.r[1]) / 2 - 0.02f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
+                if (inside.Length > 0) filled.Add(d.n + " (" + inside[0].name + ")");
+                var normal = FloorOneMap.AlongX(d.r) ? Vector3.forward : Vector3.right;
+                foreach (float side in new[] { -1f, 1f })
+                {
+                    // A body-sized capsule from 1 m before the doorway to 1 m past it meets nothing in the doorway's 0.5 m row (what
+                    // stands beyond it, like a pillar of the ring, is not the doorway's).
+                    var from = centre - normal * side * 1f;
+                    var hits = Physics.CapsuleCastAll(from + Vector3.up * 0.4f, from + Vector3.up * 1.65f, Radius, normal * side, 2f, ~0, QueryTriggerInteraction.Ignore)
+                        .Where(h => h.distance > 0 && Mathf.Abs(Vector3.Dot(h.point - centre, normal)) < FloorOneMap.Cell / 2 + 0.05f).ToList();
+                    if (hits.Count > 0) blocked.Add(d.n + " side " + side + " (" + hits[0].collider.name + ")");
+                }
+            }
+            check(map.doorways.Length > 0 && wrong.Count == 0, "every open doorway has a frame and a wall piece from 2.4 m to the ceiling, and no bars; not " + string.Join(", ", wrong.Take(4)));
+            check(map.doorways.Length > 0 && filled.Count == 0, "nothing stands in an open doorway below 2.35 m; not " + string.Join(", ", filled.Take(4)));
+            check(map.doorways.Length > 0 && blocked.Count == 0, "a body passes every open doorway from both sides; not " + string.Join(", ", blocked.Take(4)));
         }
 
         internal static bool Fits(Vector2Int cell)

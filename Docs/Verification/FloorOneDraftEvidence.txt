@@ -83,3 +83,47 @@ Regression: the Mac room build passed all 63 check lines. The Editor client chec
 
 Not checked: the feel of gates, jump and crouch, the text on screen and how the gates read, by hand. Bora's walk is pending.
 Known and left: breaking a gate has no sound. A body can climb from a low object onto a higher one next to it.
+
+Fewer gates, heavy lift, duck under, monster dark sight, 2026-12-19 (decisions 104 and 105). Base commit f9ed52b.
+
+[BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=125; walls=596 blocks=113 surfaces=24 renderers=578
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=77; round 465 m in 126.0 s through 7 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+Gates: 20 (stations 6, Holding 3, Security 3, exit 2, locked 6). Open doorways: 61. Drawing checks 0 failed, picture mapping 33 of 33 right.
+Red first: 6 drawing checks, 2 map checks (on the old drawing), 3 scene checks and 19 walk checks failed before the change.
+Survivor lift: 12% after 0.5 s; the thirds of the time lift 0.11 / 0.37 / 0.52; latched at 1.40 s. View tilt 4 degrees, at most 1.5 m/s while lifting.
+Let go at 60%: shut in 0.56 s. Pull down: 0.30 s tug, then 0.70 s fall. Over a standing body the gate rests at 2.18 m until the opening is free.
+Crouched lift: 55% at 0.70 s and holds; a crouched body passes, a standing one does not; standing up latches it 0.42 s later.
+Monster: pull 0.40 s, no ducking; break 4.00 s with jolts at 1.00, 2.20 and 3.40 s; dark sight on at its start.
+The round: 465 m in 126.0 s through 7 gates, 9.8 s of it lifting (140.2 s through 24 gates before).
+
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+
+Not checked: the feel of the lift and the duck-under by hand. Bora's try is pending.
+
+Duck-under fix, pull from below, monster punch, 2026-12-19 (decision 106).
+
+[BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=125; walls=596 blocks=113 surfaces=24 renderers=578
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=120; round 465 m in 126.7 s through 7 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+Bora's report: under a held gate the body went very slowly or got stuck.
+Cause: a moving body sweeps 0.3 m higher for steps, so a 1.1 m crouched body needs 1.48 m of room. The bars held at 1.32 m and the body rubbed along them.
+  The slow lifting speed also stayed on while holding, and a released gate came down to 0.18 m above the head.
+Red first: 1.85 m under the gate took 1.18 to 1.20 s instead of 0.93 s; 8 checks failed (gates of 2.0, 2.5 and 3.0 m, and real Play frames).
+Fix: the gate holds at 1.55 m, the slow speed ends when it holds, and a released gate stays 0.45 m above a body in the opening.
+After: 0.94 s (0.96 s at 3.0 m), no stops; from both sides, E held or released, halting, turning, backing out, at 50 and 120 frames a second.
+
+Lift: 0.35 s going down to an eye height of 0.9 m with the gate still; then eye and gate rise together; latched at 1.50 s.
+  The three equal parts of the pull lift 0.11, 0.23 and 0.65. The view does not turn or shake.
+  With the crouch key held the gate holds at 1.55 m after 1.28 s; letting go of the key latches it 0.24 s later.
+Monster: one punch lands at 0.5 s and the gate is latched at 0.6 s, undamaged; a survivor pulls it down again. Locked: punches at 1.0, 2.2 and 3.4 s, broken at 4.0 s.
+  The monster cannot pull a gate down. The bars move 0.01 m at a punch (0.03 m before). The camera never shook; the moving bars looked like it.
+The lift and punch checks were written with the new code, not before it. Only the duck-under reproduction was watched failing first.
+
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+
+Not checked: the feel by hand. Bora's try is pending.
