@@ -10,6 +10,8 @@ Step 2, the flashlight's first press, is done. Bora accepted it hands-on on 2026
 
 Step 3, the handheld map, is implemented and automatically verified as build **PAPER-MAP-v67**. Each floor's paper map is drawn from its wall collision. Bora's readability check is pending.
 
-Next is the [chase plan](ChasePlan.md): a faster monster, a survivor sprint, a monster lunge and footsteps. Bora approved it on 2026-12-15 (decision 097). The [chase build plan](ChaseBuildPlan.md) lists the steps. Slice 1, speeds (**CHASE-SPEED-v68**), slice 2, sprint (**SPRINT-v69**), slice 3, lunge (**LUNGE-v70**), and slice 4, footsteps (**FOOTSTEPS-v71**), are implemented and automatically verified on branch `chase`. The [chase guide](ChaseTestGuide.md) says how to try each slice. The order of the work after it is in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
+Next is the [chase plan](ChasePlan.md): a faster monster, a survivor sprint, a monster lunge and footsteps. Bora approved it on 2026-12-15 (decision 097). The [chase build plan](ChaseBuildPlan.md) lists the steps. Slice 1, speeds (**CHASE-SPEED-v68**), slice 2, sprint (**SPRINT-v69**), slice 3, lunge (**LUNGE-v70**), and slice 4, footsteps (**FOOTSTEPS-v71**), are implemented and automatically verified. The [chase guide](ChaseTestGuide.md) says how to try each slice. The order of the work after it is in [section 8 of the game plan](GamePlan.md#8-what-happens-next).
 
 The [checklist](Checklist.md) lists what is built and which hands-on checks are still pending. The [foundation plan](FoundationPlan.md) describes how the code should be organized.
+
+After the chase comes a new Floor 1. The [Floor 1 map plan](FloorOneMapPlan.md) holds the map (decision 099). The [test floor build plan](FloorOneBuildPlan.md) is the first step: a test floor that Bora walks through alone in the Editor. The test floor is built and waits for Bora's walk ([guide](FloorOneTestGuide.md)). The game's Floor 1 is unchanged.
