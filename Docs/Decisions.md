@@ -849,3 +849,15 @@ Bora chose gates of iron bars at every doorway. A player lifts a gate by hand. I
 ## 103 - Jump and crouch (2026-12-18)
 
 Bora chose to add jumping and crouching to the game. The test floor gets simple versions first, so that Bora can try the low objects. The heights, the speeds, who can do it and what it means for being seen are open. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 104 - Gates only at important places, and lifting that feels heavy (2026-12-19)
+
+Bora walked the test floor with 81 gates and found it "too marathon like". Bora chose gates only at important places: the stations, Holding, Security, the exit and the six locked ones. Every other room entrance is an open doorway. The rooms keep all their entrances. Lifting is heavy: the gate breaks loose slowly, rises faster and clunks into a latch, and it falls back when the player lets go early. A crouching survivor lifts a gate halfway and ducks under it, and it falls shut behind them. This replaces "a gate at every doorway" in decision 102. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 105 - The monster sees in the dark, and climbing stays (2026-12-19)
+
+Bora tried the monster's dark sight on the test floor and chose it: the monster sees in the dark areas without a flashlight. Bora also chose to keep climbing from a low object onto a higher one next to it. How strong the dark sight is, and whether survivors can tell that the monster has it, are open. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 106 - The survivor pulls a gate up from below, and the monster only punches (2026-12-19)
+
+Bora tried the heavy lift and rejected the view shake and tilt. Bora chose this instead: a survivor crouches down, takes the lower side of the gate and pulls it up hard. The monster opens gates only by punching. One punch slams an unlocked gate open into its latch, and the gate is not damaged. A locked gate takes three punches and is broken for good. Every punch is loud. The monster does not lift, pull down or duck under gates. Its view shake stays, but weaker. This replaces the monster's fast lift in decisions 102 and 104. [Floor 1 map plan](FloorOneMapPlan.md)

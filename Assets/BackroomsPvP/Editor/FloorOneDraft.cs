@@ -57,7 +57,7 @@ namespace BackroomsPvP.Editor
             Transform Part(string name) { var t = new GameObject(name).transform; t.SetParent(root, false); return t; }
             var floor = Part("Floor"); var walls = Part("Walls"); var blocks = Part("Blocks"); var surfaces = Part("Surfaces");
             var ceilings = Part("Ceilings"); var cardDoors = Part("Card doors"); var marks = Part("Marks"); var things = Part("Things");
-            var signs = Part("Signs"); var landmarks = Part("Landmarks"); var gates = Part("Gates"); var stops = Part("Ceiling stops");
+            var signs = Part("Signs"); var landmarks = Part("Landmarks"); var gates = Part("Gates"); var doorways = Part("Doorways"); var stops = Part("Ceiling stops");
             box = UnitBox();
             var looks = new Dictionary<string, Look>();
             Look LookOf(FloorOneMap.Room room)
@@ -137,15 +137,19 @@ namespace BackroomsPvP.Editor
                 else Mark(marks, door.n, r, LowestCeiling(map, door.r) - 0.1f, Plain("Shifting wall mark", new Color(0.15f, 0.4f, 1f), 1.2f));
             }
             // Iron-bar gates across the openings, closed; the walker lifts, pulls down and breaks them (FloorDraftWalker.Gate).
-            foreach (var bar in map.bars)
+            // The wall piece wears the walls of the side with the higher ceiling, where most of it shows.
+            Look PieceLook(float[] r)
             {
-                // The wall piece wears the walls of the side with the higher ceiling, where most of it shows.
-                var at = new Vector3((bar.r[0] + bar.r[2]) / 2, 0, (bar.r[1] + bar.r[3]) / 2);
-                var across = FloorOneMap.AlongX(bar.r) ? Vector3.forward : Vector3.right;
+                var at = new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+                var across = FloorOneMap.AlongX(r) ? Vector3.forward : Vector3.right;
                 var side = new[] { at + across, at - across }.Where(p => map.IsCarved(FloorOneMap.CellAt(p)))
                     .OrderByDescending(p => map.Ceiling(FloorOneMap.CellAt(p))).DefaultIfEmpty(at).First();
-                BuildGate(map, gates, bar, LookOf(map.RoomAt(FloorOneMap.CellAt(side))), Dark(at));
+                return LookOf(map.RoomAt(FloorOneMap.CellAt(side)));
             }
+            Vector3 Mid(float[] r) => new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+            foreach (var bar in map.bars) BuildGate(map, gates, bar, PieceLook(bar.r), Dark(Mid(bar.r)));
+            // Open doorways (Bora 2026-12-19): the same frame and wall piece, nothing in the opening.
+            foreach (var doorway in map.doorways) BuildFrame(map, doorways, doorway.n, doorway.r, PieceLook(doorway.r), Dark(Mid(doorway.r)));
             // Ceilings stop a jumping body: boxes 0.5 m thick on every ceiling, on the Ignore Raycast layer like the gates, so
             // they stop bodies and no view test.
             n = 0;
@@ -186,19 +190,34 @@ namespace BackroomsPvP.Editor
             var part = root.Find("Gates");
             if (part == null) return new FloorDraftWalker.Gate[0];
             var list = new List<FloorDraftWalker.Gate>();
-            for (int i = 0; i < Mathf.Min(part.childCount, map.bars.Length); i++)
-            {
-                var b = map.bars[i]; var t = part.GetChild(i); var bars = t.Find("Bars");
-                var g = new FloorDraftWalker.Gate
-                {
-                    Name = b.n, LockedAtStart = b.locked, Bars = bars, Bent = t.Find("Bent"), Locks = bars != null ? bars.Find("Locks") : null,
-                    Opening = new Bounds(new Vector3((b.r[0] + b.r[2]) / 2, FloorDraftWalker.GateHeight / 2, (b.r[1] + b.r[3]) / 2),
-                        new Vector3(b.r[2] - b.r[0], FloorDraftWalker.GateHeight, b.r[3] - b.r[1])),
-                };
-                if (g.Bars != null && g.Bent != null && g.Locks != null) g.Reset();
-                list.Add(g);
-            }
+            for (int i = 0; i < Mathf.Min(part.childCount, map.bars.Length); i++) list.Add(GateOf(map.bars[i], part.GetChild(i)));
             return list.ToArray();
+        }
+
+        private static FloorDraftWalker.Gate GateOf(FloorOneMap.Bar b, Transform t)
+        {
+            var bars = t.Find("Bars");
+            var g = new FloorDraftWalker.Gate
+            {
+                Name = b.n, LockedAtStart = b.locked, Bars = bars, Bent = t.Find("Bent"), Locks = bars != null ? bars.Find("Locks") : null,
+                Bends = bars == null ? new Transform[0] : Enumerable.Range(1, FloorDraftWalker.BreakJolts).Select(k => bars.Find("Bend " + k)).Where(x => x != null).ToArray(),
+                Opening = new Bounds(new Vector3((b.r[0] + b.r[2]) / 2, FloorDraftWalker.GateHeight / 2, (b.r[1] + b.r[3]) / 2),
+                    new Vector3(b.r[2] - b.r[0], FloorDraftWalker.GateHeight, b.r[3] - b.r[1])),
+            };
+            if (g.Bars != null && g.Bent != null && g.Locks != null && g.Bends.Length == FloorDraftWalker.BreakJolts) g.Reset();
+            return g;
+        }
+
+        // A gate across a free stretch of floor, built like the drawn ones, for the checks only (the drawing has no 3 m gate).
+        // The caller adds it to the walker's gates and destroys it afterwards.
+        internal static FloorDraftWalker.Gate TestGate(FloorOneMap map, Transform parent, string name, float[] rect)
+        {
+            if (box == null) box = UnitBox();
+            var bar = new FloorOneMap.Bar { n = name, r = rect, locked = false };
+            var at = new Vector3((rect[0] + rect[2]) / 2, 0, (rect[1] + rect[3]) / 2);
+            var room = map.RoomAt(FloorOneMap.CellAt(at));
+            BuildGate(map, parent, bar, new Look(room), room?.light == "dark");
+            return GateOf(bar, parent.GetChild(parent.childCount - 1));
         }
 
         // Body stops (gate bars, wall pieces, ceilings) are on the Ignore Raycast layer: bodies collide with them, default rays
@@ -206,43 +225,16 @@ namespace BackroomsPvP.Editor
         internal const int BodyOnlyLayer = 2;
         private const float BarThick = 0.03f, BarGap = 0.12f, WallPieceDepth = 0.42f;
 
-        // One gate across an opening: local x along its width, z across. A frame of two posts, a wall piece from 2.4 m up to
-        // the ceiling over the opening, the bars (2.4 m, 3 cm, about 12 cm apart, two cross bars) with one collider each, a lock
-        // box on both sides when locked, and the bent bars of a broken gate (hidden).
+        // One gate across an opening: local x along its width, z across. The frame and wall piece (BuildFrame), the bars (2.4 m,
+        // 3 cm, about 12 cm apart, two cross bars) with one collider each, a lock box on both sides when locked, the bars bent a
+        // little more at each of the monster's jolts (hidden, inside Bars so they lift with it) and the bent bars of a broken gate.
         private static void BuildGate(FloorOneMap map, Transform parent, FloorOneMap.Bar bar, Look look, bool dark)
         {
-            bool alongX = FloorOneMap.AlongX(bar.r);
-            float width = alongX ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = FloorDraftWalker.GateHeight;
-            float top = FloorOneMap.Cells(bar.r).Max(c => map.Ceiling(c));
-            var gate = new GameObject(bar.n).transform;
-            gate.SetParent(parent, false);
-            gate.SetPositionAndRotation(new Vector3((bar.r[0] + bar.r[2]) / 2, 0, (bar.r[1] + bar.r[3]) / 2), alongX ? Quaternion.identity : Quaternion.Euler(0, 90, 0));
+            var gate = BuildFrame(map, parent, bar.n, bar.r, look, dark);
+            float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = FloorDraftWalker.GateHeight;
             var iron = GateMaterial("Iron bars", new Color(0.24f, 0.24f, 0.25f), 0.55f, dark);
-            var steel = GateMaterial("Gate frame", new Color(0.13f, 0.13f, 0.14f), 0.4f, dark);
             var brass = GateMaterial("Lock box", new Color(0.62f, 0.12f, 0.07f), 0.9f, dark);
-
-            var frame = new GameObject("Frame").transform; frame.SetParent(gate, false);
-            foreach (float s in new[] { -1f, 1f })
-            {
-                var post = Show(frame, "Post", box, steel);
-                post.transform.localPosition = new Vector3(s * (width / 2 - 0.03f), h / 2, 0);
-                post.transform.localScale = new Vector3(0.06f, h, 0.14f);
-            }
-            var beam = Show(frame, "Beam", box, steel);
-            beam.transform.localPosition = new Vector3(0, h - 0.04f, 0);
-            beam.transform.localScale = new Vector3(width, 0.08f, 0.16f);
-
-            // The wall piece in world space, so its texture lines up with the walls around it.
-            var r = Rect.MinMaxRect(bar.r[0], bar.r[1], bar.r[2], bar.r[3]);
-            var size = alongX ? new Vector3(r.width, top - h, WallPieceDepth) : new Vector3(WallPieceDepth, top - h, r.height);
-            var centre = new Vector3(r.center.x, (h + top) / 2, r.center.y);
-            var pieceMesh = new MeshParts(1); pieceMesh.WorldBox(centre, size);
-            var piece = Show(gate, "Wall piece", pieceMesh.ToMesh("Wall piece"), look.NorthSouth);
-            piece.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            var pieceStop = piece.AddComponent<BoxCollider>(); pieceStop.center = centre; pieceStop.size = size;
-            piece.layer = BodyOnlyLayer;
-
-            var bars = Show(gate, "Bars", Bars(width, false), iron);
+            var bars = Show(gate, "Bars", Bars(width, 0), iron);
             bars.layer = BodyOnlyLayer;
             int count = Mathf.RoundToInt(width / BarGap);
             for (int i = 0; i < count; i++)
@@ -259,8 +251,49 @@ namespace BackroomsPvP.Editor
                 lockBox.transform.localScale = new Vector3(0.14f, 0.18f, 0.06f);
             }
             locks.gameObject.SetActive(bar.locked);
-            var bent = Show(gate, "Bent", Bars(width, true), iron);
+            for (int k = 1; k <= FloorDraftWalker.BreakJolts; k++)
+            {
+                var bend = Show(bars.transform, "Bend " + k, Bars(width, (float)k / (FloorDraftWalker.BreakJolts + 1)), iron);
+                bend.layer = BodyOnlyLayer;
+                bend.SetActive(false);
+            }
+            var bent = Show(gate, "Bent", Bars(width, 1), iron);
             bent.SetActive(false);
+        }
+
+        // The frame of an opening: two posts and a beam at 2.4 m, and the wall piece from 2.4 m up to the highest ceiling over
+        // the opening (a body stop on the Ignore Raycast layer). Local x along the opening's width, z across.
+        private static Transform BuildFrame(FloorOneMap map, Transform parent, string name, float[] rect, Look look, bool dark)
+        {
+            bool alongX = FloorOneMap.AlongX(rect);
+            float width = alongX ? rect[2] - rect[0] : rect[3] - rect[1], h = FloorDraftWalker.GateHeight;
+            float top = FloorOneMap.Cells(rect).Max(c => map.Ceiling(c));
+            var gate = new GameObject(name).transform;
+            gate.SetParent(parent, false);
+            gate.SetPositionAndRotation(new Vector3((rect[0] + rect[2]) / 2, 0, (rect[1] + rect[3]) / 2), alongX ? Quaternion.identity : Quaternion.Euler(0, 90, 0));
+            var steel = GateMaterial("Gate frame", new Color(0.13f, 0.13f, 0.14f), 0.4f, dark);
+
+            var frame = new GameObject("Frame").transform; frame.SetParent(gate, false);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var post = Show(frame, "Post", box, steel);
+                post.transform.localPosition = new Vector3(s * (width / 2 - 0.03f), h / 2, 0);
+                post.transform.localScale = new Vector3(0.06f, h, 0.14f);
+            }
+            var beam = Show(frame, "Beam", box, steel);
+            beam.transform.localPosition = new Vector3(0, h - 0.04f, 0);
+            beam.transform.localScale = new Vector3(width, 0.08f, 0.16f);
+
+            // The wall piece in world space, so its texture lines up with the walls around it.
+            var r = Rect.MinMaxRect(rect[0], rect[1], rect[2], rect[3]);
+            var size = alongX ? new Vector3(r.width, top - h, WallPieceDepth) : new Vector3(WallPieceDepth, top - h, r.height);
+            var centre = new Vector3(r.center.x, (h + top) / 2, r.center.y);
+            var pieceMesh = new MeshParts(1); pieceMesh.WorldBox(centre, size);
+            var piece = Show(gate, "Wall piece", pieceMesh.ToMesh("Wall piece"), look.NorthSouth);
+            piece.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            var pieceStop = piece.AddComponent<BoxCollider>(); pieceStop.center = centre; pieceStop.size = size;
+            piece.layer = BodyOnlyLayer;
+            return gate;
         }
 
         private static readonly float[] CrossBars = { 0.25f, 2.25f };
@@ -272,20 +305,28 @@ namespace BackroomsPvP.Editor
             return material;
         }
 
-        // Straight bars, or bent open by the monster: the bars of the middle 1.1 m torn from the bottom rail and pushed aside
-        // and outward, still held by the top rail; the bottom rail broken in the middle.
-        private static Mesh Bars(float width, bool bent)
+        // The bars at a bend from 0 (straight) to 1 (broken open by the monster: the bars of the middle 1.1 m torn from the
+        // bottom rail and pushed aside and outward, still held by the top rail; the bottom rail broken in the middle). Between,
+        // after each of the monster's jolts: the middle bars bowed outward and a little apart, the bottom rail bent with them.
+        private static Mesh Bars(float width, float bend)
         {
             var parts = new MeshParts(1);
             float h = FloorDraftWalker.GateHeight, hole = 0.55f;
+            bool broken = bend >= 1;
             int count = Mathf.RoundToInt(width / BarGap);
             for (int i = 0; i < count; i++)
             {
                 float x = -width / 2 + (i + 0.5f) * width / count;
-                if (!bent || Mathf.Abs(x) >= hole) { parts.Beam(new Vector3(x, 0, 0), new Vector3(x, h, 0), BarThick); continue; }
+                if (bend <= 0 || Mathf.Abs(x) >= hole) { parts.Beam(new Vector3(x, 0, 0), new Vector3(x, h, 0), BarThick); continue; }
                 float side = x < 0 ? -1 : 1, push = 0.3f * (1 - Mathf.Abs(x) / hole) * (0.7f + 0.3f * (i * 37 % 5) / 4f);
                 Vector3 Point(float y)
                 {
+                    if (!broken)
+                    {
+                        // Bowed between the floor and the top rail, most at about 1 m.
+                        float bow = Mathf.Sin(Mathf.PI * Mathf.Clamp01(y / CrossBars[1])) * bend;
+                        return new Vector3(x + side * (hole + 0.05f - Mathf.Abs(x)) * 0.35f * bow, y, (push + 0.08f) * 1.2f * bow);
+                    }
                     float g = y <= 1.9f ? 1 : y >= 2.35f ? 0 : (2.35f - y) / 0.45f;
                     return new Vector3(x + side * (hole + 0.05f - Mathf.Abs(x)) * 0.9f * g, y, push * g);
                 }
@@ -293,14 +334,20 @@ namespace BackroomsPvP.Editor
                 for (int k = 1; k < ys.Length; k++) parts.Beam(Point(ys[k - 1]), Point(ys[k]), BarThick);
             }
             parts.Beam(new Vector3(-width / 2 + 0.01f, CrossBars[1], 0), new Vector3(width / 2 - 0.01f, CrossBars[1], 0), 0.04f);
-            if (!bent) parts.Beam(new Vector3(-width / 2 + 0.01f, CrossBars[0], 0), new Vector3(width / 2 - 0.01f, CrossBars[0], 0), 0.04f);
+            float railBow = 0.38f * Mathf.Sin(Mathf.PI * CrossBars[0] / CrossBars[1]) * bend;   // the bottom rail goes out with the bars
+            if (!broken)
+                foreach (float s in new[] { -1f, 1f })
+                {
+                    parts.Beam(new Vector3(s * (width / 2 - 0.01f), CrossBars[0], 0), new Vector3(s * hole, CrossBars[0], 0), 0.04f);
+                    parts.Beam(new Vector3(s * hole, CrossBars[0], 0), new Vector3(0, CrossBars[0], railBow), 0.04f);
+                }
             else
                 foreach (float s in new[] { -1f, 1f })
                 {
                     parts.Beam(new Vector3(s * (width / 2 - 0.01f), CrossBars[0], 0), new Vector3(s * (hole + 0.1f), CrossBars[0], 0), 0.04f);
                     parts.Beam(new Vector3(s * (hole + 0.1f), CrossBars[0], 0), new Vector3(s * (hole - 0.1f), CrossBars[0] + 0.12f, 0.28f), 0.04f);
                 }
-            return parts.ToMesh(bent ? "Bent bars" : "Bars");
+            return parts.ToMesh(broken ? "Bent bars" : bend > 0 ? "Bending bars" : "Bars");
         }
 
         // The drawn floor's ceilings as few rectangles: cells grouped by height, grown along x, then along z.

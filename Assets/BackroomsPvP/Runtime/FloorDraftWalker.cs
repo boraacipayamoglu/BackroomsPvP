@@ -13,47 +13,154 @@ namespace BackroomsPvP
     // gravity -20 (-2 on the ground). Keys and a test Route both go through Move. It also animates the pillar ring's landmarks.
     public sealed class FloorDraftWalker : MonoBehaviour
     {
-        // Iron-bar gates, keys, jump and crouch (Bora 2026-12-18). First numbers, all here.
+        // Iron-bar gates, keys, jump and crouch (Bora 2026-12-18); the survivor's lift by the body, the monster's punch
+        // (Bora 2026-12-19). First numbers, all here.
         public const float GateReach = 1.5f;             // hold E within this many metres of a gate, looking at it
-        public const float SurvivorLiftSeconds = 1.0f;   // a survivor lifts a gate
-        public const float MonsterLiftSeconds = 0.5f;    // the monster lifts an unlocked gate
-        public const float PullDownSeconds = 0.5f;       // either role pulls an open gate down
-        public const float MonsterBreakSeconds = 4.0f;   // the monster breaks through a locked gate
-        public const float BreakHeardMetres = 25f;       // everyone this near hears a gate break (no sound on the test floor)
         public const float GateHeight = 2.4f;            // the bars; the wall piece above closes the opening up to the ceiling
         public const float JumpApex = 1.0f;              // the feet rise this high: onto 0.9 m things, not onto 1.1 m ones
         public const float Gravity = 20f;
         public const float StandHeight = 2.0f, StandEye = 1.65f, CrouchHeight = 1.1f, CrouchEye = 0.9f, CrouchSpeed = 2.0f, StepOffset = 0.3f;
+        public const float BodySkin = 0.08f;             // the body's skin width (FloorOneDraft builds it so)
+        // A survivor's lift is done by the body, seen as the eye height: down to the crouch to grab the lower bar, then the pull
+        // comes up with the eye, slow at first and faster as the legs straighten, then on over the head into the latch.
+        public const float GrabSeconds = 0.35f;          // going down to the crouch; nothing lifts yet
+        public const float StandUpSeconds = 0.8f;        // the legs straighten: eye from the crouch to standing ...
+        public const float StandUpLift = 0.45f;          // ... and the gate up this share with it (its lower edge at 1.08 m)
+        public const float LegsSpeedUp = 0.75f;          // 0: an even rise, 1: from a standstill
+        public const float OverheadSeconds = 0.25f;      // then on over the head to the top, still speeding up
+        public const float LatchOvershoot = 0.03f;       // over the top into the latch, and back ...
+        public const float LatchSeconds = 1.5f;          // ... latched after this long in all; it stays open until someone pulls it down
+        public const float EyeSpeed = (StandEye - CrouchEye) / GrabSeconds;   // the eye goes down (and back up after a lift) this fast
+        public const float LiftMoveSpeed = 1.5f;         // the most a survivor moves while going down and pulling; no sprint, no jump
+        // Keep crouching while pulling and the gate stops where a crouched body passes with real clearance: over the crouched
+        // body, the controller's step (it sweeps up to 0.3 m higher when it moves), its skin and a margin. A gate never falls lower
+        // than this over a body in its opening.
+        public const float Headroom = 0.07f;
+        public const float DuckHeight = CrouchHeight + StepOffset + BodySkin + Headroom;   // 1.55 m
+        public const float DuckLift = DuckHeight / GateHeight;
+        public const float FallGravity = 9.81f;          // let go before the latch, the gate falls by its weight
+        public const float TugSeconds = 0.3f;            // a survivor's short tug on an open gate frees the latch; then it falls by its weight
+        // The monster only punches (Bora 2026-12-19): an unlocked gate flies up into its latch at one punch; a locked one gives
+        // at the third.
+        public const float PunchWindUpSeconds = 0.5f;    // the wind-up; the hit lands then ...
+        public const float PunchFlySeconds = 0.1f;       // ... and the gate flies up into its latch in this time (0.6 s in all)
+        public const float MonsterBreakSeconds = 4.0f;   // the monster breaks through a locked gate ...
+        public const int BreakJolts = 3;                 // ... in this many punches, the bars bending at each ...
+        public static readonly float[] BreakJoltTimes = { 1.0f, 2.2f, 3.4f };   // ... at these seconds, before they give
+        public const float JoltShakeSeconds = 0.15f, JoltShakeMetres = 0.01f;   // each punch shakes the bars (0.03 m until 2026-12-19)
+        public const float BreakHeardMetres = 25f;       // everyone this near hears a punch (no sound on the test floor)
 
-        // A gate as the test floor builds it: the bars move up into the wall piece; Bent replaces them when the monster breaks it.
+        public const float PullEnd = GrabSeconds + StandUpSeconds + OverheadSeconds;   // the top, before the latch's overshoot
+        // The legs' share of the stand-up from 0 to 1 over its time share x: slow at first, faster as they straighten.
+        private static float Legs(float x) { x = Mathf.Clamp01(x); return (1 - LegsSpeedUp) * x + LegsSpeedUp * x * x; }
+        // Over the head: from StandUpLift to the top, starting as fast as the legs ended and still speeding up.
+        private static float Overhead(float y)
+        {
+            y = Mathf.Clamp01(y);
+            float start = StandUpLift * (1 - LegsSpeedUp + 2 * LegsSpeedUp) / StandUpSeconds;   // the legs' lift speed at the end
+            float a = Mathf.Clamp01(start * OverheadSeconds / (1 - StandUpLift));
+            return a * y + (1 - a) * y * y;
+        }
+        // How high a survivor's gate stands at this time of holding E: 0 while grabbing, then the pull, then the latch.
+        public static float SurvivorLift(float t)
+        {
+            if (t <= GrabSeconds) return 0;
+            if (t <= GrabSeconds + StandUpSeconds) return StandUpLift * Legs((t - GrabSeconds) / StandUpSeconds);
+            if (t <= PullEnd) return StandUpLift + (1 - StandUpLift) * Overhead((t - GrabSeconds - StandUpSeconds) / OverheadSeconds);
+            return 1 + LatchOvershoot * Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - PullEnd) / (LatchSeconds - PullEnd)));
+        }
+        // Where the survivor's eye goes at this time of a lift: down to the crouch while grabbing (at EyeSpeed, see Body), up
+        // with the legs, standing after.
+        public static float SurvivorEye(float t)
+        {
+            if (t <= GrabSeconds) return CrouchEye;
+            return CrouchEye + (StandEye - CrouchEye) * Legs((t - GrabSeconds) / StandUpSeconds);
+        }
+        public static float PunchLift(float t) { float u = Mathf.Clamp01((t - PunchWindUpSeconds) / PunchFlySeconds); return 1 - (1 - u) * (1 - u); }
+        // The time on a rising curve at which it stands at this lift: a lift goes on from where a half-lifted or falling gate is.
+        private static float TimeAt(Func<float, float> curve, float lift, float end)
+        {
+            if (lift <= 0) return 0;
+            float lo = 0, hi = end;
+            for (int k = 0; k < 30; k++) { float m = (lo + hi) / 2; if (curve(m) < lift) lo = m; else hi = m; }
+            return hi;
+        }
+
+        // A gate as the test floor builds it: the bars move up into the wall piece; at the monster's jolts a bent copy of the
+        // bars (Bends, inside Bars) shows instead; Bent replaces them when it breaks.
         [Serializable] public sealed class Gate
         {
-            public string Name; public bool LockedAtStart; public Bounds Opening; public Transform Bars, Bent, Locks;
-            public bool Locked, Open, Broken; public float Lift;   // Lift: 0 down, 1 fully up in the wall piece
+            public string Name; public bool LockedAtStart; public Bounds Opening; public Transform Bars, Bent, Locks; public Transform[] Bends = new Transform[0];
+            public bool Locked, Open, Broken; public float Lift;   // Lift: 0 down, 1 fully up in the wall piece (a little more in the latch); Open: latched
+            public int Jolts;                                     // how far the monster has bent the bars of a locked gate
+            public bool Falling, Flying; public float Speed, FlyTime;   // falling by its weight; flying up into the latch after a punch
 
-            // The bars at this lift; their colliders stop bodies until the gate is fully up.
-            public void Set(float lift)
+            // The bars at this lift, shaken by an offset; their colliders stop bodies until the gate is fully up.
+            public void Set(float lift, Vector3 shake = default)
             {
-                Lift = Mathf.Clamp01(lift);
-                Bars.localPosition = Vector3.up * Lift * GateHeight;
-                foreach (var c in Bars.GetComponents<BoxCollider>()) c.enabled = Lift < 1;
+                Lift = Mathf.Clamp(lift, 0, 1 + LatchOvershoot);
+                Bars.localPosition = Vector3.up * Lift * GateHeight + shake;
+                foreach (var c in Bars.GetComponents<BoxCollider>()) c.enabled = !Broken && Lift < 1 - 0.0001f;
                 Physics.SyncTransforms();   // bodies meet the bars where they are now, also within one frame
+            }
+
+            // The bars bent by this many jolts: the matching bent copy instead of the straight bars (the colliders stay).
+            public void Bend(int jolts)
+            {
+                Jolts = jolts;
+                var straight = Bars.GetComponent<Renderer>(); if (straight != null) straight.enabled = jolts == 0;
+                for (int k = 0; k < Bends.Length; k++) Bends[k].gameObject.SetActive(k == jolts - 1);
             }
 
             // Bent open for good: the bent bars instead of the straight ones, nothing stops a body, the lock is gone.
             public void Break()
             {
-                Broken = true; Open = true; Locked = false; Set(0);
-                foreach (var c in Bars.GetComponents<BoxCollider>()) c.enabled = false;
+                Broken = true; Open = true; Locked = false; Falling = Flying = false; Bend(0); Set(0);
                 Bars.gameObject.SetActive(false); Bent.gameObject.SetActive(true); Locks.gameObject.SetActive(false);
                 Physics.SyncTransforms();
             }
 
             public void Reset()
             {
-                Broken = false; Open = false; Locked = LockedAtStart;
-                Bars.gameObject.SetActive(true); Bent.gameObject.SetActive(false); Locks.gameObject.SetActive(Locked);
+                Broken = false; Open = false; Locked = LockedAtStart; Falling = Flying = false; Speed = FlyTime = 0;
+                Bars.gameObject.SetActive(true); Bend(0); Bent.gameObject.SetActive(false); Locks.gameObject.SetActive(Locked);
                 Set(0);
+            }
+
+            // One step of a gate nobody holds: a punched gate flies on into the latch; a released gate falls by its weight and
+            // stays over the highest body in its opening until the opening is free.
+            public void Tick(float dt)
+            {
+                if (Flying)
+                {
+                    FlyTime += dt; Set(PunchLift(FlyTime));
+                    if (FlyTime >= PunchWindUpSeconds + PunchFlySeconds - 0.0001f) { Flying = false; Set(1); Open = true; }
+                    return;
+                }
+                if (!Falling) return;
+                Speed += FallGravity / GateHeight * dt;
+                float next = Lift - Speed * dt, rest = Mathf.Min(Lift, RestOnBody());
+                if (next <= rest) { next = rest; Speed = 0; }
+                Set(next);
+                if (Lift <= 0) Falling = false;
+            }
+
+            // The lowest the bars may come: over the head of the highest body in the opening (or under its edge), clear of the
+            // controller's step sweep, its skin and a margin, so it walks out at full speed (a crouched body: DuckHeight); 0 when
+            // the opening is free. Bodies are read from their transforms, not from physics queries, which see a moved controller
+            // only after the next physics step.
+            public float RestOnBody()
+            {
+                float top = 0;
+                foreach (var body in UnityEngine.Object.FindObjectsByType<CharacterController>())
+                {
+                    if (!body.enabled) continue;
+                    var p = body.transform.position; float bottom = p.y + body.center.y - body.height / 2, head = bottom + body.height;
+                    var flat = new Vector3(Mathf.Clamp(p.x, Opening.min.x, Opening.max.x), 0, Mathf.Clamp(p.z, Opening.min.z, Opening.max.z));
+                    if (Vector3.Distance(flat, new Vector3(p.x, 0, p.z)) >= body.radius + body.skinWidth || head <= Opening.min.y || bottom >= Opening.max.y) continue;
+                    top = Mathf.Max(top, head + StepOffset + body.skinWidth + Headroom);
+                }
+                return top / GateHeight;
             }
         }
 
@@ -67,7 +174,11 @@ namespace BackroomsPvP
         public bool Crouching { get; private set; }
         public string GateText { get; private set; } = "";
         public float GateProgress { get; private set; }
-        public float EyeHeight => Crouching ? CrouchEye : StandEye;
+        public int GatePart { get; private set; }        // a survivor's lift: 1 grabbing, 2 pulling, 3 latched or holding; 0 otherwise
+        public bool Holding => holdGate != null && holdAction == "hold";   // a survivor keeping a gate at the duck height
+        public float EyeHeight => eyeNow;                // the eye over the feet; the body's height follows it (BodyHeight)
+        // A survivor going down to grab a gate or pulling it up: slow, no sprint, no jump. Not while holding it at the duck height.
+        public bool Lifting => !Monster && holdGate != null && holdAction == "lift";
         // On the ground: the controller touches something below and the middle of the body stands on it. A body hanging with its
         // rounded bottom on the edge of something higher than its feet is not on the ground: it cannot jump again or step up there.
         public bool Grounded => controller != null && controller.isGrounded && Supported();
@@ -98,90 +209,154 @@ namespace BackroomsPvP
 
         private Gate holdGate;
         private string holdAction = "";
-        private float holdTime;
+        private float holdTime, joltAt = -1;
         private bool waitRelease;   // a finished action needs E released before the next one
+        private float eyeNow = StandEye, liftEye = -1;   // the eye now, and where a survivor's lift takes it (-1: no lift)
+        private bool eyeGlide;      // the eye moves at EyeSpeed: during a survivor's lift and until it is back after one
 
-        // Hold E: lift, pull down, unlock with a key, break. One call per step with the state of the key.
+        // Hold E: as a survivor, lift by going down and pulling (crouch held: stop at the duck height and hold it there), tug
+        // an open gate's latch free, unlock with a key; as the monster, punch. One call per step with the state of the key; it
+        // also moves every gate nobody holds (falling, flying up after a punch) and the body's height during a lift.
         public void Interact(bool holding, float dt)
         {
             var aimed = Aimed();
-            if (!holding || aimed == null || waitRelease)
-            {
-                CancelHold();
-                if (!holding) waitRelease = false;
-                GateProgress = 0; GateText = aimed == null ? "" : waitRelease ? GateText : Describe(aimed);
-                return;
-            }
-            if (aimed != holdGate) { CancelHold(); holdGate = aimed; holdTime = 0; holdAction = Begin(aimed); }
+            if (holdGate != null && (!holding || aimed != holdGate)) LetGo();
+            if (!holding) { waitRelease = false; GatePart = 0; }
+            if (holding && !waitRelease && aimed != null && holdGate == null) { holdGate = aimed; holdAction = Begin(aimed); }
+            foreach (var other in Gates) if (other != holdGate || holdAction == "" || holdAction == "punch") other.Tick(dt);   // a falling gate falls on during a wind-up
             var g = holdGate;
-            switch (holdAction)
+            liftEye = -1;
+            if (g == null) { if (!waitRelease) { GateProgress = 0; GateText = aimed == null ? "" : Describe(aimed); } }
+            else
             {
-                case "lift":
+                // Crouch held while holding at the duck height; let go of it and the pull goes on to the latch, once the body is
+                // out from under the bars (it cannot stand up under them).
+                if (holdAction == "hold" && !Crouching && g.RestOnBody() <= 0) { holdTime = TimeAt(SurvivorLift, g.Lift, PullEnd); holdAction = "lift"; }
+                switch (holdAction)
                 {
-                    float seconds = Monster ? MonsterLiftSeconds : SurvivorLiftSeconds;
-                    holdTime += dt; HoldSeconds += dt;
-                    g.Set(holdTime / seconds); GateProgress = g.Lift; GateText = "Lifting the gate";
-                    if (holdTime >= seconds - 0.0001f) { g.Set(1); g.Open = true; GatesOpened++; Done("The gate is up. It stays open until someone pulls it down."); }
-                    break;
+                    case "lift":
+                    {
+                        holdTime += dt; HoldSeconds += dt;
+                        float lift = SurvivorLift(holdTime);
+                        liftEye = SurvivorEye(holdTime); eyeGlide = true;
+                        bool grabbing = holdTime < GrabSeconds;
+                        GatePart = grabbing ? 1 : 2;
+                        GateProgress = holdTime / LatchSeconds;
+                        GateText = grabbing ? "Grabbing the lower bar" : "Pulling the gate up";
+                        if (Crouching && lift >= DuckLift)
+                        {
+                            // Crouch held: the gate stops at the duck height (or where it is, if it is already higher).
+                            g.Set(Mathf.Max(g.Lift, DuckLift)); holdAction = "hold"; GatePart = 3;
+                            GateText = "Holding it low: duck under, or let go of crouch to pull it all the way";
+                            break;
+                        }
+                        g.Set(lift);
+                        if (holdTime >= LatchSeconds - 0.0001f) { g.Set(1); g.Open = true; GatesOpened++; liftEye = -1; Done("Latched. The gate stays open until someone pulls it down."); GatePart = 3; }
+                        break;
+                    }
+                    case "hold":
+                        GatePart = 3; GateProgress = TimeAt(SurvivorLift, DuckLift, PullEnd) / LatchSeconds;
+                        GateText = "Holding it low: duck under, or let go of crouch to pull it all the way";
+                        break;
+                    case "tug":
+                        holdTime += dt;
+                        g.Set(1 - 0.02f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(holdTime / TugSeconds)));   // a little pull down against the latch
+                        GateProgress = holdTime / TugSeconds; GateText = "Tugging the latch free";
+                        if (holdTime >= TugSeconds - 0.0001f) { g.Set(1); g.Open = false; g.Falling = true; g.Speed = 0; Done("The latch lets go. The gate falls by its weight."); }
+                        break;
+                    case "punch":
+                        holdTime += dt; GateProgress = holdTime / (PunchWindUpSeconds + PunchFlySeconds);
+                        GateText = "Winding up a punch";
+                        if (holdTime >= PunchWindUpSeconds - 0.0001f)
+                        {
+                            // The hit: the gate flies up into its latch by itself (Gate.Tick), the bars shaking.
+                            g.Falling = false; g.Speed = 0; g.Flying = true; g.FlyTime = g.Lift > 0 ? Mathf.Max(PunchWindUpSeconds, TimeAt(PunchLift, g.Lift, PunchWindUpSeconds + PunchFlySeconds)) : PunchWindUpSeconds;
+                            punched = g; punchedFor = 0; GatesOpened++;
+                            Done($"Punch! The gate flies up into its latch. Everyone within {BreakHeardMetres:0} m hears it.");
+                        }
+                        break;
+                    case "break":
+                    {
+                        holdTime += dt; GateProgress = holdTime / MonsterBreakSeconds;
+                        while (g.Jolts < BreakJolts && holdTime >= BreakJoltTimes[g.Jolts] - 0.0001f) { g.Bend(g.Jolts + 1); joltAt = holdTime; }
+                        float since = holdTime - joltAt;
+                        g.Set(0, joltAt >= 0 && since < JoltShakeSeconds ? Shudder(holdTime, JoltShakeMetres * (1 - since / JoltShakeSeconds)) : default);
+                        GateText = g.Jolts == 0 ? "Winding up a punch at the locked gate" :
+                            $"Punch {g.Jolts} of {BreakJolts} at the locked gate. Everyone within {BreakHeardMetres:0} m hears it.";
+                        if (holdTime >= MonsterBreakSeconds - 0.0001f) { g.Break(); Done($"The gate is broken open. Everyone within {BreakHeardMetres:0} m heard it."); }
+                        break;
+                    }
+                    default:
+                        GateProgress = 0; GateText = Describe(g);
+                        break;
                 }
-                case "pull":
-                    if (BodyIn(g)) { holdTime = 0; g.Set(1); GateProgress = 0; GateText = "Cannot pull it down: someone stands in the gateway"; break; }
-                    holdTime += dt;
-                    g.Set(1 - holdTime / PullDownSeconds); GateProgress = holdTime / PullDownSeconds; GateText = "Pulling the gate down";
-                    if (holdTime >= PullDownSeconds - 0.0001f) { g.Set(0); g.Open = false; Done("The gate is down."); }
-                    break;
-                case "break":
-                    holdTime += dt; GateProgress = holdTime / MonsterBreakSeconds;
-                    GateText = $"Breaking the locked gate, loudly: everyone within {BreakHeardMetres:0} m hears it";
-                    if (holdTime >= MonsterBreakSeconds - 0.0001f) { g.Break(); Done($"The gate is broken open. Everyone within {BreakHeardMetres:0} m heard it."); }
-                    break;
-                default:
-                    GateProgress = 0; GateText = Describe(g);
-                    break;
             }
+            ShakePunched(dt);
+            Body(dt);
         }
+
+        // The bars of a gate just punched open shake on the way up, as at the punches on a locked gate.
+        private Gate punched;
+        private float punchedFor;
+        private void ShakePunched(float dt)
+        {
+            if (punched == null) return;
+            punchedFor += dt;
+            if (punchedFor >= JoltShakeSeconds) { punched.Set(punched.Lift); punched = null; punchedFor = 0; return; }
+            punched.Set(punched.Lift, Shudder(punchedFor, JoltShakeMetres * (1 - punchedFor / JoltShakeSeconds)));
+        }
+
+        // A shake of the bars along their width and up and down, from the time.
+        private static Vector3 Shudder(float t, float size) => new Vector3(Mathf.Sin(t * 97f) * size, Mathf.Sin(t * 131f + 1f) * size * 0.5f, Mathf.Sin(t * 61f + 2f) * size * 0.5f);
 
         private string Begin(Gate g)
         {
-            if (g.Broken) return "";
-            if (g.Open) return "pull";
-            if (!g.Locked) return "lift";
-            if (Monster) return "break";
-            if (Keys <= 0) return "";
-            Keys--; g.Locked = false; g.Locks.gameObject.SetActive(false);   // the key is used up; the gate stays unlocked
+            holdTime = 0; joltAt = -1;
+            if (g.Broken || g.Flying) return "";
+            if (g.Open) return Monster ? "" : "tug";   // the monster cannot pull a gate down
+            if (g.Locked)
+            {
+                if (Monster) { holdTime = g.Jolts > 0 ? BreakJoltTimes[g.Jolts - 1] : 0; return "break"; }   // bends already made stay
+                if (Keys <= 0) return "";
+                Keys--; g.Locked = false; g.Locks.gameObject.SetActive(false);   // the key is used up; the gate stays unlocked
+            }
+            if (Monster) return "punch";   // the gate stays where it is until the hit lands
+            g.Falling = false; g.Speed = 0;
+            if (Crouching && g.Lift >= DuckLift - 0.0001f) { g.Set(g.Lift); return "hold"; }
+            // A closed gate: grab it first. A gate that is not down is caught where it is.
+            holdTime = g.Lift > 0 ? TimeAt(SurvivorLift, g.Lift, PullEnd) : 0;
             return "lift";
         }
 
         private string Describe(Gate g) =>
             g.Broken ? "A broken gate. It cannot be pulled down." :
-            g.Open ? "An open gate. Hold E to pull it down." :
-            !g.Locked ? "A gate. Hold E to lift it." :
-            Monster ? "A locked gate. Hold E to break through it." :
+            g.Open ? (Monster ? "An open gate. The monster cannot pull it down." : "An open gate, latched. Hold E to tug the latch free; it falls by its weight.") :
+            g.Flying ? "" :
+            !g.Locked ? (Monster ? "A gate. Hold E to punch it open." : "A heavy gate. Hold E to grab and pull it up; keep crouching to hold it low and duck under.") :
+            Monster ? "A locked gate. Hold E to punch through it." :
             Keys > 0 ? "A locked gate. Hold E to open it with a key." : "Locked. A key from the floor opens it.";
 
         private void Done(string text) { GateText = text; GateProgress = 1; waitRelease = true; holdGate = null; holdAction = ""; }
 
-        // Let go before the end: a half-lifted gate drops back, a half-pulled one goes up again.
-        private void CancelHold()
+        // Let go: a gate pulled short of the latch or held low falls by its weight (never onto a body in its opening), a tug
+        // that has not freed the latch is undone, a punch not yet landed or a break stops (its bends stay). The body goes back
+        // to its own height.
+        private void LetGo()
         {
-            if (holdGate != null && holdAction == "lift" && !holdGate.Open) holdGate.Set(0);
-            if (holdGate != null && holdAction == "pull" && holdGate.Open) holdGate.Set(1);
-            holdGate = null; holdAction = ""; holdTime = 0;
+            var g = holdGate;
+            if (g != null && (holdAction == "lift" || holdAction == "hold") && !g.Open) { g.Set(g.Lift); g.Falling = g.Lift > 0; g.Speed = 0; }
+            if (g != null && holdAction == "tug" && g.Open) g.Set(1);
+            if (g != null && holdAction == "break" && !g.Broken) g.Set(0);
+            holdGate = null; holdAction = ""; holdTime = 0; GatePart = 0; liftEye = -1;
         }
 
-        // Any body (a character controller) in the gate's opening, up to its own height.
-        private static bool BodyIn(Gate g)
-        {
-            var box = g.Opening;
-            foreach (var c in Physics.OverlapBox(box.center, box.extents - new Vector3(0.01f, 0.01f, 0.01f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
-                if (c is CharacterController) return true;
-            return false;
-        }
+        // The eye: the player's pitch only; nothing tilts or shakes it.
+        private void ApplyView() { if (Eye != null) Eye.transform.localRotation = Quaternion.Euler(pitch, 0, 0); }
 
-        // Space: only from the ground and standing.
+        // Space: only from the ground, standing and not lifting a gate.
         public bool Jump()
         {
-            if (!Grounded || Crouching) return false;
+            if (!Grounded || Crouching || Lifting || eyeNow < StandEye - 0.001f) return false;
             verticalVelocity = Mathf.Sqrt(2 * Gravity * JumpApex);
             return true;
         }
@@ -198,10 +373,37 @@ namespace BackroomsPvP
                     if (c != controller) { Note = "No room to stand up here"; return false; }
             }
             Crouching = want; Note = "";
-            float h = want ? CrouchHeight : StandHeight;
-            controller.height = h; controller.center = new Vector3(0, h / 2, 0);
-            if (Eye != null) Eye.transform.localPosition = new Vector3(0, EyeHeight, 0);
+            if (!eyeGlide) SetEye(EyeTarget);   // a plain crouch or stand-up is at once, as before; during a lift the eye glides
             return true;
+        }
+
+        // Where the eye goes: crouched with the key, else where a lift takes it, else standing.
+        private float EyeTarget => Crouching ? CrouchEye : liftEye >= 0 ? liftEye : StandEye;
+        public static float BodyHeight(float eye) => Mathf.Lerp(CrouchHeight, StandHeight, Mathf.InverseLerp(CrouchEye, StandEye, eye));
+
+        // One step of the body's height during and after a lift: the eye moves toward its target at most EyeSpeed, and the
+        // controller grows with it only where there is room above (it never pops through the bars or anything else).
+        private void Body(float dt)
+        {
+            if (!eyeGlide) return;
+            float target = EyeTarget, next = Mathf.MoveTowards(eyeNow, target, EyeSpeed * dt);
+            if (next > eyeNow + 1e-6f)
+            {
+                float r = controller.radius, h = BodyHeight(next);
+                Vector3 p = transform.position;
+                foreach (var c in Physics.OverlapCapsule(p + Vector3.up * r, p + Vector3.up * (h - r), r - 0.03f, ~0, QueryTriggerInteraction.Ignore))
+                    if (c != controller) { next = eyeNow; break; }
+            }
+            SetEye(next);
+            if (liftEye < 0 && Mathf.Abs(eyeNow - target) < 1e-5f) eyeGlide = false;
+        }
+
+        private void SetEye(float eye)
+        {
+            eyeNow = eye;
+            float h = BodyHeight(eye);
+            controller.height = h; controller.center = new Vector3(0, h / 2, 0);
+            if (Eye != null) Eye.transform.localPosition = new Vector3(0, eye, 0);
         }   // when Route is set, the walker follows it with the key movement code
         public bool Sprinting { get; private set; }
         public bool FlashlightOn => Flashlight != null && Flashlight.enabled;
@@ -280,9 +482,9 @@ namespace BackroomsPvP
         public void Restart(bool monster)
         {
             Monster = monster; HasCard = false; ItemsFound = 0; Seconds = Metres = 0; Keys = 0; GatesOpened = 0; HoldSeconds = 0;
-            CancelHold(); waitRelease = false; GateText = ""; GateProgress = 0;
+            LetGo(); waitRelease = false; GateText = ""; GateProgress = 0; punched = null; punchedFor = 0;
             foreach (var g in Gates) g.Reset();
-            if (Crouching) { Crouching = false; controller.height = StandHeight; controller.center = new Vector3(0, StandHeight / 2, 0); if (Eye != null) Eye.transform.localPosition = new Vector3(0, StandEye, 0); }
+            Crouching = false; eyeGlide = false; liftEye = -1; SetEye(StandEye);
             Note = "";
             Route = null; RouteDone = false; RouteIndex = 0;
             if (Things != null)
@@ -292,7 +494,7 @@ namespace BackroomsPvP
             }
             if (CardDoors != null) foreach (Transform door in CardDoors) door.gameObject.SetActive(true);
             if (Flashlight != null) Flashlight.enabled = false;
-            DarkSight = false; RenderSettings.ambientLight = normalAmbient;
+            SetDarkSight(monster);   // the monster starts with dark sight on (Bora 2026-12-19)
             PlaceAt(monster ? MonsterStart : SurvivorStart, 0);
         }
 
@@ -319,9 +521,11 @@ namespace BackroomsPvP
         {
             if (!(dt > 0) || float.IsInfinity(dt)) return;
             axes = Vector2.ClampMagnitude(axes, 1);
-            Sprinting = stamina.Step(Tuning, !Monster && !Crouching && sprint && axes.y > 0, dt);
+            bool lifting = Lifting;
+            Sprinting = stamina.Step(Tuning, !Monster && !Crouching && !lifting && sprint && axes.y > 0, dt);
             transform.rotation = Quaternion.Euler(0, yaw, 0);
             float speed = Crouching ? CrouchSpeed * (axes.y < 0 ? Tuning.BackwardFactor : 1) : ChaseRules.MoveSpeed(Tuning, Monster, axes.y, Sprinting);
+            if (lifting) speed = Mathf.Min(speed, LiftMoveSpeed);
             Vector3 velocity = transform.TransformDirection(new Vector3(axes.x, 0, axes.y)) * speed;
             if (controller.isGrounded && verticalVelocity < 0) verticalVelocity = -2;
             // The mean speed over the step, so a jump peaks at JumpApex whatever the frame time.
@@ -413,7 +617,7 @@ namespace BackroomsPvP
             return true;
         }
 
-        // The monster's choice to try: ambient light raised so dark areas show. Off at first, as in today's game.
+        // The monster's dark sight: ambient light raised so dark areas show. On when the monster starts (Bora 2026-12-19); N turns it off and on.
         public bool SetDarkSight(bool on)
         {
             DarkSight = on && Monster;
@@ -446,14 +650,25 @@ namespace BackroomsPvP
                 if (keyboard.hKey.wasPressedThisFrame) hideText = !hideText;
                 if (keyboard.nKey.wasPressedThisFrame) SetDarkSight(!DarkSight);
                 showMap = keyboard.mKey.isPressed;
-                SetCrouch(keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed);
-                if (keyboard.spaceKey.wasPressedThisFrame) Jump();
-                Interact(keyboard.eKey.isPressed, Time.deltaTime);
                 axes = new Vector2((keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
                     (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0));
                 sprint = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+                Step(new Controls { Axes = axes, Sprint = sprint, Crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed,
+                    Jump = keyboard.spaceKey.wasPressedThisFrame, Use = keyboard.eKey.isPressed }, Time.deltaTime);
             }
-            Move(axes, sprint, Time.deltaTime);
+            else Move(axes, sprint, Time.deltaTime);
+        }
+
+        // What a player holds in one frame. Step is the one path from the keys to the body, also for the checks.
+        public struct Controls { public Vector2 Axes; public bool Sprint, Crouch, Jump, Use; public float Turn, LookUp; }
+        public void Step(Controls c, float dt)
+        {
+            yaw += c.Turn;
+            pitch = Mathf.Clamp(pitch - c.LookUp, -PitchLimit, PitchLimit);
+            SetCrouch(c.Crouch);
+            if (c.Jump) Jump();
+            Interact(c.Use, dt);
+            Move(c.Axes, c.Sprint, dt);
         }
 
         private void FollowRoute(float dt)
@@ -484,7 +699,7 @@ namespace BackroomsPvP
 
         private void LateUpdate()
         {
-            if (Eye != null) Eye.transform.localRotation = Quaternion.Euler(pitch, 0, 0);
+            ApplyView();
             if (Signs == null || Eye == null) return;
             foreach (Transform sign in Signs)
             {
@@ -549,11 +764,27 @@ namespace BackroomsPvP
                 float w = Screen.width / scale, h = Screen.height / scale;
                 var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
                 GUI.Label(new Rect(0, h * 0.62f, w, 24), line, style);
-                if (GateProgress > 0 && GateProgress < 1)
+                if (GatePart > 0 || (GateProgress > 0 && GateProgress < 1))
                 {
                     var bar = new Rect(w / 2 - 100, h * 0.62f + 26, 200, 8);
                     GUI.Box(bar, GUIContent.none);
-                    GUI.DrawTexture(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * GateProgress, bar.height - 2), Texture2D.whiteTexture);
+                    GUI.DrawTexture(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * Mathf.Clamp01(GateProgress), bar.height - 2), Texture2D.whiteTexture);
+                    if (GatePart > 0)
+                    {
+                        // A survivor's lift in its three parts: marks on the bar where they change, the names below, the current one bright.
+                        var previousColour = GUI.color;
+                        float[] ends = { GrabSeconds / LatchSeconds, PullEnd / LatchSeconds, 1 };
+                        string[] parts = { "grabbing", "pulling", Holding ? "holding" : "latched" };
+                        GUI.color = new Color(0.1f, 0.1f, 0.1f);
+                        for (int i = 0; i < 2; i++) GUI.DrawTexture(new Rect(bar.x + bar.width * ends[i] - 1, bar.y, 2, bar.height), Texture2D.whiteTexture);
+                        var small = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperCenter, fontSize = Mathf.Max(9, GUI.skin.label.fontSize - 2) };
+                        for (int i = 0; i < 3; i++)
+                        {
+                            GUI.color = i + 1 == GatePart ? Color.white : new Color(1, 1, 1, 0.4f);
+                            GUI.Label(new Rect(bar.x - 40 + i * 100, bar.y + 10, 120, 20), parts[i], small);
+                        }
+                        GUI.color = previousColour;
+                    }
                 }
             }
             if (Monster) return;

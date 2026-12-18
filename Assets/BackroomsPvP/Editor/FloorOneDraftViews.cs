@@ -160,8 +160,10 @@ namespace BackroomsPvP.Editor
                     camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
                     objects.Add((spot.n + " close", Render(camera, Width, Height)));
                 }
-                // The gates: closed and open from a road, a locked nook with its item behind the bars, a broken gate, a tall
-                // hall's entrance with the wall piece above it, and a crouched view behind the Security counter.
+                // The gates (Bora 2026-12-19): closed from a road, grabbing, mid-pull, latched, held at the duck height seen crouched,
+                // just punched open by the monster; an open
+                // doorway from the road and the wall piece over one from a tall hall; a locked nook with its item behind the bars; a
+                // locked gate jolted twice by the monster and then broken; and a crouched view behind the Security counter.
                 var gateShots = new List<(string name, Texture2D image)>();
                 var gates = FloorOneDraft.Gates(map, root);
                 FloorDraftWalker.Gate Named(string n) => gates.First(g => g.Name == n);
@@ -172,24 +174,51 @@ namespace BackroomsPvP.Editor
                     gateShots.Add((name, Render(camera, Width, Height)));
                 }
                 var road = Named("Security / Shower passage");
-                var (roadEye, _) = GateEye(map, road, "Shower passage", 3.5f);
+                var (roadEye, _) = GateEye(map, road.Opening, "Shower passage", 3.5f);
                 Shoot("closed, from the road", roadEye, road.Opening.center);
+                // The survivor's lift as the survivor sees it, 1.1 m from the bars: grabbing low, the gate still closed; mid-pull, the
+                // eye rising with the gate; then latched.
+                var (nearEye, _) = GateEye(map, road.Opening, "Shower passage", 1.1f);
+                var bottom = new Vector3(road.Opening.center.x, 0.3f, road.Opening.center.z);
+                Shoot("grabbing (" + FloorDraftWalker.GrabSeconds + " s): eye " + FloorDraftWalker.CrouchEye + " m, gate closed", new Vector3(nearEye.x, FloorDraftWalker.CrouchEye, nearEye.z), bottom);
+                const float mid = 0.95f;
+                road.Set(FloorDraftWalker.SurvivorLift(mid));
+                float midEye = FloorDraftWalker.SurvivorEye(mid);
+                Shoot("mid-pull (" + mid + " s): eye " + midEye.ToString("0.00") + " m, bars' lower edge " + (road.Lift * FloorDraftWalker.GateHeight).ToString("0.00") + " m",
+                    new Vector3(nearEye.x, midEye, nearEye.z), bottom + Vector3.up * (road.Lift * FloorDraftWalker.GateHeight));
                 road.Set(1);
-                Shoot("open", roadEye, road.Opening.center);
+                Shoot("latched", roadEye, road.Opening.center);
+                road.Set(FloorDraftWalker.DuckLift);
+                var (lowEye, _) = GateEye(map, road.Opening, "Shower passage", 1.6f);
+                lowEye.y = FloorDraftWalker.CrouchEye;
+                Shoot("holding at the duck height (" + FloorDraftWalker.DuckHeight.ToString("0.00") + " m), seen crouched", lowEye, road.Opening.center + Vector3.down * 0.3f);
+                // Just punched open by the monster: flying up, the bars shaking 1 cm.
+                road.Set(FloorDraftWalker.PunchLift(FloorDraftWalker.PunchWindUpSeconds + 0.05f), new Vector3(FloorDraftWalker.JoltShakeMetres, 0, 0));
+                Shoot("just punched open by the monster (" + road.Lift.ToString("0.00") + ", flying up)", roadEye, road.Opening.center);
                 road.Set(0);
+                var doorway = map.doorways.First(d => d.n == "Boiler Plant / Boiler passage");
+                var doorwayOpening = new Bounds(new Vector3((doorway.r[0] + doorway.r[2]) / 2, FloorDraftWalker.GateHeight / 2, (doorway.r[1] + doorway.r[3]) / 2),
+                    new Vector3(doorway.r[2] - doorway.r[0], FloorDraftWalker.GateHeight, doorway.r[3] - doorway.r[1]));
+                var (doorwayEye, _) = GateEye(map, doorwayOpening, "Boiler passage", 4f);
+                Shoot("open doorway, from the road", doorwayEye, doorwayOpening.center);
+                var (hallEye, _) = GateEye(map, doorwayOpening, "Boiler Plant", 5f);
+                Shoot("Boiler Plant doorway, wall piece", hallEye, doorwayOpening.center + Vector3.up * 1.6f);
                 var sump = Named("Pump passage / Sump");
                 var loot = root.Find("Things").Cast<Transform>().Where(t => t.name == "Item" || t.name == "Stun gun spot")
                     .OrderBy(t => Vector3.Distance(t.position, sump.Opening.center)).First();
-                var (sumpEye, _) = GateEye(map, sump, "Pump passage", 2.5f);
+                var (sumpEye, _) = GateEye(map, sump.Opening, "Pump passage", 2.5f);
                 Shoot("locked Sump, item behind", sumpEye, loot.position);
-                var broken = Named("Boiler Plant / Office passage");
-                broken.Break();
-                var (brokenEye, _) = GateEye(map, broken, "Office passage", 3f);
-                Shoot("broken", brokenEye, broken.Opening.center);
-                broken.Reset();
-                var hall = Named("Boiler Plant / Boiler passage");
-                var (hallEye, _) = GateEye(map, hall, "Boiler Plant", 5f);
-                Shoot("Boiler Plant entrance, wall piece", hallEye, hall.Opening.center + Vector3.up * 1.6f);
+                var bent = Named("Boiler Plant / Pipe passage");
+                var (bentEye, bentNormal) = GateEye(map, bent.Opening, "Pipe passage", 3f);
+                bent.Bend(2);
+                // From the side, so the bars bowed out of the gate's plane show.
+                var aside = Vector3.Cross(bentNormal, Vector3.up);
+                var sideEye = new[] { 1.4f, -1.4f, 0.9f, -0.9f }.Select(t => new Vector3(bent.Opening.center.x, 0, bent.Opening.center.z) + bentNormal * 1.8f + aside * t + Vector3.up * Eye)
+                    .FirstOrDefault(e => map.IsFree(FloorOneMap.CellAt(e)));
+                Shoot("locked, punched twice by the monster", sideEye == default ? bentEye : sideEye, bent.Opening.center + Vector3.down * 0.2f);
+                bent.Break();
+                Shoot("broken", bentEye, bent.Opening.center);
+                bent.Reset();
                 var counter = map.solids.First(b => !b.full && Mathf.Abs(b.h - 1.1f) < 0.001f && map.RoomAt(FloorOneMap.CellAt(new Vector3(b.r[0] + 0.25f, 0, b.r[1] + 0.25f)))?.n == "Security");
                 var counterMiddle = new Vector3((counter.r[0] + counter.r[2]) / 2, 0, (counter.r[1] + counter.r[3]) / 2);
                 var behind = map.PlacesBesideGates().Select(FloorOneMap.Centre).Where(c => map.RoomAt(FloorOneMap.CellAt(c))?.n == "Security" &&
@@ -250,11 +279,11 @@ namespace BackroomsPvP.Editor
             }
         }
 
-        // An eye on the given room's side of a gate, straight out from its middle, as far as the floor allows up to this distance.
-        private static (Vector3 eye, Vector3 normal) GateEye(FloorOneMap map, FloorDraftWalker.Gate g, string room, float distance)
+        // An eye on the given room's side of an opening, straight out from its middle, as far as the floor allows up to this distance.
+        private static (Vector3 eye, Vector3 normal) GateEye(FloorOneMap map, Bounds opening, string room, float distance)
         {
-            var centre = new Vector3(g.Opening.center.x, 0, g.Opening.center.z);
-            var normal = g.Opening.size.x < g.Opening.size.z ? Vector3.right : Vector3.forward;
+            var centre = new Vector3(opening.center.x, 0, opening.center.z);
+            var normal = opening.size.x < opening.size.z ? Vector3.right : Vector3.forward;
             if (map.RoomAt(FloorOneMap.CellAt(centre + normal * 1f))?.n != room) normal = -normal;
             for (float d = distance; d > 0.9f; d -= 0.25f)
             {
