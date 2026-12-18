@@ -139,6 +139,10 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 | What | Chosen direction | Still open |
 | --- | --- | --- |
 | Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
+| New Floor 1 | One labyrinth of about 135 x 120 m with areas that are different kinds of places, long roads, nooks with things to find and three dark areas (decisions 099 to 101). A test floor for one person exists. [Map plan](FloorOneMapPlan.md) | Bora's acceptance. Then the real floor: walls, card doors, cameras, maps, voice areas and spawns. |
+| Things to find | Bandage, door wedge, energy drink, one stun gun per floor, and keys (decisions 099 and 102). | Every number. Whether places change each round. |
+| Iron-bar gates | A gate at every doorway. Players lift it by hand, and it stays open until someone pulls it down. The monster lifts faster. Some gates are locked: a survivor needs a key, and the monster breaks through slowly and loudly (decision 102). | The times, how many gates are locked, how many keys there are, and what a broken gate does afterwards. |
+| Jump and crouch | Both come to the game (decision 103). The test floor has simple versions. | Heights and speeds. Whether the monster can do both. Whether a crouching survivor is harder to see or hear. |
 | Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
 | Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
 | Bringing back eliminated players | Some floors offer a way to rescue some eliminated survivors. | Who, how, how often and in what state they return. |
@@ -194,7 +198,7 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 
 1. Bora walks both floors alone with the local clients. This covers the walls, the handheld map, the lighting, the code terminal, the shifting wall, the elevator and the escape countdown. It does not depend on step 2. [Pending checks](Checklist.md#pending-hands-on-checks)
 2. Decide how a chase works (open decision 1 in section 6). Done on 2026-12-15: decision 097 and the [chase plan](ChasePlan.md).
-3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Built and automatically verified on branch `chase` (FOOTSTEPS-v71). Bora tries each slice. [Chase guide](ChaseTestGuide.md)
+3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Built and automatically verified (FOOTSTEPS-v71). Bora tries each slice. [Chase guide](ChaseTestGuide.md)
 4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 5. Decide the other open decisions in section 6, in order. Record each one the same way.
 6. Build three puzzles per floor from section 4. Separate the floor code first, then add one gate and one puzzle at a time.

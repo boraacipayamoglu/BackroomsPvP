@@ -1,6 +1,6 @@
 # Chase test
 
-Updated 2026-12-16 for build **FOOTSTEPS-v71**, on branch `chase`. The chase has four slices: speeds, sprint, lunge and footsteps (decision 097). All numbers come from `Assets/BackroomsPvP/Settings/ChaseSettings.asset`. They are starting points for the four-friend playtest.
+Updated 2026-12-16 for build **FOOTSTEPS-v71**. The chase has four slices: speeds, sprint, lunge and footsteps (decision 097). All numbers come from `Assets/BackroomsPvP/Settings/ChaseSettings.asset`. They are starting points for the four-friend playtest.
 
 **Problem:** Everyone moved at 4 m/s in every direction. A monster could not catch a survivor with a head start, and walking backwards was the best escape.
 

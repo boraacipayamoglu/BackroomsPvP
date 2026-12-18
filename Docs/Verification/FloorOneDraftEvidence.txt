@@ -1,0 +1,85 @@
+New Floor 1 test floor, decision 099. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch floor-1-map, 2026-12-18.
+Base commit dcbb7de. The game scene, the protocol (FOOTSTEPS-v71) and all existing scripts are unchanged.
+
+[BPVP-FLOOR1-MAP] PASS checks=75; walls=481 faces=907 body places=11922
+[BPVP-FLOOR1-SCENE] PASS checks=24; walls=481 blocks=113 surfaces=24 renderers=120
+[BPVP-FLOOR1-VIEWS] PASS pictures=51 areas=47
+[BPVP-FLOOR1-WALK] PASS checks=20; round 344 m; pushes=520 highest y=0.080
+
+Test walk without the card, 4 m/s: 344 m in 86.0 s.
+  Start to station 1: 55 m, 13.7 s. Station 1 to 2: 92 m, 23.1 s. Station 2 to 3: 102 m, 25.6 s. Station 3 to exit: 95 m, 23.6 s.
+Brightness (0 to 1): lit areas 0.31 to 0.38, Cell Row 0.46. Dark without a flashlight: ring 0.045, laundry 0.040, ward 0.043.
+
+Found and fixed while building:
+  Black holes above low shelves that stand against a wall. Station walls were only 2.4 m high.
+  Lit areas went dark in Play mode, because Unity drops a material switch when it reloads the unsaved scene.
+  The scene check, started from the menu, could drop unsaved work. It now asks first.
+  A drawing without a station left a half-built floor. It now changes nothing.
+
+Regression: the Mac room build passed all its checks. The Editor client check passed with 4 smoke runs.
+
+Not checked: keyboard, mouse, text and map picture by hand. Bora's walk is pending.
+Known and left: a card door opens within 1.5 m even through a wall. After Stop, the Scene view shows lit areas dark until the floor is opened again.
+
+Third drawing, decision 100, 2026-12-18: roads twice as long, map 135 x 120 m, one landmark in the pillar ring.
+
+[BPVP-FLOOR1-MAP] PASS checks=94; walls=596 faces=1042 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=104; walls=596 blocks=113 surfaces=24 renderers=197
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=38; round 460 m; pushes=584 highest y=0.080
+
+Drawing checks (local Python tools): 0 failed; 0 stubs and 0 leftovers; nothing narrower than 1.5 m; the only straight above 28 m is Cell Row (30 m);
+road length 944 m (479 m before); 14 nooks on roads, 7 of them new; 15 road landmarks, 5 per sector; picture mapping 29 of 29 right.
+
+Test walk without the card, 4 m/s: 460 m in 115.0 s (344 m in 86.0 s before).
+  Start to station 1: 69 m, 17.3 s. Station 1 to 2: 114 m, 28.6 s. Station 2 to 3: 136 m, 33.9 s. Station 3 to exit: 141 m, 35.3 s.
+Brightness (0 to 1): Cell Row 0.453. Dark without a flashlight: ring 0.045, laundry 0.040, ward 0.041. With it: 0.084, 0.083, 0.069.
+
+Simulated rounds (rough): a survivor with a 10 m lead gets away in 72% at 4.8 m/s (73% before) and 46% at 5.0 m/s (58% before).
+First meeting 57 s (47 s before). Longest quiet stretch 87 s (70 s before).
+
+The checks no longer hold numbers of the old drawing: counts, the map size and the round length follow from the drawing.
+New checks: every landmark exists once at its place; road landmarks have no light and no collider and leave the road 1.5 m wide;
+the pillar ring holds exactly one landmark; the map dot lands on the right room colour.
+
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+
+Not checked: keyboard, mouse, text and the map on M by hand. Bora's walk of this drawing is pending.
+
+Higher ceiling, 2026-12-18: Bora asked for a slightly higher ceiling, with the walls. Ceiling and walls are 3.6 m (3 m before). Shelves stay 2.4 m.
+
+Red first: with the height raised, two new checks failed.
+  New Floor 1 scene: every mark hangs just under the ceiling, not Shifting wall, Later gate: Dock, ...
+  [BPVP-FLOOR1-WALK] FAIL the water drop starts at the ceiling, not at 2.95
+Then green:
+[BPVP-FLOOR1-MAP] PASS checks=94; walls=596 faces=1042 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=105; walls=596 blocks=113 surfaces=24 renderers=197
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=39; round 460 m; pushes=584 highest y=0.080
+Brightness: Cell Row 0.472, Dark Ward 0.041, with the flashlight 0.067.
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+Bora's look at the new height is pending.
+
+Higher halls, varied objects, gates, keys, jump and crouch, 2026-12-18 (decisions 101 to 103).
+
+[BPVP-FLOOR1-MAP] PASS checks=129; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=120; walls=596 blocks=113 surfaces=24 renderers=639
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=64; round 465 m in 140.2 s through 24 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+Heights: roads 3.6 m; Boiler Plant 5.4, Pump Hall 5.0, Power, Shelves and Dock 4.8, Pillar Ring 4.6, Cages 4.4. Objects 0.8 to 4.6 m by room.
+Red first for the heights: 7 map checks and 16 scene checks failed before the geometry code, among them the wall above 173 openings into a higher room.
+Long views with objects under 1.7 m seen over: Offices 28.5 m and 37.5 m, Exit up the Ramp 41.5 m. Three objects raised to 2.0 m close them. Cell Row is the only one left.
+Brightness: Cell Row 0.464, Pillar Ring 0.040, Laundry 0.042, Dark Ward 0.044.
+
+Gates: 81 (four 2.0 m, 69 of 2.5 m, eight 3.0 m), 6 locked, 4 keys. Drawing checks 0 failed, picture mapping 33 of 33 right.
+Red first for the gates: on a drawing without gates 4 map checks, 8 scene checks and 8 walk checks failed.
+Checked in the walk: survivor lift 1.0 s, monster lift 0.5 s, pull down 0.5 s, no pull-down with a body in the opening, locked without a key,
+a key unlocks and is used up, the monster breaks in 4.0 s and cannot take keys, a broken gate stays open; jump apex 1.0 m, onto a 0.8 m desk,
+not onto a 1.1 m object; crouch 1.1 m high, eye 0.9 m, 2.0 m/s; no way out of the map by jumping (highest feet 3.32 m, under the ceiling).
+The round with a gate lift at each of its 24 gates: 465 m in 140.2 s (460 m in 115.0 s without gates).
+
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+
+Not checked: the feel of gates, jump and crouch, the text on screen and how the gates read, by hand. Bora's walk is pending.
+Known and left: breaking a gate has no sound. A body can climb from a low object onto a higher one next to it.

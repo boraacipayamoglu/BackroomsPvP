@@ -1,0 +1,949 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace BackroomsPvP.Editor
+{
+    // Checks of the new Floor 1 test scene. Not part of the room build; the test floor is a draft.
+    public static class FloorOneDraftChecks
+    {
+        private const float Radius = 0.35f;
+
+        [MenuItem("BackroomsPvP/Checks/Run New Floor 1 Scene Checks")]
+        public static void Scene()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            int checks = 0;
+            // With -allChecks on the command line every failed check is logged and the run fails at the end.
+            bool all = Environment.GetCommandLineArgs().Contains("-allChecks"); var failed = new List<string>();
+            void Check(bool ok, string why)
+            {
+                if (!ok && !all) throw new InvalidOperationException("New Floor 1 scene: " + why);
+                if (!ok) { failed.Add(why); Debug.Log("[BPVP-FLOOR1-SCENE] FAIL " + why); }
+                checks++;
+            }
+
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            new GameObject("Work in the open scene");
+            var map = FloorOneMap.Load();
+            var mayLeave = FloorOneDraft.MayLeaveScene;
+            string drawing = FloorOneDraft.Drawing;
+            try
+            {
+                FloorOneDraft.MayLeaveScene = () => false; FloorOneDraft.Open();
+                Check(GameObject.Find(FloorOneDraft.RootName) == null && GameObject.Find("Work in the open scene") != null, "Cancel keeps the open scene");
+                FloorOneDraft.MayLeaveScene = () => true; FloorOneDraft.Drawing = "Docs/none.json";
+                bool named = false;
+                try { FloorOneDraft.Open(); } catch (InvalidOperationException e) { named = e.Message.Contains("Docs/none.json"); }
+                Check(named && GameObject.Find(FloorOneDraft.RootName) == null && GameObject.Find("Work in the open scene") != null,
+                    "a missing drawing is named and leaves the open scene alone");
+                FloorOneDraft.Drawing = "TestResults/floor-without-station-3.json";
+                System.IO.File.WriteAllText(FloorOneDraft.Drawing, System.IO.File.ReadAllText(FloorOneMap.DrawingPath).Replace("\"Station 3\"", "\"Nurse\""));
+                named = false;
+                try { FloorOneDraft.Open(); } catch (InvalidOperationException e) { named = e.Message.Contains("Station 3"); }
+                Check(named && GameObject.Find(FloorOneDraft.RootName) == null && GameObject.Find("Work in the open scene") != null,
+                    "a drawing without station 3 is named and leaves the open scene alone");
+            }
+            finally { FloorOneDraft.MayLeaveScene = mayLeave; FloorOneDraft.Drawing = drawing; }
+
+            var root = FloorOneDraft.Build(map);
+            int Count(string part) => root.Find(part) == null ? -1 : root.Find(part).childCount;
+            int Things(string name) => root.Find("Things").Cast<Transform>().Count(t => t.name == name);
+            foreach (string part in new[] { "Floor", "Walls", "Blocks", "Surfaces", "Ceilings", "Ceiling stops", "Card doors", "Gates", "Marks", "Things", "Signs", "Landmarks" })
+                Check(root.Find(part) != null, "the root has a part called " + part);
+            Check(Count("Walls") == map.Walls().Count && root.Find("Walls").GetComponentsInChildren<Renderer>().Length == 0, "every wall is an invisible collider");
+            // The strips for the shifting wall and the later gates hang just under the (lowest) ceiling over them.
+            float CeilingOver(Bounds b) => FloorOneMap.Cells(new[] { Snap(b.min.x), Snap(b.min.z), Snap(b.max.x), Snap(b.max.z) }).Min(c => map.Ceiling(c));
+            var lowMarks = root.Find("Marks").GetComponentsInChildren<Renderer>().Where(m => Mathf.Abs(m.bounds.max.y - (CeilingOver(m.bounds) - 0.07f)) > 0.02f).Select(m => m.name).ToList();
+            Check(root.Find("Marks").childCount > 0 && lowMarks.Count == 0, "every mark hangs just under the ceiling, not " + string.Join(", ", lowMarks));
+            Physics.SyncTransforms();
+            CheckHeights(root, map, Check);
+            CheckGates(root, map, Check);
+            var doors = map.doors.Where(d => d.k == "card").Select(d => Rect.MinMaxRect(d.r[0], d.r[1], d.r[2], d.r[3])).ToList();
+            bool InCardDoor(Vector2Int c) => doors.Any(r => Distance(r, FloorOneMap.Centre(c)) < Radius + 0.01f);
+            var misfits = map.BodyPlaces().Where(c => !Fits(c) && !InCardDoor(c)).Take(5).ToList();
+            Check(misfits.Count == 0, "the player's body fits wherever the drawing says so; not at " + string.Join(" ", misfits.Select(c => FloorOneMap.Centre(c))));
+            var open = Beside(map).Where(c => !Physics.CheckSphere(FloorOneMap.Centre(c) + Vector3.up, 0.1f)).Take(5).ToList();
+            Check(open.Count == 0, "every wall in the drawing stops a player; not at " + string.Join(" ", open.Select(c => FloorOneMap.Centre(c))));
+            var doorCells = map.doors.Where(d => d.k == "card").SelectMany(d => FloorOneMap.Cells(d.r)).ToList();
+            Check(Count("Card doors") == map.doors.Count(d => d.k == "card") && Count("Card doors") > 0 && doorCells.TrueForAll(c => !Fits(c)),
+                "closed card doors leave no gap");
+            var missingThings = map.items.GroupBy(i => i.n).Where(g => Things(g.Key) != g.Count()).Select(g => g.Key).ToList();
+            Check(missingThings.Count == 0 && Count("Things") == map.items.Length, "all things are there; not " + string.Join(", ", missingThings));
+            var lights = root.GetComponentsInChildren<Light>();
+            Check(lights.Length == 2 && lights.Count(l => l.transform.parent.name == "flickering tube") == 1 &&
+                lights.Count(l => l.transform.parent.name == "slow red lamp") == 1 && lights.All(l => l.shadows == LightShadows.Soft),
+                "only the flickering tube and the slow red lamp are real lights, with soft shadows; not " + string.Join(", ", lights.Select(l => l.transform.parent.name)));
+            float Emission(string room) => AverageEmission(root, map, room);
+            var names = map.rooms.Select(r => r.n).Distinct().ToList();
+            string LightOf(string room) => map.rooms.First(r => r.n == room).light;
+            var darkGlow = names.Where(r => LightOf(r) == "dark").Select(Emission).DefaultIfEmpty(0).Max();
+            var normalGlow = names.Where(r => LightOf(r) == "normal").Select(Emission).ToList();
+            var brightGlow = names.Where(r => LightOf(r) == "bright").Select(Emission).ToList();
+            Check(darkGlow == 0 && normalGlow.Count > 0 && normalGlow.Min() > 0 && brightGlow.Count > 0 && brightGlow.Min() > normalGlow.Max(),
+                "dark places are dark and the hall is bright");
+            CheckLandmarks(root, map, Check);
+            var renderers = root.GetComponentsInChildren<Renderer>();
+            Check(root.GetComponentsInChildren<MeshFilter>().All(f => f.sharedMesh != null && f.GetComponent<Renderer>().sharedMaterial != null),
+                "every surface has a mesh and a material");
+            Check(renderers.SelectMany(r => r.sharedMaterials).Concat(root.GetComponentsInChildren<MeshFilter>().Select(f => (Object)f.sharedMesh))
+                .All(o => o != null && !AssetDatabase.Contains(o)), "no mesh or material is saved as an asset");
+            Check(root.Find("Ceilings").GetComponentsInChildren<Renderer>().All(r => r.gameObject.layer == PrototypeLevelLayout.RoofLayer) &&
+                root.Find("Ceilings").childCount > 0, "the ceilings are on the roof layer");
+            Check(string.IsNullOrEmpty(root.gameObject.scene.path), "the scene is not saved");
+            if (failed.Count > 0) throw new InvalidOperationException("New Floor 1 scene: " + failed.Count + " checks failed: " + string.Join(" | ", failed));
+            Debug.Log("[BPVP-FLOOR1-SCENE] PASS checks=" + checks + "; walls=" + Count("Walls") + " blocks=" + Count("Blocks") +
+                " surfaces=" + Count("Surfaces") + " renderers=" + renderers.Length);
+        }
+
+        // The test walk in Play mode, in batch: -executeMethod BackroomsPvP.Editor.FloorOneDraftChecks.Walk (without -quit).
+        // Part 1 follows the round with the walker's own movement code; parts 2 to 5 drive it directly in steps of 0.02 s.
+        private const float Step = 0.02f, StallSeconds = 3, RealLimit = 300;
+        private static readonly string[] Stops = { "Start", "Station 1", "Station 2", "Station 3", "Exit" };
+        private static string phase;
+        private static double began;
+        private static int code, lastIndex, checks;
+        private static float lastProgress;
+        private static int lowPushes, roundGates;
+        private static FloorOneMap walkMap;
+        private static FloorDraftWalker walker;
+        private static List<int> legEnds;
+        private static List<(float seconds, float metres)> legs;
+        private static readonly List<string> errors = new List<string>();
+
+        public static void Walk()
+        {
+            errors.Clear(); checks = 0; code = 2; phase = "enter"; walkFailed = 0;
+            walkAll = Environment.GetCommandLineArgs().Contains("-allChecks");
+            Application.logMessageReceived -= Observe; Application.logMessageReceived += Observe;
+            walkMap = FloorOneMap.Load();
+            FloorOneDraft.MayLeaveScene = () => true;
+            FloorOneDraft.Open();
+            began = EditorApplication.timeSinceStartup;
+            EditorApplication.update -= Tick; EditorApplication.update += Tick;
+            EditorApplication.EnterPlaymode();
+        }
+
+        private static void Observe(string message, string stack, LogType type)
+        {
+            if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(type + ": " + message);
+        }
+
+        private static bool walkAll;
+        private static int walkFailed;
+        private static void Check(bool ok, string why)
+        {
+            if (!ok && !walkAll) throw new InvalidOperationException(why);
+            if (!ok) { walkFailed++; Debug.Log("[BPVP-FLOOR1-WALK] FAIL " + why); }
+            checks++;
+        }
+
+        private static void Tick()
+        {
+            try
+            {
+                if (phase == "exit")
+                {
+                    if (EditorApplication.isPlaying) return;
+                    EditorApplication.update -= Tick;
+                    Application.logMessageReceived -= Observe;
+                    EditorApplication.Exit(code);
+                    return;
+                }
+                if (EditorApplication.timeSinceStartup - began > RealLimit)
+                    throw new InvalidOperationException("the walk took more than " + RealLimit + " real seconds" + (walker != null ? ", at " + walker.transform.position : ""));
+                if (phase == "enter")
+                {
+                    if (!EditorApplication.isPlaying) return;
+                    walker = Object.FindAnyObjectByType<FloorDraftWalker>();
+                    if (walker == null) return;
+                    Time.captureDeltaTime = Step;
+                    walker.Restart(false);
+                    var route = new List<Vector3>();
+                    legEnds = new List<int>(); legs = new List<(float, float)>();
+                    for (int i = 1; i < Stops.Length; i++)
+                    {
+                        // Through the gates the survivor can lift; not through a locked one.
+                        var way = walkMap.Way(walkMap.Middle(Stops[i - 1]), walkMap.Middle(Stops[i]), false, true);
+                        Check(way.Count > 0, "there is a way from " + Stops[i - 1] + " to " + Stops[i] + " without the card or a locked gate");
+                        route.AddRange(route.Count > 0 ? way.Skip(1) : way);
+                        legEnds.Add(route.Count - 1);
+                    }
+                    walker.Route = route.ToArray();
+                    lastIndex = -1; lastProgress = Time.time;
+                    phase = "round";
+                    return;
+                }
+                if (phase == "round")
+                {
+                    if (walker.RouteIndex > lastIndex) { lastIndex = walker.RouteIndex; lastProgress = Time.time; }
+                    while (legs.Count < legEnds.Count && (walker.RouteIndex > legEnds[legs.Count] || walker.RouteDone))
+                        legs.Add((walker.Seconds, walker.Metres));
+                    if (walker.RouteDone) { Finish(); return; }
+                    if (Time.time - lastProgress > StallSeconds && walkAll)
+                    {
+                        Check(false, "the round goes on; it got no closer for " + StallSeconds + " s at " + walker.transform.position + ", way point " + walker.RouteIndex + " of " + walker.Route.Length);
+                        Finish(); return;
+                    }
+                    if (Time.time - lastProgress > StallSeconds)
+                        throw new InvalidOperationException("the walker reaches the exit past all three stations; it got no closer for " + StallSeconds +
+                            " s at " + walker.transform.position + ", way point " + walker.RouteIndex + " of " + walker.Route.Length);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.Log("[BPVP-FLOOR1-WALK] FAIL " + e.Message + "\n" + e.StackTrace);
+                End(2);
+            }
+        }
+
+        private static void End(int exitCode)
+        {
+            code = exitCode; phase = "exit";
+            Time.captureDeltaTime = 0;
+            if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode();
+        }
+
+        private static void Finish()
+        {
+            var map = walkMap;
+            // 1. The whole round without a card.
+            Check(walker.RouteDone, "the walker reaches the exit past all three stations");
+            // The walker follows the shortest way of the drawing; it may only cut the 0.5 m grid's corners, never walk more.
+            float wayMetres = 0;
+            for (int i = 1; i < walker.Route.Length; i++) wayMetres += Vector3.Distance(walker.Route[i - 1], walker.Route[i]);
+            Check(walker.Metres > 0.9f * wayMetres && walker.Metres < wayMetres + 1, "the round is as long as the drawing's way, " + wayMetres.ToString("0") +
+                " m (cut corners down to 90%), not " + walker.Metres.ToString("0"));
+            float moving = walker.Seconds - walker.HoldSeconds;
+            Check(Mathf.Abs(walker.Metres / moving - 4f) < 0.1f, "a survivor walks 4 m/s while not holding E, not " + walker.Metres / moving);
+            // The walker lifts every gate on its way, with E, like a player.
+            var onWay = walker.Gates.Where(g => walker.Route.Any(p => g.Opening.Contains(new Vector3(p.x, 1, p.z)))).ToList();
+            Check(onWay.Count > 0 && walker.GatesOpened == onWay.Count && onWay.All(g => g.Open && !g.LockedAtStart) &&
+                Mathf.Abs(walker.HoldSeconds - onWay.Count * FloorDraftWalker.SurvivorLiftSeconds) < onWay.Count * Step + 0.01f,
+                "the round lifts every gate on its way (" + onWay.Count + "), " + FloorDraftWalker.SurvivorLiftSeconds + " s each, none locked; lifted " + walker.GatesOpened + " in " + walker.HoldSeconds.ToString("0.00") + " s");
+            roundGates = onWay.Count;
+            var report = new List<string>();
+            for (int i = 0; i < legs.Count; i++)
+            {
+                var before = i == 0 ? (0f, 0f) : legs[i - 1];
+                report.Add($"{Stops[i]} -> {Stops[i + 1]}: {legs[i].metres - before.Item2:0} m, {legs[i].seconds - before.Item1:0.0} s");
+            }
+            float roundMetres = walker.Metres;
+            Debug.Log("[BPVP-FLOOR1-WALK] round " + walker.Metres.ToString("0") + " m (way on the grid " + wayMetres.ToString("0") + " m) in " + walker.Seconds.ToString("0.0") + " s, of which " +
+                walker.HoldSeconds.ToString("0.0") + " s lifting " + walker.GatesOpened + " gates; " + string.Join("; ", report));
+            float roundSeconds = walker.Seconds;
+
+            // 2. Speeds, one second each, in Cell Row, driven directly.
+            walker.enabled = false;
+            var row = map.BodyPlaces().Where(c => map.RoomAt(c).n == "Cell Row").ToList();
+            float rowX = (float)row.Average(r => r.x), rowZ = (float)row.Average(r => r.y);
+            var west = row.OrderBy(c => c.x).ThenBy(c => Mathf.Abs(c.y - rowZ)).First();
+            var middle = FloorOneMap.Centre(row.OrderBy(c => Mathf.Abs(c.x - rowX) + Mathf.Abs(c.y - rowZ)).First());
+            float SpeedOf(Vector2 axes, bool sprint, bool monster)
+            {
+                walker.Restart(monster);
+                walker.PlaceAt(middle, 90);
+                for (int i = 0; i < 5; i++) walker.Move(Vector2.zero, false, Step); // settle on the floor
+                walker.PlaceAt(new Vector3(middle.x, walker.transform.position.y, middle.z), 90);
+                Vector3 from = walker.transform.position;
+                for (int i = 0; i < 50; i++) walker.Move(axes, sprint, Step);
+                var moved = walker.transform.position - from; moved.y = 0;
+                return moved.magnitude;
+            }
+            void Near(float expected, float actual, string what) => Check(Mathf.Abs(expected - actual) < 0.05f, what + " moves " + expected + " m/s, not " + actual);
+            Near(5.5f, SpeedOf(Vector2.up, true, false), "a sprinting survivor");
+            Near(2.4f, SpeedOf(Vector2.down, true, false), "a survivor walking backwards with Shift");
+            Near(4f, SpeedOf(Vector2.up, false, false), "a walking survivor");
+            Near(4.8f, SpeedOf(Vector2.up, true, true), "the monster with Shift");
+            walker.Restart(false);
+            walker.PlaceAt(FloorOneMap.Centre(west), 90);
+            int sprintSteps = 0;
+            for (int i = 0; i < 400 && (i == 0 || walker.Sprinting); i++) { walker.Move(Vector2.up, true, Step); if (walker.Sprinting) sprintSteps++; }
+            Check(Mathf.Abs(sprintSteps * Step - 3f) < 0.05f, "a full bar lasts 3 seconds, not " + sprintSteps * Step);
+
+            // 3. Pushing: at the middle of every area, one second of sprint in each of eight directions.
+            var pushes = new List<(string room, Vector3 at)>();
+            foreach (string name in map.rooms.Select(r => r.n).Distinct())
+                for (int d = 0; d < 8; d++)
+                {
+                    walker.Restart(false);
+                    walker.PlaceAt(map.Middle(name), d * 45);
+                    for (int i = 0; i < 50; i++) walker.Move(Vector2.up, true, Step);
+                    pushes.Add((name + " " + d * 45, walker.transform.position));
+                }
+            var lost = pushes.Where(p => !map.IsFree(FloorOneMap.CellAt(p.at)) || Mathf.Abs(p.at.y) >= 0.1f).Take(5).ToList();
+            Check(lost.Count == 0, "pushing into walls never leaves the floor: " + string.Join(" ", lost.Select(p => p.room + " " + p.at.ToString("F2"))));
+            // Low things are cover for later, not steps: sprinting into each one for a second from its nearest body place, from
+            // every side, the body neither climbs it nor gets into it.
+            var controller = walker.GetComponent<CharacterController>();
+            Check(controller.stepOffset <= 0.3f + 0.0001f, "the body's step stays 0.3 m, not " + controller.stepOffset);
+            var low = map.solids.Where(b => !b.full && b.h < 2.0f + 0.001f).ToList();
+            var climbed = new List<string>();
+            lowPushes = 0;
+            foreach (var b in low)
+            {
+                var rect = Rect.MinMaxRect(b.r[0], b.r[1], b.r[2], b.r[3]);
+                var centre = new Vector3(rect.center.x, 0, rect.center.y);
+                foreach (var side in FloorOneMap.Sides)
+                {
+                    // The body place nearest to the middle of this side of the block, within 1.5 m of it.
+                    var mid = centre + new Vector3(side.x * rect.width / 2, 0, side.y * rect.height / 2);
+                    var places = map.PlacesBesideGates().Where(c => Vector3.Distance(FloorOneMap.Centre(c), mid) < 1.5f).OrderBy(c => Vector3.Distance(FloorOneMap.Centre(c), mid)).ToList();
+                    if (places.Count == 0) continue;
+                    var from = FloorOneMap.Centre(places[0]);
+                    var look = new Vector3(Mathf.Clamp(from.x, rect.xMin, rect.xMax), 0, Mathf.Clamp(from.z, rect.yMin, rect.yMax)) - from;
+                    if (look.sqrMagnitude < 0.0001f) continue;
+                    walker.Restart(false);
+                    walker.PlaceAt(from, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+                    for (int i = 0; i < 50; i++) walker.Move(Vector2.up, true, Step);
+                    lowPushes++;
+                    var p = walker.transform.position;
+                    bool inside = p.x > rect.xMin - 0.3f && p.x < rect.xMax + 0.3f && p.z > rect.yMin - 0.3f && p.z < rect.yMax + 0.3f;
+                    if (p.y > 0.1f || inside) climbed.Add(string.Join(",", b.r) + " h " + b.h + " from " + side + " at " + p.ToString("F2"));
+                }
+            }
+            Check(low.Count > 0 && lowPushes >= low.Count && climbed.Count == 0, "the body gets onto or into no low object (" + low.Count + " objects, " + lowPushes +
+                " pushes); not " + string.Join(" | ", climbed.Take(4)));
+
+            // 4. Things.
+            walker.Restart(false);
+            var things = walker.Things.Cast<Transform>().ToList();
+            var item = things.First(t => t.name == "Item");
+            var itemAt = item.position;
+            var startPlace = map.BodyPlaces().Where(c => map.RoomAt(c).n == "Start" && !map.IsCarved(c + new Vector2Int(0, 2)) &&
+                map.IsFree(FloorOneMap.CellAt(FloorOneMap.Centre(c) + new Vector3(1.1f, 0, 0)))).OrderBy(c => c.x).First();
+            var spot = FloorOneMap.Centre(startPlace);
+            walker.PlaceAt(spot, 0);
+            item.position = spot + new Vector3(1.1f, 0.125f, 0);
+            bool takeAlongWall = walker.CanTake(item);
+            item.position = spot + new Vector3(0, 0.125f, 1.1f);
+            bool takeThroughWall = walker.CanTake(item);
+            item.position = itemAt;
+            Check(takeAlongWall && !takeThroughWall, "an item cannot be taken through a wall (along the wall " + takeAlongWall + ", through it " + takeThroughWall + ")");
+            var doors = walker.CardDoors.Cast<Transform>().ToList();
+            var door = doors[0];
+            var doorBox = door.GetComponent<BoxCollider>().bounds;
+            var beside = map.BodyPlaces().Select(FloorOneMap.Centre).Where(p => !map.IsCardDoor(FloorOneMap.CellAt(p)))
+                .OrderBy(p => Vector3.Distance(new Vector3(p.x, doorBox.center.y, p.z), doorBox.ClosestPoint(new Vector3(p.x, doorBox.center.y, p.z)))).First();
+            walker.Restart(false);
+            walker.PlaceAt(beside, 0);
+            walker.Move(Vector2.zero, false, Step);
+            bool doorClosedWithoutCard = door.gameObject.activeSelf;
+            walker.HasCard = true;
+            walker.Move(Vector2.zero, false, Step);
+            bool doorOpenWithCard = !door.gameObject.activeSelf;
+            bool otherDoorsStillClosed = doors.Skip(1).All(d => d.gameObject.activeSelf);
+            Check(doorClosedWithoutCard && doorOpenWithCard && otherDoorsStillClosed, "the card opens only the door in front of the walker (" +
+                doorClosedWithoutCard + " " + doorOpenWithCard + " " + otherDoorsStillClosed + ")");
+            walker.Restart(true);
+            walker.PlaceAt(FloorOneMap.Centre(map.BodyPlaces().OrderBy(c => Vector3.Distance(FloorOneMap.Centre(c), new Vector3(itemAt.x, 0, itemAt.z))).First()), 0);
+            walker.Move(Vector2.zero, false, Step);
+            bool monsterLightOff = !walker.ToggleFlashlight() && !walker.FlashlightOn;
+            Check(walker.ItemsFound == 0 && item.gameObject.activeSelf && monsterLightOff, "the monster takes nothing and has no flashlight");
+            walker.Restart(false);
+            int Shown(string name) => things.Count(t => t.name == name && t.gameObject.activeSelf);
+            Check(Shown("Stun gun spot") == 1 && Shown("Card spot") == 1 && Shown("Item") == map.items.Count(i => i.n == "Item"), "one stun gun and one card per round");
+            Check(walker.ToggleFlashlight() && walker.FlashlightOn && walker.ToggleFlashlight() && !walker.FlashlightOn, "a survivor's F turns the flashlight on and off");
+
+            // 5. Landmarks move: every warning lamp blinks slowly (glow only), the red lamp swells, the water drips.
+            walker.AnimateLandmarks(0.3f); float lampOn = walker.WarningGlow, redLow = walker.RedLampLight;
+            walker.AnimateLandmarks(1.7f); float lampOff = walker.WarningGlow, redHigh = walker.RedLampLight;
+            walker.AnimateLandmarks(2.9f); float lampAgain = walker.WarningGlow;
+            var drop = walker.Landmarks.Find("dripping water/Drop");
+            walker.AnimateLandmarks(0.1f); float dropHigh = drop != null ? drop.localPosition.y : 0;
+            walker.AnimateLandmarks(0.6f); float dropLow = drop != null ? drop.localPosition.y : 0;
+            Check(walker.WarningLamps == map.landmarks.Count(l => l.n == "warning lamp") && lampOn > 10 * lampOff && Mathf.Abs(lampAgain - lampOn) < 0.001f,
+                "every warning lamp blinks slowly (" + walker.WarningLamps + " lamps, on " + lampOn + ", off " + lampOff + ")");
+            Check(redHigh > 1.5f && redLow < 0.5f && dropHigh > dropLow + 0.5f, "the red lamp swells and the water drips");
+            walker.AnimateLandmarks(0f); float dropStart = drop != null ? drop.localPosition.y : 0;
+            float dropCeiling = drop != null ? map.Ceiling(FloorOneMap.CellAt(drop.parent.position)) : 0;
+            Check(drop != null && Mathf.Abs(dropStart - (dropCeiling - 0.05f)) < 0.01f && Mathf.Abs(walker.DropFrom - (dropCeiling - 0.05f)) < 0.01f,
+                "the water drop starts at the local ceiling (" + dropCeiling + " m), not at " + dropStart);
+
+            // 6. The map on M: square picture, 90% of the view's height, drawn 1:1 (sharp), the dot on the right room of the picture.
+            foreach (var view in new[] { new Vector2Int(1920, 1080), new Vector2Int(2880, 1800) })
+            {
+                Check(walker.MapFor(view.x, view.y, out var frame), "the map picture " + walker.MapFile + " is loaded");
+                var shown = walker.MapShown;
+                Check(Mathf.Abs(frame.height - 0.9f * view.y) <= 1 && shown.width == (int)frame.width && shown.height == (int)frame.height,
+                    "the map fills 90% of a " + view + " view and is drawn pixel for pixel (" + frame + ", picture " + shown.width + "x" + shown.height + ")");
+                foreach (string name in new[] { "Start", "Exit", "Cell Row", "Pump Hall", "Offices", "Monster start" })
+                {
+                    ColorUtility.TryParseHtmlString(map.rooms.First(r => r.n == name).color, out var colour);
+                    var places = map.BodyPlaces().Where(c => map.RoomAt(c).n == name).ToList();
+                    var sample = Enumerable.Range(0, 20).Select(i => places[i * places.Count / 20]).ToList();
+                    int same = sample.Count(c =>
+                    {
+                        var dot = walker.MapDot(frame, FloorOneMap.Centre(c));
+                        var pixel = shown.GetPixel(Mathf.FloorToInt(dot.x - frame.x), shown.height - 1 - Mathf.FloorToInt(dot.y - frame.y));
+                        return Mathf.Abs(pixel.r - colour.r) + Mathf.Abs(pixel.g - colour.g) + Mathf.Abs(pixel.b - colour.b) < 0.15f;
+                    });
+                    Check(same >= 12, "the map dot lies on " + name + " in the picture (" + same + " of 20 places in its colour)");
+                }
+            }
+
+            GatesKeysJumpCrouch(map);
+
+            // 7. Play mode keeps the scene whole and the log quiet.
+            var root = GameObject.Find(FloorOneDraft.RootName).transform;
+            Check(root.GetComponentsInChildren<MeshFilter>().All(f => f.sharedMesh != null && f.GetComponent<Renderer>().sharedMaterial != null),
+                "no surface is lost when Play mode starts");
+            Check(errors.Count == 0, "Play mode logs no error: " + string.Join(" | ", errors));
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null) PlayPictures(map);
+            walker.enabled = true;
+            if (walkFailed > 0) throw new InvalidOperationException(walkFailed + " walk checks failed");
+            Debug.Log("[BPVP-FLOOR1-WALK] PASS checks=" + checks + "; round " + roundMetres.ToString("0") + " m in " + roundSeconds.ToString("0.0") + " s through " + roundGates + " gates; pushes=" + pushes.Count +
+                " highest y=" + pushes.Max(p => p.at.y).ToString("0.000") + "; low objects pushed " + lowPushes + " times");
+            End(0);
+        }
+
+        // 8. Gates, keys, jump and crouch, driven directly in steps of 0.02 s through the walker's own controls.
+        private static void GatesKeysJumpCrouch(FloorOneMap map)
+        {
+            var gates = walker.Gates;
+            var controller = walker.GetComponent<CharacterController>();
+            Check(gates.Length == map.bars.Length && gates.Length > 0, "the walker knows every gate (" + gates.Length + " of " + map.bars.Length + ")");
+            if (gates.Length == 0) gates = new FloorDraftWalker.Gate[0];
+            var body = new HashSet<Vector2Int>(map.PlacesBesideGates());
+            Vector3 Normal(FloorDraftWalker.Gate g) => g.Opening.size.x < g.Opening.size.z ? Vector3.right : Vector3.forward;
+            Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
+            bool Has(FloorDraftWalker.Gate g, float side) => body.Contains(FloorOneMap.CellAt(Flat(g.Opening.center) + Normal(g) * side));
+            float Across(FloorDraftWalker.Gate g) => Vector3.Dot(walker.transform.position - Flat(g.Opening.center), Normal(g));
+            void Face(FloorDraftWalker.Gate g, float side, float distance = 1f)
+            {
+                var at = Flat(g.Opening.center) + Normal(g) * side * distance;
+                var look = -Normal(g) * side;
+                walker.PlaceAt(at, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+                for (int i = 0; i < 5; i++) walker.Move(Vector2.zero, false, Step);
+                walker.Interact(false, Step);
+            }
+            int Hold(int most, Func<bool> done, Action every = null)
+            {
+                for (int i = 1; i <= most; i++) { walker.Interact(true, Step); every?.Invoke(); if (done()) return i; }
+                return -1;
+            }
+            bool Took(int steps, float seconds) => steps > 0 && Mathf.Abs(steps * Step - seconds) <= Step + 0.001f;
+            void Forward(int steps) { for (int i = 0; i < steps; i++) walker.Move(Vector2.up, false, Step); }
+            bool CollidersOn(FloorDraftWalker.Gate g) => g.Bars.GetComponents<BoxCollider>().All(c => c.enabled);
+            bool CollidersOff(FloorDraftWalker.Gate g) => g.Bars.GetComponents<BoxCollider>().All(c => !c.enabled);
+
+            // Jump: the feet rise about 1 m; onto a 0.8 m desk, not onto a 1.1 m thing.
+            var row = map.BodyPlaces().Where(c => map.RoomAt(c).n == "Cell Row").ToList();
+            var middle = FloorOneMap.Centre(row.OrderBy(c => Mathf.Abs(c.x - (float)row.Average(r => r.x)) + Mathf.Abs(c.y - (float)row.Average(r => r.y))).First());
+            walker.Restart(false); walker.PlaceAt(middle, 90);
+            for (int i = 0; i < 10; i++) walker.Move(Vector2.zero, false, Step);
+            float ground = walker.transform.position.y, apex = ground;
+            bool jumped = walker.Jump(), twice = true;
+            for (int i = 0; i < 80; i++) { walker.Move(Vector2.zero, false, Step); apex = Mathf.Max(apex, walker.transform.position.y); if (i == 5) twice = walker.Jump(); }
+            Check(jumped && !twice && Mathf.Abs(apex - ground - FloorDraftWalker.JumpApex) < 0.05f, "a jump lifts the feet " + (apex - ground).ToString("0.000") + " m, about " + FloorDraftWalker.JumpApex + ", once until landing");
+            int Onto(FloorOneMap.Block b, out int tries)
+            {
+                var rect = Rect.MinMaxRect(b.r[0], b.r[1], b.r[2], b.r[3]); int landed = 0; tries = 0;
+                foreach (var side in FloorOneMap.Sides)
+                {
+                    var mid = new Vector3(rect.center.x + side.x * rect.width / 2, 0, rect.center.y + side.y * rect.height / 2);
+                    var places = body.Where(c => Vector3.Distance(FloorOneMap.Centre(c), mid) < 1.5f).OrderBy(c => Vector3.Distance(FloorOneMap.Centre(c), mid)).ToList();
+                    if (places.Count == 0) continue;
+                    var from = FloorOneMap.Centre(places[0]);
+                    var look = new Vector3(Mathf.Clamp(from.x, rect.xMin, rect.xMax), 0, Mathf.Clamp(from.z, rect.yMin, rect.yMax)) - from;
+                    if (look.sqrMagnitude < 0.0001f) continue;
+                    walker.Restart(false); walker.PlaceAt(from, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+                    Forward(30); walker.Jump(); tries++;
+                    // Landed: standing on its top at some step of the next 1.2 s.
+                    for (int i = 0; i < 60; i++)
+                    {
+                        walker.Move(Vector2.up, false, Step);
+                        var p = walker.transform.position;
+                        if (walker.Grounded && rect.Contains(new Vector2(p.x, p.z)) && Mathf.Abs(p.y - b.h) < 0.15f) { landed++; break; }
+                    }
+                }
+                return landed;
+            }
+            var desks = map.solids.Where(b => !b.full && Mathf.Abs(b.h - 0.8f) < 0.001f).ToList();
+            var high = map.solids.Where(b => !b.full && Mathf.Abs(b.h - 1.1f) < 0.001f).ToList();
+            int deskTries = 0, highTries = 0, highLanded = 0;
+            var deskLanded = desks.Select(b => { int l = Onto(b, out int t); deskTries += t; return l; }).ToList();
+            foreach (var b in high) { highLanded += Onto(b, out int t); highTries += t; }
+            Check(desks.Count > 0 && deskLanded.All(l => l > 0) && high.Count > 0 && highTries > 0 && highLanded == 0, "a jump lands on every 0.8 m desk (" + string.Join(", ", deskLanded) + " of " + deskTries +
+                " tries) and on no 1.1 m thing (" + highLanded + " of " + highTries + ")");
+
+            // Crouch: 1.1 m body, eye at 0.9 m, 2 m/s, no sprint; standing up only where there is room.
+            walker.Restart(false); walker.PlaceAt(middle, 90);
+            for (int i = 0; i < 5; i++) walker.Move(Vector2.zero, false, Step);
+            bool down = walker.SetCrouch(true);
+            var from0 = walker.transform.position;
+            for (int i = 0; i < 50; i++) walker.Move(Vector2.up, true, Step);
+            float crouchSpeed = Vector3.Distance(Flat(from0), Flat(walker.transform.position));
+            Check(down && walker.Crouching && Mathf.Abs(controller.height - FloorDraftWalker.CrouchHeight) < 0.001f && Mathf.Abs(walker.Eye.transform.localPosition.y - FloorDraftWalker.CrouchEye) < 0.001f &&
+                Mathf.Abs(crouchSpeed - FloorDraftWalker.CrouchSpeed) < 0.05f && !walker.Sprinting, "crouching: body " + controller.height + " m, eye " + walker.Eye.transform.localPosition.y + " m, " +
+                crouchSpeed.ToString("0.00") + " m/s with Shift held, no sprint");
+            Check(walker.SetCrouch(false) && !walker.Crouching && Mathf.Abs(controller.height - FloorDraftWalker.StandHeight) < 0.001f && Mathf.Abs(walker.Eye.transform.localPosition.y - FloorDraftWalker.StandEye) < 0.001f,
+                "standing up again in the open");
+            // Nothing on the floor itself hangs low enough to crawl under; the low places are the tops of tall blocks under a
+            // ceiling. A crouched body put on one cannot stand up there.
+            var shelf = map.solids.FirstOrDefault(b => !b.full && b.h >= 2f && b.r[2] - b.r[0] >= 1f && b.r[3] - b.r[1] >= 1f &&
+                FloorOneMap.Cells(b.r).Max(c => map.Ceiling(c)) - b.h < FloorDraftWalker.StandHeight && FloorOneMap.Cells(b.r).Max(c => map.Ceiling(c)) - b.h > FloorDraftWalker.CrouchHeight + 0.1f);
+            Check(shelf != null, "there is a block top under a ceiling lower than a standing body");
+            walker.Restart(false); walker.SetCrouch(true);
+            walker.PlaceAt(new Vector3((shelf.r[0] + shelf.r[2]) / 2, shelf.h + 0.02f, (shelf.r[1] + shelf.r[3]) / 2), 0);
+            for (int i = 0; i < 10; i++) walker.Move(Vector2.zero, false, Step);
+            bool stood = walker.SetCrouch(false);
+            Check(!stood && walker.Crouching && Mathf.Abs(controller.height - FloorDraftWalker.CrouchHeight) < 0.001f, "standing up is refused under a ceiling " +
+                (FloorOneMap.Cells(shelf.r).Max(c => map.Ceiling(c)) - shelf.h).ToString("0.0") + " m above a block top (" + string.Join(",", shelf.r) + ")");
+            Debug.Log("[BPVP-FLOOR1-WALK] no low overhang stands on the floor itself; the stand-up test uses the top of the " + shelf.h + " m block at " + string.Join(",", shelf.r));
+
+            // No way out by jumping: against every solid from every side, jumping whenever on the ground, and from the top of every
+            // low block a body fits on, in eight directions. The body stays over drawn floor and under the local ceiling.
+            int moves = 0; float highest = 0; var outside = new List<string>();
+            void Watch(string what)
+            {
+                var p = walker.transform.position; var cell = FloorOneMap.CellAt(p); moves++;
+                highest = Mathf.Max(highest, p.y);
+                if (!map.IsCarved(cell) || p.y + controller.height > map.Ceiling(cell) + 0.05f || p.y < -0.1f) outside.Add(what + " at " + p.ToString("F2"));
+            }
+            void Spring(string what, int steps)
+            {
+                for (int i = 0; i < steps && outside.Count < 5; i++) { if (walker.Grounded) walker.Jump(); walker.Move(Vector2.up, true, Step); Watch(what); }
+            }
+            foreach (var b in map.solids)
+            {
+                var rect = Rect.MinMaxRect(b.r[0], b.r[1], b.r[2], b.r[3]);
+                foreach (var side in FloorOneMap.Sides)
+                {
+                    var mid = new Vector3(rect.center.x + side.x * rect.width / 2, 0, rect.center.y + side.y * rect.height / 2);
+                    var places = body.Where(c => Vector3.Distance(FloorOneMap.Centre(c), mid) < 1.5f).OrderBy(c => Vector3.Distance(FloorOneMap.Centre(c), mid)).ToList();
+                    if (places.Count == 0) continue;
+                    var from = FloorOneMap.Centre(places[0]);
+                    var look = new Vector3(Mathf.Clamp(from.x, rect.xMin, rect.xMax), 0, Mathf.Clamp(from.z, rect.yMin, rect.yMax)) - from;
+                    walker.Restart(false); walker.PlaceAt(from, Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg);
+                    Spring("against " + string.Join(",", b.r) + " h " + map.Top(b), 75);
+                }
+                float ceiling = FloorOneMap.Cells(b.r).Max(c => map.Ceiling(c));
+                if (b.full || rect.width < 0.8f || rect.height < 0.8f || ceiling - b.h < FloorDraftWalker.StandHeight + 0.1f) continue;
+                for (int d = 0; d < 8; d++)
+                {
+                    walker.Restart(false); walker.PlaceAt(new Vector3(rect.center.x, b.h + 0.02f, rect.center.y), d * 45);
+                    Spring("from the top of " + string.Join(",", b.r) + " h " + b.h, 75);
+                }
+            }
+            Check(moves > 10000 && outside.Count == 0, "no jump leaves the floor or rises through a ceiling (" + moves + " steps, highest feet " + highest.ToString("0.00") + " m); out: " + string.Join(" | ", outside));
+            Debug.Log("[BPVP-FLOOR1-WALK] jump tour: " + moves + " steps, highest feet " + highest.ToString("0.00") + " m");
+            walker.Restart(false);
+            GatesAndKeys(map, gates, body, controller, Normal, Flat, Has, Across, Face, Hold, Took, Forward, CollidersOn, CollidersOff);
+        }
+
+        private static void GatesAndKeys(FloorOneMap map, FloorDraftWalker.Gate[] gates, HashSet<Vector2Int> body, CharacterController controller,
+            Func<FloorDraftWalker.Gate, Vector3> Normal, Func<Vector3, Vector3> Flat, Func<FloorDraftWalker.Gate, float, bool> Has, Func<FloorDraftWalker.Gate, float> Across,
+            Action<FloorDraftWalker.Gate, float, float> Face3, Func<int, Func<bool>, Action, int> Hold3, Func<int, float, bool> Took, Action<int> Forward,
+            Func<FloorDraftWalker.Gate, bool> CollidersOn, Func<FloorDraftWalker.Gate, bool> CollidersOff)
+        {
+            void Face(FloorDraftWalker.Gate g, float side) => Face3(g, side, 1f);
+            int Hold(int most, Func<bool> done, Action every = null) => Hold3(most, done, every);
+            var open = gates.First(g => !g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));
+            // Survivor: lift 1.0 s, walk through; a body in the opening stops the pull-down; pull down 0.5 s; no jumping or crouching through.
+            walker.Restart(false); Face(open, -1);
+            int n = Hold(200, () => open.Open);
+            Check(Took(n, FloorDraftWalker.SurvivorLiftSeconds) && CollidersOff(open) && Mathf.Abs(open.Bars.localPosition.y - FloorDraftWalker.GateHeight) < 0.001f,
+                "a survivor lifts a gate in " + FloorDraftWalker.SurvivorLiftSeconds + " s, fully into the wall piece, collider off (" + n * Step + " s)");
+            walker.Interact(false, Step); Forward(50);
+            Check(Across(open) > 0.3f, "a survivor walks through the lifted gate");
+            walker.PlaceAt(Flat(open.Opening.center), Mathf.Atan2(Normal(open).x, Normal(open).z) * Mathf.Rad2Deg);
+            walker.Interact(false, Step);
+            n = Hold(50, () => !open.Open);
+            Check(n < 0 && open.Open && walker.GateText.Contains("stand"), "a gate is not pulled down on a body in the opening (" + walker.GateText + ")");
+            Face(open, -1);
+            n = Hold(200, () => !open.Open);
+            Check(Took(n, FloorDraftWalker.PullDownSeconds) && CollidersOn(open) && Mathf.Abs(open.Bars.localPosition.y) < 0.001f, "a survivor pulls an open gate down in " + FloorDraftWalker.PullDownSeconds + " s (" + n * Step + " s)");
+            Face(open, -1); walker.SetCrouch(true); Forward(60);
+            float crouched = Across(open); walker.SetCrouch(false);
+            Face(open, -1);
+            for (int k = 0; k < 4; k++) { walker.Jump(); Forward(40); }
+            Check(crouched < -0.3f && Across(open) < -0.3f, "nobody passes a closed gate crouching (" + crouched.ToString("0.00") + ") or jumping (" + Across(open).ToString("0.00") + ")");
+            // Monster: lift 0.5 s.
+            walker.Restart(true); Face(open, -1);
+            n = Hold(200, () => open.Open);
+            Check(Took(n, FloorDraftWalker.MonsterLiftSeconds), "the monster lifts an unlocked gate in " + FloorDraftWalker.MonsterLiftSeconds + " s (" + n * Step + " s)");
+
+            // Locked: no key, a key from the floor, unlocked for good; the monster breaks it and it stays broken.
+            var locked = gates.First(g => g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));
+            walker.Restart(false); Face(locked, -1);
+            n = Hold(100, () => locked.Open || !locked.Locked);
+            Check(n < 0 && locked.Locked && !locked.Open && walker.GateText.ToLowerInvariant().Contains("key"), "a survivor without a key cannot open a locked gate (" + walker.GateText + ")");
+            var key = walker.Things.Cast<Transform>().First(t => t.name == "Key");
+            var keyAt = FloorOneMap.Centre(body.OrderBy(c => Vector3.Distance(FloorOneMap.Centre(c), Flat(key.position))).First());
+            walker.PlaceAt(keyAt, 0); walker.Move(Vector2.zero, false, Step);
+            Check(walker.Keys == 1 && !key.gameObject.activeSelf, "a survivor picks up a key like an item (" + walker.Keys + " keys)");
+            Face(locked, -1);
+            walker.Interact(true, Step);
+            bool unlocked = walker.Keys == 0 && !locked.Locked && !locked.Locks.gameObject.activeSelf;
+            n = Hold(200, () => locked.Open);
+            Check(unlocked && Took(n + 1, FloorDraftWalker.SurvivorLiftSeconds), "a key unlocks the gate at once, is used up, and the gate lifts as usual (" + (n + 1) * Step + " s)");
+            walker.Interact(false, Step);
+            n = Hold(200, () => !locked.Open); walker.Interact(false, Step);
+            int again = Hold(200, () => locked.Open);
+            Check(Took(n, FloorDraftWalker.PullDownSeconds) && Took(again, FloorDraftWalker.SurvivorLiftSeconds) && walker.Keys == 0 && !locked.Locked, "the gate stays unlocked: pulled down and lifted again without a key");
+            walker.Restart(true); Face(locked, -1);
+            string heard = "";
+            n = Hold(400, () => locked.Broken, () => { if (heard == "") heard = walker.GateText; });
+            Check(Took(n, FloorDraftWalker.MonsterBreakSeconds) && locked.Open && CollidersOff(locked) && !locked.Bars.gameObject.activeSelf && locked.Bent.gameObject.activeSelf &&
+                heard.Contains(FloorDraftWalker.BreakHeardMetres.ToString("0") + " m"), "the monster breaks a locked gate in " + FloorDraftWalker.MonsterBreakSeconds + " s and everyone within " +
+                FloorDraftWalker.BreakHeardMetres + " m is told (" + n * Step + " s, '" + heard + "')");
+            walker.Interact(false, Step); Forward(60);
+            Check(Across(locked) > 0.3f, "the monster walks through the broken gate");
+            walker.Monster = false; Face(locked, 1);
+            n = Hold(60, () => !locked.Open);
+            Check(n < 0 && locked.Broken && locked.Open && walker.GateText.ToLowerInvariant().Contains("broken"), "a broken gate cannot be pulled down (" + walker.GateText + ")");
+            walker.Restart(true); walker.PlaceAt(keyAt, 0); walker.Move(Vector2.zero, false, Step);
+            Check(walker.Keys == 0 && key.gameObject.activeSelf, "the monster cannot take a key");
+
+        }
+
+        // With graphics only: what the walker's own eye shows in Play mode, lit, dark with the flashlight, and as the monster.
+        private static void PlayPictures(FloorOneMap map)
+        {
+            var eye = walker.Eye;
+            System.IO.Directory.CreateDirectory(FloorOneDraftViews.Folder);
+            Object.DestroyImmediate(FloorOneDraftViews.Render(eye, 64, 64));
+            void Picture(string name, string room, Action set)
+            {
+                walker.Restart(name.StartsWith("monster"));
+                Physics.SyncTransforms();
+                var (at, look) = FloorOneDraftViews.LongestView(map, room);
+                float yaw = Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg;
+                walker.PlaceAt(new Vector3(at.x, 0, at.z), yaw);
+                set();
+                walker.transform.rotation = Quaternion.Euler(0, yaw, 0);
+                eye.transform.localRotation = Quaternion.identity;
+                var image = FloorOneDraftViews.Render(eye, 960, 540);
+                Debug.Log("[BPVP-FLOOR1-WALK] picture " + name + " in " + room + " brightness=" + FloorOneDraftViews.Brightness(image).ToString("0.000"));
+                FloorOneDraftViews.Save(image, System.IO.Path.Combine(FloorOneDraftViews.Folder, "play-" + name + ".jpg"));
+            }
+            Picture("survivor-lit", "Cell Row", () => { });
+            Picture("survivor-dark", "Dark Ward", () => { });
+            Picture("survivor-flashlight", "Dark Ward", () => walker.ToggleFlashlight());
+            Picture("monster-dark", "Pillar Ring", () => { });
+            Picture("monster-dark-sight", "Pillar Ring", () => walker.SetDarkSight(true));
+            walker.Restart(false);
+        }
+
+        // Every landmark of the drawing once at its place. Road landmarks: no light, no collider, against the nearest wall,
+        // the road left at least 1.5 m wide beside the part below the body's height; each kind with its own shape.
+        // The moved ones work in their new rooms; the Pillar Ring holds one landmark.
+        private static void CheckLandmarks(Transform root, FloorOneMap map, Action<bool, string> check)
+        {
+            var built = root.Find("Landmarks").Cast<Transform>().ToList();
+            Vector3 At(FloorOneMap.Spot l) => new Vector3(l.at[0], 0, l.at[1]);
+            bool Here(Transform t, Vector3 at) => new Vector2(t.position.x - at.x, t.position.z - at.z).magnitude < 0.01f;
+            var misplaced = map.landmarks.Where(l => built.Count(t => t.name == l.n && Here(t, At(l))) != 1).Select(l => l.n + " " + At(l)).ToList();
+            check(built.Count == map.landmarks.Length && misplaced.Count == 0, "every landmark of the drawing is there once at its place; not " +
+                string.Join(", ", misplaced) + " (" + built.Count + " built, " + map.landmarks.Length + " drawn)");
+            check(built.Count(t => map.RoomAt(FloorOneMap.CellAt(t.position))?.n == "Pillar Ring") == 1, "the Pillar Ring holds exactly one landmark");
+            Bounds Box(Transform t, Func<Renderer, bool> which)
+            {
+                var parts = t.GetComponentsInChildren<Renderer>().Where(which).ToList();
+                if (parts.Count == 0) return new Bounds(t.position, Vector3.zero);
+                var b = parts[0].bounds; foreach (var r in parts) b.Encapsulate(r.bounds);
+                return b;
+            }
+            foreach (var l in map.landmarks.Where(l => FloorOneMap.IsRoadLandmark(l.n)))
+            {
+                var t = built.FirstOrDefault(b => b.name == l.n && Here(b, At(l)));
+                if (t == null) continue;
+                string what = l.n + " at " + At(l);
+                check(t.GetComponentsInChildren<Light>().Length == 0 && t.GetComponentsInChildren<Collider>().Length == 0, what + " has no light and no collider");
+                var renderers = t.GetComponentsInChildren<Renderer>();
+                check(renderers.Length > 0, what + " shows something");
+                var (side, distance) = map.NearestWall(At(l));
+                var outward = new Vector3(side.x, 0, side.y);   // toward the wall
+                float face = Vector3.Dot(At(l), outward) + distance;   // the wall face along that side
+                var all = Box(t, r => true);
+                var low = Box(t, r => r.bounds.min.y < 2f);   // the body is 2 m high
+                float Gap(Bounds b) => face - Vector3.Dot(b.center, outward) - Mathf.Abs(Vector3.Dot(b.extents, outward));
+                float Depth(Bounds b) => b.size == Vector3.zero ? 0 : face - (Vector3.Dot(b.center, outward) - Mathf.Abs(Vector3.Dot(b.extents, outward)));
+                check(Gap(all) > -0.01f && Gap(all) < 0.06f, what + " stands against the nearest wall (gap " + Gap(all).ToString("0.000") + " m)");
+                float across = map.FreeRun(At(l), side) + map.FreeRun(At(l), -side);
+                check(across - Depth(low) >= 1.5f - 0.001f, what + " leaves the road " + (across - Depth(low)).ToString("0.00") + " m wide for the body, not 1.5");
+                var along = new Vector3(Mathf.Abs(side.y), 0, Mathf.Abs(side.x));
+                switch (l.n)
+                {
+                    case "pipes":
+                        var pipes = t.Cast<Transform>().Where(c => c.name.StartsWith("Pipe")).Select(c => c.GetComponent<Renderer>().bounds).ToList();
+                        var brackets = t.Cast<Transform>().Where(c => c.name == "Bracket").Select(c => c.GetComponent<Renderer>().bounds).ToList();
+                        check(pipes.Count == 3 && pipes.All(b => b.min.y >= 2.6f - 0.001f && b.max.y <= 3.1f + 0.001f && Vector3.Dot(b.size, along) >= 2f && Vector3.Dot(b.size, along) <= 3.05f) &&
+                            pipes.Select(b => Mathf.Round(b.center.y * 100)).Distinct().Count() == 3 && brackets.Count > 0 && brackets.All(b => b.min.y >= 2.55f && b.max.y <= 3.15f),
+                            what + ": three parallel pipes along the wall at 2.6 to 3.1 m, up to 3 m long, on brackets");
+                        break;
+                    case "rubble":
+                        float allowed = FloorOneMap.RubbleDepth(across);
+                        Debug.Log("[BPVP-FLOOR1-SCENE] " + what + ": " + renderers.Length + " pieces, " + all.max.y.ToString("0.00") + " m high, " + Depth(all).ToString("0.00") +
+                            " m deep, " + Vector3.Dot(all.size, along).ToString("0.00") + " m long, road " + across.ToString("0.0") + " m");
+                        check(renderers.Length >= 9 && renderers.Length <= 16 && all.max.y >= 0.6f && all.max.y <= 0.82f && all.min.y < 0.02f && renderers.All(r => r.bounds.min.y < 0.6f) &&
+                            Depth(all) <= allowed + 0.001f && Depth(all) >= allowed - 0.25f,
+                            what + ": a pile of 9 to 16 pieces on the floor, 0.6 to 0.8 m high, at most " + allowed + " m into a road " + across.ToString("0.0") + " m wide (" +
+                            renderers.Length + " pieces, " + all.max.y.ToString("0.00") + " m high, " + Depth(all).ToString("0.00") + " m deep)");
+                        break;
+                    case "warning lamp":
+                        var glow = renderers.Where(r => r.sharedMaterial.IsKeywordEnabled("_EMISSION")).ToList();
+                        check(glow.Count == 1 && Mathf.Abs(glow[0].bounds.center.y - 2.2f) < 0.1f && glow[0].bounds.size.magnitude < 0.5f &&
+                            glow[0].sharedMaterial.GetColor("_EmissionColor").r > 2 * glow[0].sharedMaterial.GetColor("_EmissionColor").b,
+                            what + ": one small amber box that glows, on the wall at 2.2 m");
+                        break;
+                }
+            }
+            // The moved landmarks in their new rooms.
+            Transform One(string name) => built.FirstOrDefault(t => t.name == name);
+            var lamp = One("slow red lamp");
+            if (lamp != null)
+                check(lamp.GetComponentInChildren<Light>()?.shadows == LightShadows.Soft && lamp.GetComponentInChildren<Light>().color.r > 0.8f, "the slow red lamp is a red light with soft shadows");
+            var water = One("dripping water");
+            if (water != null)
+            {
+                var room = map.RoomAt(FloorOneMap.CellAt(water.position));
+                var wet = water.Find("Wet patch")?.GetComponent<Renderer>().sharedMaterial;
+                bool glows = wet != null && wet.IsKeywordEnabled("_EMISSION");
+                check(water.Find("Drop") != null && wet != null && glows == (room.light != "dark"),
+                    "the dripping water has a drop and a wet patch that is lit like its room (" + room.n + ", " + room.light + ")");
+            }
+            var cables = One("hanging cables");
+            if (cables != null)
+            {
+                var hanging = cables.Cast<Transform>().Where(c => c.name.StartsWith("Cable")).ToList();
+                check(hanging.Count >= 5 && hanging.All(c => map.IsFree(FloorOneMap.CellAt(c.position)) &&
+                    Mathf.Abs(c.GetComponent<Renderer>().bounds.max.y - map.Ceiling(FloorOneMap.CellAt(c.position))) < 0.01f && c.GetComponent<Renderer>().bounds.min.y > 1f),
+                    "the cables hang from the ceiling over free floor");
+            }
+        }
+
+        private static float Snap(float v) => Mathf.Round(v / FloorOneMap.Cell) * FloorOneMap.Cell;
+
+        // Heights from the drawing, seen in the scene. Visible surfaces get temporary mesh colliders on a layer of their own,
+        // so rays meet what the eye sees and not the invisible walls.
+        private const int ProbeLayer = 31;
+        private static void CheckHeights(Transform root, FloorOneMap map, Action<bool, string> check)
+        {
+            var probes = new List<GameObject>();
+            var wallPieces = root.Find("Gates") == null ? new MeshFilter[0] : root.Find("Gates").GetComponentsInChildren<MeshFilter>().Where(f => f.name == "Wall piece").ToArray();
+            foreach (var filter in new[] { "Surfaces", "Ceilings", "Card doors" }.SelectMany(part => root.Find(part).GetComponentsInChildren<MeshFilter>()).Concat(wallPieces))
+                {
+                    var probe = new GameObject("Probe " + filter.name) { layer = ProbeLayer };
+                    probe.transform.SetPositionAndRotation(filter.transform.position, filter.transform.rotation);
+                    probe.transform.localScale = filter.transform.lossyScale;
+                    probe.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+                    probes.Add(probe);
+                }
+            Physics.SyncTransforms();
+            const int mask = 1 << ProbeLayer;
+            // A little off the cell centre, so a ray never runs along the diagonal edge of a quad.
+            float Up(Vector3 from) => Physics.Raycast(from + new Vector3(0.013f, 0, 0.007f), Vector3.up, out var hit, 20, mask) ? hit.point.y : -1;
+            try
+            {
+                // Each room's ceiling at its own height, over every cell of it (under a gate the wall piece comes first; see the gates).
+                var underGate = new HashSet<Vector2Int>(map.bars.SelectMany(g => FloorOneMap.Cells(g.r)));
+                var wrong = map.CarvedCells.Where(c => !map.IsFull(c) && !map.IsGrate(c) && !underGate.Contains(c))
+                    .Where(c => Mathf.Abs(Up(FloorOneMap.Centre(c) + Vector3.up * 0.05f) - map.Ceiling(c)) > 0.01f).Take(4).ToList();
+                check(wrong.Count == 0, "every room's ceiling is at its h; not over " + string.Join(" ", wrong.Select(c => map.RoomAt(c).n + " " + FloorOneMap.Centre(c) +
+                    " (" + Up(FloorOneMap.Centre(c) + Vector3.up * 0.05f).ToString("0.00") + ", not " + map.Ceiling(c) + ")")));
+                // Every wall collider as high as the highest ceiling it touches.
+                var walls = map.Walls(); var colliders = root.Find("Walls").GetComponentsInChildren<BoxCollider>();
+                var lowWalls = Enumerable.Range(0, walls.Count).Where(i => Mathf.Abs(colliders[i].bounds.max.y - map.WallTop(walls[i])) > 0.01f || colliders[i].bounds.min.y > 0.01f)
+                    .Take(3).Select(i => walls[i] + " top " + colliders[i].bounds.max.y.ToString("0.00") + " not " + map.WallTop(walls[i])).ToList();
+                check(colliders.Length == walls.Count && lowWalls.Count == 0, "every wall collider is as high as the higher side; not " + string.Join(", ", lowWalls));
+
+                // Openings from a lower into a higher ceiling: from the higher side the wall above the opening is right at the border,
+                // and no ray from either side leaves the floor through it.
+                bool Ends(Vector3 from, Vector3 direction) => Physics.Raycast(from, direction, 250, mask);
+                var openings = map.CarvedCells.Where(map.IsFree).SelectMany(h => FloorOneMap.Sides.Where(s => map.IsFree(h + s) && map.Ceiling(h + s) < map.Ceiling(h) - 0.001f)
+                    .Select(s => (high: h, side: s))).ToList();
+                var open = new List<string>();
+                foreach (var (high, side) in openings)
+                {
+                    var low = high + side; var toward = new Vector3(side.x, 0, side.y);
+                    float lowCeiling = map.Ceiling(low), highCeiling = map.Ceiling(high);
+                    foreach (float y in new[] { lowCeiling + 0.05f, (lowCeiling + highCeiling) / 2, highCeiling - 0.05f })
+                        if (!Physics.Raycast(FloorOneMap.Centre(high) + Vector3.up * y, toward, out var hit, 0.3f, mask) || Mathf.Abs(hit.distance - FloorOneMap.Cell / 2) > 0.02f)
+                            open.Add(map.RoomAt(high).n + " at " + FloorOneMap.Centre(high) + " toward " + map.RoomAt(low).n + " at " + y.ToString("0.00") + " m");
+                    foreach (float slope in new[] { 0f, 30, 60, 80 })
+                    {
+                        var up = Mathf.Tan(slope * Mathf.Deg2Rad);
+                        var back = (-toward + Vector3.up * up).normalized;   // from the lower side toward the higher room
+                        if (!Ends(FloorOneMap.Centre(low) + Vector3.up * (lowCeiling - 0.1f), back))
+                            open.Add("from " + map.RoomAt(low).n + " at " + FloorOneMap.Centre(low) + " up " + slope);
+                        if (!Ends(FloorOneMap.Centre(low) + Vector3.up * 1.65f, back))
+                            open.Add("from " + map.RoomAt(low).n + " at " + FloorOneMap.Centre(low) + " eye, up " + slope);
+                        if (!Ends(FloorOneMap.Centre(high) + Vector3.up * 1.65f, (toward + Vector3.up * up).normalized))
+                            open.Add("from " + map.RoomAt(high).n + " at " + FloorOneMap.Centre(high) + " eye, up " + slope);
+                    }
+                }
+                check(openings.Count > 20 && open.Count == 0, "the walls above all " + openings.Count + " openings into a higher ceiling are closed from both sides; open: " +
+                    string.Join(" | ", open.Take(4)));
+                // Nothing in any area looks out into the void: rays from places in every area, eight ways, flat to steep.
+                var leaks = new List<string>();
+                foreach (var group in map.BodyPlaces().GroupBy(c => map.RoomAt(c).n))
+                {
+                    var places = group.OrderBy(c => c.x).ThenBy(c => c.y).ToList();
+                    for (int k = 0; k < Mathf.Min(8, places.Count); k++)
+                    {
+                        var eye = FloorOneMap.Centre(places[k * places.Count / Mathf.Min(8, places.Count)]) + Vector3.up * 1.65f;
+                        for (int d = 0; d < 8; d++)
+                            foreach (float slope in new[] { 0f, 25, 50, 75 })
+                            {
+                                var direction = Quaternion.Euler(-slope, d * 45, 0) * Vector3.forward;
+                                if (!Ends(eye, direction)) leaks.Add(group.Key + " " + eye + " yaw " + d * 45 + " up " + slope);
+                            }
+                    }
+                }
+                check(leaks.Count == 0, "no view from any area runs into the void; open: " + string.Join(" | ", leaks.Take(4)));
+
+                // Every solid: a collider as high as the drawing says, and a top face at that height.
+                var blocks = root.Find("Blocks").Cast<Transform>().ToList();
+                var wrongSolids = new List<string>();
+                for (int n = 0; n < map.solids.Length; n++)
+                {
+                    var b = map.solids[n]; float top = map.Top(b);
+                    var t = blocks.FirstOrDefault(x => x.name == (b.full ? "Pillar " : "Block ") + n);
+                    var box = t != null ? t.GetComponent<BoxCollider>().bounds : default;
+                    bool fits = t != null && Mathf.Abs(box.max.y - top) < 0.01f && box.min.y < 0.01f && Mathf.Abs(box.min.x - b.r[0]) < 0.01f && Mathf.Abs(box.max.z - b.r[3]) < 0.01f;
+                    var centre = new Vector3((b.r[0] + b.r[2]) / 2, top + 0.2f, (b.r[1] + b.r[3]) / 2);
+                    bool lid = b.full || (Physics.Raycast(centre, Vector3.down, out var hit, 0.3f, mask) && Mathf.Abs(hit.point.y - top) < 0.01f);
+                    if (!fits || !lid) wrongSolids.Add(string.Join(",", b.r) + " h " + top + (fits ? "" : " collider " + box.max.y.ToString("0.00")) + (lid ? "" : " no top"));
+                }
+                check(wrongSolids.Count == 0, "every object has its height from the drawing, with its top and its collider; not " + string.Join(" | ", wrongSolids.Take(4)));
+                var mesh = blocks.Where(x => x.name.StartsWith("Mesh piece")).ToList();
+                check(mesh.Count == map.mesh.Length && mesh.All(x => Mathf.Abs(x.GetComponent<BoxCollider>().bounds.max.y - map.Ceiling(FloorOneMap.CellAt(x.position))) < 0.01f &&
+                    Mathf.Abs(x.GetComponentInChildren<Renderer>().bounds.max.y - map.Ceiling(FloorOneMap.CellAt(x.position))) < 0.01f), "the wire mesh reaches the local ceiling");
+
+                // What hangs under a ceiling follows the local one.
+                var marks = root.Find("Landmarks").Cast<Transform>().ToList();
+                var hanging = new List<string>();
+                foreach (var m in marks)
+                {
+                    float ceiling = map.Ceiling(FloorOneMap.CellAt(m.position));
+                    var light = m.GetComponentInChildren<Light>();
+                    if (light != null && Mathf.Abs(light.transform.position.y - (ceiling - 0.3f)) > 0.01f) hanging.Add(m.name + " light at " + light.transform.position.y);
+                    foreach (string part in new[] { "Tube", "Lamp" })
+                    {
+                        var r = m.name == "warning lamp" ? null : m.Find(part)?.GetComponent<Renderer>();
+                        if (r != null && (r.bounds.max.y > ceiling + 0.001f || r.bounds.max.y < ceiling - 0.1f)) hanging.Add(m.name + " " + part + " top " + r.bounds.max.y.ToString("0.00") + " under " + ceiling);
+                    }
+                    var drop = m.Find("Drop");
+                    if (drop != null && Mathf.Abs(drop.position.y - (ceiling - 0.05f)) > 0.01f) hanging.Add("drop at " + drop.position.y.ToString("0.00") + " under " + ceiling);
+                    foreach (Transform c in m)
+                        if (c.name.StartsWith("Cable") && Mathf.Abs(c.GetComponent<Renderer>().bounds.max.y - map.Ceiling(FloorOneMap.CellAt(c.position))) > 0.01f)
+                            hanging.Add(c.name + " top " + c.GetComponent<Renderer>().bounds.max.y.ToString("0.00"));
+                }
+                foreach (Transform door in root.Find("Card doors"))
+                {
+                    float ceiling = map.Ceiling(FloorOneMap.CellAt(door.position));
+                    var panel = door.GetComponentInChildren<Renderer>().bounds; var shut = door.GetComponent<BoxCollider>().bounds;
+                    if (Mathf.Abs(panel.max.y - ceiling) > 0.01f || Mathf.Abs(shut.max.y - ceiling) > 0.01f) hanging.Add(door.name + " up to " + panel.max.y.ToString("0.00") + " under " + ceiling);
+                }
+                check(hanging.Count == 0, "the lamps, the tube, the cables, the drop and the card doors follow the local ceiling; not " + string.Join(" | ", hanging.Take(4)));
+
+                // Above every gate the opening is closed from 2.4 m up to the ceiling, seen from both sides: rays toward the gate from
+                // 0.75 m on each side, at three places across and every 0.25 m from 2.45 m up to that side's ceiling, meet a surface.
+                var gateParts = root.Find("Gates") == null ? new List<Transform>() : root.Find("Gates").Cast<Transform>().ToList();
+                var gaps = new List<string>();
+                foreach (var bar in map.bars)
+                {
+                    var t = gateParts.FirstOrDefault(g => g.name == bar.n);
+                    if (t == null) { gaps.Add(bar.n + " missing"); continue; }
+                    float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1];
+                    foreach (float side in new[] { -1f, 1f })
+                        foreach (float x in new[] { -width / 2 + 0.2f, 0, width / 2 - 0.2f })
+                        {
+                            var floor = t.TransformPoint(new Vector3(x, 0, side * 0.75f));
+                            float ceiling = map.Ceiling(FloorOneMap.CellAt(floor));
+                            for (float y = 2.45f; y < ceiling - 0.04f; y = Mathf.Min(y + 0.25f, Mathf.Max(y + 0.01f, ceiling - 0.05f)))
+                                if (!Physics.Raycast(floor + Vector3.up * y, -side * t.forward, 1.0f, mask)) { gaps.Add(bar.n + " side " + side + " at " + y.ToString("0.00") + " m under " + ceiling); break; }
+                        }
+                }
+                check(map.bars.Length > 0 && gaps.Count == 0, "above every gate the wall piece closes the opening up to the local ceiling from both sides; open: " + string.Join(" | ", gaps.Take(4)));
+            }
+            finally { foreach (var probe in probes) Object.DestroyImmediate(probe); Physics.SyncTransforms(); }
+        }
+
+        // Every gate of the drawing once, closed, with its bars (3 cm, 12 cm apart, 2.4 m), frame, wall piece and colliders; a ray
+        // passes between two bars and stops at a bar, a body-sized capsule stops at the bars. Every ceiling stops a body.
+        private static void CheckGates(Transform root, FloorOneMap map, Action<bool, string> check)
+        {
+            var built = root.Find("Gates") == null ? new List<Transform>() : root.Find("Gates").Cast<Transform>().ToList();
+            var gates = FloorOneDraft.Gates(map, root);
+            check(built.Count == map.bars.Length && gates.Length == map.bars.Length && map.bars.All(b => built.Count(t => t.name == b.n) == 1),
+                "every gate of the drawing is built once: " + built.Count + " built, " + gates.Length + " known to the walker, " + map.bars.Length + " drawn");
+            var wrong = new List<string>(); var see = new List<string>(); var pass = new List<string>();
+            const int all = ~0;
+            for (int i = 0; i < Mathf.Min(gates.Length, map.bars.Length); i++)
+            {
+                var bar = map.bars[i]; var g = gates[i];
+                var t = built.FirstOrDefault(x => x.name == bar.n);
+                var piece = t?.Find("Wall piece");
+                var colliders = g.Bars != null ? g.Bars.GetComponents<BoxCollider>() : new BoxCollider[0];
+                var upright = colliders.Where(c => c.size.y > 2).OrderBy(c => c.center.x).ToList();
+                float top = FloorOneMap.Cells(bar.r).Max(c => map.Ceiling(c));
+                var stop = piece != null ? piece.GetComponent<BoxCollider>() : null;
+                float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1];
+                var gaps = upright.Zip(upright.Skip(1), (a, b) => b.center.x - a.center.x).ToList();
+                bool ok = t != null && g.Name == bar.n && g.Bars != null && g.Bars.GetComponent<MeshFilter>()?.sharedMesh != null && Mathf.Abs(g.Bars.localPosition.y) < 0.001f &&
+                    !g.Open && !g.Broken && g.Locked == bar.locked && colliders.Length == upright.Count && colliders.All(c => c.enabled) &&
+                    upright.Count >= 10 && upright.All(c => Mathf.Abs(c.size.x - 0.03f) < 0.001f && Mathf.Abs(c.size.y - FloorDraftWalker.GateHeight) < 0.001f) &&
+                    gaps.All(d => Mathf.Abs(d - 0.12f) < 0.01f) && upright.First().center.x - upright.First().size.x / 2 < -width / 2 + 0.12f && upright.Last().center.x + upright.Last().size.x / 2 > width / 2 - 0.12f &&
+                    g.Bent != null && !g.Bent.gameObject.activeSelf && g.Locks != null && g.Locks.gameObject.activeSelf == bar.locked && g.Locks.childCount == 2 &&
+                    t.Find("Frame") != null && t.Find("Frame").GetComponentsInChildren<Renderer>().Length >= 2 &&
+                    stop != null && piece.GetComponent<Renderer>() != null && Mathf.Abs(stop.bounds.min.y - FloorDraftWalker.GateHeight) < 0.01f && Mathf.Abs(stop.bounds.max.y - top) < 0.01f &&
+                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * 0.42f) < 0.02f;
+                if (!ok) { wrong.Add(bar.n); continue; }
+                float between = (upright[upright.Count / 2].center.x + upright[upright.Count / 2 - 1].center.x) / 2, onBar = upright[upright.Count / 2].center.x;
+                bool Hits(float x) => Physics.RaycastAll(t.TransformPoint(new Vector3(x, 1.2f, -0.6f)), t.forward, 1.2f, all, QueryTriggerInteraction.Ignore).Any(h => h.collider.transform == g.Bars);
+                if (Hits(between) || !Hits(onBar)) see.Add(bar.n);
+                bool blocked = Physics.CapsuleCast(t.TransformPoint(new Vector3(0, 0.4f, -1.2f)), t.TransformPoint(new Vector3(0, 1.65f, -1.2f)), 0.35f, t.forward, out var hit, 2.4f, all, QueryTriggerInteraction.Ignore) &&
+                    hit.collider.transform == g.Bars;
+                bool back = Physics.CapsuleCast(t.TransformPoint(new Vector3(0, 0.4f, 1.2f)), t.TransformPoint(new Vector3(0, 1.65f, 1.2f)), 0.35f, -t.forward, out var hit2, 2.4f, all, QueryTriggerInteraction.Ignore) &&
+                    hit2.collider.transform == g.Bars;
+                if (!blocked || !back) pass.Add(bar.n + (blocked ? "" : " (front: " + (hit.collider != null ? hit.collider.name : "nothing") + ")") + (back ? "" : " (back: " + (hit2.collider != null ? hit2.collider.name : "nothing") + ")"));
+            }
+            check(gates.Length > 0 && wrong.Count == 0, "every gate is closed, with bars 3 cm thick and 12 cm apart, 2.4 m high, a frame, a wall piece from 2.4 m to the ceiling, colliders and a lock box on both sides when locked; not " + string.Join(", ", wrong.Take(4)));
+            check(gates.Length > 0 && see.Count == 0, "a ray passes between two bars and stops at a bar; not at " + string.Join(", ", see.Take(4)));
+            check(gates.Length > 0 && pass.Count == 0, "a body-sized capsule stops at the bars from both sides; not at " + string.Join(", ", pass.Take(4)));
+            // The ceilings stop a body: straight up from every free cell, the first thing on the body-stop layer is the ceiling.
+            var gateCells = new HashSet<Vector2Int>(map.bars.SelectMany(b => FloorOneMap.Cells(b.r)));
+            var stops = map.CarvedCells.Where(c => map.IsFree(c) && !gateCells.Contains(c)).Where(c => !Physics.Raycast(FloorOneMap.Centre(c) + Vector3.up * 1f, Vector3.up, out var h, 10, 1 << 2, QueryTriggerInteraction.Ignore) ||
+                Mathf.Abs(h.point.y - map.Ceiling(c)) > 0.01f).Take(4).ToList();
+            check(root.Find("Ceiling stops") != null && root.Find("Ceiling stops").childCount > 0 && stops.Count == 0, "every ceiling stops a jumping body; not over " + string.Join(" ", stops.Select(FloorOneMap.Centre)));
+        }
+
+        internal static bool Fits(Vector2Int cell)
+        {
+            Vector3 c = FloorOneMap.Centre(cell);
+            return !Physics.CheckCapsule(c + Vector3.up * 0.45f, c + Vector3.up * 1.65f, Radius);
+        }
+
+        private static float Distance(Rect r, Vector3 p) =>
+            new Vector2(Mathf.Max(r.xMin - p.x, 0, p.x - r.xMax), Mathf.Max(r.yMin - p.z, 0, p.z - r.yMax)).magnitude;
+
+        // Cells that are not drawn floor but touch it, also only at a corner.
+        internal static List<Vector2Int> Beside(FloorOneMap map)
+        {
+            var ring = new HashSet<Vector2Int>();
+            foreach (var c in map.CarvedCells)
+                for (int a = -1; a <= 1; a++)
+                    for (int b = -1; b <= 1; b++)
+                        if (!map.IsCarved(c + new Vector2Int(a, b))) ring.Add(c + new Vector2Int(a, b));
+            return ring.ToList();
+        }
+
+        // The mean emission strength of the surfaces and ceiling that carry this room's look; 0 when they do not glow.
+        internal static float AverageEmission(Transform root, FloorOneMap map, string room)
+        {
+            string look = FloorOneMap.LookOf(map.rooms.First(r => r.n == room));
+            var materials = root.Find("Surfaces").Cast<Transform>().Concat(root.Find("Ceilings").Cast<Transform>())
+                .Where(t => t.name.EndsWith(look)).SelectMany(t => t.GetComponent<Renderer>().sharedMaterials).ToList();
+            if (materials.Count == 0) throw new InvalidOperationException("New Floor 1 scene: no surface carries the look of " + room);
+            return materials.Average(m => m.IsKeywordEnabled("_EMISSION") ? m.GetColor("_EmissionColor").maxColorComponent : 0);
+        }
+    }
+}

@@ -829,3 +829,23 @@ The numbers are starting points. A simulation of straight chases at 4.8 m/s gave
 ## 098 - A faster and longer lunge (2026-12-16)
 
 Bora likes the chase changes and asked for a lunge that is a bit faster and goes further. Claude chose the numbers: the dash is 11 m/s for 0.44 seconds, about 4.8 m. It was 9 m/s for 0.4 seconds, 3.6 m. The warning, the cooldown, the stop after a miss and every other chase number stay the same. In the simulated straight chase, a 10 m lead lasts 16.8 seconds. The four-friend playtest still sets the final numbers. [Chase plan](ChasePlan.md) · [Verification](Verification/ChaseEvidence.txt)
+
+## 099 - A new, bigger Floor 1 with things to find (2026-12-18)
+
+Bora chose a new layout for Floor 1: one labyrinth of about 100 x 90 m, made of areas that are different kinds of places, with smaller rooms and winding maze between them. SCP: Secret Laboratory's survivor floor is the inspiration; no names or rooms are copied. Most areas keep the cold fluorescent light, and two or three are almost black. Survivors can find bandages, door wedges, energy drinks and one stun gun per floor: one shot at close range that stops the monster for about 3 seconds. Bora approved five changes to the first drawing: Holding moves to the west, the loot moves away from the start, the stations get doors on opposite sides, each side of the pillar ring gets its own landmark, and Cell Row becomes the one long, risky hall. They are drawn. The current Floor 1 stays until Bora accepts the new one. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 100 - Roads twice as long, and one light in the pillar ring (2026-12-18)
+
+Bora walked the test floor of the new Floor 1 and liked the mood, the room sizes and most areas. Bora chose roads twice as long, with a bigger map to fit them: now about 135 x 120 m with 944 m of road. The extra length is a mix of longer straight runs, more bends and a few side loops, and it holds more nooks with items and small landmarks. The pillar ring keeps only its flickering light; the red lamp, the cables and the dripping water move to the laundry, the dark ward and the pump hall. Every room keeps its size. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 101 - Higher ceilings, and halls higher than roads (2026-12-18)
+
+Bora chose a ceiling of 3.6 m on the new Floor 1 (3 m before), with the walls. Roads keep 3.6 m everywhere. Bora agreed that some rooms get higher ceilings and left the choice to me: Boiler Plant 5.4 m, Pump Hall 5.0 m, Power, Shelves and Dock 4.8 m, Pillar Ring 4.6 m, Cages 4.4 m. Bora also left the heights of shelves, machines, pipes and rubble to me. Objects now differ by room, from 0.8 m desks to 4.6 m boilers. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 102 - Iron-bar gates at the doorways, some locked, with keys (2026-12-18)
+
+Bora chose gates of iron bars at every doorway. A player lifts a gate by hand. It stays open until someone pulls it down. The monster lifts an unlocked gate faster than a survivor. Some gates are locked. A survivor opens a locked gate with a key found on the floor. The monster breaks through a locked gate slowly and loudly. The times, the number of locked gates and keys, and whether their places change each round are open. The test floor uses first numbers. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 103 - Jump and crouch (2026-12-18)
+
+Bora chose to add jumping and crouching to the game. The test floor gets simple versions first, so that Bora can try the low objects. The heights, the speeds, who can do it and what it means for being seen are open. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
