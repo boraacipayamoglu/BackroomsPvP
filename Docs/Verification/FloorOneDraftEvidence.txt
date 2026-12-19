@@ -127,3 +127,19 @@ The lift and punch checks were written with the new code, not before it. Only th
 Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
 
 Not checked: the feel by hand. Bora's try is pending.
+
+Monster lifts an unlocked gate with one hand, 2026-12-19 (decision 107). Base commit ac97a53.
+
+[BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=125; walls=596 blocks=113 surfaces=24 renderers=578
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=126; round 465 m in 126.7 s through 7 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+Monster: down to the crouch at 0.25 s, standing at 0.80 s, latched at 1.10 s. Survivor, unchanged: 0.35 s, 1.16 s, 1.50 s.
+Evenness of the rise (fastest step divided by slowest): monster 1.58, survivor 18.15. No shake, no loud text, the gate is undamaged.
+Red first: 8 checks failed on the punch code. The evenness check passed there by accident and was never seen failing.
+Unchanged: a locked gate takes three punches and 4.0 s; the monster cannot pull a gate down, duck under one or take keys.
+
+Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
+
+Not checked: the feel by hand. Bora's try is pending.

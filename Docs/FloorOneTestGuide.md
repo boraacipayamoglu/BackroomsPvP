@@ -15,7 +15,7 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 | **Shift** | Sprint forward (survivor) |
 | **Space** | Jump, about 1 m high |
 | **Left Ctrl** or **C**, hold | Crouch: 1.1 m high, slower, no sprint |
-| **E**, hold | Survivor: pull a gate up, or pull an open one down. With the crouch key held: lift it halfway to duck under. Monster: punch a gate |
+| **E**, hold | Survivor: pull a gate up, or pull an open one down. With the crouch key held: lift it halfway to duck under. Monster: lift a gate with one hand, or punch a locked one |
 | **F** | Flashlight (survivor) |
 | **M**, hold | The map with your place on it |
 | **1** / **2** | Start again as a survivor / as the monster |
@@ -43,7 +43,7 @@ A blue strip under the ceiling marks the shifting wall. Pink strips mark the pla
 | Walk through Cell Row, then around it | Does the short way feel risky? | |
 | Pull a gate up, and let go halfway once | Does going down and pulling feel like work? Is 1.5 seconds right? | |
 | Keep the crouch key held, lift a gate halfway and duck under it. Stop and turn under it | Do you still get slow or stuck anywhere? | |
-| Punch gates as the monster, unlocked and locked | Is one punch of 0.6 seconds right? Do the bars still move too much? | |
+| Lift a gate as the monster, then punch a locked one | Is 1.1 seconds against the survivor's 1.5 right? Do the bars still move too much at a punch? | |
 | Walk a whole round | Are 20 gates, about 7 on a round, the right number? | |
 | Find a key and open a locked gate. Break one as the monster | Are 6 locked gates and 4 keys right? Is 4 seconds right for breaking? | |
 | Jump onto a desk, a bed and a wash trough, and climb on from there. Crouch behind them | Is 1 m too high? Is crouching slow enough? | |
@@ -60,7 +60,7 @@ Gates of iron bars stand only at important places: the doors of the stations, Ho
 - **Pull down:** as a survivor, hold **E** for a third of a second at an open gate. The latch lets go and the gate falls. It never falls onto a body in the opening.
 - **Locked:** six gates show a lock box. Three close nooks whose item you see through the bars. Three close shortcuts into the Pump Hall, the Boiler Plant and the Dark Ward.
 - **Keys:** four lie on the floor: in a corner of the Lockers, the crate bay, the broken niche and the guard post. A key opens one locked gate and is used up. The screen shows how many keys you carry.
-- **Monster:** it only punches. Hold **E** at a closed gate: one punch, about 0.6 seconds, slams an unlocked gate up into its latch. The gate is not damaged, and a survivor can pull it down again. A locked gate takes three punches over 4 seconds and is broken for good. The monster cannot pull a gate down, duck under one or take keys. In the game everyone within 25 m hears each punch; the test floor shows a line of text.
+- **Monster:** hold **E** at a closed gate. At an unlocked gate it goes down and lifts the gate with one hand into the latch in about 1.1 seconds, quietly and more smoothly than a survivor. Let go early and the gate falls shut. A locked gate takes three punches over 4 seconds and is broken for good. In the game everyone within 25 m hears each punch; the test floor shows a line of text. The monster cannot pull a gate down, duck under one or take keys.
 
 These numbers are first numbers. No station, card place, key or the exit is behind a locked gate.
 
