@@ -167,10 +167,10 @@ namespace BackroomsPvP.Editor
                 var gateShots = new List<(string name, Texture2D image)>();
                 var gates = FloorOneDraft.Gates(map, root);
                 FloorDraftWalker.Gate Named(string n) => gates.First(g => g.Name == n);
-                void Shoot(string name, Vector3 eye, Vector3 target)
+                void Shoot(string name, Vector3 eye, Vector3 target, bool torch = false)
                 {
                     camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(target - eye));
-                    flashlight.enabled = map.RoomAt(FloorOneMap.CellAt(eye))?.light == "dark" || map.RoomAt(FloorOneMap.CellAt(target))?.light == "dark";
+                    flashlight.enabled = torch || map.RoomAt(FloorOneMap.CellAt(eye))?.light == "dark" || map.RoomAt(FloorOneMap.CellAt(target))?.light == "dark";
                     gateShots.Add((name, Render(camera, Width, Height)));
                 }
                 var road = Named("Security / Shower passage");
@@ -206,6 +206,19 @@ namespace BackroomsPvP.Editor
                 Shoot("open doorway, from the road", doorwayEye, doorwayOpening.center);
                 var (hallEye, _) = GateEye(map, doorwayOpening, "Boiler Plant", 5f);
                 Shoot("Boiler Plant doorway, wall piece", hallEye, doorwayOpening.center + Vector3.up * 1.6f);
+                // A doorway in a long room wall, where the wall piece goes on in the plane of the walls beside it: from 2.5 m in the room.
+                var inWall = map.doorways.First(d => d.n == "Start / Locker passage");
+                var inWallOpening = new Bounds(new Vector3((inWall.r[0] + inWall.r[2]) / 2, FloorDraftWalker.GateHeight / 2, (inWall.r[1] + inWall.r[3]) / 2),
+                    new Vector3(inWall.r[2] - inWall.r[0], FloorDraftWalker.GateHeight, inWall.r[3] - inWall.r[1]));
+                var (inWallEye, _) = GateEye(map, inWallOpening, "Start", 2.5f);
+                Shoot("open doorway in a room wall (Start), the wall piece", inWallEye, inWallOpening.center + Vector3.up * 0.9f);
+                // More gates (Bora 2026-12-19): a Dark Ward gate from the road with the flashlight, a Laundry gate from its passage.
+                var ward = Named("Cell passage / Dark Ward");
+                var (wardEye, _) = GateEye(map, ward.Opening, "Cell passage", 3.5f);
+                Shoot("Dark Ward gate from the road, flashlight", wardEye, ward.Opening.center, true);
+                var laundry = Named("Laundry / Laundry passage");
+                var (laundryEye, _) = GateEye(map, laundry.Opening, "Laundry passage", 3.5f);
+                Shoot("Laundry gate from its passage", laundryEye, laundry.Opening.center);
                 var sump = Named("Pump passage / Sump");
                 var loot = root.Find("Things").Cast<Transform>().Where(t => t.name == "Item" || t.name == "Stun gun spot")
                     .OrderBy(t => Vector3.Distance(t.position, sump.Opening.center)).First();

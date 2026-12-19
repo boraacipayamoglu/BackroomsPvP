@@ -158,7 +158,8 @@ namespace BackroomsPvP.Editor
         internal const float RoadLandmarkDepth = 0.6f;
 
         // The areas whose every door or entrance has a gate (Bora 2026-12-19); elsewhere only the six locked gates.
-        internal static readonly string[] GatedAreas = { "Station 1", "Station 2", "Station 3", "Holding", "Security", "Exit" };
+        // Bora 2026-12-19: a bit more gates, at every entrance of the Dark Ward and the Laundry.
+        internal static readonly string[] GatedAreas = { "Station 1", "Station 2", "Station 3", "Holding", "Security", "Exit", "Dark Ward", "Laundry" };
 
         // Iron-bar gates, open doorways and keys (Bora 2026-12-18 and 12-19). Which openings exist follows from road, nook and
         // room kinds that only the drawing tools know; check5.py checks that every one is a gate or a doorway. Here: every gate
@@ -204,9 +205,9 @@ namespace BackroomsPvP.Editor
             bool Touches(float[] r, string room) => FloorOneMap.Cells(r).Any(c => map.RoomAt(c).n == room || FloorOneMap.Sides.Any(s => map.IsFree(c + s) && map.RoomAt(c + s).n == room));
             bool Important(float[] r) => GatedAreas.Any(n => Touches(r, n));
             var stray = map.bars.Where(b => !b.locked && !Important(b.r)).Select(b => b.n).ToList();
-            check(stray.Count == 0, "a gate stands only at a door of a station or Holding, an entrance of Security or the Exit, or is locked; not " + string.Join(", ", stray.Take(4)));
+            check(stray.Count == 0, "a gate stands only at a door of a station or Holding, an entrance of Security, the Exit, the Dark Ward or the Laundry, or is locked; not " + string.Join(", ", stray.Take(4)));
             var gatedDoorways = map.doorways.Where(d => Important(d.r)).Select(d => d.n).ToList();
-            check(gatedDoorways.Count == 0, "no open doorway is a door of a station or Holding or an entrance of Security or the Exit; not " + string.Join(", ", gatedDoorways.Take(4)));
+            check(gatedDoorways.Count == 0, "no open doorway is a door of a station or Holding or an entrance of Security, the Exit, the Dark Ward or the Laundry; not " + string.Join(", ", gatedDoorways.Take(4)));
             // Every border between free floor of such an area and free floor of another area, away from the card doors and the
             // shifting wall, is closed by a gate. A nook (an area whose rectangles are all at most 4 by 4 m) opens without one.
             bool Nook(string area) => map.rooms.Where(r => r.n == area).All(r => r.r[2] - r.r[0] <= 4 && r.r[3] - r.r[1] <= 4);
@@ -221,10 +222,10 @@ namespace BackroomsPvP.Editor
                     if (map.doors.Any(d => Vector2.Distance(new Vector2(border.x, border.z), new Vector2(d.at[0], d.at[1])) <= 2f)) continue;
                     if (!gateCells.Contains(c) && !gateCells.Contains(n)) ungated.Add(map.RoomAt(c).n + " at " + border);
                 }
-            check(ungated.Count == 0, "every door of the stations and Holding and every entrance of Security and the Exit has a gate; open: " + string.Join(", ", ungated.Take(4)));
+            check(ungated.Count == 0, "every door of the stations and Holding and every entrance of Security, the Exit, the Dark Ward and the Laundry has a gate; open: " + string.Join(", ", ungated.Take(4)));
             var doorsOf = GatedAreas.ToDictionary(n => n, n => map.bars.Count(b => Touches(b.r, n)));
-            check(doorsOf["Station 1"] == 2 && doorsOf["Station 2"] == 2 && doorsOf["Station 3"] == 2 && doorsOf["Holding"] == 3 && doorsOf["Security"] > 0 && doorsOf["Exit"] > 0,
-                "both doors of each station, the three doors of Holding and the entrances of Security and the Exit have a gate: " + string.Join(", ", doorsOf.Select(p => p.Key + " " + p.Value)));
+            check(doorsOf["Station 1"] == 2 && doorsOf["Station 2"] == 2 && doorsOf["Station 3"] == 2 && doorsOf["Holding"] == 3 && doorsOf["Security"] > 0 && doorsOf["Exit"] > 0 && doorsOf["Dark Ward"] == 7 && doorsOf["Laundry"] == 2,
+                "both doors of each station, the three doors of Holding, the entrances of Security and the Exit, the seven of the Dark Ward and the two of the Laundry have a gate: " + string.Join(", ", doorsOf.Select(p => p.Key + " " + p.Value)));
             var locked = map.bars.Where(b => b.locked).ToList();
             check(locked.Count == 6, "exactly six gates are locked, not " + locked.Count);
             check(locked.All(b => !new[] { "Station 1", "Station 2", "Station 3", "Holding", "Exit", "Start", "Monster start" }.Any(n => Touches(b.r, n))), "no station, Holding, exit or start door is locked");

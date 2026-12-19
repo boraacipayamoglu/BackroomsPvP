@@ -143,3 +143,20 @@ Unchanged: a locked gate takes three punches and 4.0 s; the monster cannot pull 
 Regression: the Mac room build passed all 63 check lines. The Editor client check passed with 4 smoke runs.
 
 Not checked: the feel by hand. Bora's try is pending.
+
+Gates at the Dark Ward and the Laundry, plain open doorways, 2026-12-19 (decision 108). Base commit d18f290.
+
+[BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=128; walls=596 blocks=113 surfaces=24 renderers=419
+[BPVP-FLOOR1-VIEWS] PASS pictures=59 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=126; round 465 m in 129.7 s through 9 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+New gates, none locked: Laundry / Laundry passage (2), Cell passage / Dark Ward, Dark Ward / Ramp stair, Dark Ward / Ladderway, Dark Ward / North gallery.
+Totals: 26 gates (6 locked) and 55 open doorways. Drawing checks 0 failed; picture mapping 114 of 114 right, now with the gate and doorway lines.
+Red first: 4 drawing checks, 3 map checks (on the committed drawing), the 6 new gates in the pixel test, and 4 scene checks
+  (doorways still had frames, the wall piece sat 4 cm behind the walls and used one material on both sides).
+Doorways: no frame; each face of the wall piece uses the wall material of its own side and lies flush with the walls.
+The round: 465 m in 129.7 s through 9 gates, 13.5 s of it lifting (126.7 s through 7 gates before).
+The walking code did not change. The Editor client check passed with 4 smoke runs on the existing Mac build.
+
+Not checked: by hand. Bora's try is pending.

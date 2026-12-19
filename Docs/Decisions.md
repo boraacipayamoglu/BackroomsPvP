@@ -865,3 +865,7 @@ Bora tried the heavy lift and rejected the view shake and tilt. Bora chose this 
 ## 107 - The monster lifts an unlocked gate with one hand (2026-12-19)
 
 Bora tried the monster's punch and rejected it for gates that are not locked. Bora chose this instead: the monster crouches and lifts an unlocked gate with one hand, a bit faster than a survivor. A locked gate still takes three punches and is broken for good. This replaces the single punch in decision 106. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 108 - Gates at the Dark Ward and the Laundry, and plain open doorways (2026-12-19)
+
+Bora wanted a few more gates and chose every entrance of the Dark Ward and the Laundry, two of the three dark areas. Bora also chose that an entrance without a gate shows no part of a gate: no frame and no corners, only the wall piece above it. [Floor 1 map plan](FloorOneMapPlan.md)

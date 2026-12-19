@@ -44,7 +44,8 @@ A blue strip under the ceiling marks the shifting wall. Pink strips mark the pla
 | Pull a gate up, and let go halfway once | Does going down and pulling feel like work? Is 1.5 seconds right? | |
 | Keep the crouch key held, lift a gate halfway and duck under it. Stop and turn under it | Do you still get slow or stuck anywhere? | |
 | Lift a gate as the monster, then punch a locked one | Is 1.1 seconds against the survivor's 1.5 right? Do the bars still move too much at a punch? | |
-| Walk a whole round | Are 20 gates, about 7 on a round, the right number? | |
+| Walk a whole round | Are 26 gates, about 9 on a round, the right number? | |
+| Walk through open doorways | Is any part of a gate still to be seen there? | |
 | Find a key and open a locked gate. Break one as the monster | Are 6 locked gates and 4 keys right? Is 4 seconds right for breaking? | |
 | Jump onto a desk, a bed and a wash trough, and climb on from there. Crouch behind them | Is 1 m too high? Is crouching slow enough? | |
 | Stand in the Boiler Plant, the Pump Hall and the Shelves | Do the higher halls feel different from the roads? | |
@@ -53,7 +54,7 @@ The areas have the colours and names of the [map picture](FloorOneMap.png). Name
 
 ## Gates and keys
 
-Gates of iron bars stand only at important places: the doors of the stations, Holding, Security and the exit, and six locked places. That is 20 gates. Every other room entrance is an open doorway. All gates start closed. You see and shine through the bars.
+Gates of iron bars stand only at important places: the doors of the stations, Holding, Security, the exit, the Dark Ward and the Laundry, and six locked places. That is 26 gates. Every other room entrance is an open doorway: a plain opening in the wall, with wall above it and no gate frame. All gates start closed. You see and shine through the bars.
 
 - **Lift:** stand within 1.5 m, look at the gate and hold **E**. You go down and take the lower bar, which takes a third of a second. Then you pull: the gate comes up with you, slowly at first and faster as you stand, and clunks into a latch after about 1.5 seconds. Let go before the latch and it falls shut. The view does not shake or tilt. You move slowly while you grab and pull.
 - **Duck under:** keep **Ctrl** or **C** held while you hold **E**. The gate stops at about 1.55 m and stays there. Crouch-walk through at normal crouch speed, with **E** held or released. The gate stays up while you are under it and falls shut when you are through. Let go of the crouch key while holding **E** and you stand up with the gate into the latch.

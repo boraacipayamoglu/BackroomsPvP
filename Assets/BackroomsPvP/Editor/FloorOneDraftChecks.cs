@@ -1349,7 +1349,8 @@ namespace BackroomsPvP.Editor
             var gates = FloorOneDraft.Gates(map, root);
             check(built.Count == map.bars.Length && gates.Length == map.bars.Length && map.bars.All(b => built.Count(t => t.name == b.n) == 1),
                 "every gate of the drawing is built once: " + built.Count + " built, " + gates.Length + " known to the walker, " + map.bars.Length + " drawn");
-            var wrong = new List<string>(); var see = new List<string>(); var pass = new List<string>();
+            var wrong = new List<string>(); var see = new List<string>(); var pass = new List<string>(); var unflush = new List<string>();
+            var faces = map.Faces();
             const int all = ~0;
             for (int i = 0; i < Mathf.Min(gates.Length, map.bars.Length); i++)
             {
@@ -1369,8 +1370,10 @@ namespace BackroomsPvP.Editor
                     g.Bent != null && !g.Bent.gameObject.activeSelf && g.Locks != null && g.Locks.gameObject.activeSelf == bar.locked && g.Locks.childCount == 2 &&
                     t.Find("Frame") != null && t.Find("Frame").GetComponentsInChildren<Renderer>().Length >= 2 &&
                     stop != null && piece.GetComponent<Renderer>() != null && Mathf.Abs(stop.bounds.min.y - FloorDraftWalker.GateHeight) < 0.01f && Mathf.Abs(stop.bounds.max.y - top) < 0.01f &&
-                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * 0.42f) < 0.02f;
+                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * FloorOneMap.Cell) < 0.02f;
                 if (!ok) { wrong.Add(bar.n); continue; }
+                var uneven = PieceProblem(map, faces, bar.r, piece.GetComponent<Renderer>());
+                if (uneven != null) unflush.Add(bar.n + ": " + uneven);
                 float between = (upright[upright.Count / 2].center.x + upright[upright.Count / 2 - 1].center.x) / 2, onBar = upright[upright.Count / 2].center.x;
                 bool Hits(float x) => Physics.RaycastAll(t.TransformPoint(new Vector3(x, 1.2f, -0.6f)), t.forward, 1.2f, all, QueryTriggerInteraction.Ignore).Any(h => h.collider.transform == g.Bars);
                 if (Hits(between) || !Hits(onBar)) see.Add(bar.n);
@@ -1381,6 +1384,7 @@ namespace BackroomsPvP.Editor
                 if (!blocked || !back) pass.Add(bar.n + (blocked ? "" : " (front: " + (hit.collider != null ? hit.collider.name : "nothing") + ")") + (back ? "" : " (back: " + (hit2.collider != null ? hit2.collider.name : "nothing") + ")"));
             }
             check(gates.Length > 0 && wrong.Count == 0, "every gate is closed, with bars 3 cm thick and 12 cm apart, 2.4 m high, a frame, a wall piece from 2.4 m to the ceiling, colliders and a lock box on both sides when locked; not " + string.Join(", ", wrong.Take(4)));
+            check(gates.Length > 0 && unflush.Count == 0, "every gate's wall piece lies flush (1 cm) with the walls beside it, in their material: " + string.Join(" | ", unflush.Take(3)));
             check(gates.Length > 0 && see.Count == 0, "a ray passes between two bars and stops at a bar; not at " + string.Join(", ", see.Take(4)));
             check(gates.Length > 0 && pass.Count == 0, "a body-sized capsule stops at the bars from both sides; not at " + string.Join(", ", pass.Take(4)));
             // The ceilings stop a body: straight up from every free cell, the first thing on the body-stop layer is the ceiling.
@@ -1390,14 +1394,16 @@ namespace BackroomsPvP.Editor
             check(root.Find("Ceiling stops") != null && root.Find("Ceiling stops").childCount > 0 && stops.Count == 0, "every ceiling stops a jumping body; not over " + string.Join(" ", stops.Select(FloorOneMap.Centre)));
         }
 
-        // Every open doorway of the drawing once (Bora 2026-12-19): a frame and a wall piece from 2.4 m to the ceiling over it,
-        // no bars, nothing a body meets in the opening, and a body-sized capsule passes it from both sides.
+        // Every open doorway of the drawing once (Bora 2026-12-19): only a wall piece from 2.4 m to the ceiling over it, flush with
+        // the walls beside it and in their material (no frame, posts or corners of a gate), nothing a body meets in the opening,
+        // and a body-sized capsule passes it from both sides.
         private static void CheckDoorways(Transform root, FloorOneMap map, Action<bool, string> check)
         {
             var built = root.Find("Doorways") == null ? new List<Transform>() : root.Find("Doorways").Cast<Transform>().ToList();
             check(map.doorways.Length > 0 && built.Count == map.doorways.Length && map.doorways.All(d => built.Count(t => t.name == d.n) == 1),
                 "every open doorway of the drawing is built once: " + built.Count + " built, " + map.doorways.Length + " drawn");
-            var wrong = new List<string>(); var filled = new List<string>(); var blocked = new List<string>();
+            var wrong = new List<string>(); var filled = new List<string>(); var blocked = new List<string>(); var parts = new List<string>(); var unflush = new List<string>();
+            var faces = map.Faces();
             foreach (var d in map.doorways)
             {
                 var t = built.FirstOrDefault(x => x.name == d.n);
@@ -1405,11 +1411,15 @@ namespace BackroomsPvP.Editor
                 float width = FloorOneMap.AlongX(d.r) ? d.r[2] - d.r[0] : d.r[3] - d.r[1];
                 float top = FloorOneMap.Cells(d.r).Max(c => map.Ceiling(c));
                 var piece = t.Find("Wall piece"); var stop = piece != null ? piece.GetComponent<BoxCollider>() : null;
-                bool ok = t.Find("Bars") == null && t.Find("Bent") == null && t.Find("Frame") != null && t.Find("Frame").GetComponentsInChildren<Renderer>().Length >= 2 &&
-                    t.Find("Frame").GetComponentsInChildren<Collider>().Length == 0 && stop != null && piece.GetComponent<Renderer>() != null &&
+                bool ok = t.Find("Bars") == null && t.Find("Bent") == null && stop != null && piece.GetComponent<Renderer>() != null &&
                     Mathf.Abs(stop.bounds.min.y - FloorDraftWalker.GateHeight) < 0.01f && Mathf.Abs(stop.bounds.max.y - top) < 0.01f &&
-                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * 0.42f) < 0.02f && piece.gameObject.layer == FloorOneDraft.BodyOnlyLayer;
+                    Mathf.Abs(stop.bounds.size.x * stop.bounds.size.z - width * FloorOneMap.Cell) < 0.02f && piece.gameObject.layer == FloorOneDraft.BodyOnlyLayer;
                 if (!ok) wrong.Add(d.n);
+                // Nothing of a gate: the wall piece is the only thing drawn and its box the only collider, all above 2.4 m.
+                var others = t.GetComponentsInChildren<Renderer>(true).Where(x => piece == null || x.transform != piece).Select(x => x.name)
+                    .Concat(t.GetComponentsInChildren<Collider>(true).Where(c => c != stop || c.bounds.min.y < FloorDraftWalker.GateHeight - 0.01f).Select(c => c.name + " collider")).ToList();
+                if (others.Count > 0) parts.Add(d.n + " (" + string.Join(", ", others.Distinct().Take(3)) + ")");
+                if (piece != null && piece.GetComponent<Renderer>() != null) { var uneven = PieceProblem(map, faces, d.r, piece.GetComponent<Renderer>()); if (uneven != null) unflush.Add(d.n + ": " + uneven); }
                 var centre = new Vector3((d.r[0] + d.r[2]) / 2, 0, (d.r[1] + d.r[3]) / 2);
                 var inside = Physics.OverlapBox(centre + Vector3.up * 1.2f, new Vector3((d.r[2] - d.r[0]) / 2 - 0.02f, 1.15f, (d.r[3] - d.r[1]) / 2 - 0.02f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore);
                 if (inside.Length > 0) filled.Add(d.n + " (" + inside[0].name + ")");
@@ -1424,9 +1434,61 @@ namespace BackroomsPvP.Editor
                     if (hits.Count > 0) blocked.Add(d.n + " side " + side + " (" + hits[0].collider.name + ")");
                 }
             }
-            check(map.doorways.Length > 0 && wrong.Count == 0, "every open doorway has a frame and a wall piece from 2.4 m to the ceiling, and no bars; not " + string.Join(", ", wrong.Take(4)));
+            check(map.doorways.Length > 0 && wrong.Count == 0, "every open doorway has a wall piece from 2.4 m to the ceiling, as deep as the wall, and no bars; not " + string.Join(", ", wrong.Take(4)));
+            check(map.doorways.Length > 0 && parts.Count == 0, "an open doorway shows nothing of a gate: no renderer but its wall piece and no collider in the opening; not " + string.Join(" | ", parts.Take(4)));
+            check(map.doorways.Length > 0 && unflush.Count == 0, "every open doorway's wall piece lies flush (1 cm) with the walls beside it, in their material: " + string.Join(" | ", unflush.Take(3)));
             check(map.doorways.Length > 0 && filled.Count == 0, "nothing stands in an open doorway below 2.35 m; not " + string.Join(", ", filled.Take(4)));
             check(map.doorways.Length > 0 && blocked.Count == 0, "a body passes every open doorway from both sides; not " + string.Join(", ", blocked.Take(4)));
+        }
+
+        // The wall piece over an opening against the walls beside it. On each side and at each end of the opening, at 2.45 m:
+        // either a wall of the drawing goes on in the plane of the piece's face (it must lie within 1 cm of it), or a wall meets
+        // the piece's face square at that end (a road or niche as wide as the opening runs into it: an inside corner, no step);
+        // anything else leaves an edge. The face wears the material of that wall; the piece spans the opening's width and no more.
+        // Null when right.
+        internal static string PieceProblem(FloorOneMap map, List<FloorOneMap.Face> faces, float[] r, Renderer piece)
+        {
+            bool alongX = FloorOneMap.AlongX(r);
+            float a0 = alongX ? r[0] : r[1], a1 = alongX ? r[2] : r[3], lo = alongX ? r[1] : r[0], hi = alongX ? r[3] : r[2];
+            var b = piece.bounds; var problems = new List<string>();
+            float Across(Vector3 v) => alongX ? v.z : v.x; float Along(Vector3 v) => alongX ? v.x : v.z;
+            Vector3 acrossDir = alongX ? Vector3.forward : Vector3.right, alongDir = alongX ? Vector3.right : Vector3.forward;
+            const float y = 2.45f;
+            bool Covers(FloorOneMap.Face f, float along, float across) =>
+                f.From.y <= y && f.From.y + f.Height >= y &&
+                Mathf.Min(Along(f.From), Along(f.To)) - 0.001f <= along && Mathf.Max(Along(f.From), Along(f.To)) + 0.001f >= along &&
+                Mathf.Min(Across(f.From), Across(f.To)) - 0.001f <= across && Mathf.Max(Across(f.From), Across(f.To)) + 0.001f >= across;
+            if (Mathf.Abs(Along(b.min) - a0) > 0.01f || Mathf.Abs(Along(b.max) - a1) > 0.01f) problems.Add("spans " + Along(b.min).ToString("0.00") + " to " + Along(b.max).ToString("0.00") + ", not the opening");
+            var mesh = piece.GetComponent<MeshFilter>().sharedMesh; var normals = mesh.normals;
+            foreach (int s in new[] { -1, 1 })
+            {
+                var normal = acrossDir * s;
+                float plane = s > 0 ? hi : lo, face = s > 0 ? Across(b.max) : Across(b.min);
+                int sub = Enumerable.Range(0, mesh.subMeshCount).FirstOrDefault(k => mesh.GetTriangles(k).Length > 0 && mesh.GetTriangles(k).All(i => Vector3.Dot(normals[i], normal) > 0.99f));
+                bool own = mesh.GetTriangles(sub).Length > 0 && mesh.GetTriangles(sub).All(i => Vector3.Dot(normals[i], normal) > 0.99f);
+                string got = own && sub < piece.sharedMaterials.Length && piece.sharedMaterials[sub] != null ? piece.sharedMaterials[sub].name : "(no face of its own)";
+                foreach (var (end, dir) in new[] { (a0, -1f), (a1, 1f) })
+                {
+                    string at = "side " + s + (dir < 0 ? " start" : " end");
+                    var inLine = faces.Where(f => Vector3.Dot(f.Normal, normal) > 0.99f && Mathf.Abs(Across(f.From) - plane) < 0.3f && Covers(f, end + dir * 0.1f, Across(f.From))).ToList();
+                    var square = faces.Where(f => Vector3.Dot(f.Normal, -alongDir * dir) > 0.99f && Mathf.Abs(Along(f.From) - end) < 0.01f && Covers(f, end, plane + s * 0.1f)).ToList();
+                    FloorOneMap.Face wall;
+                    if (inLine.Count > 0)
+                    {
+                        wall = inLine[0];
+                        if (Mathf.Abs(Across(wall.From) - face) > 0.01f) problems.Add(at + ": face at " + face.ToString("0.000") + ", the wall beside at " + Across(wall.From).ToString("0.000"));
+                    }
+                    else if (square.Count > 0)
+                    {
+                        wall = square[0];
+                        if (Mathf.Abs(face - plane) > 0.01f) problems.Add(at + ": face at " + face.ToString("0.000") + ", the corner at " + plane.ToString("0.000"));
+                    }
+                    else { problems.Add(at + ": no wall beside"); continue; }
+                    string want = (normal.z != 0 ? "Wall N-S " : "Wall E-W ") + FloorOneMap.LookOf(wall.Look);
+                    if (got != want) problems.Add(at + " wears " + got + ", the wall beside " + want);
+                }
+            }
+            return problems.Count == 0 ? null : string.Join("; ", problems.Distinct().Take(3));
         }
 
         internal static bool Fits(Vector2Int cell)
