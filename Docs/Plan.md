@@ -15,3 +15,5 @@ Next is the [chase plan](ChasePlan.md): a faster monster, a survivor sprint, a m
 The [checklist](Checklist.md) lists what is built and which hands-on checks are still pending. The [foundation plan](FoundationPlan.md) describes how the code should be organized.
 
 After the chase comes a new Floor 1. The [Floor 1 map plan](FloorOneMapPlan.md) holds the map (decision 099). The [test floor build plan](FloorOneBuildPlan.md) is the first step: a test floor that Bora walks through alone in the Editor. The test floor is built and waits for Bora's walk ([guide](FloorOneTestGuide.md)). The game's Floor 1 is unchanged.
+
+The new Floor 1 gets one big puzzle (decisions 109 to 124). Bora approved the [stone puzzle design](StonePuzzlePlan.md) (decision 125). It is built on the test floor first, in the steps of the [build plan](StonePuzzleBuildPlan.md). All four slices are built there, and the whole puzzle can be played alone. Bora tried the stone place (decision 126). Bora's try of the whole puzzle is pending ([how to play it](FloorOneTestGuide.md#the-stone-puzzle)).

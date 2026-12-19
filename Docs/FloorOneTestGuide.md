@@ -15,10 +15,13 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 | **Shift** | Sprint forward (survivor) |
 | **Space** | Jump, about 1 m high |
 | **Left Ctrl** or **C**, hold | Crouch: 1.1 m high, slower, no sprint |
-| **E**, hold | Survivor: pull a gate up, or pull an open one down. With the crouch key held: lift it halfway to duck under. Monster: lift a gate with one hand, or punch a locked one |
+| **E**, hold | Survivor: pull a gate up, or pull an open one down. With the crouch key held: lift it halfway to duck under. Monster: lift a gate with one hand, or punch a locked one. Survivor at the stone puzzle: take, search, cut, hang and pull |
+| **G** | Put down the thing you carry (survivor) |
+| **P** | Show or hide the answer of the stone puzzle. A test key, not part of the game |
+| **T** | Show or hide the trail of a cursed hand. A test key, not part of the game |
 | **F** | Flashlight (survivor) |
 | **M**, hold | The map with your place on it |
-| **1** / **2** | Start again as a survivor / as the monster |
+| **1** / **2** | Start a new game as a survivor / as the monster. The puzzle is dealt anew |
 | **N** | Dark sight off or on (monster). It starts on |
 | **H** | Hide or show the text |
 | **Esc**, then click | Free the mouse, then catch it again |
@@ -65,6 +68,44 @@ Gates of iron bars stand only at important places: the doors of the stations, Ho
 
 These numbers are first numbers. No station, card place, key or the exit is behind a locked gate.
 
+## The stone puzzle
+
+The whole [stone puzzle](StonePuzzlePlan.md) can be played alone here. Nobody talks through the pipes yet, so you walk between the rooms and remember what you saw. Press **1** for a new game: every game deals other symbols, colours and places.
+
+**Find three things.** You carry one thing at a time. **E** takes it, **G** puts it down, and **E** at another thing changes the two.
+
+- The **paper map** at Security. Hold **M**: a blue ring marks the wall with the stones.
+- The **glasses**, a red and a blue glass on a small wooden case. Carrying them means wearing them.
+- The rolled **sheet**, with a red band. The glasses and the sheet lie in two of the 15 item places that need no key and no card.
+
+**Read the clues.**
+
+1. **Fire room (Station 3, in the Dark Ward).** Look at a paper and hold **E** for 1 second. It burns for 3 seconds. Four papers are gone and four come back glowing. Remember those four.
+2. **Colour room (Station 1, in the Shelves).** Look at the wall with the glasses on. Of your four symbols one is red and one is blue. The two white ones are false.
+
+**Open the wall.**
+
+3. Walk to the marked wall. It looks like every other wall. Stand within 1.5 m, look at it and hold **E** for 3 seconds. The plaster falls off, and stones and a pipe appear.
+4. Bring the sheet and hold **E** for 1 second to lay it down.
+5. One edge of the sheet is red and the other is blue, and this changes every game. Find your red symbol on the red edge and your blue symbol on the blue edge. Look at the square where their lines meet and hold **E** for 3 seconds to cut it out.
+6. Look at the dark edge with the symbols and hold **E** for 3 seconds to hang the sheet up. You can follow it with your eyes.
+7. Look at the stone in the hole and hold **E** for 1.5 seconds. Behind the right stone lies the **exit key**. Press **E** to take it.
+8. Walk to the Exit hall. The steel door with the green lamp is in its east wall. Hold **E** for 1 second. The screen shows your time and distance.
+
+Pull a wrong stone once. Your hand is cursed for 20 seconds: you cannot use the puzzle, pick things up or hold the map, and gates lift at half speed. All stones are stuck for the same time. You leave a green mark every metre, and each one fades after 10 seconds. Then take the sheet down with **E** and cut another square.
+
+**P** shows the answer and where the things lie. **T** hides or shows the trail. Both are test keys.
+
+| Try | Look at | Your answer |
+| --- | --- | --- |
+| Lay down, cut, hang up, take down | Do the animations make the waiting feel right? | |
+| Play a whole game without **P** | Is it clear what to do next? How long does it take? | |
+| Search for the glasses and the sheet | Is it fun or a chore? | |
+| Burn all eight papers | Is it a good show, or too long? | |
+| Put the glasses on in the colour room | Do red, blue and white differ clearly? | |
+| Pull a wrong stone and run | Are 20 seconds a real price? Is the trail too easy or too hard to follow? | |
+| Stand at the five walls before searching (Lockers, Pillar Ring, Offices, Boiler Plant, Laundry) | Do they look like ordinary walls? | |
+
 ## What it cannot show
 
 A real chase, voice, and whether the monster is too strong. Four friends test that on the finished floor.
@@ -81,6 +122,6 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 "$UNITY" -batchmode -nographics -projectPath "$PWD" -executeMethod BackroomsPvP.Editor.FloorOneDraftChecks.Walk -logFile TestResults/floor1-walk.log
 ```
 
-Each log ends with `[BPVP-FLOOR1-…] PASS`.
+Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-[Map plan](FloorOneMapPlan.md) · [Build plan](FloorOneBuildPlan.md) · [Verification](Verification/FloorOneDraftEvidence.txt)
+[Map plan](FloorOneMapPlan.md) · [Stone puzzle](StonePuzzlePlan.md) · [Build plan](FloorOneBuildPlan.md) · [Verification](Verification/FloorOneDraftEvidence.txt)

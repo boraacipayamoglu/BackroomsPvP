@@ -146,6 +146,7 @@ namespace BackroomsPvP.Editor
                 Check(map.Way(start, at, false).Count > 0 == !locked, spot.n + " at " + at + (locked ? " needs the card" : " needs no card"));
             }
             CheckGates(map, Check);
+            CheckStonePuzzle(map, Check);
             Check(Says(() => FloorOneMap.Load("Docs/none.json"), "Docs/none.json") && Says(() => FloorOneMap.Parse(""), "empty") &&
                 Says(() => FloorOneMap.Parse("{}"), "rooms"), "a missing or empty drawing is named");
             Check(Says(() => FloorOneMap.Parse(Sample.Replace("[1,1,2,2]", "[1,1,2.2,2]")), "grid") &&
@@ -153,6 +154,42 @@ namespace BackroomsPvP.Editor
             if (failed.Count > 0) throw new InvalidOperationException("New Floor 1 map: " + failed.Count + " checks failed: " + string.Join(" | ", failed));
             Debug.Log("[BPVP-FLOOR1-MAP] PASS checks=" + checks + "; walls=" + walls.Count + " faces=" + map.Faces().Count +
                 " body places=" + map.BodyPlaces().Count);
+        }
+
+        internal static readonly string[] StoneRooms = { "Lockers", "Pillar Ring", "Offices", "Boiler Plant", "Laundry" };
+
+        // The stone puzzle's places (Docs/StonePuzzlePlan.md): five ordinary walls and the exit door, each with free floor in front
+        // and solid wall behind; a survivor reaches them, and every place of the glasses and the sheet, without a card or a key.
+        private static void CheckStonePuzzle(FloorOneMap map, Action<bool, string> check)
+        {
+            check(map.stones.Select(s => s.n).SequenceEqual(StoneRooms) && map.stones.Length == StonePuzzleDeal.Places, "the stones can be in five rooms, not " + string.Join(", ", map.stones.Select(s => s.n)));
+            check(map.exitdoor.Length == 1, "there is one exit door, not " + map.exitdoor.Length);
+            var start = map.Middle("Start");
+            foreach (var p in map.stones.Concat(map.exitdoor))
+            {
+                string room = map.exitdoor.Contains(p) ? "Exit" : p.n;
+                var cells = FloorOneMap.Cells(p.r).ToList();
+                check(cells.TrueForAll(c => map.IsFree(c) && map.RoomAt(c).n == room), "the floor in front of the wall of " + p.n + " is free and in " + room);
+                var side = FloorOneMap.SideOf(p);
+                var last = cells.Where(c => !cells.Contains(c + side)).ToList();
+                float width = last.Count * FloorOneMap.Cell;
+                check(Mathf.Abs(width - (room == "Exit" ? 2.5f : 3)) < 0.001f && cells.Count * FloorOneMap.Cell / last.Count >= (room == "Exit" ? 2.5f : 3) - 0.001f, p.n + " has a wall of " + width + " m with as much floor in front");
+                check(last.TrueForAll(c => !map.IsCarved(c + side)), "behind the whole wall of " + p.n + " there is no floor");
+                var inside = Rect.MinMaxRect(p.r[0], p.r[1], p.r[2], p.r[3]);
+                var there = map.items.Concat(map.landmarks).Where(i => inside.Contains(new Vector2(i.at[0], i.at[1]))).Select(i => i.n).ToList();
+                var openings = map.bars.Select(b => (b.n, b.r)).Concat(map.doorways.Select(d => (d.n, d.r))).Concat(map.doors.Select(d => (d.n, d.r))).Concat(map.gates.Select(g => (g.n, g.r)))
+                    .Where(o => FloorOneMap.Cells(o.r).Any(cells.Contains)).Select(o => o.n).ToList();
+                check(there.Count == 0 && openings.Count == 0, "nothing stands in front of the wall of " + p.n + ", not " + string.Join(", ", there.Concat(openings)));
+                check(map.Way(start, new Vector3(inside.center.x, 0, inside.center.y), false, true).Count > 0, "the wall of " + p.n + " is reached without a card or a key");
+                var (foot, into) = map.Wall(p);
+                check(map.IsFree(FloorOneMap.CellAt(foot + into * 0.25f)) && !map.IsCarved(FloorOneMap.CellAt(foot - into * 0.25f)) && foot.y == 0, "the wall of " + p.n + " lies on the drawn line, looking into the room");
+            }
+            check(map.OpenItems().Count == 15, "the glasses and the sheet have 15 places without a card or a key, not " + map.OpenItems().Count);
+            check(map.OpenItems().TrueForAll(i => map.RoomAt(FloorOneMap.CellAt(new Vector3(i.at[0], 0, i.at[1]))).n != "Supplies"), "no place of the glasses or the sheet is in the Supplies");
+            const string place = @"""exitdoor"":[{""n"":""Way out"",""r"":[0,0,2,2],""side"":""S""}],""picture"":[]";
+            string with = Sample.Replace(@"""picture"":[]", place);
+            check(FloorOneMap.Parse(with).exitdoor.Length == 1 && FloorOneMap.Parse(with).Wall(FloorOneMap.Parse(with).exitdoor[0]) == (new Vector3(1, 0, 0), Vector3.forward), "the example's exit door is in its south wall");
+            check(Says(() => FloorOneMap.Parse(with.Replace(@"""side"":""S""", @"""side"":""X""")), "Way out") && Says(() => FloorOneMap.Parse(with.Replace("[0,0,2,2]", "[0,0,2.2,2]")), "Way out"), "a wrong wall place is named");
         }
 
         internal const float RoadLandmarkDepth = 0.6f;

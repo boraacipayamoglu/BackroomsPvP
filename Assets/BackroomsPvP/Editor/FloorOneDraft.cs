@@ -12,7 +12,7 @@ namespace BackroomsPvP.Editor
     // Builds the new Floor 1 test floor from the drawing into a new, unsaved scene (Docs/FloorOneBuildPlan.md). Invisible
     // 0.42 m walls give the collision; visible surfaces lie on the drawn lines and glow with the light of their area, so a
     // lit room never shines into a dark one. Meshes and materials live only in memory; nothing is saved under Assets/.
-    internal static class FloorOneDraft
+    internal static partial class FloorOneDraft
     {
         internal const string RootName = "New Floor 1 test";
         internal static Func<bool> MayLeaveScene = EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo;
@@ -184,9 +184,11 @@ namespace BackroomsPvP.Editor
                     Label(signs, spot.n + " label", spot.n, at + Vector3.up * 0.7f, 0.2f, Plain("Label", Color.white, Dark(at) ? 0 : 0.8f));
             }
             for (int i = 1; i <= 3; i++)
-                Label(signs, "Station " + i, i.ToString(), map.Middle("Station " + i) + Vector3.up * 1.5f, 1f,
+                // On the block in the middle, so that it hides nothing that hangs there.
+                Label(signs, "Station " + i, i.ToString(), BlockIn(map, "Station " + i) + Vector3.up * 3f, 0.9f,
                     Plain("Sign", new Color(0.95f, 0.95f, 0.9f), 0.8f));
             BuildLandmarks(map, landmarks, at => LookOf(map.RoomAt(FloorOneMap.CellAt(at))));
+            BuildPuzzle(map, Part("Puzzle"));
             return root;
         }
 
@@ -436,6 +438,7 @@ namespace BackroomsPvP.Editor
                 walker.MapFile = System.IO.Path.GetFullPath(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Drawing), picture.file));
                 walker.MapPlace = new Vector3(picture.x0, picture.y0, picture.k);
             }
+            walker.Puzzle = AddPuzzle(map, root, walker);
             return walker;
         }
 

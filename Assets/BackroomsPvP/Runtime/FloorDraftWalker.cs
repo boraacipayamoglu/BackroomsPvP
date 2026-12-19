@@ -29,6 +29,7 @@ namespace BackroomsPvP
         public const float LegsSpeedUp = 0.75f;          // 0: an even rise, 1: from a standstill
         public const float OverheadSeconds = 0.25f;      // then on over the head to the top, still speeding up
         public const float LatchOvershoot = 0.03f;       // over the top into the latch, and back ...
+        public const float CursedLift = 0.5f;            // a survivor with a cursed hand lifts this much slower
         public const float LatchSeconds = 1.5f;          // ... latched after this long in all; it stays open until someone pulls it down
         public const float EyeSpeed = (StandEye - CrouchEye) / GrabSeconds;   // the eye goes down (and back up after a lift) this fast
         public const float LiftMoveSpeed = 1.5f;         // the most a survivor moves while going down and pulling; no sprint, no jump
@@ -179,7 +180,7 @@ namespace BackroomsPvP
         [Serializable] public sealed class Area { public string Name; public Rect Rect; }
         public ChaseTuning Tuning; public Vector3 SurvivorStart, MonsterStart; public Area[] Areas;      // filled by FloorOneDraft; the last area wins
         public Transform Things, CardDoors, Landmarks, Signs; public string MapFile; public Vector3 MapPlace;   // MapPlace: x0, y0, k of the picture
-        public Camera Eye; public Light Flashlight;
+        public Camera Eye; public Light Flashlight; public FloorDraftPuzzle Puzzle;
         public bool Monster, HasCard; public int ItemsFound; public float Seconds, Metres;
         public Vector3[] Route; public bool RouteDone; public int RouteIndex;
         public Gate[] Gates = new Gate[0]; public int Keys, GatesOpened; public float HoldSeconds;
@@ -203,6 +204,9 @@ namespace BackroomsPvP
             return false;
         }
         public string Note { get; private set; } = "";   // a refused stand-up
+
+        // The view line from the eye.
+        public Ray Look => new Ray(transform.position + Vector3.up * EyeHeight, Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
 
         // The gate looked at: within GateReach of the body and the view line passes through its opening.
         public Gate Aimed()
@@ -249,7 +253,7 @@ namespace BackroomsPvP
                     case "lift":
                     {
                         // The survivor pulls with both hands; the monster lifts with one, faster and more evenly. The same motion.
-                        holdTime += dt; HoldSeconds += dt;
+                        holdTime += Puzzle != null && Puzzle.Cursed ? dt * CursedLift : dt; HoldSeconds += dt;
                         var shape = Monster ? MonsterShape : SurvivorShape;
                         float lift = LiftAt(shape, holdTime);
                         liftEye = EyeAt(shape, holdTime); eyeGlide = true;
@@ -493,6 +497,7 @@ namespace BackroomsPvP
             if (Flashlight != null) Flashlight.enabled = false;
             SetDarkSight(monster);   // the monster starts with dark sight on (Bora 2026-12-19)
             PlaceAt(monster ? MonsterStart : SurvivorStart, 0);
+            if (Puzzle != null) Puzzle.NewGame(Random.Range(int.MinValue, int.MaxValue));
         }
 
         // One random place of this kind stays; the others are hidden for the round.
@@ -582,7 +587,7 @@ namespace BackroomsPvP
 
         private void TakeThings()
         {
-            if (Monster || Things == null) return;
+            if (Monster || Things == null || (Puzzle != null && Puzzle.Cursed)) return;
             foreach (Transform thing in Things)
             {
                 if (!thing.gameObject.activeSelf || (thing.name != "Item" && thing.name != "Stun gun spot" && thing.name != "Card spot" && thing.name != "Key") || !CanTake(thing)) continue;
@@ -646,25 +651,30 @@ namespace BackroomsPvP
                 if (keyboard.fKey.wasPressedThisFrame) ToggleFlashlight();
                 if (keyboard.hKey.wasPressedThisFrame) hideText = !hideText;
                 if (keyboard.nKey.wasPressedThisFrame) SetDarkSight(!DarkSight);
-                showMap = keyboard.mKey.isPressed;
+                showMap = keyboard.mKey.isPressed && MayShowMap;
+                if (keyboard.pKey.wasPressedThisFrame && Puzzle != null) Puzzle.ShowAnswer = !Puzzle.ShowAnswer;
+                if (keyboard.tKey.wasPressedThisFrame && Puzzle != null) Puzzle.ShowTrail = !Puzzle.ShowTrail;
                 axes = new Vector2((keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
                     (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0));
                 sprint = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                 Step(new Controls { Axes = axes, Sprint = sprint, Crouch = keyboard.leftCtrlKey.isPressed || keyboard.cKey.isPressed,
-                    Jump = keyboard.spaceKey.wasPressedThisFrame, Use = keyboard.eKey.isPressed }, Time.deltaTime);
+                    Jump = keyboard.spaceKey.wasPressedThisFrame, Use = keyboard.eKey.isPressed, PutDown = keyboard.gKey.wasPressedThisFrame }, Time.deltaTime);
             }
             else Move(axes, sprint, Time.deltaTime);
         }
 
         // What a player holds in one frame. Step is the one path from the keys to the body, also for the checks.
-        public struct Controls { public Vector2 Axes; public bool Sprint, Crouch, Jump, Use; public float Turn, LookUp; }
+        public struct Controls { public Vector2 Axes; public bool Sprint, Crouch, Jump, Use, PutDown; public float Turn, LookUp; }
         public void Step(Controls c, float dt)
         {
             yaw += c.Turn;
             pitch = Mathf.Clamp(pitch - c.LookUp, -PitchLimit, PitchLimit);
             SetCrouch(c.Crouch);
             if (c.Jump) Jump();
-            Interact(c.Use, dt);
+            // The puzzle asks for E first, but never while a gate is in the hands or until E is let go after a gate.
+            bool taken = Puzzle != null && Puzzle.Use(c.Use && holdGate == null && !waitRelease, dt);
+            if (c.PutDown && Puzzle != null) Puzzle.PutDown();
+            Interact(c.Use && !taken, dt);
             Move(c.Axes, c.Sprint, dt);
         }
 
@@ -737,36 +747,46 @@ namespace BackroomsPvP
 
         private void OnGUI()
         {
+            if (Puzzle != null && Puzzle.Carrying == Carried.Glasses && !Monster)
+            {
+                // The worn glasses tint the view a little.
+                var plain = GUI.color; GUI.color = new Color(0.7f, 0.4f, 0.85f, 0.09f);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture); GUI.color = plain;
+            }
             if (showMap && mapPicture != null) DrawMap();
             if (hideText) return;
-            string area = "-";
-            Vector2 at = new Vector2(transform.position.x, transform.position.z);
-            if (Areas != null)
-                for (int i = Areas.Length - 1; i >= 0; i--)
-                    if (Areas[i].Rect.Contains(at)) { area = Areas[i].Name; break; }
+            string area = AreaAt(transform.position);
             int found = 0;
             if (Things != null) foreach (Transform thing in Things) if (thing.name == "Item") found++;
+            if (Puzzle != null) found -= Puzzle.PlacesUsed;
             string text = $"{(Monster ? "Monster" : "Survivor")}   {area}   {(int)Seconds / 60}:{(int)Seconds % 60:00}   {Metres:0} m   " +
                 $"items {ItemsFound} of {found}   card: {(HasCard ? "yes" : "no")}" + (Monster ? $"   dark sight: {(DarkSight ? "on" : "off")}" : $"   keys: {Keys}") +
                 (Crouching ? "   crouching" : "") +
-                "\nWASD walk, mouse look, Shift sprint, Space jump, Ctrl or C crouch, hold E gate, F flashlight, hold M map, 1 survivor, 2 monster, N dark sight (monster), H hide, Esc mouse";
+                "\nWASD walk, mouse look, Shift sprint, Space jump, Ctrl or C crouch, E use, G put down, F flashlight, hold M map, 1 survivor, 2 monster, N dark sight (monster), P answer, T trail, H hide, Esc mouse";
+            if (Puzzle != null && !Monster)
+                text += "\ncarrying: " + FloorDraftPuzzle.NameOf(Puzzle.Carrying) + (Puzzle.HasMap ? "   paper map: yes" : "   paper map: no") +
+                    (Puzzle.Cursed ? $"   your hand is cursed: {Math.Ceiling(Puzzle.CurseLeft):0} s" : "") + (Puzzle.ShowAnswer ? "\n" + Puzzle.Answer() : "");
             // Readable on a sharp screen: the text grows with the Game view.
             float scale = Mathf.Max(1, Screen.height / 600f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            GUI.Label(new Rect(10, 8, Screen.width / scale - 20, 60), text);
+            GUI.Label(new Rect(10, 8, Screen.width / scale - 20, 100), text);
             // The gate in view: what holding E does, and how far along it is.
-            string line = !string.IsNullOrEmpty(Note) ? Note : GateText;
+            // Or the puzzle's line, unless a gate is in the hands.
+            bool puzzleLine = Puzzle != null && Puzzle.Line != "" && holdGate == null;
+            string line = !string.IsNullOrEmpty(Note) ? Note : puzzleLine ? Puzzle.Line : GateText;
+            float progress = puzzleLine ? Puzzle.Progress : GateProgress;
             if (!string.IsNullOrEmpty(line))
             {
                 float w = Screen.width / scale, h = Screen.height / scale;
                 var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter };
                 GUI.Label(new Rect(0, h * 0.62f, w, 24), line, style);
-                if (GatePart > 0 || (GateProgress > 0 && GateProgress < 1))
+                bool gateParts = GatePart > 0 && !puzzleLine;
+                if (gateParts || (progress > 0 && progress < 1))
                 {
                     var bar = new Rect(w / 2 - 100, h * 0.62f + 26, 200, 8);
                     GUI.Box(bar, GUIContent.none);
-                    GUI.DrawTexture(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * Mathf.Clamp01(GateProgress), bar.height - 2), Texture2D.whiteTexture);
-                    if (GatePart > 0)
+                    GUI.DrawTexture(new Rect(bar.x + 1, bar.y + 1, (bar.width - 2) * Mathf.Clamp01(progress), bar.height - 2), Texture2D.whiteTexture);
+                    if (gateParts)
                     {
                         // A lift in its three parts: marks on the bar where they change, the names below, the current one bright.
                         var previousColour = GUI.color;
@@ -803,6 +823,18 @@ namespace BackroomsPvP
             GUI.matrix = Matrix4x4.identity;
             if (!MapFor(Screen.width, Screen.height, out var frame)) return;
             GUI.DrawTexture(frame, mapShown);
+            // The stone place: a blue ring of short strokes, once the paper map at Security is taken.
+            if (Puzzle != null && Puzzle.Mark(out var stones))
+            {
+                var middle = MapDot(frame, stones); float unit = Mathf.Max(1, Screen.height / 600f);
+                var was = GUI.color; GUI.color = new Color(0.1f, 0.3f, 1f);
+                for (int i = 0; i < 24; i++)
+                {
+                    GUI.matrix = Matrix4x4.identity; GUIUtility.RotateAroundPivot(i * 15, middle);
+                    GUI.DrawTexture(new Rect(middle.x - 2.2f * unit, middle.y - 15 * unit, 4.4f * unit, 3.5f * unit), Texture2D.whiteTexture);
+                }
+                GUI.matrix = Matrix4x4.identity; GUI.color = was;
+            }
             var dot = MapDot(frame, transform.position);
             float size = Mathf.Max(1, Screen.height / 600f);
             var previous = GUI.color;
@@ -813,6 +845,18 @@ namespace BackroomsPvP
             GUI.DrawTexture(new Rect(dot.x - 6 * size, dot.y - 6 * size, 12 * size, 12 * size), Texture2D.whiteTexture);
             GUI.color = previous;
         }
+
+        // The name of the room at this point; the last drawn one wins.
+        public string AreaAt(Vector3 at)
+        {
+            if (Areas != null)
+                for (int i = Areas.Length - 1; i >= 0; i--)
+                    if (Areas[i].Rect.Contains(new Vector2(at.x, at.z))) return Areas[i].Name;
+            return "-";
+        }
+
+        // A cursed hand cannot hold the map.
+        public bool MayShowMap => Puzzle == null || !Puzzle.Cursed;
 
         public Texture2D MapShown => mapShown;
 

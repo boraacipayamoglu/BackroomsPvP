@@ -29,8 +29,11 @@ namespace BackroomsPvP.Editor
         [Serializable] internal sealed class Gate { public string n; public float[] r; }
         [Serializable] internal sealed class Bar { public string n; public float[] r; public bool locked; }     // an iron-bar gate across an opening
         [Serializable] internal sealed class Doorway { public string n; public float[] r; }   // an open doorway: a frame and the wall above 2.4 m
+        // A place at a wall: the free floor in front of it, and the side of that floor where the wall is (N, E, S or W).
+        [Serializable] internal sealed class WallPlace { public string n, side; public float[] r; }
         [Serializable] internal sealed class Picture { public string file; public float x0, y0, k; }     // pixel = (x0 + x*k, y0 - z*k) from the top left
         public Room[] rooms; public Block[] solids, mesh; public Spot[] items, landmarks; public Door[] doors; public Gate[] gates; public Bar[] bars; public Doorway[] doorways; public Picture[] picture;
+        public WallPlace[] stones, exitdoor;      // the stone puzzle: the five walls one of which hides the stones, and the door of the Exit hall
 
         internal readonly struct Face
         {
@@ -58,6 +61,7 @@ namespace BackroomsPvP.Editor
             if (map == null || map.rooms == null || map.rooms.Length == 0) throw new InvalidOperationException("New Floor 1 drawing: there are no rooms");
             map.solids ??= new Block[0]; map.mesh ??= new Block[0]; map.items ??= new Spot[0]; map.landmarks ??= new Spot[0];
             map.doors ??= new Door[0]; map.gates ??= new Gate[0]; map.bars ??= new Bar[0]; map.doorways ??= new Doorway[0]; map.picture ??= new Picture[0];
+            map.stones ??= new WallPlace[0]; map.exitdoor ??= new WallPlace[0];
             foreach (var room in map.rooms)
             {
                 Grid(room.r, "room " + room.n);
@@ -78,6 +82,12 @@ namespace BackroomsPvP.Editor
             foreach (var gate in map.gates) Grid(gate.r, "gate " + gate.n);
             foreach (var bar in map.bars) Grid(bar.r, "iron-bar gate " + bar.n);
             foreach (var doorway in map.doorways) Grid(doorway.r, "doorway " + doorway.n);
+            foreach (var place in map.stones.Concat(map.exitdoor))
+            {
+                Grid(place.r, "wall place " + place.n);
+                if (Array.IndexOf(new[] { "N", "E", "S", "W" }, place.side) < 0)
+                    throw new InvalidOperationException("New Floor 1 drawing: wall place " + place.n + " has side '" + place.side + "', not N, E, S or W");
+            }
             foreach (var spot in map.items.Concat(map.landmarks))
                 if (spot.at == null || spot.at.Length != 2) throw new InvalidOperationException("New Floor 1 drawing: " + spot.n + " needs two numbers [x, z]");
             map.Prepare();
@@ -191,6 +201,24 @@ namespace BackroomsPvP.Editor
             var average = new Vector3(cells.Average(c => Centre(c).x), 0, cells.Average(c => Centre(c).z));
             var gate = new HashSet<Vector2Int>(bars.SelectMany(b => Cells(b.r)));   // never in a gateway, where a closed gate stands
             return Centre(Nearest(Body().Where(c => roomOf[c].n == room && !gate.Contains(c)).DefaultIfEmpty(Nearest(Body(), average)), average));
+        }
+
+        // Toward the wall of a wall place, as a step on the grid.
+        internal static Vector2Int SideOf(WallPlace p) => p.side == "N" ? Vector2Int.up : p.side == "S" ? Vector2Int.down : p.side == "E" ? Vector2Int.right : Vector2Int.left;
+
+        // The middle of the wall's foot, on the drawn line, and the direction from the wall into the room.
+        internal (Vector3 foot, Vector3 into) Wall(WallPlace p)
+        {
+            var side = SideOf(p);
+            var foot = new Vector3(side.x == 0 ? (p.r[0] + p.r[2]) / 2 : side.x > 0 ? p.r[2] : p.r[0], 0, side.y == 0 ? (p.r[1] + p.r[3]) / 2 : side.y > 0 ? p.r[3] : p.r[1]);
+            return (foot, new Vector3(-side.x, 0, -side.y));
+        }
+
+        // The item places a survivor reaches from the start without the card and without a key.
+        internal List<Spot> OpenItems()
+        {
+            var start = Middle("Start");
+            return items.Where(i => i.n == "Item" && Way(start, new Vector3(i.at[0], 0, i.at[1]), false, true).Count > 0).ToList();
         }
 
         private static Vector2Int Nearest(IEnumerable<Vector2Int> cells, Vector3 point) =>

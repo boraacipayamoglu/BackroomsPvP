@@ -9,7 +9,7 @@ using Object = UnityEngine.Object;
 namespace BackroomsPvP.Editor
 {
     // Checks of the new Floor 1 test scene. Not part of the room build; the test floor is a draft.
-    public static class FloorOneDraftChecks
+    public static partial class FloorOneDraftChecks
     {
         private const float Radius = 0.35f;
 
@@ -54,7 +54,7 @@ namespace BackroomsPvP.Editor
             var root = FloorOneDraft.Build(map);
             int Count(string part) => root.Find(part) == null ? -1 : root.Find(part).childCount;
             int Things(string name) => root.Find("Things").Cast<Transform>().Count(t => t.name == name);
-            foreach (string part in new[] { "Floor", "Walls", "Blocks", "Surfaces", "Ceilings", "Ceiling stops", "Card doors", "Gates", "Doorways", "Marks", "Things", "Signs", "Landmarks" })
+            foreach (string part in new[] { "Floor", "Walls", "Blocks", "Surfaces", "Ceilings", "Ceiling stops", "Card doors", "Gates", "Doorways", "Marks", "Things", "Signs", "Landmarks", "Puzzle" })
                 Check(root.Find(part) != null, "the root has a part called " + part);
             Check(Count("Walls") == map.Walls().Count && root.Find("Walls").GetComponentsInChildren<Renderer>().Length == 0, "every wall is an invisible collider");
             // The strips for the shifting wall and the later gates hang just under the (lowest) ceiling over them.
@@ -65,6 +65,7 @@ namespace BackroomsPvP.Editor
             CheckHeights(root, map, Check);
             CheckGates(root, map, Check);
             CheckDoorways(root, map, Check);
+            CheckPuzzleObjects(root, map, Check);
             var doors = map.doors.Where(d => d.k == "card").Select(d => Rect.MinMaxRect(d.r[0], d.r[1], d.r[2], d.r[3])).ToList();
             bool InCardDoor(Vector2Int c) => doors.Any(r => Distance(r, FloorOneMap.Centre(c)) < Radius + 0.01f);
             var misfits = map.BodyPlaces().Where(c => !Fits(c) && !InCardDoor(c)).Take(5).ToList();
@@ -77,9 +78,9 @@ namespace BackroomsPvP.Editor
             var missingThings = map.items.GroupBy(i => i.n).Where(g => Things(g.Key) != g.Count()).Select(g => g.Key).ToList();
             Check(missingThings.Count == 0 && Count("Things") == map.items.Length, "all things are there; not " + string.Join(", ", missingThings));
             var lights = root.GetComponentsInChildren<Light>();
-            Check(lights.Length == 2 && lights.Count(l => l.transform.parent.name == "flickering tube") == 1 &&
+            Check(lights.Length == 3 && lights.Count(l => l.transform.parent.name == "Fire") == 1 && lights.Count(l => l.transform.parent.name == "flickering tube") == 1 &&
                 lights.Count(l => l.transform.parent.name == "slow red lamp") == 1 && lights.All(l => l.shadows == LightShadows.Soft),
-                "only the flickering tube and the slow red lamp are real lights, with soft shadows; not " + string.Join(", ", lights.Select(l => l.transform.parent.name)));
+                "only the flickering tube, the slow red lamp and the fire are real lights, with soft shadows; not " + string.Join(", ", lights.Select(l => l.transform.parent.name)));
             float Emission(string room) => AverageEmission(root, map, room);
             var names = map.rooms.Select(r => r.n).Distinct().ToList();
             string LightOf(string room) => map.rooms.First(r => r.n == room).light;
@@ -164,6 +165,14 @@ namespace BackroomsPvP.Editor
                     walker = Object.FindAnyObjectByType<FloorDraftWalker>();
                     if (walker == null) return;
                     Time.captureDeltaTime = Step;
+                    if (onlyPuzzle)
+                    {
+                        walker.enabled = false; StonePuzzle(walkMap);
+                        Check(errors.Count == 0, "Play mode logs no error: " + string.Join(" | ", errors));
+                        if (walkFailed > 0) throw new InvalidOperationException(walkFailed + " walk checks failed");
+                        Debug.Log("[BPVP-FLOOR1-WALK] PASS only the stone puzzle, checks=" + checks);
+                        End(0); return;
+                    }
                     LiveStart();
                     phase = "live";
                     return;
@@ -431,7 +440,7 @@ namespace BackroomsPvP.Editor
             Check(walker.ItemsFound == 0 && item.gameObject.activeSelf && monsterLightOff, "the monster takes nothing and has no flashlight");
             walker.Restart(false);
             int Shown(string name) => things.Count(t => t.name == name && t.gameObject.activeSelf);
-            Check(Shown("Stun gun spot") == 1 && Shown("Card spot") == 1 && Shown("Item") == map.items.Count(i => i.n == "Item"), "one stun gun and one card per round");
+            Check(Shown("Stun gun spot") == 1 && Shown("Card spot") == 1 && Shown("Item") == map.items.Count(i => i.n == "Item") - walker.Puzzle.PlacesUsed, "one stun gun and one card per round, and the sheet in the place of one item");
             Check(walker.ToggleFlashlight() && walker.FlashlightOn && walker.ToggleFlashlight() && !walker.FlashlightOn, "a survivor's F turns the flashlight on and off");
 
             // 5. Landmarks move: every warning lamp blinks slowly (glow only), the red lamp swells, the water drips.
@@ -472,6 +481,7 @@ namespace BackroomsPvP.Editor
             }
 
             GatesKeysJumpCrouch(map);
+            StonePuzzle(map);
 
             // 7. Play mode keeps the scene whole and the log quiet.
             var root = GameObject.Find(FloorOneDraft.RootName).transform;

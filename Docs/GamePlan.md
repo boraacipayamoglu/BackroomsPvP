@@ -34,7 +34,7 @@ The game should feel tense while you play and funny when you talk about it after
 ### As a survivor
 
 1. You start at the entrance with the other two survivors. You have a flashlight (**F**).
-2. You look for three stations. The symbol board shows four symbols. The translation key turns each symbol into a digit. The code terminal takes the four-digit code. The symbols and digits change every round and every floor.
+2. You look for three stations. The symbol board shows four symbols. The translation key turns each symbol into a digit. The code terminal takes the four-digit code. The digits change every round and every floor. The symbols are always **+ X = +**.
 3. You talk. Hold **V** for nearby voice. It reaches 8 m, and the monster can overhear it. Hold **B** for radio. It reaches the survivors in your sector, and the monster cannot hear it.
 4. You can use the helpers. Security has a station with ten cameras and the floor's paper map (hold **M**). A security card lies deeper in Sector A. A switch in Auxiliary Power slows the monster in one zone.
 5. The monster hits you. If you could see it, you are injured, and the next hit captures you. If you could not see it, that one hit captures you.
@@ -129,7 +129,7 @@ Everything in this section is **Built**. The numbers are prototype settings, not
 | Journey | Floor 1, then the elevator, then Floor 2. Clearing Floor 2 ends the journey. |
 | Elevator | Floor 1 ends when the last free survivor boards. Floor 2 starts when every connected player has clicked **Ready for Floor 2**. |
 | Carried over | The monster stays the same. Free and imprisoned survivors start Floor 2 healthy with zero captures. Eliminated players stay spectators. A security card carried aboard stays with its carrier. A card left behind is lost. |
-| New on each floor | The puzzle's symbols and digits, the map and the locked shortcut doors. |
+| New on each floor | The puzzle's digits, the map and the locked shortcut doors. |
 | Leaving and rejoining | A survivor who disconnects is out. The same friend can come back as a spectator only. If the monster's player leaves, the journey ends with no winner. |
 
 ## 4. Chosen, not built
@@ -138,12 +138,13 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 
 | What | Chosen direction | Still open |
 | --- | --- | --- |
-| Three puzzles per floor | All three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
+| Three puzzles per floor | Not on the new Floor 1, which has one big puzzle (decision 120). On other floors, all three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
 | New Floor 1 | One labyrinth of about 135 x 120 m with areas that are different kinds of places, long roads, nooks with things to find and three dark areas (decisions 099 to 101). A test floor for one person exists. [Map plan](FloorOneMapPlan.md) | Bora's acceptance. Then the real floor: walls, card doors, cameras, maps, voice areas and spawns. |
 | Things to find | Bandage, door wedge, energy drink, one stun gun per floor, and keys (decisions 099 and 102). | Every number. Whether places change each round. |
 | Iron-bar gates | Gates at the important places only: stations, Holding, Security, the exit, the Dark Ward, the Laundry and some locked ones (decisions 102, 104 and 108). A survivor crouches, takes the lower side and pulls it up into a latch. It stays open until a survivor pulls it down. A survivor who stays crouched lifts it halfway and ducks under. The monster crouches and lifts an unlocked gate with one hand, a bit faster than a survivor, and three loud punches break a locked one for good (decisions 106 and 107). A survivor opens a locked gate with a key. | The times, how many gates are locked, how many keys there are, and what a broken gate does afterwards. |
 | Jump and crouch | Both come to the game (decision 103). Climbing from a low object onto a higher one stays (decision 105). The test floor has simple versions. | Heights and speeds. Whether the monster can do both. Whether a crouching survivor is harder to see or hear. |
 | Monster dark sight | The monster sees in the dark areas without a flashlight (decision 105). | How strong it is. Whether survivors can tell. |
+| The puzzle of the new Floor 1 | The floor's only puzzle. Three rooms that find one stone in a wall (decisions 109 to 124). It is built on the test floor first. [Design](StonePuzzlePlan.md) **Fire room:** eight symbol papers lie next to the fire. A survivor puts them on it one at a time. Four do not burn: the two right symbols and two false ones. **Colour room:** all symbols are on the wall in white. Through the glasses three are red, three are blue and the two false ones stay white. One colour means columns and the other rows, and this changes every game. **Stone place:** one of five possible places, new each game. The paper map, always at Security, shows which one. It looks like any other wall until a survivor finds the hidden end of the pipe and takes it out. A gridded paper of about 2 x 2 m has all eight symbols on both edges, one edge in red and one in blue. The wall has 8 x 8 stones. The survivors lay it on the floor, cut out the right square, put it up on the wall and pull the stone behind the hole. It hides the key to the exit door. **Wrong stone:** it does not come out. The survivor's hand is cursed for 20 seconds, and the monster can follow the survivor's trail. The cursed hand cannot pull stones, rescue, pick things up or hold the map. The flashlight still works, and gates lift at half speed. **Things to carry:** the glasses and the rolled-up paper lie on the map in new places each round. A survivor carries one thing at a time and drops it on capture. **Pipes** carry the voice one way, from the first room to the second and from the second to the third. It comes out loud, and the monster hears it too. Talking makes the puzzle much faster, and a lone survivor can still finish it. | Where the five places are. How long cutting and hanging take, and what happens after a wrong cut. How long the trail stays visible. How the key is carried. |
 | Puzzles for two | Some puzzles need actions at different stations at the same time. A slower solo route exists when too few survivors are free. | The actions, the timing and the solo route. |
 | Longer journeys | A fixed sequence of several floors that ends in a final escape. | How many floors. What the final escape is. |
 | Bringing back eliminated players | Some floors offer a way to rescue some eliminated survivors. | Who, how, how often and in what state they return. |
@@ -176,7 +177,7 @@ These came up in discussion. None is approved. Each needs a decision from Bora b
 Suggested order. Items 1 to 3 come from reading the rules and numbers together. No full four-person round has been played yet to confirm them.
 
 1. **How should a chase work?** Decided on 2026-12-15 (decision 097): a faster monster, a survivor sprint, a monster lunge and footsteps. Built as FOOTSTEPS-v71: see the walking, sound and lunge rows in section 3, the [chase plan](ChasePlan.md) and the [chase guide](ChaseTestGuide.md).
-2. **Should the puzzle need talking?** On Floor 1 the three stations are in three sectors, and voice does not cross a sector line. A clue has to be walked from one station to the next. One survivor can do the whole puzzle alone.
+2. **Should the puzzle need talking?** Decided in part on 2026-12-20 (decisions 109 to 124): the new Floor 1 has one big puzzle. Talking makes it much faster, pipes carry the voice between its rooms, and it ends at a hidden stone wall that holds the key. See section 4 for what is still open.
 3. **What do silent players do?** The monster cannot speak for a whole floor. An eliminated player watches without voice until the journey ends. In a game for friends, that is a lot of quiet time.
 4. **How long should a floor and a journey take?** There is no target. A floor has no time limit until the code is entered.
 5. **Is it always exactly four players?** The host cannot start with three or five.
@@ -202,7 +203,7 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Built and automatically verified (FOOTSTEPS-v71). Bora tries each slice. [Chase guide](ChaseTestGuide.md)
 4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 5. Decide the other open decisions in section 6, in order. Record each one the same way.
-6. Build three puzzles per floor from section 4. Separate the floor code first, then add one gate and one puzzle at a time.
+6. Build the puzzle of the new Floor 1 from section 4 (decision 120).
 
 ## Where things live
 

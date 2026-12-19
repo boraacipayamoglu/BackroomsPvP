@@ -58,7 +58,7 @@
   {"n": "Power", "r": [12, 93, 22, 97], "color": "#d5e0a8", "light": "normal", "h": 4.8},
   {"n": "Dark Ward", "r": [42, 88.5, 55, 107.5], "color": "#8f9f84", "light": "dark", "h": 3.6},
   {"n": "Dark Ward", "r": [55, 93.0, 58, 107.5], "color": "#8f9f84", "light": "dark", "h": 3.6},
-  {"n": "Station 3", "r": [49, 95.0, 55, 100.5], "color": "#a9cbf2", "light": "normal", "h": 3.6},
+  {"n": "Station 3", "r": [49, 95.0, 55, 100.5], "color": "#a9cbf2", "light": "dark", "h": 3.6},
   {"n": "Offices", "r": [-58, 87, -40, 101], "color": "#e0daf3", "light": "normal", "h": 3.6},
   {"n": "Offices", "r": [-58, 101, -45, 106], "color": "#e0daf3", "light": "normal", "h": 3.6},
   {"n": "Station 2", "r": [-58, 98, -51, 106], "color": "#a9cbf2", "light": "normal", "h": 3.6},
@@ -503,6 +503,16 @@
   {"n": "Monster start / Furnace passage", "r": [-0.5, 111.0, 2.0, 111.5]},
   {"n": "Monster start / Furnace passage 2", "r": [3.0, 113.5, 3.5, 116.0]},
   {"n": "Monster start / North gallery", "r": [-4.5, 114.5, -4.0, 117.0]}
+ ],
+ "stones": [
+  {"n": "Lockers", "r": [-28.5, 4.5, -25.5, 7.5], "side": "S"},
+  {"n": "Pillar Ring", "r": [7, 44.5, 10, 47.5], "side": "E"},
+  {"n": "Offices", "r": [-58, 88, -55, 91], "side": "W"},
+  {"n": "Boiler Plant", "r": [-5, 88, -2, 91], "side": "E"},
+  {"n": "Laundry", "r": [29, 57, 32, 60], "side": "S"}
+ ],
+ "exitdoor": [
+  {"n": "Exit door", "r": [57.5, 42.5, 60, 45], "side": "E"}
  ],
  "sectors": [
   {"n": "A", "r": [-67.5, 0, 67.5, 55]},

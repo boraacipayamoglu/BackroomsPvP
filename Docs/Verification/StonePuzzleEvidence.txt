@@ -1,0 +1,28 @@
+The stone puzzle on the new Floor 1 test floor, all four slices, 2026-12-20 (decisions 109 to 126). Base commit 41ff86c. On the Mac.
+
+[BPVP-STONE-PUZZLE] PASS checks=24731
+[BPVP-FLOOR1-MAP] PASS checks=176; walls=596 faces=1079 body places=14909
+[BPVP-FLOOR1-SCENE] PASS checks=252; walls=596 blocks=113 surfaces=25 renderers=476
+[BPVP-FLOOR1-VIEWS] PASS pictures=60 areas=55
+[BPVP-FLOOR1-WALK] PASS checks=342; round 465 m in 129.7 s through 9 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+
+Rules: 2000 deals. The fire, the colours and the strips give exactly one square; 12 squares stay possible without the colours and 9 without the fire.
+  Fire: 200 deals, one paper at a time, 3 s each, and exactly the dealt four survive.
+Walk: the stone place is solved at all five walls with the answer from the deal. Five more games are solved only from what is drawn: the papers that
+  hang there after the fire, the wall through the glasses, the paper map and the edges of the sheet.
+  Also: a wrong stone, E let go or the view turned away at every step of the work, G during a hold, one long frame, a new game in the middle,
+  the trail (10 marks for 10 m, each gone after 10 s), the changes of things, and the monster.
+Animations (decision 126): the sheet unrolls, the knife goes around the square, the sheet is pulled up the wall and pinned, and comes down again.
+  Let go, each one goes back. The times are unchanged: 1, 3, 3 and 1.5 s.
+Red first: the checks of each part failed before its code was written.
+Found by the pictures, not by the checks: the flashlight burnt the sheet to white; red, blue and the glowing papers were black in Play mode; the
+  station numbers hung in front of the papers and the symbols. All fixed, and now measured.
+Review by a fresh reader: 7 findings, all fixed. The largest: G while laying the sheet down made a second sheet.
+The rest of the test floor is unchanged: the same round and the same gate times as on 2026-12-19. Station 3 is dark now, lit by its fire.
+
+Regression: the Mac room build passed all 63 check lines (RulesAssemblyChecks names the puzzle's types). The Editor client check passed with 4 smoke
+runs. The four-player chase test passed (commands=28, folder ded59931a4c44a08a8ee79e430cede31).
+The game, its scene and the protocol (FOOTSTEPS-v71) are unchanged.
+
+Not checked: by hand, Windows, and the cost per frame of the fire's light and of the moving sheet. Bora tried only the stone place, before the animations.
+Pictures: StonePuzzle-stone-place.jpg, StonePuzzle-work.jpg (laying down, cutting, hanging), StonePuzzle-rooms.jpg (fire, colours, glasses, trail).

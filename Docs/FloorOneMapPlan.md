@@ -12,7 +12,7 @@ Fixed rules: a corridor that meets another one ends there. No empty pockets. No 
 
 About 135 x 120 m with 5,850 m2 of floor and 944 m of road. Today's floor has 2,460 m2. The three stations are in the shelves (south-west), the offices (north-west) and the dark ward (north-east). The exit is in the east and the monster starts in the north. Three sectors, three card doors and one shifting wall, as today.
 
-Light: cold fluorescent in most areas. The dark ward, the pillar ring and the laundry are almost black. Cell Row is brightly lit.
+Light: cold fluorescent in most areas. The dark ward, the pillar ring and the laundry are almost black. Station 3 is lit only by its fire. Cell Row is brightly lit.
 
 ## Longer roads (third drawing)
 
@@ -70,6 +70,8 @@ Smaller fixes while drawing:
 
 ## Places for the later gates
 
+This floor has only one puzzle (decision 120), so these gates are not needed now.
+
 Nothing is closed now. One shutter hides nothing, because every area has a second way in, so all shutters of an area open together.
 
 | Area | Shutters | Floor hidden |
@@ -82,7 +84,7 @@ With all three closed, every station, card place, Security, the fuse, the power 
 
 ## Round length
 
-Bora wants about 15 minutes with four friends. The council guesses 5 to 8 minutes with today's single puzzle. The map cannot close that gap without padding. The items come first, and then the second and third puzzle. Longer walks, slower movement and longer hold timers are not the way to get there.
+Bora wants about 15 minutes with four friends. The council guesses 5 to 8 minutes with today's single puzzle. The map cannot close that gap without padding. The items come first, and then the one big puzzle (decision 120). Longer walks, slower movement and longer hold timers are not the way to get there.
 
 ## Test results
 

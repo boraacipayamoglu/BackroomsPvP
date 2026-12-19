@@ -869,3 +869,75 @@ Bora tried the monster's punch and rejected it for gates that are not locked. Bo
 ## 108 - Gates at the Dark Ward and the Laundry, and plain open doorways (2026-12-19)
 
 Bora wanted a few more gates and chose every entrance of the Dark Ward and the Laundry, two of the three dark areas. Bora also chose that an entrance without a gate shows no part of a gate: no frame and no corners, only the wall piece above it. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 109 - Talking makes the first puzzle much faster (2026-12-20)
+
+Today one survivor can solve the puzzle alone by remembering three digits, and voice does not cross the sector line between the stations. Bora chose that talking makes the first puzzle much faster: survivors at different stations solve it together. A lone survivor can still finish, but more slowly. How slow the solo route is stays open. The game plan also said that the symbols change every round. Only the digits do, and the plan now says so. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 110 - A loud intercom links the puzzle stations (2026-12-20)
+
+The puzzle stations are in different sectors, and voice does not cross a sector line. Bora chose a loud intercom. A survivor next to it holds **V**. The voice plays out loud at the other end, and everyone within 8 m of it hears it, including the monster. Bora chose this over a quiet handset that only the person at the other end hears. Radio still works inside one sector only. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 111 - The first puzzle ends at a stone wall that hides a key piece (2026-12-20)
+
+Bora described the first puzzle as three places. The first shows the order of the symbols. The second shows what the symbols mean, for example numbers. The third is a wall laid out like a chessboard. A survivor takes out the stone at the right coordinates and finds a piece of a key behind it. The key opens the exit door. The wall replaces the code terminal. Where the other pieces are, how big the wall is, what a wrong stone does and how the key is carried are open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 112 - One key piece per puzzle (2026-12-20)
+
+Bora chose that each of the three planned puzzles gives one piece of the key. The whole key opens the exit door. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 113 - A wrong stone curses the hand, and the monster can smell the survivor (2026-12-20)
+
+Bora chose the price of a wrong stone. The survivor pulls, but the stone does not come out. The survivor's hand gets cursed and cannot be used for some time. The monster can smell a cursed survivor. How long the curse lasts, what a cursed hand cannot do and what the smell shows the monster are open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 114 - Pipes carry the voice in one direction (2026-12-20)
+
+Bora chose pipes instead of an intercom between the three puzzle rooms. The first room talks into a pipe and the second room hears it. The second room talks into another pipe and the third room hears it. This replaces the two-way intercom in decision 110. The voice still comes out loud, so a monster near the pipe's end hears it. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 115 - The curse lasts 20 seconds and leaves a trail (2026-12-20)
+
+Bora chose that a cursed survivor leaves a trail that the monster can follow. Bora agreed to these rules: the curse lasts 20 seconds, as a first number. The cursed hand cannot pull stones, rescue, pick things up or hold the map. The flashlight stays in the other hand. A cursed survivor still lifts gates, at half speed, so that nobody is locked in at a station. How long the trail stays visible is open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 116 - Three pairs of glasses complete the three puzzle rooms (2026-12-20)
+
+With one stone to find, a lone survivor could remember two numbers and solve the puzzle in one walk. Bora's answer is three pairs of glasses scattered around the map, one for each room. Without its glasses a room is incomplete. A symbol shows only one of its lines, such as one side of a triangle. The numbers are unreadable. The stone wall shows no grid. How many pairs a survivor can carry and whether the glasses count as a puzzle with their own key piece are open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 117 - A big gridded paper shows the right stone (2026-12-20)
+
+Bora replaced the stone wall's glasses with a big gridded paper of about 2 x 2 m. The survivors lay it on the floor in the last room and cut out the right square. Then they put it up on the wall and pull the stone that shows through the hole. The other two rooms keep their glasses, so there are two pairs. This replaces the third pair in decision 116. Where the paper comes from, how long cutting and hanging take and what happens after a wrong cut are open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 118 - A fire, two colours and no numbers (2026-12-20)
+
+Bora changed the first two rooms and removed the numbers. The first room has a fire. A survivor puts papers with symbols on it, one symbol at a time. The symbols that do not burn are the right coordinates. The second room shows all symbols on a wall in white. Through the glasses, some are red and some are blue. One colour means columns and the other means rows, and this changes every game. The gridded paper in the third room has symbols instead of numbers and shows the colours. So the first room says the symbols, the second room says the symbols with their colours, and the third room cuts the right square and takes the stone. Only the second room needs glasses, so there is one pair. This replaces the symbol order and the numbers in decision 111 and the first two rooms' glasses in decision 116. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 119 - Eight symbols with two false ones, and where the things lie (2026-12-20)
+
+With two symbols left by the fire, players could skip the colour room and guess between two squares. Bora chose false symbols: four symbols survive the fire, and two of them stay white through the glasses. Those two are false. Bora wanted more symbols and left the number to Claude: eight, so the wall has 8 x 8 stones like a chessboard. Through the glasses, three symbols are red, three are blue and the two false ones are white. Without the colour room 12 squares are possible, and without the fire room 9. Every symbol is on both edges of the sheet, and the colours say which edge to use. Bora also agreed to these rules: the glasses and the rolled-up sheet lie on the map in new places each round. The symbol papers lie next to the fire. A survivor carries one thing at a time and drops it on capture. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 120 - One big puzzle on the new Floor 1 (2026-12-20)
+
+Bora chose that the new Floor 1 has only this one puzzle. The stone hides the whole key, and the key opens the exit door. For this floor, this replaces the three puzzles in decision 072, the gates that open by completed puzzles in decision 073 and the key pieces in decision 112. A second, smaller puzzle is possible if the four-friend playtest shows that the monster camps at the stone room or that rounds are too short. How many puzzles other floors have is open. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 121 - The stone place is hidden in one of five places (2026-12-20)
+
+With one fixed stone room, the monster could wait there. Bora chose five possible places for the stones. Each game uses one of them. The floor's paper map, which survivors find, shows which one. The end of the pipe is hidden in the wall there, and a survivor takes it out when they find it. Until then the place looks like any other wall, so the monster does not know where to wait. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 122 - The puzzle is built on the test floor first (2026-12-20)
+
+Bora chose to build the puzzle of the new Floor 1 on the test floor first, where one person tries it in the Editor. The pipes' voices and the monster's hunt need the real game and come later. The written design comes first, and Bora approves it before anything is built. [Test floor guide](FloorOneTestGuide.md)
+
+## 123 - The paper map stays at Security (2026-12-20)
+
+The paper map now shows where the stones are, so every team wants it. Bora chose that it always lies at Security, as today, and not in a new place each game. The monster can wait there. A team without the map can still find the place by checking all five walls. Nothing is built yet. [Game plan, section 4](GamePlan.md#4-chosen-not-built)
+
+## 124 - The five stone places look like ordinary walls (2026-12-20)
+
+Bora chose that nothing marks the five possible stone places. Each one looks like the other walls of its room until a survivor finds the pipe and takes it out. Stones on all five walls from the start would have shown the monster where to check. A team without the paper map has a hard time finding the place. Nothing is built yet. [Stone puzzle design](StonePuzzlePlan.md)
+
+## 125 - The stone puzzle design is approved (2026-12-20)
+
+Bora approved the design for the test floor, and agreed to these proposals by name: the fire is in Station 3 in the Dark Ward and the colours are in Station 1 in the Shelves. Carrying the glasses means wearing them, and **G** puts a thing down. The plaster falls off when the pipe comes out, and the stones appear. Only one square can be cut before the sheet is hung up. After a wrong stone the whole wall is stuck for 20 seconds, for everyone. The symbols come in four pairs that look alike. The other proposals in the design are first versions that Bora judges on the test floor. Nothing is built yet. [Stone puzzle design](StonePuzzlePlan.md)
+
+## 126 - The stone place is tried, and its work gets animations (2026-12-20)
+
+Bora tried the stone place on the test floor and likes how it feels. Bora thinks the symbols have to be described, which is what the talking needs, and can read the sheet with the flashlight. Cutting and hanging needed much better animations, so that they feel like waiting a bit. The times stay the same: the sheet now unrolls, a knife goes around the square, and the sheet is pulled up the wall and pinned. Bora said to continue, so the fire room, the colour room with the glasses, and the trail are built on the test floor too. Bora's try of those and of the animations is pending. [Stone puzzle design](StonePuzzlePlan.md) · [Test floor guide](FloorOneTestGuide.md#the-stone-puzzle)
