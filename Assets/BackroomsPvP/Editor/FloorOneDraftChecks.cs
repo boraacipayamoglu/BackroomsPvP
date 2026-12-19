@@ -760,42 +760,89 @@ namespace BackroomsPvP.Editor
             walker.Restart(true);
             bool sightAtStart = walker.DarkSight, off = !walker.SetDarkSight(!walker.DarkSight), on = walker.SetDarkSight(!walker.DarkSight);
             Check(sightAtStart && off && on, "the monster starts with dark sight on; N turns it off and on again");
-            // One punch (wind-up, hit) and the gate flies up into its latch, undamaged; crouching changes nothing. The bars shake a
-            // little at the hit (JoltShakeMetres) and the view does not.
-            Face(open, -1); walker.SetCrouch(true);
-            var monsterView = walker.Eye.transform.rotation;
-            string punchText = ""; float shake = 0, viewTurn = 0; int hit = -1, steps = 0;
-            n = Hold(100, () => open.Open && hit > 0 && steps * Step >= FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.JoltShakeSeconds, () =>
+            // An unlocked gate (Bora 2026-12-19: "it crouches and lifts it up with one hand a bit faster than the survivor"): down
+            // to the crouch with the gate still, then eye and gate rise together, over the head into the latch at about 1.1 s,
+            // more evenly than the survivor's pull. Quiet, undamaged, no shake, no tilt.
+            // Evenness: the fastest step of the rise over the slowest, from the gate's first move until it reaches the top, the
+            // first and last moving steps left out (they hold part of a step).
+            float Unevenness(List<float> lifts)
             {
-                steps++;
-                if (hit < 0 && walker.GatesOpened > 0) { hit = steps; punchText = walker.GateText; }
-                shake = Mathf.Max(shake, Mathf.Abs(open.Bars.localPosition.x));
+                int first = lifts.FindIndex(v => v > 0), top = lifts.FindIndex(v => v >= 1);
+                float most = 0, least = float.MaxValue;
+                for (int i = first + 2; first >= 0 && i < top; i++) { float d = lifts[i] - lifts[i - 1]; most = Mathf.Max(most, d); least = Mathf.Min(least, d); }
+                return least > 0 && least < float.MaxValue ? most / least : float.MaxValue;
+            }
+            float survivorUneven = Unevenness(curve);
+            Face(open, -1);
+            var monsterView = walker.Eye.transform.rotation;
+            var mCurve = new List<float>(); var mEyes = new List<float>(); var texts = new List<string>();
+            float viewTurn = 0, monsterAside = 0;
+            n = Hold(200, () => open.Open, () =>
+            {
+                mCurve.Add(open.Lift); mEyes.Add(walker.EyeHeight); texts.Add(walker.GateText);
                 viewTurn = Mathf.Max(viewTurn, Quaternion.Angle(monsterView, walker.Eye.transform.rotation));
+                monsterAside = Mathf.Max(monsterAside, Mathf.Abs(open.Bars.localPosition.x) + Mathf.Abs(open.Bars.localPosition.z));
             });
-            int latchedAt = -1;
-            walker.SetCrouch(false);
-            Check(hit > 0 && Mathf.Abs(hit * Step - FloorDraftWalker.PunchWindUpSeconds) <= Step + 0.001f && open.Open && open.Lift == 1 && !open.Broken && open.Jolts == 0 &&
-                open.Bars.gameObject.activeSelf && open.Bars.GetComponent<Renderer>().enabled && CollidersOff(open) && punchText.Contains(FloorDraftWalker.BreakHeardMetres.ToString("0") + " m"),
-                "the monster punches an unlocked gate: the hit at " + (hit * Step).ToString("0.00") + " s, the gate flies up into its latch, undamaged; '" + punchText + "'");
-            Release(1); walker.Restart(true); Face(open, 1);
-            open.Reset();
-            latchedAt = Hold(100, () => open.Open);
-            Check(Took(latchedAt, FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.PunchFlySeconds), "one punch takes " + (latchedAt * Step).ToString("0.00") + " s to the latch, about " +
-                (FloorDraftWalker.PunchWindUpSeconds + FloorDraftWalker.PunchFlySeconds) + ", from either side");
-            Check(shake > 0.003f && shake <= FloorDraftWalker.JoltShakeMetres + 0.0001f && viewTurn < 0.01f, "the punch shakes the bars at most " + FloorDraftWalker.JoltShakeMetres + " m (" + shake.ToString("0.0000") +
-                ", a third of the old 0.03 m) and not the monster's view (" + viewTurn.ToString("0.000") + " degrees)");
-            numbers.Add("monster punch: hit " + (hit * Step).ToString("0.00") + " s, latched " + (latchedAt * Step).ToString("0.00") + " s, bars shake " + shake.ToString("0.000") + " m");
-            Release(1);
+            float latched = n * Step;
+            int mUp = mCurve.FindIndex(v => v > 0), mLow = mEyes.Count == 0 ? -1 : mEyes.IndexOf(mEyes.Min()), mStood = mEyes.FindIndex(e => e >= FloorDraftWalker.StandEye - 0.001f);
+            bool mTogether = true;
+            for (int i = Mathf.Max(1, mUp + 1); i < Mathf.Max(1, mStood); i++) mTogether &= mEyes[i] > mEyes[i - 1] && mCurve[i] > mCurve[i - 1];
+            float monsterUneven = Unevenness(mCurve);
+            Check(n > 0 && Mathf.Abs(latched - FloorDraftWalker.MonsterLatchSeconds) <= 0.05f && latched <= FloorDraftWalker.LatchSeconds - 0.3f && latched >= 0.6f + 0.3f,
+                "the monster lifts an unlocked gate into its latch in " + latched.ToString("0.00") + " s, about " + FloorDraftWalker.MonsterLatchSeconds + ": well under the survivor's " + FloorDraftWalker.LatchSeconds + " s, well over the old punch's 0.6 s");
+            // (0.25 s is 12.5 steps of 50 Hz, so the eye's lowest point may stay up to one step's glide over the crouch.)
+            Check(n > 0 && mLow >= 0 && mEyes[mLow] <= FloorDraftWalker.CrouchEye + 0.02f && Mathf.Abs((mLow + 1) * Step - FloorDraftWalker.MonsterGrabSeconds) <= Step + 0.001f && mUp >= mLow,
+                "the monster first goes down to the crouch (eye " + (mLow >= 0 ? mEyes[mLow] : -1).ToString("0.000") + " m after " + ((mLow + 1) * Step).ToString("0.00") + " s) and only then does the gate move (" + ((mUp + 1) * Step).ToString("0.00") + " s)");
+            Check(n > 0 && mStood > mUp && mTogether && mCurve.Max() > 1.005f, "then its eye and the gate rise together until it stands (" + ((mStood + 1) * Step).ToString("0.00") + " s) and the gate goes over the head into the latch (up to " +
+                (mCurve.Count > 0 ? mCurve.Max() : 0).ToString("0.000") + ")");
+            Check(n > 0 && monsterUneven < 2.5f && monsterUneven * 4 < survivorUneven, "the monster's rise is more even: fastest step over slowest " + monsterUneven.ToString("0.00") + ", the survivor's " + survivorUneven.ToString("0.00"));
+            Check(n > 0 && viewTurn < 0.01f && monsterAside < 0.0001f, "no shake and no tilt while the monster lifts: the view turns " + viewTurn.ToString("0.000") + " degrees, the bars move " + monsterAside.ToString("0.0000") + " m aside");
+            Release(30);
+            texts.Add(walker.GateText);
+            Check(open.Open && open.Lift == 1 && !open.Broken && open.Jolts == 0 && open.Bars.gameObject.activeSelf && open.Bars.GetComponent<Renderer>().enabled && CollidersOff(open) &&
+                Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f, "the lifted gate is latched and undamaged, and the monster stands");
+            Check(texts.Count > 0 && texts.All(t => !t.ToLowerInvariant().Contains("hear")) && texts.Any(t => t.Contains("Grabbing")) && texts.Any(t => t.Contains("one hand")) && texts.Any(t => t.StartsWith("Latched")) &&
+                FloorDraftWalker.PartNames(true).SequenceEqual(new[] { "grabbing", "lifting with one hand", "latched" }),
+                "the lift is quiet, nobody hears it; its text and bar say grabbing, lifting with one hand, latched (" + string.Join(" | ", texts.Distinct()) + ")");
+            numbers.Add("monster lift: eye at the crouch " + ((mLow + 1) * Step).ToString("0.00") + " s, gate moves " + ((mUp + 1) * Step).ToString("0.00") + " s, standing " + ((mStood + 1) * Step).ToString("0.00") +
+                " s, latched " + latched.ToString("0.00") + " s; unevenness " + monsterUneven.ToString("0.00") + " (survivor " + survivorUneven.ToString("0.00") + ")");
             n = Hold(60, () => !open.Open);
             Check(n < 0 && open.Open && open.Lift == 1, "the monster cannot pull an open gate down (" + walker.GateText + ")");
             Release(1);
             walker.Monster = false; Face(open, -1);
             n = Hold(60, () => !open.Open); Release(60);
-            Check(Took(n, FloorDraftWalker.TugSeconds) && Shut(open), "a survivor pulls a punched gate down again");
-            // Let go during the wind-up: no punch.
+            Check(Took(n, FloorDraftWalker.TugSeconds) && Shut(open), "a survivor pulls a gate the monster lifted down again");
+            // Let go before the latch: the gate falls shut by its weight and the monster stands again.
             walker.Restart(true); Face(open, -1);
-            Hold(10, () => false); Release(30);
-            Check(Shut(open) && walker.GatesOpened == 0, "let go before the hit, the monster's punch does not land");
+            n = Hold(200, () => open.Lift >= 0.6f);
+            for (fell = 1; fell < 100 && open.Lift > 0; fell++) walker.Interact(false, Step);
+            Release(20);
+            Check(n > 0 && Shut(open) && fell * Step < 0.8f && walker.GatesOpened == 0 && Mathf.Abs(walker.EyeHeight - FloorDraftWalker.StandEye) < 0.001f,
+                "the monster lets go at 60%: the gate falls shut in " + (fell * Step).ToString("0.00") + " s and the monster stands again");
+            // The crouch key does not hold the monster's lift at the duck height: it goes on to the latch.
+            Face(open, -1);
+            bool everHeld = false; n = -1;
+            for (int i = 1; i <= 200 && n < 0; i++) { walker.Step(new FloorDraftWalker.Controls { Use = true, Crouch = true }, Step); everHeld |= walker.Holding; if (open.Open) n = i; }
+            walker.Step(new FloorDraftWalker.Controls(), Step); Release(30);
+            Check(!everHeld && Took(n, FloorDraftWalker.MonsterLatchSeconds), "with the crouch key held the monster's lift does not stop at the duck height; latched in " + (n * Step).ToString("0.00") + " s");
+            walker.Monster = false; Face(open, -1); Hold(60, () => !open.Open); Release(60);
+            // Lifting, the monster moves at most the lifting speed, no jump.
+            walker.Restart(true); Face(open, -1);
+            float mFastest = 0, mFloor = walker.transform.position.y; bool mJumped = false;
+            for (int i = 0; i < 25; i++)
+            {
+                var before = Flat(walker.transform.position);
+                walker.Step(new FloorDraftWalker.Controls { Use = true, Sprint = true, Jump = i == 10, Axes = new Vector2(1, 0) }, Step);
+                if (i == 10) mJumped |= !walker.Lifting;
+                mJumped |= walker.transform.position.y > mFloor + 0.2f;
+                mFastest = Mathf.Max(mFastest, Vector3.Distance(before, Flat(walker.transform.position)) / Step);
+            }
+            bool mCapped = walker.Lifting;
+            Release(60);
+            Check(mCapped && mFastest <= FloorDraftWalker.LiftMoveSpeed + 0.05f && mFastest > 0.5f && !mJumped, "lifting, the monster moves at most " + FloorDraftWalker.LiftMoveSpeed + " m/s (" + mFastest.ToString("0.00") + ") and cannot jump (" + mJumped + ")");
+            if (open.Open) { walker.Monster = false; Face(open, -1); Hold(60, () => !open.Open); Release(60); }
+            open.Reset();
+            int steps;
 
             // Locked: no key, a key from the floor, unlocked for good; the monster breaks it in three punches and it stays broken.
             var locked = gates.First(g => g.LockedAtStart && Has(g, -1.2f) && Has(g, 1.2f));

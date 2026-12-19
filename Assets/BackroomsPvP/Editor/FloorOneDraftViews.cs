@@ -161,7 +161,7 @@ namespace BackroomsPvP.Editor
                     objects.Add((spot.n + " close", Render(camera, Width, Height)));
                 }
                 // The gates (Bora 2026-12-19): closed from a road, grabbing, mid-pull, latched, held at the duck height seen crouched,
-                // just punched open by the monster; an open
+                // the monster mid-lift; an open
                 // doorway from the road and the wall piece over one from a tall hall; a locked nook with its item behind the bars; a
                 // locked gate jolted twice by the monster and then broken; and a crouched view behind the Security counter.
                 var gateShots = new List<(string name, Texture2D image)>();
@@ -192,9 +192,12 @@ namespace BackroomsPvP.Editor
                 var (lowEye, _) = GateEye(map, road.Opening, "Shower passage", 1.6f);
                 lowEye.y = FloorDraftWalker.CrouchEye;
                 Shoot("holding at the duck height (" + FloorDraftWalker.DuckHeight.ToString("0.00") + " m), seen crouched", lowEye, road.Opening.center + Vector3.down * 0.3f);
-                // Just punched open by the monster: flying up, the bars shaking 1 cm.
-                road.Set(FloorDraftWalker.PunchLift(FloorDraftWalker.PunchWindUpSeconds + 0.05f), new Vector3(FloorDraftWalker.JoltShakeMetres, 0, 0));
-                Shoot("just punched open by the monster (" + road.Lift.ToString("0.00") + ", flying up)", roadEye, road.Opening.center);
+                // The monster mid-lift as it sees it, 1.1 m from the bars: one hand under the lower bar, the eye rising with the gate.
+                const float monsterMid = 0.6f;
+                road.Set(FloorDraftWalker.MonsterLift(monsterMid));
+                float monsterEye = FloorDraftWalker.MonsterEye(monsterMid);
+                Shoot("monster mid-lift (" + monsterMid + " s): eye " + monsterEye.ToString("0.00") + " m, bars' lower edge " + (road.Lift * FloorDraftWalker.GateHeight).ToString("0.00") + " m",
+                    new Vector3(nearEye.x, monsterEye, nearEye.z), bottom + Vector3.up * (road.Lift * FloorDraftWalker.GateHeight));
                 road.Set(0);
                 var doorway = map.doorways.First(d => d.n == "Boiler Plant / Boiler passage");
                 var doorwayOpening = new Bounds(new Vector3((doorway.r[0] + doorway.r[2]) / 2, FloorDraftWalker.GateHeight / 2, (doorway.r[1] + doorway.r[3]) / 2),

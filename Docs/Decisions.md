@@ -861,3 +861,7 @@ Bora tried the monster's dark sight on the test floor and chose it: the monster 
 ## 106 - The survivor pulls a gate up from below, and the monster only punches (2026-12-19)
 
 Bora tried the heavy lift and rejected the view shake and tilt. Bora chose this instead: a survivor crouches down, takes the lower side of the gate and pulls it up hard. The monster opens gates only by punching. One punch slams an unlocked gate open into its latch, and the gate is not damaged. A locked gate takes three punches and is broken for good. Every punch is loud. The monster does not lift, pull down or duck under gates. Its view shake stays, but weaker. This replaces the monster's fast lift in decisions 102 and 104. [Floor 1 map plan](FloorOneMapPlan.md)
+
+## 107 - The monster lifts an unlocked gate with one hand (2026-12-19)
+
+Bora tried the monster's punch and rejected it for gates that are not locked. Bora chose this instead: the monster crouches and lifts an unlocked gate with one hand, a bit faster than a survivor. A locked gate still takes three punches and is broken for good. This replaces the single punch in decision 106. [Floor 1 map plan](FloorOneMapPlan.md)
