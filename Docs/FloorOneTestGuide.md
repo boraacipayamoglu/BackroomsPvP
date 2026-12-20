@@ -102,7 +102,7 @@ Pull a wrong stone once. Your hand is cursed for 20 seconds: you cannot use the 
 | Lay down, cut, hang up, take down | Do the animations make the waiting feel right? | Better. Much better ones come later (2026-12-20). |
 | Play a whole game without **P** | Is it clear what to do next? How long does it take? | Clear. Not measured, probably fine (2026-12-20). |
 | Search for the glasses and the sheet | Is it fun or a chore? | Not a chore. Other things to find will make it more rewarding (2026-12-20). |
-| Burn all eight papers by hand | Does it feel like your own hand? Is the hot hand clear, and is 4 seconds right? | |
+| Burn all eight papers by hand | Does it feel like your own hand? Is the hot hand clear, and is 4 seconds right? | Bora likes the fire room (2026-12-20). |
 | Put the glasses on in the colour room | Do red, blue and white differ clearly? | |
 | Pull a wrong stone and run | Are 20 seconds a real price? Is the trail too easy or too hard to follow? | |
 | Stand at the five walls before searching (Lockers, Pillar Ring, Offices, Boiler Plant, Laundry) | Do they look like ordinary walls? | |

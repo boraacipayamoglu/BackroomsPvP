@@ -1,6 +1,6 @@
 # The stone puzzle of the new Floor 1: design
 
-Written on 2026-12-20 from decisions 109 to 124. **Bora approved it on 2026-12-20 (decision 125).** It is built on the test floor. Bora tried it there (decisions 126 and 127) and changed the fire room. Bora's try of the new fire room is pending. [Game plan, section 4](GamePlan.md#4-chosen-not-built) · [Floor 1 map plan](FloorOneMapPlan.md) · [Test floor guide](FloorOneTestGuide.md)
+Written on 2026-12-20 from decisions 109 to 124. **Bora approved it on 2026-12-20 (decision 125).** It is built on the test floor. Bora tried it there (decisions 126 and 127) and changed the fire room. Bora likes the new fire room (2026-12-20). [Game plan, section 4](GamePlan.md#4-chosen-not-built) · [Floor 1 map plan](FloorOneMapPlan.md) · [Test floor guide](FloorOneTestGuide.md)
 
 Rules that Bora chose or agreed to are written plainly. A rule marked **(proposal)** is Claude's call. Bora judges it on the test floor.
 

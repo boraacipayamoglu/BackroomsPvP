@@ -29,5 +29,5 @@ Regression: the Mac room build passed all 63 check lines (RulesAssemblyChecks na
 runs. The four-player chase test passed (commands=28, folder 0af97b0cda014d8e8481a38d1d09d90f).
 The game, its scene and the protocol (FOOTSTEPS-v71) are unchanged.
 
-Not checked: by hand, Windows, and the cost per frame of the fire's light and of the moving sheet. Bora tried the puzzle before the fire by hand was built.
+Not checked: Windows, and the cost per frame of the fire's light and of the moving sheet. Bora tried the puzzle and then the fire by hand, and likes the fire room. Bora has not said yet how the colours and the trail are.
 Pictures: StonePuzzle-stone-place.jpg, StonePuzzle-work.jpg (laying down, cutting, hanging), StonePuzzle-rooms.jpg (fire, colours, glasses, trail).
