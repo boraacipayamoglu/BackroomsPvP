@@ -1,4 +1,4 @@
-Handheld paper map, 2026-12-14. Unity 6000.6.6f1, Direct3D12. Room protocol BackroomsPvP-LAN-PAPER-MAP-v67 (was WALL-FIX-v66). Base commit 7fc4fcf plus uncommitted handheld-map changes.
+Handheld paper map, 2026-12-14. Unity 6000.6.6f1, Direct3D12. Room protocol BackroomsPvP-LAN-PAPER-MAP-v67 (was WALL-FIX-v66). Base commit 6dc9f82 plus uncommitted handheld-map changes.
 
 Change
 Each floor has a saved sheet (FloorMapSheet): the printed picture, the paper size, the world rectangle and its window on the paper, the printed labels, the shifting-wall place, four check points and a fingerprint of its sources.
@@ -14,7 +14,7 @@ Calculated size at the design view (sheet 0.28 m from the eye, 75 degree view). 
 The raised sheet covers about 66% of the screen height in the 1920 x 1080 frames. The earlier letters-only sheet covered about half.
 
 Scene
-RoomGreybox.unity compared with commit 7fc4fcf by document id: 4534 documents, 0 added, 0 removed, 1 changed. RoomTestRun gains the two sheet references. Nothing else in the scene changed.
+RoomGreybox.unity compared with commit 6dc9f82 by document id: 4534 documents, 0 added, 0 removed, 1 changed. RoomTestRun gains the two sheet references. Nothing else in the scene changed.
 
 Editor checks (HandheldMapAssets.CheckWiring, also one check line of the room build)
 [BPVP-HANDHELD-MAP-CHECKS] PASS checks=112

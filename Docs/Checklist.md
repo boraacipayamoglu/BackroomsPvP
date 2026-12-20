@@ -111,4 +111,4 @@ Two known issues are not regressions and are not fixed. Three Unity Search index
 
 Bora confirmed the workflow on 2026-11-10. Continue through steps that can be verified automatically. Record hands-on checks as pending and continue independent work. Ask when a consequential design decision is open, or when the result of a hands-on check is needed for the next dependent step.
 
-The older, longer version of this checklist listed every checkpoint since October. It is in the Git history at commit `54850b5`.
+The older, longer version of this checklist listed every checkpoint since October. It is in the Git history at commit `0636af9`.

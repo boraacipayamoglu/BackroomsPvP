@@ -1,4 +1,4 @@
-Floor 1 wall fix, 2026-12-14. Unity 6000.6.6f1. WALL-FIX-v66. Base commit 4615019 plus uncommitted wall-fix changes.
+Floor 1 wall fix, 2026-12-14. Unity 6000.6.6f1. WALL-FIX-v66. Base commit ae8334e plus uncommitted wall-fix changes.
 Floor 1 now has 237 listed walls plus 3 resized fixed walls (two shifting-junction jambs, central sightline baffle). All 240 are 0.42 m thick. Before: 405 wall colliders in three thicknesses.
 Wall checks passed 682 checks: listed walls, one thickness, hidden axis-aligned colliders, no duplicate collision on one line, joined surfaces baked, Floor 2 fan approach screen flush with its wall, and no pocket of 1 m2 or more reached only through an opening under 1.2 m (0.25 m grid, 0.35 m and 0.6 m capsules, Security doors open).
 Level checks passed 5,908 checks. Presentation 123, Security map 62, PvP entry 135, devices 14, CCTV pose wiring, floor fit, industrial landmarks, security access and ventilation floor checks passed.

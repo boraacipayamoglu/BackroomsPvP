@@ -1,4 +1,4 @@
-The stone puzzle on the new Floor 1 test floor, all four slices, 2026-12-20 (decisions 109 to 127). Base commit ea3baf2. On the Mac.
+The stone puzzle on the new Floor 1 test floor, all four slices, 2026-12-20 (decisions 109 to 127). Base commit 0e614ef. On the Mac.
 
 [BPVP-STONE-PUZZLE] PASS checks=23137
 [BPVP-FLOOR1-MAP] PASS checks=176; walls=596 faces=1079 body places=14909

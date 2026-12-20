@@ -1,5 +1,5 @@
 New Floor 1 test floor, decision 099. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch floor-1-map, 2026-12-18.
-Base commit dcbb7de. The game scene, the protocol (FOOTSTEPS-v71) and all existing scripts are unchanged.
+Base commit 4006f32. The game scene, the protocol (FOOTSTEPS-v71) and all existing scripts are unchanged.
 
 [BPVP-FLOOR1-MAP] PASS checks=75; walls=481 faces=907 body places=11922
 [BPVP-FLOOR1-SCENE] PASS checks=24; walls=481 blocks=113 surfaces=24 renderers=120
@@ -84,7 +84,7 @@ Regression: the Mac room build passed all 63 check lines. The Editor client chec
 Not checked: the feel of gates, jump and crouch, the text on screen and how the gates read, by hand. Bora's walk is pending.
 Known and left: breaking a gate has no sound. A body can climb from a low object onto a higher one next to it.
 
-Fewer gates, heavy lift, duck under, monster dark sight, 2026-12-19 (decisions 104 and 105). Base commit f9ed52b.
+Fewer gates, heavy lift, duck under, monster dark sight, 2026-12-19 (decisions 104 and 105). Base commit d236ae8.
 
 [BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
 [BPVP-FLOOR1-SCENE] PASS checks=125; walls=596 blocks=113 surfaces=24 renderers=578
@@ -128,7 +128,7 @@ Regression: the Mac room build passed all 63 check lines. The Editor client chec
 
 Not checked: the feel by hand. Bora's try is pending.
 
-Monster lifts an unlocked gate with one hand, 2026-12-19 (decision 107). Base commit ac97a53.
+Monster lifts an unlocked gate with one hand, 2026-12-19 (decision 107). Base commit af4c9a2.
 
 [BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
 [BPVP-FLOOR1-SCENE] PASS checks=125; walls=596 blocks=113 surfaces=24 renderers=578
@@ -144,7 +144,7 @@ Regression: the Mac room build passed all 63 check lines. The Editor client chec
 
 Not checked: the feel by hand. Bora's try is pending.
 
-Gates at the Dark Ward and the Laundry, plain open doorways, 2026-12-19 (decision 108). Base commit d18f290.
+Gates at the Dark Ward and the Laundry, plain open doorways, 2026-12-19 (decision 108). Base commit 5487426.
 
 [BPVP-FLOOR1-MAP] PASS checks=134; walls=596 faces=1079 body places=14909
 [BPVP-FLOOR1-SCENE] PASS checks=128; walls=596 blocks=113 surfaces=24 renderers=419

@@ -1,6 +1,6 @@
 Chase, decision 097. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch chase.
 
-Slice 1, speeds, 2026-12-15. Room protocol BackroomsPvP-LAN-CHASE-SPEED-v68 (was PAPER-MAP-v67). Base commit 38e2ea8.
+Slice 1, speeds, 2026-12-15. Room protocol BackroomsPvP-LAN-CHASE-SPEED-v68 (was PAPER-MAP-v67). Base commit 42579bb.
 What changed: in a running PvP round the host moves the monster at 4.8 m/s and survivors at 4 m/s. Moving backwards
 (any input with a backward part) is 60% of that speed. A seen hit that injures stops the monster for 2 seconds: walk
 input does nothing and a swing is refused. The numbers come from Assets/BackroomsPvP/Settings/ChaseSettings.asset.
@@ -28,7 +28,7 @@ Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients
 Not run: the simulated-network variant.
 Hands-on: Bora's try of the speeds with Launch 3 Local Clients is pending.
 
-Slice 2, sprint, 2026-12-15. Room protocol BackroomsPvP-LAN-SPRINT-v69 (was CHASE-SPEED-v68). Base commit 5fe1758.
+Slice 2, sprint, 2026-12-15. Room protocol BackroomsPvP-LAN-SPRINT-v69 (was CHASE-SPEED-v68). Base commit e83ce3a.
 What changed: a survivor holds Shift with the mouse captured to sprint forward at 5.5 m/s. The Shift flag rides the
 sequenced input packet; the host steps the stamina every physics step and drains it only while a free survivor moves
 forward with Shift held. A full bar lasts 3 s. It refills in 12 s after a 1 s pause, and an empty bar must refill
@@ -62,7 +62,7 @@ Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients
 and -InputOrdering, whose input packet gained the sprint flag.
 Hands-on: Bora's try of the sprint is pending.
 
-Slice 3, lunge, 2026-12-15. Room protocol BackroomsPvP-LAN-LUNGE-v70 (was SPRINT-v69). Base commit 92f77f5.
+Slice 3, lunge, 2026-12-15. Room protocol BackroomsPvP-LAN-LUNGE-v70 (was SPRINT-v69). Base commit f84471b.
 What changed: the monster presses the right mouse button to lunge. The host plays a growl at the monster for every player
 within 12 m who is not eliminated. After 0.3 s the monster dashes 0.4 s at 9 m/s in the direction it faced when the
 dash began. Each physics step of the dash strikes like an attack (2 m reach, no fuse). A hit ends the lunge, follows the
@@ -100,7 +100,7 @@ Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients
 Test-Attack.ps1, Test-Capture.ps1 and Test-Defense.ps1, because the strike code moved.
 Hands-on: Bora's try of the lunge, and whether the growl is audible and readable, is pending.
 
-Slice 4, footsteps, 2026-12-16. Room protocol BackroomsPvP-LAN-FOOTSTEPS-v71 (was LUNGE-v70). Base commit faac7a5.
+Slice 4, footsteps, 2026-12-16. Room protocol BackroomsPvP-LAN-FOOTSTEPS-v71 (was LUNGE-v70). Base commit baac492.
 What changed: every client follows every player's replicated position. Each 1.6 m of travel by a free survivor or the
 monster is one step. The local player hears another player's step when the round runs, the listener is not eliminated
 or a returning spectator, and the walker is within 12 m (18 m while sprinting), through walls. The step plays from a 3D
@@ -129,7 +129,7 @@ After the change:
 Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1 -Chase.
 Hands-on: hearing the steps and the growl through speakers, their loudness and direction, is Bora's check.
 
-Full Mac set, 2026-12-16, after the chase guide (FOOTSTEPS-v71, base commit 3aa0307, docs only since then):
+Full Mac set, 2026-12-16, after the chase guide (FOOTSTEPS-v71, base commit 8cc7b79, docs only since then):
   BuildMac: Build Finished, Result: Success. 63 check lines PASS, 0 FAIL.
   ChaseFixture.Run: [BPVP-CHASE-FIXTURE] PASS commands=28, folder TestResults/Chase/7a92cc5b87f2426d8a99c72f4b1104bf.
   LocalPvpClientChecks.RunSmoke: 22 checks PASS, 4x SMOKE PASS, cleanup PASS.
@@ -140,7 +140,7 @@ Test-CctvLifecycle.ps1 -Chase, -InputOrdering (the input packet gained the sprin
 Test-Escape, Test-Lobby, Test-HostView); and the arena build with Test-Prototype.ps1 -Suite Flashlight and -Suite Movement.
 Hands-on, pending: Bora's try of each slice and the listening check (Docs/ChaseTestGuide.md).
 
-Final review of the branch, 2026-12-16. A separate reviewer read 7231ac5..3aa0307 (code under Assets/ and Scripts/).
+Final review of the branch, 2026-12-16. A separate reviewer read 7fd24bf..8cc7b79 (code under Assets/ and Scripts/).
 No critical issue. Three fixes, each with a check that failed first:
   1. The attack test (Test-Attack.ps1, AttackSmokeProbe) phase 11 swung twice at a survivor facing the monster. The
      first hit injured, the 2 s injury stop refused the second swing. Phase 11 now checks the 1 s cooldown with two
@@ -164,7 +164,7 @@ stays set in the lobby after a round ends mid-sprint (no effect); footstep and g
 own settings asset (the build receipt keeps local clients equal); the growl goes to every client and each filters by
 distance (positions are already public); the Editor's Run Chase Test blocks the Editor while it runs.
 
-Longer lunge (decision 098), 2026-12-16. Base commit 50856c9. Protocol stays FOOTSTEPS-v71: only the host uses the dash numbers.
+Longer lunge (decision 098), 2026-12-16. Base commit 0d222f1. Protocol stays FOOTSTEPS-v71: only the host uses the dash numbers.
 What changed: the dash is 11 m/s for 0.44 s, 4.84 m (was 9 m/s for 0.4 s, 3.6 m), in ChaseSettings.asset and the defaults.
 The fixture now takes the expected dash from the saved numbers.
 The first build failed at "Chase: 5 m lead: 13.3 s". The simulated monster lunged at a sprinting survivor and from the edge

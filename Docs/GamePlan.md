@@ -217,6 +217,6 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 | The guides | How to test a feature by hand, and the command that checks it automatically. |
 | [Verification](Verification/README.md) | The recorded results of the automatic checks. |
 
-This plan replaces GameOverview.md, Design.md, Specification.md, DeferredFeatures.md and CurrentRules.md. Bora had the project folder cleaned on 2026-12-14 (decision 094), and those files were removed with the other old documents. They are in the Git history at commit `54850b5`. For example, `git show 54850b5:Docs/CurrentRules.md` prints the detailed rule wording as it stood that day.
+This plan replaces GameOverview.md, Design.md, Specification.md, DeferredFeatures.md and CurrentRules.md. Bora had the project folder cleaned on 2026-12-14 (decision 094), and those files were removed with the other old documents. They are in the Git history at commit `0636af9`. For example, `git show 0636af9:Docs/CurrentRules.md` prints the detailed rule wording as it stood that day.
 
 [Checklist](Checklist.md) · [Decisions](Decisions.md)

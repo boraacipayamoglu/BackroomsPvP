@@ -1,6 +1,6 @@
 # Verification snapshots
 
-Filtered results of the automatic checks are kept here, so the repository holds evidence without Unity logs or built players. The [checklist](../Checklist.md) links each feature to its record. Records made before the labyrinth layout (2026-10-31) were removed on 2026-12-14, except the ones that a guide still cites. The removed records are in the Git history at commit `54850b5`.
+Filtered results of the automatic checks are kept here, so the repository holds evidence without Unity logs or built players. The [checklist](../Checklist.md) links each feature to its record. Records made before the labyrinth layout (2026-10-31) were removed on 2026-12-14, except the ones that a guide still cites. The removed records are in the Git history at commit `0636af9`.
 
 Machine-specific absolute paths in these records identify the original local runs. They are not requirements for a fresh checkout.
 

@@ -1,4 +1,4 @@
-Flashlight first press, 2026-12-14. Unity 6000.6.6f1, Direct3D12. Room protocol unchanged: BackroomsPvP-LAN-WALL-FIX-v66. Base commit e522080 plus uncommitted flashlight changes.
+Flashlight first press, 2026-12-14. Unity 6000.6.6f1, Direct3D12. Room protocol unchanged: BackroomsPvP-LAN-WALL-FIX-v66. Base commit 5ae7a98 plus uncommitted flashlight changes.
 
 Cause
 All authored lights are unshadowed (LevelBlockoutChecks). The flashlight is a soft-shadowed spot light, so its first visible frame is the first frame with URP's _SHADOWS_SOFT keyword. Measured in the Editor: _ADDITIONAL_LIGHT_SHADOWS is already on with the light off; only _SHADOWS_SOFT changes when the light turns on.

@@ -2,7 +2,7 @@
 
 For the current rules, read the [game plan](GamePlan.md). Entries below preserve decisions at their recorded time; later accepted decisions supersede earlier conflicting proposals. Decision 032 records the foundation review and latest journey direction.
 
-Older entries name documents, scripts and evidence files that were removed when the project folder was cleaned on 2026-12-14 (decision 094). Those files are in the Git history at commit `54850b5`.
+Older entries name documents, scripts and evidence files that were removed when the project folder was cleaned on 2026-12-14 (decision 094). Those files are in the Git history at commit `0636af9`.
 
 Updated: 2026-10-20. Networking/Steam sources were checked during the 2026-10-18/19 implementation; flashlight API and installed-package checks are recorded under decision 006.
 
@@ -790,7 +790,7 @@ Bora asked for the project folder to be as clean as possible, with no unneeded, 
 - 28 one-line test scripts. Each one only passed a switch to `Scripts/Test-CctvLifecycle.ps1`, which runs the same fixture.
 - Old build archives and raw test output. Git does not track them, so they went to the Recycle Bin. The old Codex scratch folder beside the project went there too.
 
-This changes decision 093, which kept the replaced files in the project as history. Git history is the archive now. Every removed tracked file is at commit `54850b5`. `git show 54850b5:Docs/CurrentRules.md` prints the old rules, and `git checkout 54850b5 -- Docs/CurrentRules.md` restores the file. The checklist is now a shorter table that keeps every state. No game rule, scene content or network protocol changed. After the removal, both Windows builds, the Editor launcher check, the four-player handheld-map fixture (`FieldMap/29f2bf8d5c3c427ba19667b86543ba9c`, 29 commands), the seven single-feature smoke scripts and the arena Flashlight and Movement suites passed. The voice suites were not run. [Checklist](Checklist.md) · [Game plan](GamePlan.md)
+This changes decision 093, which kept the replaced files in the project as history. Git history is the archive now. Every removed tracked file is at commit `0636af9`. `git show 0636af9:Docs/CurrentRules.md` prints the old rules, and `git checkout 0636af9 -- Docs/CurrentRules.md` restores the file. The checklist is now a shorter table that keeps every state. No game rule, scene content or network protocol changed. After the removal, both Windows builds, the Editor launcher check, the four-player handheld-map fixture (`FieldMap/29f2bf8d5c3c427ba19667b86543ba9c`, 29 commands), the seven single-feature smoke scripts and the arena Flashlight and Movement suites passed. The voice suites were not run. [Checklist](Checklist.md) · [Game plan](GamePlan.md)
 
 ## 095 - Draw the handheld map from the fixed walls (2026-12-14)
 

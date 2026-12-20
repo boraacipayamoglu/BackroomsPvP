@@ -2,7 +2,7 @@
 
 Date: 2026-10-26 (source review began 2026-10-25). Status: **review complete; architecture recommended; future mechanic details remain open**. Baseline inspected: `2216de9`. Prepared from direct source/package inspection, three independent read-only reviews (structure, gameplay/lifecycle, networking/voice), and official documentation. No runtime refactor, package change, build or new gameplay test was performed for this review. Existing test records are historical evidence, not rerun results.
 
-**Status on 2026-12-14.** The text below is the review as written on 2026-10-26. Updates recorded here until 2026-11-01 listed each finished slice. They are in the Git history at commit `54850b5`. Measured against the seven steps of the [implementation sequence](#small-implementation-sequence), those updates and the [checklist](Checklist.md) record this:
+**Status on 2026-12-14.** The text below is the review as written on 2026-10-26. Updates recorded here until 2026-11-01 listed each finished slice. They are in the Git history at commit `0636af9`. Measured against the seven steps of the [implementation sequence](#small-implementation-sequence), those updates and the [checklist](Checklist.md) record this:
 
 - Step 1: the [game plan](GamePlan.md) now holds the rules.
 - Step 2: ordered player input is built.
