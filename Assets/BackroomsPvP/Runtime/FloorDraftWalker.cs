@@ -509,6 +509,19 @@ namespace BackroomsPvP
             foreach (Transform thing in Things) if (thing.name == name) thing.gameObject.SetActive(keep-- == 0);
         }
 
+        // To another place at once, standing and looking at a point; a gate in the hands is let go.
+        public void JumpTo(Vector3 feet, Vector3 look)
+        {
+            waitRelease |= holdGate != null; LetGo(); GateText = ""; GateProgress = 0;
+            Crouching = false; eyeGlide = false; SetEye(StandEye); Note = "";
+            var way = look - (feet + Vector3.up * StandEye);
+            PlaceAt(feet, Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg);
+            pitch = Mathf.Clamp(-Mathf.Atan2(way.y, new Vector2(way.x, way.z).magnitude) * Mathf.Rad2Deg, -PitchLimit, PitchLimit);
+        }
+
+        // 3 to 9 and 0, in the order of FloorDraftPuzzle.Shortcut.
+        private static readonly Key[] JumpKeys = { Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit9, Key.Digit0 };
+
         public void PlaceAt(Vector3 point, float yaw)
         {
             controller.enabled = false;
@@ -648,6 +661,8 @@ namespace BackroomsPvP
             {
                 if (keyboard.digit1Key.wasPressedThisFrame) Restart(false);
                 if (keyboard.digit2Key.wasPressedThisFrame) Restart(true);
+                if (Puzzle != null)
+                    for (int i = 0; i < JumpKeys.Length; i++) if (keyboard[JumpKeys[i]].wasPressedThisFrame) Puzzle.GoTo((FloorDraftPuzzle.Shortcut)i);
                 if (keyboard.fKey.wasPressedThisFrame) ToggleFlashlight();
                 if (keyboard.hKey.wasPressedThisFrame) hideText = !hideText;
                 if (keyboard.nKey.wasPressedThisFrame) SetDarkSight(!DarkSight);
@@ -707,6 +722,7 @@ namespace BackroomsPvP
         private void LateUpdate()
         {
             ApplyView();
+            if (Puzzle != null) Puzzle.HoldHand();
             if (Signs == null || Eye == null) return;
             foreach (Transform sign in Signs)
             {
@@ -762,14 +778,15 @@ namespace BackroomsPvP
             string text = $"{(Monster ? "Monster" : "Survivor")}   {area}   {(int)Seconds / 60}:{(int)Seconds % 60:00}   {Metres:0} m   " +
                 $"items {ItemsFound} of {found}   card: {(HasCard ? "yes" : "no")}" + (Monster ? $"   dark sight: {(DarkSight ? "on" : "off")}" : $"   keys: {Keys}") +
                 (Crouching ? "   crouching" : "") +
-                "\nWASD walk, mouse look, Shift sprint, Space jump, Ctrl or C crouch, E use, G put down, F flashlight, hold M map, 1 survivor, 2 monster, N dark sight (monster), P answer, T trail, H hide, Esc mouse";
+                "\nWASD walk, mouse look, Shift sprint, Space jump, Ctrl or C crouch, E use, G put down, F flashlight, hold M map, 1 survivor, 2 monster, N dark sight (monster), P answer, T trail, H hide, Esc mouse" +
+                "\nJump to: 3 fire, 4 colours, 5 stones, 6 sheet, 7 glasses, 8 paper map, 9 exit, 0 start";
             if (Puzzle != null && !Monster)
                 text += "\ncarrying: " + FloorDraftPuzzle.NameOf(Puzzle.Carrying) + (Puzzle.HasMap ? "   paper map: yes" : "   paper map: no") +
                     (Puzzle.Cursed ? $"   your hand is cursed: {Math.Ceiling(Puzzle.CurseLeft):0} s" : "") + (Puzzle.ShowAnswer ? "\n" + Puzzle.Answer() : "");
             // Readable on a sharp screen: the text grows with the Game view.
             float scale = Mathf.Max(1, Screen.height / 600f);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-            GUI.Label(new Rect(10, 8, Screen.width / scale - 20, 100), text);
+            GUI.Label(new Rect(10, 8, Screen.width / scale - 20, 200), text);
             // The gate in view: what holding E does, and how far along it is.
             // Or the puzzle's line, unless a gate is in the hands.
             bool puzzleLine = Puzzle != null && Puzzle.Line != "" && holdGate == null;

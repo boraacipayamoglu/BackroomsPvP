@@ -1,17 +1,22 @@
-The stone puzzle on the new Floor 1 test floor, all four slices, 2026-12-20 (decisions 109 to 126). Base commit 41ff86c. On the Mac.
+The stone puzzle on the new Floor 1 test floor, all four slices, 2026-12-20 (decisions 109 to 127). Base commit ea3baf2. On the Mac.
 
-[BPVP-STONE-PUZZLE] PASS checks=24731
+[BPVP-STONE-PUZZLE] PASS checks=23137
 [BPVP-FLOOR1-MAP] PASS checks=176; walls=596 faces=1079 body places=14909
 [BPVP-FLOOR1-SCENE] PASS checks=252; walls=596 blocks=113 surfaces=25 renderers=476
 [BPVP-FLOOR1-VIEWS] PASS pictures=60 areas=55
-[BPVP-FLOOR1-WALK] PASS checks=342; round 465 m in 129.7 s through 9 gates; pushes=584 highest y=0.080; low objects pushed 166 times
+[BPVP-FLOOR1-WALK] PASS checks=376; round 465 m in 129.7 s through 9 gates; pushes=584 highest y=0.080; low objects pushed 166 times
 
 Rules: 2000 deals. The fire, the colours and the strips give exactly one square; 12 squares stay possible without the colours and 9 without the fire.
-  Fire: 200 deals, one paper at a time, 3 s each, and exactly the dealt four survive.
+  Fire: 200 deals, several papers at once, 1.5 s each, and exactly the dealt four survive. The hand: twice within 4 s makes it hot for 4 s.
 Walk: the stone place is solved at all five walls with the answer from the deal. Five more games are solved only from what is drawn: the papers that
   hang there after the fire, the wall through the glasses, the paper map and the edges of the sheet.
   Also: a wrong stone, E let go or the view turned away at every step of the work, G during a hold, one long frame, a new game in the middle,
   the trail (10 marks for 10 m, each gone after 10 s), the changes of things, and the monster.
+Jump keys (Bora asked for them on 2026-12-20): 60 games with 8 jumps each, to all 15 item places and all five walls; each one lands with room for the
+  body, in front of the thing and looking at it. They keep what is carried and end what E was doing.
+Fire by hand (decision 127): E takes a paper in the hand, E at the flames puts it in, every second paper in a row makes the hand hot and red, and a
+  hot hand puts none in until it has cooled. Also: let go halfway, change papers, G, a paper carried away, a cursed hand, a new game and the monster.
+  Found while reading the code again: after a jump the hand was still at the fire, 97 m away. Fixed, with a check that failed before.
 Animations (decision 126): the sheet unrolls, the knife goes around the square, the sheet is pulled up the wall and pinned, and comes down again.
   Let go, each one goes back. The times are unchanged: 1, 3, 3 and 1.5 s.
 Red first: the checks of each part failed before its code was written.
@@ -21,8 +26,8 @@ Review by a fresh reader: 7 findings, all fixed. The largest: G while laying the
 The rest of the test floor is unchanged: the same round and the same gate times as on 2026-12-19. Station 3 is dark now, lit by its fire.
 
 Regression: the Mac room build passed all 63 check lines (RulesAssemblyChecks names the puzzle's types). The Editor client check passed with 4 smoke
-runs. The four-player chase test passed (commands=28, folder ded59931a4c44a08a8ee79e430cede31).
+runs. The four-player chase test passed (commands=28, folder 0af97b0cda014d8e8481a38d1d09d90f).
 The game, its scene and the protocol (FOOTSTEPS-v71) are unchanged.
 
-Not checked: by hand, Windows, and the cost per frame of the fire's light and of the moving sheet. Bora tried only the stone place, before the animations.
+Not checked: by hand, Windows, and the cost per frame of the fire's light and of the moving sheet. Bora tried the puzzle before the fire by hand was built.
 Pictures: StonePuzzle-stone-place.jpg, StonePuzzle-work.jpg (laying down, cutting, hanging), StonePuzzle-rooms.jpg (fire, colours, glasses, trail).

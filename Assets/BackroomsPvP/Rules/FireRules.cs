@@ -4,11 +4,11 @@ namespace BackroomsPvP
 {
     public enum PaperState : byte { Waiting, Burning, Burned, Survived }
 
-    // The fire of one game: eight papers, one at a time. Four burn and four survive, as the deal says. Times are in seconds of the
+    // The fire of one game: eight papers, also several at once. Four burn and four survive, as the deal says. Times are in seconds of the
     // caller's clock.
     public sealed class FireRules
     {
-        public const double BurnSeconds = 3;
+        public const double BurnSeconds = 1.5;
         private readonly StonePuzzleDeal deal;
         private readonly double[] putAt = new double[StonePuzzleDeal.Symbols];
 
@@ -20,15 +20,9 @@ namespace BackroomsPvP
 
         public bool Put(int symbol, double now)
         {
-            if (symbol < 0 || symbol >= putAt.Length || State(symbol, now) != PaperState.Waiting || Busy(now)) return false;
+            if (symbol < 0 || symbol >= putAt.Length || State(symbol, now) != PaperState.Waiting) return false;
             putAt[symbol] = now;
             return true;
-        }
-
-        public bool Busy(double now)
-        {
-            for (int i = 0; i < putAt.Length; i++) if (State(i, now) == PaperState.Burning) return true;
-            return false;
         }
 
         // How long ago this paper was put on the fire; below 0 when it was not.

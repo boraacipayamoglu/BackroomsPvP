@@ -941,3 +941,9 @@ Bora approved the design for the test floor, and agreed to these proposals by na
 ## 126 - The stone place is tried, and its work gets animations (2026-12-20)
 
 Bora tried the stone place on the test floor and likes how it feels. Bora thinks the symbols have to be described, which is what the talking needs, and can read the sheet with the flashlight. Cutting and hanging needed much better animations, so that they feel like waiting a bit. The times stay the same: the sheet now unrolls, a knife goes around the square, and the sheet is pulled up the wall and pinned. Bora said to continue, so the fire room, the colour room with the glasses, and the trail are built on the test floor too. Bora's try of those and of the animations is pending. [Stone puzzle design](StonePuzzlePlan.md) · [Test floor guide](FloorOneTestGuide.md#the-stone-puzzle)
+
+## 127 - Papers go into the fire by hand, and the hand gets hot (2026-12-20)
+
+Bora tried the whole stone puzzle on the test floor. It is clear what to do. Searching for the glasses and the sheet is not a chore, and other things to find, such as the stun gun, will make exploring more rewarding. Cutting and hanging feel better, and Bora wants them much better later. Bora did not measure how long a game takes and thinks it is fine.
+
+Bora changed the fire room. A survivor takes a paper in the hand and puts it into the fire by hand. The wait between papers comes from the hand: it gets hot when it goes into the fire twice in a row. The papers burn faster. The numbers are first versions for Bora to judge: 0.7 seconds to put a paper in, 1.5 seconds to burn instead of 3, and a hand that is hot for 4 seconds after two papers within 4 seconds. Only the fire needs a cool hand. Each survivor has their own hand, so in the game two survivors can take turns. Replaces "one paper at a time". [Stone puzzle design](StonePuzzlePlan.md) · [Test floor guide](FloorOneTestGuide.md#the-stone-puzzle)

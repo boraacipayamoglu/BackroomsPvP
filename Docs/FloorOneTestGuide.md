@@ -22,6 +22,7 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 | **F** | Flashlight (survivor) |
 | **M**, hold | The map with your place on it |
 | **1** / **2** | Start a new game as a survivor / as the monster. The puzzle is dealt anew |
+| **3** to **9**, **0** | Jump to a part of the puzzle: **3** fire room, **4** colour room, **5** the wall with the stones, **6** sheet, **7** glasses, **8** paper map, **9** exit, **0** start. Test keys, not part of the game |
 | **N** | Dark sight off or on (monster). It starts on |
 | **H** | Hide or show the text |
 | **Esc**, then click | Free the mouse, then catch it again |
@@ -80,7 +81,7 @@ The whole [stone puzzle](StonePuzzlePlan.md) can be played alone here. Nobody ta
 
 **Read the clues.**
 
-1. **Fire room (Station 3, in the Dark Ward).** Look at a paper and hold **E** for 1 second. It burns for 3 seconds. Four papers are gone and four come back glowing. Remember those four.
+1. **Fire room (Station 3, in the Dark Ward).** Press **E** to take a paper in your hand. Look at the flames and hold **E** to put it in. Two papers in a row make your hand hot: it turns red and needs 4 seconds before it can go into the fire again. Take the next paper meanwhile. Four papers burn and four come back glowing. Remember those four.
 2. **Colour room (Station 1, in the Shelves).** Look at the wall with the glasses on. Of your four symbols one is red and one is blue. The two white ones are false.
 
 **Open the wall.**
@@ -94,14 +95,14 @@ The whole [stone puzzle](StonePuzzlePlan.md) can be played alone here. Nobody ta
 
 Pull a wrong stone once. Your hand is cursed for 20 seconds: you cannot use the puzzle, pick things up or hold the map, and gates lift at half speed. All stones are stuck for the same time. You leave a green mark every metre, and each one fades after 10 seconds. Then take the sheet down with **E** and cut another square.
 
-**P** shows the answer and where the things lie. **T** hides or shows the trail. Both are test keys.
+**P** shows the answer and where the things lie. **T** hides or shows the trail. The keys **3** to **0** jump to each part, and you keep what you carry. All of these are test keys. For the question about the length of a game, walk instead.
 
 | Try | Look at | Your answer |
 | --- | --- | --- |
-| Lay down, cut, hang up, take down | Do the animations make the waiting feel right? | |
-| Play a whole game without **P** | Is it clear what to do next? How long does it take? | |
-| Search for the glasses and the sheet | Is it fun or a chore? | |
-| Burn all eight papers | Is it a good show, or too long? | |
+| Lay down, cut, hang up, take down | Do the animations make the waiting feel right? | Better. Much better ones come later (2026-12-20). |
+| Play a whole game without **P** | Is it clear what to do next? How long does it take? | Clear. Not measured, probably fine (2026-12-20). |
+| Search for the glasses and the sheet | Is it fun or a chore? | Not a chore. Other things to find will make it more rewarding (2026-12-20). |
+| Burn all eight papers by hand | Does it feel like your own hand? Is the hot hand clear, and is 4 seconds right? | |
 | Put the glasses on in the colour room | Do red, blue and white differ clearly? | |
 | Pull a wrong stone and run | Are 20 seconds a real price? Is the trail too easy or too hard to follow? | |
 | Stand at the five walls before searching (Lockers, Pillar Ring, Offices, Boiler Plant, Laundry) | Do they look like ordinary walls? | |

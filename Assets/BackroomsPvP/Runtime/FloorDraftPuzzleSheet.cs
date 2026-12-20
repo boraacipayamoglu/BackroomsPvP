@@ -178,7 +178,6 @@ namespace BackroomsPvP
         // While the sheet moves, the eyes may follow it: they stay on the floor in front of the stones or on their wall.
         private bool Following(Ray ray, Vector3 body)
         {
-            if (heldFor > 0 && held.Act == Act.PutPaper) return AtWall(fire, FireHalf, WallTop, ray, body);
             if (heldFor <= 0 || (held.Act != Act.LayDown && held.Act != Act.HangUp && held.Act != Act.TakeDown)) return false;
             var b = place.InverseTransformPoint(body);
             if (b.z >= 0 || b.z < -SheetReach - LyingGap || Mathf.Abs(b.x) > WallHalf + Reach) return false;

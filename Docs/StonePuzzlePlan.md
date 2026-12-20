@@ -1,6 +1,6 @@
 # The stone puzzle of the new Floor 1: design
 
-Written on 2026-12-20 from decisions 109 to 124. **Bora approved it on 2026-12-20 (decision 125).** It is built on the test floor. Bora tried the stone place and likes it (decision 126). Bora's try of the new animations, the fire room, the colour room and the trail is pending. [Game plan, section 4](GamePlan.md#4-chosen-not-built) · [Floor 1 map plan](FloorOneMapPlan.md) · [Test floor guide](FloorOneTestGuide.md)
+Written on 2026-12-20 from decisions 109 to 124. **Bora approved it on 2026-12-20 (decision 125).** It is built on the test floor. Bora tried it there (decisions 126 and 127) and changed the fire room. Bora's try of the new fire room is pending. [Game plan, section 4](GamePlan.md#4-chosen-not-built) · [Floor 1 map plan](FloorOneMapPlan.md) · [Test floor guide](FloorOneTestGuide.md)
 
 Rules that Bora chose or agreed to are written plainly. A rule marked **(proposal)** is Claude's call. Bora judges it on the test floor.
 
@@ -22,7 +22,7 @@ Today's puzzle needs no talking, and one survivor solves it in one walk. Bora wa
 | Step | Place | What happens |
 | --- | --- | --- |
 | 1 | Anywhere | Find the **glasses** and the rolled-up **sheet**. The paper map at Security shows the stone place. |
-| 2 | Fire room | Put eight symbol papers on the fire, one at a time. Four burn and four survive. |
+| 2 | Fire room | Take the eight symbol papers one by one and put them into the fire by hand. Four burn and four survive. |
 | 3 | Colour room | With the glasses, see which survivors are red, blue or white. White ones are false. |
 | 4 | Stone place | Find the hidden pipe. Lay the sheet down, cut the right square, hang the sheet up and pull the stone. |
 | 5 | Exit | The **exit key** lies behind the stone. It opens the exit door. |
@@ -51,7 +51,8 @@ The fire room talks through a pipe to the colour room. The colour room talks thr
 ### Fire room: Station 3, in the Dark Ward (proposal)
 
 - The fire is the room's main light. Eight papers lie next to it, each with one symbol.
-- Look at a paper and hold **E** for 1 second to put it on the fire. After 3 seconds it has burned, or it glows and stays. Only one paper is on the fire at a time **(proposal for the times)**.
+- Press **E** to take a paper in the hand. It is a carried thing like the glasses: **G** puts it down. Look at the flames and hold **E** for 0.7 seconds to put it in. After 1.5 seconds it has burned, or it glows and goes back to its place on the wall (decision 127; **proposal for the times**).
+- A hand that goes into the fire twice within 4 seconds gets hot. It turns red, and for 4 seconds it cannot go into the fire again. It can do everything else. Several papers can burn at once, so two survivors who take turns are faster (decision 127; **proposal for the times**).
 - The surviving papers stay visible above the fire until the end of the game, so a later visitor sees them too **(proposal)**.
 
 ### Colour room: Station 1, in the Shelves (proposal)
@@ -86,7 +87,7 @@ Each wall is 3 m wide with 3 x 3 m of free floor in front. The exact positions m
 - **The right stone** comes out. The exit key lies behind it.
 - **A wrong stone** does not move. The survivor's hand is cursed, and all stones are stuck for 20 seconds, for everyone **(proposal for the stuck stones)**. Without that, three survivors could take turns and guess quickly.
 - After a wrong cut, hold **E** for 1.5 seconds to take the sheet down, and cut another square. Old holes stay **(proposal)**.
-- So every guess costs one survivor about 29 seconds. Guessing without the fire room takes about 2 minutes on average and 4 at worst. Without the colour room it takes about 2.7 minutes on average and 5.3 at worst. The fire room itself takes an estimated 1 to 1.7 minutes, so guessing is only a little slower there. A longer stuck time is the number to change if players guess.
+- So every guess costs one survivor about 29 seconds. Guessing without the fire room takes about 2 minutes on average and 4 at worst. Without the colour room it takes about 2.7 minutes on average and 5.3 at worst. The fire room now takes one survivor an estimated half a minute to a minute, so guessing is slower. A longer stuck time is the number to change if players guess.
 
 ### The curse
 
@@ -167,6 +168,7 @@ Not designed here. Each point needs its own look when the puzzle moves into the 
 - When the 120-second countdown starts, now that a key opens the exit.
 - What cameras and spectators see of the symbols, colours and the sheet.
 - What happens to the glasses, the sheet and the key when a player leaves.
+- Much better animations for cutting and hanging (Bora, decision 127).
 - What Station 2 is for. It stays an ordinary room with its gates for now.
 
 [Game plan](GamePlan.md) · [Decisions](Decisions.md) · [Current plan](Plan.md)

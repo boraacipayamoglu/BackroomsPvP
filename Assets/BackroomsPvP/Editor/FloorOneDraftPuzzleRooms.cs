@@ -89,6 +89,21 @@ namespace BackroomsPvP.Editor
                 foreach (var renderer in paper.GetComponentsInChildren<Renderer>()) renderer.shadowCastingMode = ShadowCastingMode.Off;
             }
             PipeEnd(fire, "Pipe", 0.98f, Plain("Voice pipe fire", PipeMetal, 0), black);
+            BuildHand(puzzle);
+        }
+
+        // The survivor's right hand, seen by its owner: the origin is the middle of the paper, with the thumb before it and the fingers behind.
+        private static void BuildHand(Transform puzzle)
+        {
+            var hand = new GameObject("Hand").transform; hand.SetParent(puzzle, false);
+            var skin = new MeshParts(1); var wrist = new Vector3(0.05f, -0.33f, -0.03f);
+            skin.Beam(wrist, new Vector3(0.02f, -0.19f, 0.02f), 0.085f);
+            skin.Beam(new Vector3(-0.02f, -0.25f, -0.03f), new Vector3(-0.035f, -0.1f, -0.025f), 0.028f);
+            for (int i = 0; i < 4; i++) skin.Beam(new Vector3(-0.012f + i * 0.025f, -0.2f, 0.025f), new Vector3(-0.025f + i * 0.03f, i == 3 ? -0.1f : -0.07f, 0.022f), 0.022f);
+            var sleeve = new MeshParts(1); sleeve.Beam(new Vector3(0.16f, -0.62f, -1.2f), wrist, 0.11f);
+            foreach (var look in new[] { Show(hand, "Skin", skin.ToMesh("Hand"), Paper("Hand skin", new Color(0.72f, 0.5f, 0.38f), 0.45f)), Show(hand, "Sleeve", sleeve.ToMesh("Sleeve"), Paper("Hand sleeve", new Color(0.16f, 0.2f, 0.24f), 0.45f)) })
+                look.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            hand.gameObject.SetActive(false);
         }
 
         // Eight white symbols on a dark board, between the pipe from the fire and the pipe to the stones.

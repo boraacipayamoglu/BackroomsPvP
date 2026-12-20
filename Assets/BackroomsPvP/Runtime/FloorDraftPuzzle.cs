@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    public enum Carried { None, Glasses, Sheet, ExitKey }
+    public enum Carried { None, Glasses, Sheet, ExitKey, Paper }
 
     // The stone puzzle on the new Floor 1 test floor (Docs/StonePuzzlePlan.md), for the Editor only and for one survivor. The deal
     // and the rules are in Rules/; this part looks, holds E, carries things and shows the pieces that FloorOneDraft built.
@@ -37,7 +37,7 @@ namespace BackroomsPvP
         public int PlacesUsed => 2;              // how many item places the puzzle takes
         public bool ShowAnswer;
 
-        private enum Act { None, TakeSheet, TakeKey, TakeGlasses, TakeMap, PutPaper, Search, LayDown, Cut, HangUp, TakeDown, Pull, OpenExit }
+        private enum Act { None, TakeSheet, TakeKey, TakeGlasses, TakeMap, TakePaper, PutPaper, Search, LayDown, Cut, HangUp, TakeDown, Pull, OpenExit }
         private struct Target
         {
             public Act Act; public int A, B; public float Seconds; public string Line;
@@ -154,12 +154,13 @@ namespace BackroomsPvP
         // Where the map marks the stones; only for a survivor who has taken the paper map at Security.
         public bool Mark(out Vector3 at) { at = place != null ? place.position : default; return HasMap && !Walker.Monster && place != null; }
 
-        public static string NameOf(Carried thing) => thing == Carried.Sheet ? "the rolled sheet" : thing == Carried.ExitKey ? "the exit key" : thing == Carried.Glasses ? "the glasses" : "nothing";
+        public static string NameOf(Carried thing) => thing == Carried.Sheet ? "the rolled sheet" : thing == Carried.ExitKey ? "the exit key" : thing == Carried.Glasses ? "the glasses" : thing == Carried.Paper ? "the paper" : "nothing";
 
         private Transform Thing(Carried thing) => thing == Carried.Sheet ? roll : thing == Carried.Glasses ? glasses : thing == Carried.ExitKey ? place.Find("Exit key") : null;
 
         private void PutAt(Carried thing, Vector3 floor)
         {
+            if (thing == Carried.Paper) { LayPaper(floor); return; }
             var t = Thing(thing);
             t.SetPositionAndRotation(floor + Vector3.up * (thing == Carried.ExitKey ? 0.03f : 0), thing == Carried.ExitKey ? Quaternion.Euler(90, 0, 0) : Quaternion.identity);
             t.gameObject.SetActive(true);
@@ -183,18 +184,19 @@ namespace BackroomsPvP
             if (Following(ray, body)) return held;
             // Things that lie around come first: they are small, and what is behind them is not.
             Target best = default; float nearest = float.MaxValue;
-            void Small(Transform t, Vector3 offset, Vector3 size, Act act, string name)
+            void Small(Transform t, Vector3 offset, Vector3 size, Act act, string name, int a = 0)
             {
                 if (t == null || !t.gameObject.activeInHierarchy) return;
                 var bounds = new Bounds(t.position + offset, size);
                 if (!bounds.IntersectRay(ray, out float d) || d >= nearest || Flat(bounds.center - body) > Reach || !Clear(ray.origin, bounds.center)) return;
                 nearest = d;
-                best = new Target { Act = act, Line = act == Act.TakeMap || Carrying == Carried.None ? "Press E to take " + name : "Press E to change " + NameOf(Carrying) + " for " + name };
+                best = new Target { Act = act, A = a, Line = act == Act.TakeMap || Carrying == Carried.None ? "Press E to take " + name : "Press E to change " + NameOf(Carrying) + " for " + name };
             }
             Small(roll, Vector3.up * 0.4f, new Vector3(0.4f, 0.9f, 0.4f), Act.TakeSheet, NameOf(Carried.Sheet));
             Small(glasses, Vector3.up * 0.17f, new Vector3(0.42f, 0.4f, 0.42f), Act.TakeGlasses, NameOf(Carried.Glasses));
             Small(place.Find("Exit key"), Vector3.zero, Vector3.one * 0.32f, Act.TakeKey, NameOf(Carried.ExitKey));
             Small(paperMap, Vector3.zero, Vector3.one * 0.4f, Act.TakeMap, "the paper map");
+            for (int i = 0; i < papers.Length; i++) if (lying[i]) Small(papers[i], Vector3.zero, new Vector3(0.36f, 0.2f, 0.36f), Act.TakePaper, "this paper", i);
             if (best.Act != Act.None) return best;
 
             if (Wall.Sheet != SheetState.Away)
@@ -281,7 +283,8 @@ namespace BackroomsPvP
                 case Act.TakeSheet: Take(Carried.Sheet); break;
                 case Act.TakeKey: Take(Carried.ExitKey); break;
                 case Act.TakeGlasses: Take(Carried.Glasses); break;
-                case Act.PutPaper: Fire.Put(t.A, Now); break;
+                case Act.TakePaper: TakePaper(t.A); break;
+                case Act.PutPaper: PutPaperIn(); break;
                 case Act.TakeMap:
                     HasMap = true; paperMap.gameObject.SetActive(false);
                     Say("The paper map. Hold M: a blue ring marks the stones.");

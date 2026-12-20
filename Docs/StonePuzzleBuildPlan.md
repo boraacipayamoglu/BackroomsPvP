@@ -10,6 +10,8 @@
 
 **Spec:** [StonePuzzlePlan.md](StonePuzzlePlan.md), approved by Bora (decision 125)
 
+**Status:** Built. Decision 127 replaced the fire rules of Task 4: papers go in by hand, a hand gets hot, and a paper burns for 1.5 seconds. The design has the current rules.
+
 ## Global Constraints
 
 - The game does not change: no edit to `RoomGreybox.unity`, today's puzzle, the protocol (**FOOTSTEPS-v71**) or a package.

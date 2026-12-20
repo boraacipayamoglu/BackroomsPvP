@@ -136,20 +136,26 @@ namespace BackroomsPvP.Editor
 
         private static void Fire(Action<bool, string> Check)
         {
+            Check(FireRules.BurnSeconds <= 1.5, "a paper burns quickly (Bora 2026-12-20), not in " + FireRules.BurnSeconds + " s");
+            double burn = FireRules.BurnSeconds;
             for (int seed = 0; seed < 200; seed++)
             {
                 var d = StonePuzzleDeal.Create(seed, 15); var fire = new FireRules(d); double now = 100;
                 for (int s = 0; s < StonePuzzleDeal.Symbols; s++)
                 {
-                    int other = (s + 1) % StonePuzzleDeal.Symbols;
-                    Check(fire.State(s, now) == PaperState.Waiting && fire.Put(s, now), "seed " + seed + ": paper " + s + " goes on the fire");
-                    Check(fire.State(s, now + 2.9) == PaperState.Burning && !fire.Put(other, now + 2.9) && !fire.Put(s, now + 2.9), "only one paper burns at a time");
-                    now += 3;
-                    Check(fire.State(s, now) == (d.Survives(s) ? PaperState.Survived : PaperState.Burned) && fire.State(s, now + 1000) == fire.State(s, now), "seed " + seed + ": after 3 s paper " + s + " has burned or survived, for good");
-                    Check(!fire.Put(s, now), "a paper goes on the fire once");
+                    Check(fire.State(s, now) == PaperState.Waiting && fire.Put(s, now), "seed " + seed + ": paper " + s + " goes into the fire, also while others burn");
+                    Check(fire.State(s, now + burn - 0.1) == PaperState.Burning && !fire.Put(s, now + 0.1), "a burning paper is in the fire already");
+                    Check(fire.State(s, now + burn) == (d.Survives(s) ? PaperState.Survived : PaperState.Burned) && fire.State(s, now + 1000) == fire.State(s, now + burn) && !fire.Put(s, now + 1000), "seed " + seed + ": then paper " + s + " has burned or survived, for good");
+                    now += 0.3;
                 }
                 Check(!fire.Put(-1, now) && !fire.Put(StonePuzzleDeal.Symbols, now), "there are only eight papers");
             }
+            // The hand: once in the fire warms it, twice in a row makes it hot.
+            var hand = default(HandHeat); Check(hand.HotLeft(0) == 0, "a hand is cool at first");
+            hand.Reach(10); Check(hand.HotLeft(10) == 0, "once in the fire is fine");
+            hand.Reach(12); Check(Math.Abs(hand.HotLeft(12) - HandHeat.HotSeconds) < 1e-9 && hand.HotLeft(12 + HandHeat.HotSeconds) == 0, "twice in a row makes the hand hot, and it cools again");
+            double cool = 12 + HandHeat.HotSeconds; hand.Reach(cool); Check(hand.HotLeft(cool) == 0, "a cooled hand starts anew");
+            hand.Reach(cool + HandHeat.WarmSeconds); Check(hand.HotLeft(cool + HandHeat.WarmSeconds) == 0, "with a pause between the papers the hand never gets hot");
         }
 
         private static void Curse(Action<bool, string> Check)

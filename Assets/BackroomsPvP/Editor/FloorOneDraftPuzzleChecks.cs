@@ -242,23 +242,50 @@ namespace BackroomsPvP.Editor
             // The fire: all eight papers by hand, from one place, in the time the design names.
             var fire = root.Find("Fire"); var colours = root.Find("Colours"); var glasses = root.Find("Glasses");
             Transform Paper(int s) => fire.Find("Paper " + s);
-            void Burn(int s) { Aim(Paper(s).position); Steps(false, Step); Steps(true, FloorDraftPuzzle.PutSeconds); Steps(false, Step); }
-            Game(11); At(fire, -0.2f, 1.2f, Paper(0).position); double start = puzzle.Now; var home = Enumerable.Range(0, 8).Select(s => Paper(s).position).ToArray();
+            var hand = puzzle.Root.Find("Hand");
+            Vector3 Flames() => fire.TransformPoint(FloorDraftPuzzle.FireX, FloorDraftPuzzle.FireY, 0);
+            void Grab(int s) { Aim(Paper(s).position); Steps(false, Step); Steps(true, Step); Steps(false, FloorDraftPuzzle.TakeSeconds + Step); }
+            void PutIn() { Aim(Flames()); Steps(false, Step); Steps(true, FloorDraftPuzzle.PutSeconds); Steps(false, Step); }
+            void Cool() { while (puzzle.HotLeft > 0) Steps(false, Step); }
+            void Burn(int s) { Cool(); Grab(s); PutIn(); }
+            bool InHand(int s) => puzzle.Carrying == Carried.Paper && puzzle.HeldPaper == s && Shows(Paper(s)) && Vector3.Distance(Paper(s).position, walker.Look.origin) < 0.8f && Vector3.Dot(Paper(s).position - walker.Look.origin, walker.Look.direction) > 0.2f;
+            Game(11); At(fire, -0.2f, 1.2f, Paper(0).position); double start = puzzle.Now; var home = Enumerable.Range(0, 8).Select(s => Paper(s).position).ToArray(); int hots = 0;
+            bool Home(int s) => Vector3.Distance(Paper(s).position, home[s]) < 0.001f;
             for (int s = 0; s < 8; s++)
             {
-                Burn(s); Check(puzzle.Fire.State(s, puzzle.Now) == PaperState.Burning && Paper(s).position.y < home[s].y - 0.4f, "paper " + s + " lies in the fire; " + Text());
-                if (s == 0) { Aim(Paper(1).position); Steps(true, 1.5f); Check(puzzle.Fire.State(1, puzzle.Now) == PaperState.Waiting && puzzle.Line.Contains("One paper at a time"), "a second paper waits; " + Text()); Steps(false, Step); }
-                while (puzzle.Fire.State(s, puzzle.Now) == PaperState.Burning && puzzle.Now - start < 100) Steps(false, Step);
+                Cool(); Grab(s); Check(InHand(s), "E takes paper " + s + " into the hand, where one sees it; " + Text());
+                PutIn(); Check(puzzle.Carrying == Carried.None && puzzle.Fire.State(s, puzzle.Now) == PaperState.Burning && Paper(s).position.y < home[s].y - 0.4f, "paper " + s + " is put into the fire by hand; " + Text());
+                if (puzzle.HotLeft > 0) hots++;
+                Check(puzzle.HotLeft > 0 == (s % 2 == 1), "every second paper in a row makes the hand hot; paper " + s + ", " + puzzle.HotLeft);
             }
-            Check(puzzle.Now - start < 60, "all eight papers take " + (puzzle.Now - start).ToString("0") + " s"); Steps(false, 1.5f);
-            Check(Enumerable.Range(0, 8).All(s => puzzle.Fire.State(s, puzzle.Now) == (puzzle.Deal.Survives(s) ? PaperState.Survived : PaperState.Burned) && Shows(Paper(s)) == puzzle.Deal.Survives(s) &&
-                (!puzzle.Deal.Survives(s) || Vector3.Distance(Paper(s).position, home[s]) < 0.001f)), "four papers hang in their places again and four are gone");
-            walker.Restart(false); Check(Enumerable.Range(0, 8).All(s => puzzle.Fire.State(s, puzzle.Now) == PaperState.Waiting && Shows(Paper(s)) && Vector3.Distance(Paper(s).position, home[s]) < 0.001f), "a new game brings all papers back");
-            At(fire, -0.2f, 1.2f, Paper(2).position); Steps(true, 0.6f); Check(Paper(2).position.y < home[2].y - 0.1f, "the paper moves towards the fire while E is held");
-            Aim(fire.TransformPoint(-0.2f, 0.5f, 0), true); Steps(true, 0.45f); Steps(false, Step); Check(puzzle.Fire.State(2, puzzle.Now) == PaperState.Burning, "one may follow the paper with the eyes; " + Text());
-            Steps(false, 4); Aim(Paper(3).position); Steps(true, 0.6f); Steps(false, 1); Check(puzzle.Fire.State(3, puzzle.Now) == PaperState.Waiting && Vector3.Distance(Paper(3).position, home[3]) < 0.001f, "let go, the paper hangs in its place again");
-            Ready(Seed(3)); int bad = (puzzle.Deal.Column + 3) % 8; Cut(bad, puzzle.Deal.Row); HangUp(); Pull(bad, puzzle.Deal.Row);
-            At(fire, -0.2f, 1.2f, Paper(0).position); Steps(false, 3); Steps(true, 2); Check(puzzle.Cursed && puzzle.Fire.State(0, puzzle.Now) == PaperState.Waiting && puzzle.Line == "Your hand is cursed.", "a cursed hand puts no paper on the fire; " + Text());
+            double all = puzzle.Now - start; Check(all < 30 && hots == 4, "all eight papers without a pause take " + all.ToString("0.0") + " s"); Steps(false, 3);
+            Check(Enumerable.Range(0, 8).All(s => puzzle.Fire.State(s, puzzle.Now) == (puzzle.Deal.Survives(s) ? PaperState.Survived : PaperState.Burned) && Shows(Paper(s)) == puzzle.Deal.Survives(s) && (!puzzle.Deal.Survives(s) || Home(s))), "four papers hang in their places again and four are gone");
+            walker.Restart(false); Check(Enumerable.Range(0, 8).All(s => puzzle.Fire.State(s, puzzle.Now) == PaperState.Waiting && Shows(Paper(s)) && Home(s)) && puzzle.HotLeft == 0, "a new game brings all papers back and cools the hand");
+            // The hand is in view with a paper, on its way back and while it is hot, and only then.
+            At(fire, -0.2f, 1.2f, Paper(0).position); Steps(false, 1); Check(!Shows(hand), "an empty cool hand is not in view"); Grab(0); Check(Shows(hand), "the hand holds the paper"); PutIn(); Steps(false, 1); Check(!Shows(hand), "the hand comes back from the fire");
+            Burn(1); Steps(false, 1); Check(puzzle.HotLeft > 0 && Shows(hand), "a hot hand stays in view"); Cool(); Steps(false, Step); Check(!Shows(hand), "cooled, it goes");
+            Grab(2); walker.Restart(true); Steps(false, Step); Check(!Shows(hand) && Home(2), "the monster has no survivor's hand"); walker.Restart(false);
+            At(fire, -0.2f, 1.2f, Paper(0).position); Grab(0); Aim(Flames()); Steps(true, 0.5f); puzzle.GoTo(FloorDraftPuzzle.Shortcut.Colours); Steps(false, Step);
+            Check(InHand(0) && Vector3.Distance(hand.position, walker.Look.origin) < 0.8f, "a jump takes the hand along at once; " + Vector3.Distance(hand.position, walker.Look.origin)); walker.Restart(false);
+            // A hot hand: no paper goes in, everything else works.
+            At(fire, -0.2f, 1.2f, Paper(0).position); Burn(0); Burn(1); Grab(2); Aim(Flames()); Steps(true, 1);
+            Check(InHand(2) && puzzle.Fire.State(2, puzzle.Now) == PaperState.Waiting && puzzle.Line.Contains("hand is hot"), "a hot hand takes a paper and does not put it in; " + Text());
+            Steps(true, 4.5f); Check(puzzle.Fire.State(2, puzzle.Now) != PaperState.Waiting, "cooled, it goes in; " + Text()); Steps(false, 5);
+            Grab(3); PutIn(); Steps(false, (float)HandHeat.WarmSeconds); Grab(4); PutIn(); Check(puzzle.HotLeft == 0, "with a pause the hand does not get hot");
+            // The way of one paper: towards the fire, back into the hand, changed, put down, taken again, carried away.
+            walker.Restart(false); At(fire, -0.2f, 1.2f, Paper(2).position); Grab(2); Aim(Flames()); var inHand = Paper(2).position; Steps(true, 0.5f);
+            Check(Vector3.Distance(Paper(2).position, Flames()) < Vector3.Distance(inHand, Flames()) - 0.2f, "the hand moves the paper towards the fire while E is held"); Steps(false, 1); Check(InHand(2) && puzzle.HotLeft == 0, "let go, the paper is in the hand again; " + Text());
+            Grab(3); Check(InHand(3) && Home(2), "another paper from the wall: the first hangs in its place again; " + Text());
+            walker.Step(new FloorDraftWalker.Controls { PutDown = true }, Step); Steps(false, Step); Check(puzzle.Carrying == Carried.None && Shows(Paper(3)) && Paper(3).position.y < 0.1f, "G lays the paper on the floor; " + Text());
+            Aim(Paper(3).position + walker.transform.forward * 0.02f); Steps(false, Step); Steps(true, Step); Steps(false, FloorDraftPuzzle.TakeSeconds + Step); Check(InHand(3), "it is taken up again; " + Text());
+            puzzle.GoTo(FloorDraftPuzzle.Shortcut.Glasses); Steps(false, Step); var glassesAt = glasses.position; Steps(true, Step); Steps(false, Step);
+            Check(puzzle.Carrying == Carried.Glasses && Vector3.Distance(Paper(3).position, glassesAt) < 0.1f, "taking the glasses leaves the paper in their place; " + Text());
+            At(fire, -0.2f, 1.2f, Paper(5).position); Aim(Flames()); Steps(true, 2); Check(puzzle.Carrying == Carried.Glasses && puzzle.Line.Contains("paper"), "glasses do not go into the fire; " + Text()); Steps(false, Step);
+            Grab(5); Check(InHand(5) && Shows(glasses) && Mathf.Abs(glasses.position.y) < 0.05f && fire.InverseTransformPoint(glasses.position).x > 0.6f, "the glasses stand beside the hearth, not in the fire; " + Text());
+            walker.Restart(false); Check(Enumerable.Range(0, 8).All(Home) && puzzle.Carrying == Carried.None, "a new game with a paper in the hand and one on the floor hangs all in their places");
+            Ready(Seed(3)); int bad = (puzzle.Deal.Column + 3) % 8; Cut(bad, puzzle.Deal.Row); HangUp();
+            At(fire, -0.2f, 1.2f, Paper(0).position); Grab(0); At(Place(), 0, 1.2f, OnSheet(bad, puzzle.Deal.Row)); Steps(true, FloorDraftPuzzle.PullSeconds); Steps(false, Step);
+            At(fire, -0.2f, 1.2f, Flames()); Steps(false, 3); Steps(true, 2); Check(puzzle.Cursed && InHand(0) && puzzle.Fire.State(0, puzzle.Now) == PaperState.Waiting && puzzle.Line == "Your hand is cursed.", "a cursed hand puts no paper into the fire; " + Text());
 
             // The trail of the cursed hand: a mark for every metre, each for 10 s.
             void Run(float seconds, bool back) { for (int i = 0, n = Mathf.RoundToInt(seconds / Step); i < n; i++) walker.Step(new FloorDraftWalker.Controls { Axes = new Vector2(0, back ? -1 : 1) }, Step); }
@@ -355,6 +382,32 @@ namespace BackroomsPvP.Editor
             puzzle.ShowAnswer = true; walker.Restart(false); Expect(!puzzle.ShowAnswer, "a new game hides the answer");
             Expect(blocksUsed >= 2, "a block behind at least two walls, not " + blocksUsed);
             Check(flaws.Count == 0, string.Join(" || ", flaws));
+
+            // The jump keys 3 to 0 (Bora 2026-12-20): in front of the thing, looking at it, with room for the body, wherever the game dealt it.
+            flaws.Clear(); var spotsSeen = new HashSet<int>(); var own = walker.GetComponent<CharacterController>();
+            bool Free() { var f = walker.transform.position; return Physics.OverlapCapsule(f + Vector3.up * 0.45f, f + Vector3.up * 1.6f, 0.34f, ~0, QueryTriggerInteraction.Ignore).All(x => x == own); }
+            void Jump(FloorDraftPuzzle.Shortcut to, string line, string what)
+            {
+                bool went = puzzle.GoTo(to); var landed = walker.transform.position; Steps(false, 0.2f);
+                Expect(went && Free() && Vector3.Distance(landed, walker.transform.position) < 0.15f && puzzle.Line.Contains(line), what + " " + to + ": " + landed + " then " + walker.transform.position + "; " + Text());
+            }
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                Game(seed); spotsSeen.Add(puzzle.Deal.SheetSpot); spotsSeen.Add(puzzle.Deal.GlassesSpot); string what = "seed " + seed;
+                Jump(FloorDraftPuzzle.Shortcut.Fire, "take this paper", what); Jump(FloorDraftPuzzle.Shortcut.Colours, "", what); Expect(walker.AreaAt(walker.transform.position) == "Station 1", what + ": the colour room");
+                Jump(FloorDraftPuzzle.Shortcut.Stones, "search the wall", what); Expect(Vector3.Distance(walker.transform.position, Place().position) < 1.6f, what + ": at the right wall");
+                Jump(FloorDraftPuzzle.Shortcut.Sheet, "take the rolled sheet", what); Jump(FloorDraftPuzzle.Shortcut.Glasses, "take the glasses", what);
+                Jump(FloorDraftPuzzle.Shortcut.PaperMap, "take the paper map", what); Jump(FloorDraftPuzzle.Shortcut.Exit, "The exit door", what); Jump(FloorDraftPuzzle.Shortcut.Start, "", what);
+            }
+            Expect(spotsSeen.Count == 15, "the jumps were tried at all 15 item places, not " + spotsSeen.Count);
+            Game(Seed(2)); puzzle.GoTo(FloorDraftPuzzle.Shortcut.Sheet); Steps(false, Step); Steps(true, Step); Steps(false, Step); var stays = walker.transform.position;
+            Expect(puzzle.Carrying == Carried.Sheet && !puzzle.GoTo(FloorDraftPuzzle.Shortcut.Sheet) && walker.transform.position == stays, "there is no jump to what one carries; " + Text());
+            puzzle.GoTo(FloorDraftPuzzle.Shortcut.Stones); Steps(false, Step); Expect(puzzle.Carrying == Carried.Sheet, "a jump keeps what one carries"); Steps(true, 2);
+            puzzle.GoTo(FloorDraftPuzzle.Shortcut.Glasses); Steps(true, 3); Expect(!puzzle.Wall.PipeOut && puzzle.Carrying == Carried.Sheet, "a jump with E held ends the work and takes nothing; " + Text()); Steps(false, Step);
+            puzzle.GoTo(FloorDraftPuzzle.Shortcut.Stones); Steps(false, Step); Steps(true, 3); Steps(false, Step); Steps(true, 1); Steps(false, Step); Expect(puzzle.Wall.Sheet == SheetState.OnFloor, "two jumps and E bring the sheet to the stones; " + Text());
+            puzzle.GoTo(FloorDraftPuzzle.Shortcut.Start); puzzle.GoTo(FloorDraftPuzzle.Shortcut.Sheet); Expect(Vector3.Distance(walker.transform.position, Place().position) < 1.6f, "the sheet at the stones is reached there");
+            walker.Restart(false); Stand(front, gate.Opening.center); Steps(true, 0.8f); puzzle.GoTo(FloorDraftPuzzle.Shortcut.Exit); Steps(true, 1); Expect(!gate.Open && puzzle.Line.Contains("exit door"), "a jump in the middle of a lift lets the gate go; " + Text()); Steps(false, Step);
+            Check(flaws.Count == 0, flaws.Count + " faults of the jump keys: " + string.Join(" || ", flaws.Take(12)));
 
             // 1 in the middle of everything.
             Ready(Seed(1)); Cut((puzzle.Deal.Column + 1) % 8, 0); HangUp(); Pull((puzzle.Deal.Column + 1) % 8, 0);
@@ -468,8 +521,18 @@ namespace BackroomsPvP.Editor
                 void Shoot() { eye.transform.SetPositionAndRotation(walker.Look.origin, Quaternion.LookRotation(walker.Look.direction)); shots.Add(FloorOneDraftViews.Render(eye, 800, 450)); }
                 if (walker.FlashlightOn) walker.ToggleFlashlight();
                 Game(21); At(fire, 0, 1.55f, fire.TransformPoint(0, 1.15f, 0)); Steps(false, 0.5f); Shoot();
-                At(fire, -0.2f, 1.2f, Paper(0).position); Steps(true, 0.6f); Aim(fire.TransformPoint(0, 1f, 0), true); Shoot(); Steps(true, 0.4f); Steps(false, 1.5f); Shoot(); Steps(false, 1.8f); Shoot(); Steps(false, 1);
-                for (int s = 1; s < 8; s++) { Burn(s); Steps(false, 3); } Steps(false, 1); At(fire, 0, 1.55f, fire.TransformPoint(0, 1.15f, 0)); Shoot(); walker.ToggleFlashlight(); Shoot(); walker.ToggleFlashlight();
+                At(fire, -0.2f, 1.2f, Paper(0).position); Grab(0); Aim(fire.TransformPoint(0, 1f, 0)); Steps(false, Step); Shoot(); Aim(Flames()); Steps(true, 0.4f); Shoot(); Steps(true, 0.3f); Steps(false, 0.8f); Shoot(); Steps(false, 2);
+                for (int s = 1; s < 8; s++)
+                {
+                    Burn(s);
+                    if (s == 1)
+                    {
+                        Steps(false, 0.7f); Check(puzzle.HotLeft > 0 && Shows(hand), "the hot hand is in view"); Shoot();
+                        var seen = shots[shots.Count - 1].GetPixels(400, 0, 400, 225); int red = seen.Count(x => x.r > 0.5f && x.g < 0.25f && x.b < 0.2f); Check(red > 1500, "the hot hand is red: " + red + " points");
+                    }
+                    Steps(false, 3);
+                }
+                Steps(false, 1); At(fire, 0, 1.55f, fire.TransformPoint(0, 1.15f, 0)); Shoot();
                 At(colours, 0, 1.6f, colours.TransformPoint(0, 1.45f, 0)); Shoot(); TakeGlasses(); At(colours, 0, 1.6f, colours.TransformPoint(0, 1.45f, 0)); Shoot();
                 var wall = shots[shots.Count - 1].GetPixels(); int reds = wall.Count(x => x.r - x.b > 0.4f), blues = wall.Count(x => x.b - x.r > 0.3f), whites = wall.Count(x => Mathf.Min(x.r, x.g, x.b) > 0.8f);
                 Check(reds > 1000 && blues > 1000 && whites > 600, "through the glasses the wall shows red, blue and white: " + reds + ", " + blues + ", " + whites + " points");
