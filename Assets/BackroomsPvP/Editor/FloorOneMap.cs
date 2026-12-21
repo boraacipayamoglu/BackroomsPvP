@@ -96,6 +96,16 @@ namespace BackroomsPvP.Editor
             return map;
         }
 
+        // The same drawing with one more room, on ground no room has yet (the game's exit landing).
+        internal FloorOneMap With(Room room)
+        {
+            Grid(room.r, "room " + room.n);
+            if (Cells(room.r).Any(IsCarved)) throw new InvalidOperationException("New Floor 1 drawing: the added room " + room.n + " lies on drawn floor");
+            var copy = JsonUtility.FromJson<FloorOneMap>(JsonUtility.ToJson(this));
+            copy.rooms = copy.rooms.Append(room).ToArray();
+            return Parse(JsonUtility.ToJson(copy));
+        }
+
         private static void Grid(float[] r, string what)
         {
             if (r == null || r.Length != 4) throw new InvalidOperationException("New Floor 1 drawing: " + what + " needs four numbers [x0, z0, x1, z1]");

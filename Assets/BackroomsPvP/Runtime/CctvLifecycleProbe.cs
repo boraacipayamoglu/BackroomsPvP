@@ -88,6 +88,7 @@ namespace BackroomsPvP
             if (StepNavigationTrial()) return;
             if (StepJourneyProgression()) return;
             if (StepLayoutChoice()) return;
+            if (StepNewFloorRound()) return;
             if (StepSpectatorRejoin()) return;
             if (StepParticipantIdentity()) return;
             if (StepJourneyRoster()) return;

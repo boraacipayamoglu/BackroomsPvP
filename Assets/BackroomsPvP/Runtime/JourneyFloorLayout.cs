@@ -28,9 +28,13 @@ namespace BackroomsPvP
         public Light[] SceneLights;
         // Its cameras have no places yet (new floor plan, step 1d): while it shows, the cameras are off and CCTV refuses.
         public bool HidesCameras;
+        // It has no shifting wall (decision 129): while it shows, the wall is hidden and does not move.
+        public bool HidesShiftingWall;
         public Transform[] Entries;
         public Placement[] Placements;
         public Transform CardStand, DefenseZone;
+        // Where its paper map lies at the start of a round, turned like its shelf. Without one the map lies beside the CCTV station.
+        public Transform MapHome;
         private Pose[] basePoses;
         private bool lit;
         private AmbientMode foundMode;
@@ -84,11 +88,29 @@ namespace BackroomsPvP
             return true;
         }
 
+        // Today's places of the placed objects, read once when the scene has just loaded (RoomLayout.Awake). A client that
+        // joins while this layout shows gets its networked objects (the code terminal, the exit) at the host's places
+        // before the lobby state arrives. Read only then, those places would count as today's and stay after the round.
+        private Pose[] homePoses;
+        internal void RememberHome()
+        {
+            if (homePoses != null || Placements == null) return;
+            var poses = new Pose[Placements.Length];
+            for (int i = 0; i < poses.Length; i++)
+            {
+                if (Placements[i].Target == null) return; // Invalid authored data: HasBindings refuses the layout.
+                poses[i] = new Pose(Placements[i].Target.position, Placements[i].Target.rotation);
+            }
+            homePoses = poses;
+        }
+
         internal void Show(bool show)
         {
             if (Showing == show) return;
+            if (basePoses == null) basePoses = homePoses;
             if (basePoses == null)
             {
+                // In the Editor (previews and checks) nothing has moved: today's places are where the objects stand.
                 basePoses = new Pose[Placements.Length];
                 for (int i = 0; i < Placements.Length; i++)
                     basePoses[i] = new Pose(Placements[i].Target.position, Placements[i].Target.rotation);

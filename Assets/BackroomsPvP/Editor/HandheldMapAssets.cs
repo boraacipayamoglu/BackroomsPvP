@@ -16,8 +16,29 @@ namespace BackroomsPvP.Editor
     //   -executeMethod BackroomsPvP.Editor.HandheldMapAssets.Apply   (LabyrinthWallFixAssets.Apply does it too)
     public static class HandheldMapAssets
     {
-        private static string PicturePath(int floor) => "Assets/BackroomsPvP/Materials/" + (floor == 2 ? "FloorTwoMap.png" : "FloorOneMap.png");
-        private static string SheetPath(int floor) => "Assets/BackroomsPvP/Settings/" + (floor == 2 ? "FloorTwoMapSheet.asset" : "FloorOneMapSheet.asset");
+        // Sheet 1 is today's Floor 1, sheet 2 is Floor 2 and sheet 3 the new Floor 1 (its layout number; its title says FLOOR 1).
+        internal const int NewFloor = FloorLayouts.NewFloorOne;
+        private static string PicturePath(int floor) => "Assets/BackroomsPvP/Materials/" +
+            (floor == 2 ? "FloorTwoMap.png" : floor == NewFloor ? "NewFloorOneMap.png" : "FloorOneMap.png");
+        private static string SheetPath(int floor) => "Assets/BackroomsPvP/Settings/" +
+            (floor == 2 ? "FloorTwoMapSheet.asset" : floor == NewFloor ? "NewFloorOneMapSheet.asset" : "FloorOneMapSheet.asset");
+        private static string NameOf(int floor) => floor == NewFloor ? "the new floor 1" : "floor " + floor;
+        private static int TitleOf(int floor) => floor == NewFloor ? 1 : floor;
+        private static JourneyFloorLayout LayoutOf(RoomLayout rooms, int floor) => floor == 2 ? rooms.FloorTwoLayout : floor == NewFloor ? rooms.NewFloorLayout : null;
+        // The new Floor 1 is about 130 m wide. A taller sheet with a narrower blank band keeps its wall lines 2.2 px wide at 1080p.
+        private const float NewSheetHeight = 0.30f, NewWorldMargin = 0.5f;
+        private static float MarginOf(int floor) => floor == NewFloor ? NewWorldMargin : WorldMargin;
+        // A sheet's heights. Each value is one constant the compiler works out, as before the new floor's sheet: worked out
+        // while running, the last digit differs and today's two sheets would change.
+        private readonly struct Sizes
+        {
+            public readonly float Height, Usable, WindowFoot, TitleLine, LegendLine;
+            public Sizes(float height, float usable, float windowFoot, float titleLine, float legendLine)
+            { Height = height; Usable = usable; WindowFoot = windowFoot; TitleLine = titleLine; LegendLine = legendLine; }
+        }
+        private static Sizes SizesOf(int floor) => floor == NewFloor
+            ? new Sizes(NewSheetHeight, NewSheetHeight - Header - Footer, -NewSheetHeight / 2 + Footer, NewSheetHeight / 2 - Header / 2, -NewSheetHeight / 2 + Footer / 2)
+            : new Sizes(SheetHeight, SheetHeight - Header - Footer, -SheetHeight / 2 + Footer, SheetHeight / 2 - Header / 2, -SheetHeight / 2 + Footer / 2);
 
         // Sheet layout in metres, as it looks at the reading distance.
         private const float SheetHeight = 0.28f, Header = 0.026f, Footer = 0.020f, Side = 0.013f, MinWidth = 0.22f, MaxWidth = 0.36f;
@@ -37,6 +58,7 @@ namespace BackroomsPvP.Editor
             public bool[,] Wall, Open;
             public Rect World, Window;
             public Vector2 Paper, Shift, ShiftAxis;
+            public bool HasShift; // false on a floor without a shifting wall: no symbol, and Shift lies far outside the floor
             public float Scale;
             public FloorMapSheet.Print[] Prints;
             public FloorMapSheet.Reference[] References;
@@ -87,20 +109,28 @@ namespace BackroomsPvP.Editor
             CheckWiring();
         }
 
-        // Redraws both sheets from the open scene and binds them to the run. The caller saves the scene.
+        // Redraws every sheet from the open scene and binds them to the run. The caller saves the scene.
         internal static void Regenerate(RoomTestRun run)
         {
             var rooms = run.Session.Rooms;
             run.FloorOneMap = Save(Survey(run, 1));
-            if (rooms.FloorTwoLayout != null) OnFloorTwo(rooms, () => run.FloorTwoMap = Save(Survey(run, 2)));
-            EditorUtility.SetDirty(run);
+            if (rooms.FloorTwoLayout != null) OnLayout(rooms.FloorTwoLayout, () => run.FloorTwoMap = Save(Survey(run, 2)));
+            RegenerateNewFloor(run);
             Debug.Log("[BPVP-HANDHELD-MAP] Redrew the floor sheets from the fixed walls.");
         }
 
-        // Floor 2 shares the scene. Show it for the survey, then put every moved object back exactly as it was saved.
-        private static void OnFloorTwo(RoomLayout rooms, Action work)
+        // Redraws only the new Floor 1's sheet (NewFloorOneAssets.Author, after it placed the floor's objects).
+        internal static void RegenerateNewFloor(RoomTestRun run)
         {
-            var floor = rooms.FloorTwoLayout;
+            var rooms = run.Session.Rooms;
+            if (rooms.NewFloorLayout != null) OnLayout(rooms.NewFloorLayout, () => run.NewFloorMap = Save(Survey(run, NewFloor)));
+            else run.NewFloorMap = null;
+            EditorUtility.SetDirty(run);
+        }
+
+        // Floor 2 and the new Floor 1 share the scene. Show one for the survey, then put every moved object back exactly as it was saved.
+        internal static void OnLayout(JourneyFloorLayout floor, Action work)
+        {
             var saved = floor.Placements.Select(p => (p.Target, p.Target.localPosition, p.Target.localRotation)).ToArray();
             floor.Preview(true);
             Physics.SyncTransforms();
@@ -113,8 +143,8 @@ namespace BackroomsPvP.Editor
             }
         }
 
-        private static bool IsFixedWall(RoomTestRun run, BoxCollider box) =>
-            FloorMapSheet.IsFixedWall(box, run.Exit != null && run.Exit.DoorLeaf != null ? run.Exit.DoorLeaf.transform : null);
+        private static bool IsFixedWall(RoomTestRun run, BoxCollider box, int floor) =>
+            FloorMapSheet.IsFixedWall(box, run.Exit != null && run.Exit.DoorLeaf != null ? run.Exit.DoorLeaf.transform : null, floor == NewFloor);
 
         private static bool Square(Transform t) => Mathf.Abs(t.up.y) > 0.9999f &&
             Mathf.Abs(Mathf.Abs(t.right.x) + Mathf.Abs(t.right.z) - 1) < 0.001f;
@@ -124,9 +154,10 @@ namespace BackroomsPvP.Editor
         private static Plan Survey(RoomTestRun run, int floor, bool sourcesOnly = false)
         {
             var rooms = run.Session.Rooms;
-            var sectors = floor == 2 ? rooms.FloorTwoVoiceBounds : rooms.VoiceBounds;
+            var sectors = floor == 2 ? rooms.FloorTwoVoiceBounds : floor == NewFloor ? rooms.NewFloorVoiceBounds : rooms.VoiceBounds;
+            var layout = LayoutOf(rooms, floor);
             if (sectors == null || !sectors.TryGetMapExtent(0, out var footprint) || !Square(sectors.transform))
-                throw new InvalidOperationException("Handheld map: floor " + floor + " needs authored sector regions square to the world axes.");
+                throw new InvalidOperationException("Handheld map: " + NameOf(floor) + " needs authored sector regions square to the world axes.");
             Rect Area(Bounds local)
             {
                 Vector3 a = sectors.transform.TransformPoint(local.min), b = sectors.transform.TransformPoint(local.max);
@@ -138,28 +169,34 @@ namespace BackroomsPvP.Editor
             var walls = new List<(int x0, int z0, int x1, int z1)>();
             foreach (var box in Object.FindObjectsByType<BoxCollider>())
             {
-                if (!IsFixedWall(run, box)) continue;
+                if (!IsFixedWall(run, box, floor)) continue;
                 var b = box.bounds;
                 if (b.max.x < area.xMin - 1 || b.min.x > area.xMax + 1 || b.max.z < area.yMin - 1 || b.min.z > area.yMax + 1) continue;
                 if (!Square(box.transform))
                     throw new InvalidOperationException("Handheld map: wall is not square to the world axes: " + box.name + " " + b.center);
                 walls.Add((Millimetres(b.min.x), Millimetres(b.min.z), Millimetres(b.max.x), Millimetres(b.max.z)));
             }
-            if (walls.Count == 0) throw new InvalidOperationException("Handheld map: floor " + floor + " has no fixed walls.");
+            if (walls.Count == 0) throw new InvalidOperationException("Handheld map: " + NameOf(floor) + " has no fixed walls.");
             plan.Walls = walls.Distinct().OrderBy(w => w.x0).ThenBy(w => w.z0).ThenBy(w => w.x1).ThenBy(w => w.z1).ToArray();
 
             // A saved sheet is stale when one of its sources changes: a wall, the shifting-wall doorway or a sector region.
-            if (!run.HasWallFrame) throw new InvalidOperationException("Handheld map: the shifting-wall doorway anchor is missing.");
-            plan.Shift = Flat(run.WallFrame.position);
-            plan.ShiftAxis = Flat(run.WallFrame.forward).normalized;
+            plan.HasShift = layout == null || !layout.HidesShiftingWall;
+            if (plan.HasShift)
+            {
+                if (!run.HasWallFrame) throw new InvalidOperationException("Handheld map: the shifting-wall doorway anchor is missing.");
+                plan.Shift = Flat(run.WallFrame.position);
+                plan.ShiftAxis = Flat(run.WallFrame.forward).normalized;
+            }
+            else { plan.Shift = Vector2.one * 1e6f; plan.ShiftAxis = Vector2.right; }
             var regions = new List<(int id, Rect area)>();
             for (int id = 1; id <= FloorCommunicationDefinition.MaximumId; id++)
                 if (sectors.TryGetMapExtent(id, out var extent)) regions.Add((id, Area(extent)));
-            if (regions.Count == 0) throw new InvalidOperationException("Handheld map: floor " + floor + " has no sectors.");
+            if (regions.Count == 0) throw new InvalidOperationException("Handheld map: " + NameOf(floor) + " has no sectors.");
             using (var hash = SHA256.Create())
             {
                 string source = "floor " + floor + "\n" + string.Join("\n", plan.Walls.Select(w => w.x0 + "," + w.z0 + "," + w.x1 + "," + w.z1)) +
-                    "\nshift " + Millimetres(plan.Shift.x) + "," + Millimetres(plan.Shift.y) + "," + Millimetres(plan.ShiftAxis.x) + "," + Millimetres(plan.ShiftAxis.y) +
+                    (plan.HasShift ? "\nshift " + Millimetres(plan.Shift.x) + "," + Millimetres(plan.Shift.y) + "," + Millimetres(plan.ShiftAxis.x) + "," + Millimetres(plan.ShiftAxis.y) :
+                        "\nno shifting wall") +
                     "\n" + string.Join("\n", regions.Select(r => r.id + ":" + Millimetres(r.area.xMin) + "," + Millimetres(r.area.yMin) + "," +
                         Millimetres(r.area.xMax) + "," + Millimetres(r.area.yMax)));
                 plan.Fingerprint = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(source))).Replace("-", "");
@@ -167,7 +204,7 @@ namespace BackroomsPvP.Editor
             if (sourcesOnly) return plan;
 
             // Compressed grid: every wall edge is a cell edge, so the drawing has no rounding gaps.
-            int margin = Millimetres(WorldMargin);
+            int margin = Millimetres(MarginOf(floor));
             int left = plan.Walls.Min(w => w.x0) - margin, right = plan.Walls.Max(w => w.x1) + margin;
             int bottom = plan.Walls.Min(w => w.z0) - margin, top = plan.Walls.Max(w => w.z1) + margin;
             plan.X = plan.Walls.SelectMany(w => new[] { w.x0, w.x1 }).Concat(new[] { left, right }).Distinct().OrderBy(v => v).ToArray();
@@ -184,7 +221,7 @@ namespace BackroomsPvP.Editor
             }
 
             // Walkable floor is what a survivor can reach from the entry. Everything else inside the frame is solid ground.
-            var entries = Enumerable.Range(0, 4).Select(i => floor == 2 ? rooms.FloorTwoLayout.Entries[i] : rooms.PvpEntries.Anchor(i))
+            var entries = Enumerable.Range(0, 4).Select(i => layout != null ? layout.Entries[i] : rooms.PvpEntries.Anchor(i))
                 .Select(t => new Vector2(t.position.x, t.position.z)).ToArray();
             (int i, int j) Cell(Vector2 p)
             {
@@ -192,7 +229,7 @@ namespace BackroomsPvP.Editor
                 return (Mathf.Clamp(i < 0 ? ~i - 1 : i, 0, width - 1), Mathf.Clamp(j < 0 ? ~j - 1 : j, 0, depth - 1));
             }
             var start = Cell(entries[0]);
-            if (plan.Wall[start.i, start.j]) throw new InvalidOperationException("Handheld map: the floor " + floor + " survivor entry stands in a wall.");
+            if (plan.Wall[start.i, start.j]) throw new InvalidOperationException("Handheld map: a survivor entry of " + NameOf(floor) + " stands in a wall.");
             var frontier = new Stack<(int i, int j)>();
             plan.Open[start.i, start.j] = true;
             frontier.Push(start);
@@ -200,7 +237,7 @@ namespace BackroomsPvP.Editor
             {
                 var (i, j) = frontier.Pop();
                 if (i == 0 || j == 0 || i == width - 1 || j == depth - 1)
-                    throw new InvalidOperationException("Handheld map: the floor " + floor + " walls do not enclose the walkable area near x=" +
+                    throw new InvalidOperationException("Handheld map: the walls of " + NameOf(floor) + " do not enclose the walkable area near x=" +
                         plan.X[i] / 1000f + " z=" + plan.Z[j] / 1000f + ".");
                 Visit(i + 1, j); Visit(i - 1, j); Visit(i, j + 1); Visit(i, j - 1);
             }
@@ -212,34 +249,36 @@ namespace BackroomsPvP.Editor
             }
             var stands = entries.Concat(new[] { Flat(run.Terminal.StandingFeet), Flat(run.CctvStationUsePosition) }).ToArray();
             foreach (var stand in stands)
-                if (!plan.OpenAt(stand)) throw new InvalidOperationException("Handheld map: an authored standing place on floor " + floor +
+                if (!plan.OpenAt(stand)) throw new InvalidOperationException("Handheld map: an authored standing place on " + NameOf(floor) +
                     " is outside the drawn walkable area: " + stand);
 
             // Sheet frame: one scale for both axes.
-            plan.Scale = Mathf.Min((SheetHeight - Header - Footer) / plan.World.height, (MaxWidth - 2 * Side) / plan.World.width);
+            var sizes = SizesOf(floor);
+            plan.Scale = Mathf.Min(sizes.Usable / plan.World.height, (MaxWidth - 2 * Side) / plan.World.width);
             var window = new Vector2(plan.World.width, plan.World.height) * plan.Scale;
-            plan.Paper = new Vector2(Mathf.Max(MinWidth, window.x + 2 * Side), SheetHeight);
-            plan.Window = new Rect(-window.x / 2, -SheetHeight / 2 + Footer + (SheetHeight - Header - Footer - window.y) / 2, window.x, window.y);
+            plan.Paper = new Vector2(Mathf.Max(MinWidth, window.x + 2 * Side), sizes.Height);
+            plan.Window = new Rect(-window.x / 2, sizes.WindowFoot + (sizes.Usable - window.y) / 2, window.x, window.y);
             plan.PictureWidth = Mathf.RoundToInt(plan.Paper.x / plan.Paper.y * PictureHeight / 4f) * 4;
 
             // Printed text. Each sector letter sits on solid ground, where the dot never goes.
             var prints = new List<FloorMapSheet.Print>
             {
-                new FloorMapSheet.Print { Text = "SECTOR MAP  /  FLOOR " + floor, Height = TitleHeight, Anchor = TextAnchor.MiddleLeft,
-                    Position = new Vector2(-plan.Paper.x / 2 + Side, SheetHeight / 2 - Header / 2) },
+                new FloorMapSheet.Print { Text = "SECTOR MAP  /  FLOOR " + TitleOf(floor), Height = TitleHeight, Anchor = TextAnchor.MiddleLeft,
+                    Position = new Vector2(-plan.Paper.x / 2 + Side, sizes.TitleLine) },
                 new FloorMapSheet.Print { Text = "N", Height = TitleHeight, Anchor = TextAnchor.MiddleRight,
-                    Position = new Vector2(plan.Paper.x / 2 - Side - 0.010f, SheetHeight / 2 - Header / 2) },
+                    Position = new Vector2(plan.Paper.x / 2 - Side - 0.010f, sizes.TitleLine) },
                 new FloorMapSheet.Print { Text = "YOU", Height = LegendHeight, Anchor = TextAnchor.MiddleLeft,
-                    Position = new Vector2(LegendDot + 0.007f, -SheetHeight / 2 + Footer / 2) },
-                new FloorMapSheet.Print { Text = "SHIFTING WALL", Height = LegendHeight, Anchor = TextAnchor.MiddleLeft,
-                    Position = new Vector2(LegendRing + 0.008f, -SheetHeight / 2 + Footer / 2) },
+                    Position = new Vector2(LegendDot + 0.007f, sizes.LegendLine) },
             };
+            if (plan.HasShift)
+                prints.Add(new FloorMapSheet.Print { Text = "SHIFTING WALL", Height = LegendHeight, Anchor = TextAnchor.MiddleLeft,
+                    Position = new Vector2(LegendRing + 0.008f, sizes.LegendLine) });
             foreach (var (id, region) in regions)
             {
                 var shown = Rect.MinMaxRect(Mathf.Max(region.xMin, plan.World.xMin), Mathf.Max(region.yMin, plan.World.yMin),
                     Mathf.Min(region.xMax, plan.World.xMax), Mathf.Min(region.yMax, plan.World.yMax));
                 if (shown.width <= 1 || shown.height <= 1)
-                    throw new InvalidOperationException("Handheld map: sector " + (char)('A' + id - 1) + " lies outside the floor " + floor + " walls.");
+                    throw new InvalidOperationException("Handheld map: sector " + (char)('A' + id - 1) + " lies outside the walls of " + NameOf(floor) + ".");
                 prints.Add(new FloorMapSheet.Print { Text = ((char)('A' + id - 1)).ToString(), Height = LetterHeight, Anchor = TextAnchor.MiddleCenter,
                     Position = plan.OnPaper(LetterPlace(plan, rooms, id, shown)) });
             }
@@ -271,7 +310,7 @@ namespace BackroomsPvP.Editor
                 }
                 if (!float.IsPositiveInfinity(best)) return place;
             }
-            throw new InvalidOperationException("Handheld map: no solid ground for the sector " + (char)('A' + sector - 1) + " letter on floor " + plan.Floor + ".");
+            throw new InvalidOperationException("Handheld map: no solid ground for the sector " + (char)('A' + sector - 1) + " letter on " + NameOf(plan.Floor) + ".");
         }
 
         // Four walkable check points per floor, spread over the sheet: two in corridors and two at junctions.
@@ -309,6 +348,9 @@ namespace BackroomsPvP.Editor
                 // Fixture targets stay clear of the shifting wall's swept path and of the round-start places.
                 if (!plan.IsOpen(x - 0.6f, z - 0.6f, x + 0.6f, z + 0.6f) || (p - plan.Shift).magnitude < 6 ||
                     entries.Any(e => (p - e).magnitude < 4)) continue;
+                // The new Floor 1 has low blocks that are no walls: a check point is a place where a body stands free.
+                if (plan.Floor == NewFloor && Physics.CheckCapsule(new Vector3(x, 0.55f, z), new Vector3(x, 1.75f, z), 0.35f,
+                    Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 var arms = directions.Select(d => Arm(p, d)).ToArray();
                 int longest = 0;
                 for (int i = 1; i < 4; i++) if (arms[i] > arms[longest]) longest = i;
@@ -323,7 +365,7 @@ namespace BackroomsPvP.Editor
                 ("Corridor north-west", false, 0.25f, 0.75f), ("Junction north-east", true, 0.75f, 0.75f) })
             {
                 var pool = junction ? junctions : corridors;
-                if (pool.Count == 0) throw new InvalidOperationException("Handheld map: floor " + plan.Floor + " has no " + (junction ? "junction" : "corridor") + " to check the dot at.");
+                if (pool.Count == 0) throw new InvalidOperationException("Handheld map: " + NameOf(plan.Floor) + " has no " + (junction ? "junction" : "corridor") + " to check the dot at.");
                 var target = new Vector2(world.xMin + world.width * u, world.yMin + world.height * v);
                 var pick = pool.OrderBy(c => (c.p - target).sqrMagnitude).ThenBy(c => c.p.x).ThenBy(c => c.p.y).First();
                 float gap = ReferenceGap / plan.Scale;
@@ -472,8 +514,8 @@ namespace BackroomsPvP.Editor
 
             // Shifting wall: a ring around the doorway and three dashes where the wall moves.
             var shift = plan.OnPaper(plan.Shift);
-            canvas.Ring(canvas.Symbol, shift, RingRadius * plan.Scale, RingLine * plan.Scale);
-            for (int dash = 0; dash < 3; dash++)
+            if (plan.HasShift) canvas.Ring(canvas.Symbol, shift, RingRadius * plan.Scale, RingLine * plan.Scale);
+            for (int dash = 0; plan.HasShift && dash < 3; dash++)
             {
                 float start = (-Doorway / 2 + dash * Doorway * 0.4f) * plan.Scale, end = start + Doorway * 0.2f * plan.Scale;
                 canvas.Line(canvas.Symbol, shift + plan.ShiftAxis * start, shift + plan.ShiftAxis * end, LabyrinthWallFixAssets.Thickness * plan.Scale, false);
@@ -491,8 +533,8 @@ namespace BackroomsPvP.Editor
             canvas.Disc(canvas.Ink, sample, FloorMapSheet.DotDiameter / 2 + DotEdge);
             canvas.Disc(canvas.Dot, sample, FloorMapSheet.DotDiameter / 2);
             sample = new Vector2(LegendRing, legendY);
-            canvas.Ring(canvas.Symbol, sample, 0.0034f, 0.0009f);
-            for (int dash = -1; dash <= 1; dash++)
+            if (plan.HasShift) canvas.Ring(canvas.Symbol, sample, 0.0034f, 0.0009f);
+            for (int dash = -1; plan.HasShift && dash <= 1; dash++)
                 canvas.Box(canvas.Symbol, sample.x - 0.00045f, sample.y + dash * 0.0017f - 0.0005f, sample.x + 0.00045f, sample.y + dash * 0.0017f + 0.0005f);
             return canvas.Compose();
         }
@@ -530,10 +572,10 @@ namespace BackroomsPvP.Editor
             }
             sheet.Floor = plan.Floor;
             sheet.Picture = AssetDatabase.LoadAssetAtPath<Texture2D>(picturePath);
-            sheet.PaperSize = plan.Paper; sheet.World = plan.World; sheet.Window = plan.Window; sheet.ShiftingWall = plan.Shift;
+            sheet.PaperSize = plan.Paper; sheet.World = plan.World; sheet.Window = plan.Window; sheet.ShiftingWall = plan.HasShift ? plan.Shift : Vector2.zero;
             sheet.Prints = plan.Prints; sheet.References = plan.References; sheet.WallFingerprint = plan.Fingerprint;
             EditorUtility.SetDirty(sheet);
-            Debug.Log($"[BPVP-HANDHELD-MAP] Floor {plan.Floor}: {plan.Walls.Length} walls, sheet {plan.Paper.x * 1000:F0} x {plan.Paper.y * 1000:F0} mm, " +
+            Debug.Log($"[BPVP-HANDHELD-MAP] {(plan.Floor == NewFloor ? "The new Floor 1" : "Floor " + plan.Floor)}: {plan.Walls.Length} walls, sheet {plan.Paper.x * 1000:F0} x {plan.Paper.y * 1000:F0} mm, " +
                 $"{plan.Scale * 1000:F2} mm per metre, picture {plan.PictureWidth} x {PictureHeight}.");
             return sheet;
         }
@@ -553,6 +595,19 @@ namespace BackroomsPvP.Editor
             var run = Object.FindAnyObjectByType<RoomTestRun>();
             var rooms = run.Session.Rooms;
             Check(run.HasMapSheets && run.FloorOneMap != run.FloorTwoMap, "both floor sheets are bound and valid");
+            bool newFloor = rooms.NewFloorLayout != null;
+            if (newFloor)
+            {
+                // The new Floor 1 has its own sheet: another floor's sheet or none stops every round.
+                var three = run.NewFloorMap;
+                Check(three != null && three != run.FloorOneMap && three != run.FloorTwoMap && three.IsFor(NewFloor), "the new Floor 1 has its own sheet (run BackroomsPvP > Level > Put New Floor 1 Into The Scene)");
+                run.NewFloorMap = run.FloorOneMap;
+                bool refused = !run.HasMapSheets;
+                run.NewFloorMap = null;
+                refused &= !run.HasMapSheets;
+                run.NewFloorMap = three;
+                Check(refused && run.HasMapSheets, "a missing or wrong-floor sheet for the new Floor 1 is rejected");
+            }
             var two = run.FloorTwoMap;
             run.FloorTwoMap = run.FloorOneMap;
             bool rejected = !run.HasMapSheets;
@@ -561,19 +616,20 @@ namespace BackroomsPvP.Editor
             run.FloorTwoMap = two;
             Check(rejected && run.HasMapSheets, "a missing or wrong-floor sheet is rejected");
             string summary = Verify(run, 1, run.FloorOneMap, Check);
-            OnFloorTwo(rooms, () => summary += "; " + Verify(run, 2, run.FloorTwoMap, Check));
+            OnLayout(rooms.FloorTwoLayout, () => summary += "; " + Verify(run, 2, run.FloorTwoMap, Check));
+            if (newFloor) OnLayout(rooms.NewFloorLayout, () => summary += "; " + Verify(run, NewFloor, run.NewFloorMap, Check));
             Debug.Log("[BPVP-HANDHELD-MAP-CHECKS] PASS checks=" + checks + "; " + summary +
                 ". Pictures match the fixed walls, the dot frame matches the pictures, and a changed wall makes a sheet stale. Human readability remains separate.");
         }
 
         private static string Verify(RoomTestRun run, int floor, FloorMapSheet sheet, Action<bool, string> check)
         {
-            string name = "floor " + floor + ": ";
+            string name = NameOf(floor) + ": ";
             const string redraw = " (run BackroomsPvP > Level > Redraw Handheld Maps)";
             var plan = Survey(run, floor);
             check(sheet.WallFingerprint == plan.Fingerprint, name + "sheet was drawn from the current walls, sectors and shifting wall" + redraw);
             // Control: a fixed wall that grows by ten centimetres makes the saved sheet stale. The wall is put back at once.
-            var grown = Object.FindObjectsByType<BoxCollider>().First(box => IsFixedWall(run, box) && plan.Walls.Contains(
+            var grown = Object.FindObjectsByType<BoxCollider>().First(box => IsFixedWall(run, box, floor) && plan.Walls.Contains(
                 (Millimetres(box.bounds.min.x), Millimetres(box.bounds.min.z), Millimetres(box.bounds.max.x), Millimetres(box.bounds.max.z))));
             Vector3 size = grown.size, stretch = grown.transform.lossyScale;
             string changed;
@@ -594,7 +650,8 @@ namespace BackroomsPvP.Editor
             check(Mathf.Abs(sheet.Window.height / sheet.World.height - sheet.Window.width / sheet.World.width) < 1e-7f,
                 name + "one scale on both axes");
             check(sheet.PaperSize.y <= 0.30f && sheet.PaperSize.x <= MaxWidth + 0.0001f, name + "sheet fits the first-person view");
-            check(Near(sheet.ShiftingWall, Flat(run.WallFrame.position)), name + "shifting-wall symbol sits on the doorway anchor");
+            if (plan.HasShift) check(Near(sheet.ShiftingWall, Flat(run.WallFrame.position)), name + "shifting-wall symbol sits on the doorway anchor");
+            else check(sheet.ShiftingWall == Vector2.zero && !sheet.Prints.Any(p => p.Text.Contains("SHIFTING")), name + "no shifting wall is printed (decision 129)" + redraw);
             check(sheet.Prints.Length == plan.Prints.Length && sheet.Prints.Zip(plan.Prints, (a, b) => a.Text == b.Text && a.Anchor == b.Anchor &&
                 Near(a.Position, b.Position) && Mathf.Abs(a.Height - b.Height) < 1e-6f).All(same => same), name + "printed labels match" + redraw);
             check(sheet.References.Length == 4 && sheet.References.Zip(plan.References, (a, b) => a.Name == b.Name && a.Junction == b.Junction &&
@@ -629,12 +686,12 @@ namespace BackroomsPvP.Editor
             Vector2 ToWorld(Vector2 paper) => sheet.World.min + (paper - sheet.Window.min) / sheet.Scale;
             Vector3 Feet(Vector2 world) => new Vector3(world.x, 0.1f, world.y);
             bool InWall(Vector2 world) => Physics.OverlapSphere(new Vector3(world.x, 1.5f, world.y), 0.001f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                .Any(c => IsFixedWall(run, c as BoxCollider));
+                .Any(c => IsFixedWall(run, c as BoxCollider, floor));
             // The nearest fixed wall ahead of a walker 0.8 m wide.
             float WallAhead(Vector2 world, Vector2 direction) => new[] { -0.4f, 0f, 0.4f }.Min(side =>
                 Physics.RaycastAll(new Vector3(world.x - direction.y * side, 1.5f, world.y + direction.x * side), new Vector3(direction.x, 0, direction.y), 12f,
                         Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
-                    .Where(hit => IsFixedWall(run, hit.collider as BoxCollider)).Select(hit => hit.distance).DefaultIfEmpty(12f).Min());
+                    .Where(hit => IsFixedWall(run, hit.collider as BoxCollider, floor)).Select(hit => hit.distance).DefaultIfEmpty(12f).Min());
             Physics.SyncTransforms();
 
             // Every sampled place: ink on the picture means a wall collider there, and blank or shaded paper means none.
@@ -690,16 +747,20 @@ namespace BackroomsPvP.Editor
                 var reach = new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down }.Select(d => WallAhead(reference.World, d)).ToArray();
                 bool corridor = reach[0] >= 5 && reach[1] >= 5 && reach[2] + reach[3] <= 9 || reach[2] >= 5 && reach[3] >= 5 && reach[0] + reach[1] <= 9;
                 check(reference.Junction ? reach.Count(d => d >= 5) >= 3 : corridor, point + "is a " + (reference.Junction ? "junction" : "corridor") + " between the real walls");
-                check((reference.World - sheet.ShiftingWall).magnitude >= 6, point + "stays clear of the shifting wall");
+                check(!plan.HasShift || (reference.World - sheet.ShiftingWall).magnitude >= 6, point + "stays clear of the shifting wall");
             }
             check(sheet.References.Count(r => r.Junction) == 2 && sheet.References.Select(r => r.World).Distinct().Count() == 4, name + "two corridor and two junction check points");
 
             // Symbols and letters.
             float ring = RingRadius * sheet.Scale;
             var centre = sheet.OnPaper(Feet(sheet.ShiftingWall));
-            check(new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down }.All(d => Is(Printed(centre + d * ring), FloorMapSheet.SymbolColor)),
-                name + "shifting-wall ring is printed around the doorway");
-            check(!InWall(sheet.ShiftingWall), name + "shifting-wall symbol marks an opening in the fixed walls");
+            if (plan.HasShift)
+            {
+                check(new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down }.All(d => Is(Printed(centre + d * ring), FloorMapSheet.SymbolColor)),
+                    name + "shifting-wall ring is printed around the doorway");
+                check(!InWall(sheet.ShiftingWall), name + "shifting-wall symbol marks an opening in the fixed walls");
+            }
+            else check(!saved.Any(pixel => Is(pixel, FloorMapSheet.SymbolColor)), name + "no shifting-wall symbol is printed");
             var letters = sheet.Prints.Where(p => p.Text.Length == 1 && p.Text != "N").ToArray();
             check(letters.Length == (floor == 2 ? 4 : 3) && letters.Select((p, i) => p.Text == ((char)('A' + i)).ToString()).All(ok => ok),
                 name + "one letter for each sector");
@@ -715,14 +776,14 @@ namespace BackroomsPvP.Editor
                 check(run.Session.Rooms.TryGetVoiceProfile(Feet(world), floor, out int room, out _) && room == letter.Text[0] - 'A' + 1,
                     name + "sector " + letter.Text + " letter sits in its own sector");
             }
-            check(sheet.Prints.Any(p => p.Text == "N") && sheet.Prints.Any(p => p.Text.Contains("FLOOR " + floor)), name + "north mark and floor title");
+            check(sheet.Prints.Any(p => p.Text == "N") && sheet.Prints.Any(p => p.Text.Contains("FLOOR " + TitleOf(floor))), name + "north mark and floor title");
 
             // Size at normal first-person size: the sheet's design distance and the 75 degree view.
             float perMetre = 1080 / (2 * 0.28f * Mathf.Tan(37.5f * Mathf.Deg2Rad));
             float wallLine = LabyrinthWallFixAssets.Thickness * sheet.Scale * perMetre;
             check(wallLine >= 2.2f && LetterHeight * perMetre >= 20 && FloorMapSheet.DotDiameter * perMetre >= 12,
                 name + "wall lines, letters and the dot are large enough at 1080p");
-            return "floor " + floor + " " + plan.Walls.Length + " walls at " + (sheet.Scale * 1000).ToString("F2") + " mm per metre (wall line " +
+            return NameOf(floor) + " " + plan.Walls.Length + " walls at " + (sheet.Scale * 1000).ToString("F2") + " mm per metre (wall line " +
                 wallLine.ToString("F1") + " px at 1080p), " + (ink + clear) + " places agree, a print 0.5 m off is caught at " + shifted +
                 " places and a print 2% too large at " + enlarged;
         }

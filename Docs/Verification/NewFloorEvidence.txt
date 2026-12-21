@@ -112,3 +112,61 @@ User-accepted: Bora walked the new floor in the game as survivor and as monster 
   test floor (decision 129).
 Pending: on Windows: the room build,
   Test-EditorClients.ps1 and Test-CctvLifecycle.ps1 -LayoutChoice, -JourneyProgression, -Chase.
+
+Step 1c, a full round, 2026-12-22. Room protocol BackroomsPvP-LAN-NEW-FLOOR-ROUND-v73 (was FLOOR-CHOICE-v72). Base
+commit 9327ba5. All checks on the Mac.
+What changed: a one-floor round on the new Floor 1 can be played to the end with today's code puzzle. The exit closes
+the drawn door in the Exit hall's east wall, with a landing room behind it that only the game has (4.5 m deep, 3 m
+high). The code terminal hangs on the Exit hall's west wall, the symbol clue in Station 1, the translation key in
+Station 2. Holding's three spots stand in a column in the Holding room. The three card doors fill their drawn
+openings; the saved floor has two steel side pieces and a wall piece above 2.4 m for each. The shifting wall and the
+test panel are off on the new floor (decision 129). The new floor has its own paper map (FloorMapSheet 3, 650 walls,
+2.13 mm per metre, no shifting-wall mark) on a shelf in Security.
+
+Red first, one failing check before each change:
+  Round test, 31 commands, four local players: FAIL step=4 floor-check-off: the shifting wall shows on the new floor
+    (TestResults/NewFloorRound/12c729e3...). After the wall and panel change: FAIL floor-check-map (63a8e548...).
+    After the map: FAIL step=6 floor-check-places: the place in front of the code terminal is not free for a body
+    (a47b2cd4c1de46e78c805e18e7a9c573).
+  Fit check on the unfitted floor: [BPVP-NEW-FLOOR-FIT] FAIL (20 of 38).
+  The paper map: a first version changed Floor 2's sheet in the last digit (1259 picture pixels differ). The sheet
+    sizes are now constants per floor. Today's two pictures and sheets are identical with the commit.
+Two faults the round test found:
+  1. A player who returns as a spectator during a new-floor round kept the code terminal at the new floor's place
+     after the round: FAIL step=24 slot=3 layout-check-base: back at its old place: Room 3 code terminal
+     (f171561c176f49a6a07c07ce18450896). A late client gets its networked objects at the host's places before the
+     lobby state, and took those for today's places. Each layout now reads today's places when the scene loads.
+     The same fault existed for a spectator who rejoins on Floor 2 of a journey.
+  2. The first room build after saving the floor left stale clients: the build finished the new materials (URP's
+     hidden colour copy, render tag, motion-vector pass) and saved the parts file after taking the fingerprint
+     (hash f343deb before the build, 1876b59 after). Saving the floor now finishes them. Save, Author and the build
+     leave the file identical (d754608 three times).
+A fresh review of step 1c found nothing that breaks a round. It asked for two stronger checks:
+  1. The fit check's card-door part let a slit beside a door pass. It now requires the door to be as wide as the
+     opening its side pieces leave and as high as the wall piece over it starts, free floor at both ends of every
+     body lane, and a stopped view every 5 cm across the opening at three heights and above the door. Red with frames
+     planted 2.4 m wide: [BPVP-NEW-FLOOR-FIT] FAIL (6 of 44), width and gap named for all three doors.
+  2. The round test moved the caught survivor to Holding before it checked the place. It now checks the place first
+     and never moves them. Red with a capture planted 1 m off: FAIL step=15 slot=0 floor-place-rescue: the capture put
+     the survivor in Holding: (-45.50, 0.10, 64.00) against (-45.50, 0.10, 63.00)
+     (TestResults/NewFloorRound/322eb6b7f9e34b1aa35b5a30054ea573).
+After the changes and the review fixes, in one sequence:
+  BuildMac: BUILD SUCCEEDED, 66 check lines PASS. New: [BPVP-NEW-FLOOR-FIT] PASS checks=44 (the exit and its landing,
+    the code terminal, both clues, Holding, the three card doors, the card and the paper map fit the walls).
+    [BPVP-HANDHELD-MAP-CHECKS] PASS checks=167 (three sheets). [BPVP-NEW-FLOOR-LAYOUT] PASS placements=23.
+  NewFloorRoundFixture.Run: [BPVP-NEW-FLOOR-ROUND-FIXTURE] PASS commands=31, folder
+    TestResults/NewFloorRound/8e9a2d47a612443883ae4d382b08bd04. The host is the monster. On the new floor: no
+    shifting wall and no panel on all four, the new map on its shelf, a survivor reads it, the card, a refused door,
+    three card doors, a capture that puts the survivor in Holding, a rescue, the walk out of Holding, a player who
+    leaves and returns as a spectator, the code, the escape onto the landing, the result. Then every object is back
+    at today's place on all four, and a round on today's Floor 1 has the shifting wall and the panel again.
+  LayoutChoiceFixture.Run: PASS commands=26 (TestResults/LayoutChoice/5d2fdb84b9714dc793db92b521c99b46).
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/336de928e42a4c8e9e2804a59eab34be).
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/88eec6caf1a344869e348c437ff17254).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk with graphics: PASS checks=376, the same five brightness values.
+  CheckDarkness: PASS. Game, saved floor and drawing: 0.477, 0.042, 0.229.
+  Peak memory 5.2 GB. No process was left running. Today's two paper maps and their sheets are unchanged.
+Pending: Bora's four-window round on the new floor. On Windows: the room build, Test-EditorClients.ps1 and
+  Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase.

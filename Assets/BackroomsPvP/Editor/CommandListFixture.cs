@@ -38,4 +38,11 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Run Layout Choice Test")]
         public static void Run() => CommandListFixture.Run("LayoutChoice", "LAYOUT-CHOICE", 7992, "-lanTrace");
     }
+
+    // A whole round on the new Floor 1, then one on today's floor (new floor plan, step 1c; Test-CctvLifecycle.ps1 -NewFloorRound).
+    public static class NewFloorRoundFixture
+    {
+        [MenuItem("BackroomsPvP/Local PvP/Run New Floor Round Test")]
+        public static void Run() => CommandListFixture.Run("NewFloorRound", "NEW-FLOOR-ROUND", 7993, "-lanTrace");
+    }
 }

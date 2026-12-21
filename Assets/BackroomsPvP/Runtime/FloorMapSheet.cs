@@ -48,11 +48,14 @@ namespace BackroomsPvP
 
         // The walls a sheet prints are the fixed walls players collide with: full-height thin boxes.
         // Doors, boards, devices and the shifting wall are not printed.
-        public static bool IsFixedWall(BoxCollider box, Transform exitDoor)
+        // With tall (the new Floor 1, whose rooms are 3.6 m and higher) a sheet also prints every box that stands on the
+        // floor and reaches 3.5 m: its walls, pillars, cages and the blocks up to the ceiling, at any thickness.
+        public static bool IsFixedWall(BoxCollider box, Transform exitDoor, bool tall = false)
         {
             if (box == null || !box.enabled || box.isTrigger || !box.gameObject.activeInHierarchy) return false;
             var b = box.bounds;
-            return Mathf.Abs(b.min.y) < 0.002f && Mathf.Abs(b.max.y - 3f) < 0.002f && Mathf.Min(b.size.x, b.size.z) < 0.8f &&
+            return Mathf.Abs(b.min.y) < 0.002f &&
+                (Mathf.Abs(b.max.y - 3f) < 0.002f && Mathf.Min(b.size.x, b.size.z) < 0.8f || tall && b.max.y >= 3.5f) &&
                 (exitDoor == null || !box.transform.IsChildOf(exitDoor));
         }
 

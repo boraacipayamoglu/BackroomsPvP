@@ -23,7 +23,7 @@ namespace BackroomsPvP.Editor
         public static void Save()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode before saving the new Floor 1.");
-            var map = FloorOneMap.Load();
+            var map = GameMap();
             Apart(() =>
             {
                 var root = BuildShell(map);
@@ -37,6 +37,15 @@ namespace BackroomsPvP.Editor
                     foreach (var material in renderer.sharedMaterials)
                         if (material != null && !AssetDatabase.Contains(material) && !made.Contains(material)) made.Add(material);
                 if (made.Count == 0 || !(made[0] is Mesh)) throw new InvalidOperationException("The new Floor 1 shell made no mesh.");
+                // A player build finishes every material it loads the way its shader's inspector does (URP copies the base
+                // colour into the hidden _Color and sets the render tags) and saves it, after the build has taken the clients'
+                // fingerprint. Finished here, the saved file does not change in the build and the first clients are fresh.
+                foreach (var material in made.OfType<Material>())
+                {
+                    var inspector = (MaterialEditor)UnityEditor.Editor.CreateEditor(material);
+                    try { if (inspector.customShaderGUI != null) inspector.customShaderGUI.ValidateMaterial(material); }
+                    finally { Object.DestroyImmediate(inspector); }
+                }
                 AssetDatabase.CreateAsset(made[0], PartsPath);
                 foreach (var part in made.Skip(1)) AssetDatabase.AddObjectToAsset(part, PartsPath);
                 AssetDatabase.SaveAssets();
@@ -52,7 +61,7 @@ namespace BackroomsPvP.Editor
             var saved = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (saved == null) throw new InvalidOperationException("[BPVP-NEW-FLOOR-SAVED] FAIL: " + PrefabPath + " is missing. Run BackroomsPvP > Level > Save New Floor 1.");
             string difference = null; int parts = 0;
-            var map = FloorOneMap.Load();
+            var map = GameMap();
             Apart(() =>
             {
                 var root = BuildShell(map);
@@ -69,7 +78,7 @@ namespace BackroomsPvP.Editor
         // or material behind in memory.
         public static void CheckSavedDetectsChange()
         {
-            var drawing = FloorOneMap.Load(); var moved = FloorOneMap.Load();
+            var drawing = GameMap(); var moved = GameMap();
             var block = moved.solids[0]; block.r[0] += 0.5f; block.r[2] += 0.5f;
             var failures = new List<string>();
             string difference = null, twice = null, glow = null, texture = null;
@@ -77,7 +86,7 @@ namespace BackroomsPvP.Editor
             Apart(() =>
             {
                 var first = BuildShell(drawing);
-                var second = BuildShell(FloorOneMap.Load());
+                var second = BuildShell(GameMap());
                 if (!Same(first, second, out twice)) failures.Add("two builds of the same drawing differ: " + twice);
                 var renderer = second.GetComponentsInChildren<Renderer>(true).First(r => r.sharedMaterials.Length > 0 && r.sharedMaterials[0] != null);
                 var looks = renderer.sharedMaterials;

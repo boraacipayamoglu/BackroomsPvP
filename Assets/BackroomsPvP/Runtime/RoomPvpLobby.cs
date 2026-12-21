@@ -87,6 +87,7 @@ namespace BackroomsPvP
             if (target != null) target.Show(true);
             if (wallView != null)
             {
+                ShowWall();
                 wallView.Relocate();
                 ApplyWallPose();
             }

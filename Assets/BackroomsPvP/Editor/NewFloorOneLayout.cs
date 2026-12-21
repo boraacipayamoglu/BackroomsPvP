@@ -8,19 +8,25 @@ using Object = UnityEngine.Object;
 
 namespace BackroomsPvP.Editor
 {
-    // The new Floor 1 in the game scene (Docs/NewFloorPlan.md, step 1b): a layout beside Floor 2 with the saved floor, its
-    // content, entries, light and voice areas. The shared objects stand at their drawn places, not yet fitted (step 1c);
-    // the cameras are off until step 1d.
+    // The new Floor 1 in the game scene (Docs/NewFloorPlan.md, steps 1b and 1c): a layout beside Floor 2 with the saved
+    // floor, its content, entries, light and voice areas. What a round needs is fitted to the walls (NewFloorOneFit.cs);
+    // the camera station, the defense and the cameras stand at their drawn places until step 1d, the cameras switched off.
     public static partial class NewFloorOneAssets
     {
         internal const string LayoutName = "New Floor 1 - layout", FloorId = "new-floor-one";
         private const string ContentPath = "Assets/BackroomsPvP/Settings/NewFloorOneContent.asset";
+        private const float PanelDepth = 50, MapShelfHeight = 1.1f, MapShelfDepth = 0.20f;
+        // Where the round's things hang (Docs/NewFloorBuildPlan.md, step 1c): a point on the room's floor in front of the wall.
+        // The code terminal on the Exit hall's west wall south of the pump door, the symbol clue on Station 1's south wall,
+        // the translation key on Station 2's east wall. Holding's first spot; the others follow 3 m apart to the north.
+        private static readonly Vector3 TerminalAt = new Vector3(52.25f, 0, 40.75f), SymbolClueAt = new Vector3(-52.75f, 0, 19.75f),
+            TranslationKeyAt = new Vector3(-51.75f, 0, 102f), HoldingFirst = new Vector3(-45.5f, 0, 63f);
 
         [MenuItem("BackroomsPvP/Level/Put New Floor 1 Into The Scene")]
         public static void Author()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode first.");
-            var map = FloorOneMap.Load();
+            var map = GameMap();
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
             if (prefab == null) throw new InvalidOperationException(PrefabPath + " is missing. Run BackroomsPvP > Level > Save New Floor 1.");
             var regions = VoiceRegions(map);
@@ -44,7 +50,7 @@ namespace BackroomsPvP.Editor
                 AssetDatabase.CreateAsset(floor.Content, ContentPath);
             }
             floor.OwnLight = true; floor.Ambient = FloorOneDraft.Ambient; floor.MonsterAmbient = FloorDraftWalker.DarkSightAmbient;
-            floor.Reflections = 0; floor.HidesCameras = true;
+            floor.Reflections = 0; floor.HidesCameras = true; floor.HidesShiftingWall = true;
             floor.SceneLights = SunsOutside(floor);
             PrefabUtility.InstantiatePrefab(prefab, root.transform);
 
@@ -68,6 +74,23 @@ namespace BackroomsPvP.Editor
             Vector3 At(Vector3 p, float y) => new Vector3(p.x, y, p.z);
             Vector3 Spot(string name, float y) { var s = map.items.First(i => i.n == name); return new Vector3(s.at[0], y, s.at[1]); }
             Vector3 Mid(float[] r, float y) => new Vector3((r[0] + r[2]) / 2, y, (r[1] + r[3]) / 2);
+            // A thing's middle on the wall that lies to this side of a point on free floor, this far in front of the wall's face.
+            Vector3 OnWall(Vector3 from, Vector2Int side, float depth, float y)
+            {
+                float reach = map.FreeRun(from, side) - depth;
+                return new Vector3(from.x + side.x * reach, y, from.z + side.y * reach);
+            }
+            Quaternion Yaw(Vector3 from, Vector3 to) => Quaternion.Euler(0, (Mathf.Atan2(to.x, to.z) - Mathf.Atan2(from.x, from.z)) * Mathf.Rad2Deg, 0);
+            // A clue board on a wall, its text to the room. The board's own front is the side its text lies on.
+            void HangClue(string name, Vector3 from, Vector2Int side)
+            {
+                var board = run.PrivateClues.Find(name); var text = run.PrivateClues.Find(name + " text");
+                var front = text.position - board.position; front.y = 0;
+                var turn = Yaw(front, new Vector3(-side.x, 0, -side.y));
+                var centre = OnWall(from, side, board.lossyScale.z / 2 + 0.01f, board.position.y);
+                Place(board, centre, turn * board.rotation);
+                Place(text, centre + turn * (text.position - board.position), turn * text.rotation);
+            }
             // Doors and walls across an opening: turned like Floor 2's, by the opening's direction.
             Quaternion Across(float[] r) => FloorOneMap.AlongX(r) ? Quaternion.identity : Quaternion.Euler(0, 90, 0);
 
@@ -81,26 +104,32 @@ namespace BackroomsPvP.Editor
                 Anchor("Monster entry", At(map.Middle("Monster start"), 0.1f), Quaternion.identity)
             };
 
-            // The shared objects at their drawn places (or the room the plan names), not yet fitted to walls (step 1c).
-            Place(run.Terminal.transform, At(map.Middle("Exit"), run.Terminal.transform.position.y));
-            foreach (var (clue, station) in new[] { ("Room 1 symbol clue", "Station 1"), ("Room 2 translation key", "Station 2") })
-            {
-                var first = run.PrivateClues.Cast<Transform>().First(t => t.name.StartsWith(clue, StringComparison.Ordinal)).position;
-                MoveNamed(run.PrivateClues, clue, first, At(map.Middle(station), first.y));
-            }
-            Place(run.Panel.transform, At(map.Near("Start", start + Vector3.forward * 2.5f), run.Panel.transform.position.y));
+            // What a round needs, fitted to the walls (step 1c; CheckFit looks at each). The terminal's front is its forward.
+            var terminalBody = run.Terminal.GetComponentInChildren<BoxCollider>().transform;
+            Place(run.Terminal.transform, OnWall(TerminalAt, Vector2Int.left, terminalBody.lossyScale.z / 2 + 0.01f, run.Terminal.transform.position.y),
+                Quaternion.LookRotation(Vector3.right));
+            HangClue("Room 1 symbol clue", SymbolClueAt, Vector2Int.down);
+            HangClue("Room 2 translation key", TranslationKeyAt, Vector2Int.right);
+            // Decision 129: no test panel. It stays spawned (the round start and other labels need it), 50 m below its place.
+            Place(run.Panel.transform, run.Panel.transform.position + Vector3.down * PanelDepth);
             var (exitFoot, exitInto) = map.Wall(map.exitdoor[0]);
-            // Floor 2's exit faces its landing with its right side; here the landing lies beyond the drawn door.
-            Place(run.Exit.transform, exitFoot + exitInto * 0.15f, Quaternion.FromToRotation(Vector3.right, -exitInto));
-            Place(rooms.Captures.transform, At(map.Middle("Holding"), rooms.Captures.transform.position.y));
+            // The exit faces its landing with its right side. Its door closes the drawn opening from behind the wall's line, and
+            // its landing is the room GameMap adds beyond the door.
+            var leaf = run.Exit.DoorLeaf.transform;
+            float leafFace = run.Exit.transform.InverseTransformPoint(leaf.position).x - leaf.lossyScale.x / 2;
+            Place(run.Exit.transform, exitFoot + exitInto * (leafFace - ExitInset), Quaternion.FromToRotation(Vector3.right, -exitInto));
+            // Holding: the three spots in a column along the Holding room's west side, 3 m apart to the north.
+            var captures = rooms.Captures.transform;
+            var column = Quaternion.Euler(0, -90, 0);
+            var firstSpot = captures.InverseTransformPoint(captures.GetChild(0).position);
+            var holding = HoldingFirst - column * new Vector3(firstSpot.x, 0, firstSpot.z);
+            Place(captures, new Vector3(holding.x, captures.position.y, holding.z), column);
             var seat = map.Middle("Security");
             Place(run.Devices.CctvUse, At(seat, run.Devices.CctvUse.position.y));
             Place(run.Devices.CctvPose, At(seat + Vector3.right * 2.15f, run.Devices.CctvPose.position.y), Quaternion.Euler(0, -90, 0));
             Place(run.Devices.DefenseSwitch, Spot("Power switch", run.Devices.DefenseSwitch.position.y));
             Place(run.Devices.DefenseFuse, Spot("Fuse", run.Devices.DefenseFuse.position.y));
             floor.DefenseZone = Anchor("Electrical slow zone", At(map.Middle("Power"), run.DefensePrefab.Zone.transform.position.y), Quaternion.identity);
-            var shifting = map.doors.First(d => d.k == "shifting");
-            Place(run.WallFrame, Mid(shifting.r, 0), Across(shifting.r));
 
             var security = run.Security.transform;
             var card = run.Security.Card.transform;
@@ -121,6 +150,11 @@ namespace BackroomsPvP.Editor
                         Place(item, target + turn * (item.position - door.position), turn * item.rotation);
                 Place(door, target, rotation);
             }
+            // The paper map lies on a shelf at the wall nearest to its drawn spot, turned into the room.
+            var paper = Spot("Paper map", 0);
+            var paperWall = map.NearestWall(paper);
+            var paperInto = new Vector3(-paperWall.side.x, 0, -paperWall.side.y);
+            floor.MapHome = Anchor("Paper map shelf", paper - paperInto * (paperWall.distance - MapShelfDepth) + Vector3.up * MapShelfHeight, Quaternion.LookRotation(paperInto));
             floor.Placements = assignments.ToArray();
 
             rooms.NewFloorLayout = floor;
@@ -131,9 +165,13 @@ namespace BackroomsPvP.Editor
             rooms.NewFloorVoiceBounds = bounds;
             root.SetActive(false);
             EditorUtility.SetDirty(rooms);
+            // The paper map of this floor is drawn from the walls as they stand now.
+            HandheldMapAssets.RegenerateNewFloor(run);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save the scene.");
+            AssetDatabase.SaveAssets();
             CheckLayout();
+            HandheldMapAssets.CheckWiring();
         }
 
         // With graphics: the new floor in the game scene is as dark as the test floor. The same plain camera looks from the
@@ -151,7 +189,7 @@ namespace BackroomsPvP.Editor
             {
                 EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 if (kind == "test") FloorOneDraft.Build(map);
-                else if (kind == "shell") { FloorOneDraft.ApplyTestLight(); FloorOneDraft.BuildShell(map, FloorOneDraft.Shell.Game); }
+                else if (kind == "shell") { FloorOneDraft.ApplyTestLight(); FloorOneDraft.BuildShell(GameMap(), FloorOneDraft.Shell.Game); }
                 else { FloorOneDraft.ApplyTestLight(); PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath)); }
                 var normal = RenderSettings.ambientLight;
                 for (int i = 0; i < spots.Length; i++)
@@ -287,7 +325,7 @@ namespace BackroomsPvP.Editor
                 !PrefabUtility.HasPrefabInstanceAnyOverrides(instances[0].gameObject, false), "it holds the saved floor, unchanged");
             Require(rooms.NewFloorCommunication == rooms.Communication && rooms.TryGetCommunication(FloorLayouts.NewFloorOne, out var sectors) &&
                 sectors.RoomCount == 3, "its voice uses today's three sectors with its own areas");
-            var map = FloorOneMap.Load();
+            var map = GameMap();
             var owner = SectorOwners(map);
             int cells = 0;
             foreach (var cell in map.CarvedCells)
@@ -301,9 +339,21 @@ namespace BackroomsPvP.Editor
             var placed = new HashSet<Transform>(floor.Placements.Select(p => p.Target));
             var cameras = new HashSet<Transform>(rooms.CctvCameras.Feeds.SelectMany(f => new[] { f.Pose, f.Signal }));
             foreach (var p in rooms.FloorTwoLayout.Placements)
-                Require(placed.Contains(p.Target) || cameras.Contains(p.Target), p.Target.name + " would stay at its place on today's floor");
+                Require(placed.Contains(p.Target) || cameras.Contains(p.Target) || p.Target == run.WallFrame, p.Target.name + " would stay at its place on today's floor");
+            // Decision 129: no shifting wall and no test panel on the new floor.
+            Require(floor.HidesShiftingWall && !placed.Contains(run.WallFrame), "it hides the shifting wall and leaves its doorway anchor alone");
+            // The paper map: its own sheet (HandheldMapAssets.CheckWiring looks at the picture) and a shelf at the drawn spot.
+            var spot = map.items.First(i => i.n == "Paper map");
+            Require(run.NewFloorMap != null && run.NewFloorMap.IsFor(HandheldMapAssets.NewFloor), "it has its own paper map sheet");
+            Require(floor.MapHome != null && floor.MapHome.IsChildOf(floor.transform) &&
+                Vector2.Distance(new Vector2(floor.MapHome.position.x, floor.MapHome.position.z), new Vector2(spot.at[0], spot.at[1])) <
+                    map.NearestWall(new Vector3(spot.at[0], 0, spot.at[1])).distance + 0.01f &&
+                Mathf.Abs(floor.MapHome.position.y - MapShelfHeight) < 0.01f, "the paper map lies on a shelf at the wall beside its drawn spot");
+            var panel = floor.Placements.First(p => p.Target == run.Panel.transform);
+            Require(Mathf.Abs(panel.Pose.position.y - (run.Panel.transform.position.y - PanelDepth)) < 0.01f, "the test panel lies " + PanelDepth + " m below its place, out of reach");
+            CheckFit(run, map);
             Debug.Log("[BPVP-NEW-FLOOR-LAYOUT] PASS placements=" + floor.Placements.Length + " floor cells=" + cells + " in " +
-                VoiceRegions(map).Length + " voice boxes; light, dark sight and entries set; cameras off until step 1d.");
+                VoiceRegions(map).Length + " voice boxes; light, dark sight and entries set; the round's things fit the walls; cameras off until step 1d.");
         }
     }
 }

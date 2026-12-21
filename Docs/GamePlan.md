@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **FLOOR-CHOICE-v72**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **NEW-FLOOR-ROUND-v73**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 

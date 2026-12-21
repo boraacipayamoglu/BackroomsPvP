@@ -6,6 +6,7 @@ Machine-specific absolute paths in these records identify the original local run
 
 ## Records, newest first
 
+- [NewFloorEvidence.txt](NewFloorEvidence.txt) (2026-12-22): The new Floor 1 in the game, steps 0 to 1c: choosing a floor, the saved floor, the light, and a full four-player round with the fitted objects and the new paper map. Mac checks.
 - [FloorOneDraftEvidence.txt](FloorOneDraftEvidence.txt) (2026-12-18): The test floor for the new Floor 1: map, scene, picture and test-walk checks, and the Mac room build and client check.
 - [StonePuzzleEvidence.txt](StonePuzzleEvidence.txt) (2026-12-20): The stone puzzle on the test floor: rules, map, scene, picture and test-walk checks, the Mac room build, the client check and the chase test. Pictures: [stones](StonePuzzle-stone-place.jpg), [work](StonePuzzle-work.jpg), [rooms](StonePuzzle-rooms.jpg).
 - [ChaseEvidence.txt](ChaseEvidence.txt) (2026-12-15): The chase (decision 097), one entry per slice. Slice 1, CHASE-SPEED-v68: walking speeds and the monster's stop after an injury. Slice 2, SPRINT-v69: the sprint, stamina and the input timeout. Slice 3, LUNGE-v70: the lunge's dash, hit, miss, wall, zone, cooldown, growl and round reset. Slice 4, FOOTSTEPS-v71: who hears whose steps, sprint range, silence when standing, and eliminated listeners. Measured by the four-player chase test on the Mac.

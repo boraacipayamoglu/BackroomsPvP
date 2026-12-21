@@ -14,7 +14,7 @@
 
 - Today's Floor 1, Floor 2, the journey and all their tests keep working at every task.
 - Missing or invalid authored data blocks the round start before anything changes (fail closed).
-- The protocol name changes once, in Task 1: `BackroomsPvP-LAN-FLOOR-CHOICE-v72`.
+- The protocol name changes in Task 1 (`BackroomsPvP-LAN-FLOOR-CHOICE-v72`) and again in step 1c (`BackroomsPvP-LAN-NEW-FLOOR-ROUND-v73`): each step that old clients cannot play gets a new name.
 - Probes are compiled only under `#if UNITY_EDITOR || DEBUG`.
 - Batch runs need Unity closed. One Unity process at a time, under a 2 GB memory watchdog. Check for leftover processes after each run.
 - No package changes. No commits unless Bora asks. Docs are UTF-8 with LF.
@@ -180,11 +180,106 @@ Behaviour stays the same. The proof is the existing checks and fixtures.
   Expected: LayoutChoice PASS commands=26; CheckDarkness PASS; the rest as in step 5.
 - [x] **Step 6: Bora tries.** A short walk as survivor and as monster. Is it as dark as the test floor? Yes (Bora, 2026-12-21).
 
-## Steps 1c and 1d
+## Step 1c: a full round
 
-Written out after Bora's walk in 1b.
+Build **NEW-FLOOR-ROUND-v73** (`BackroomsPvP-LAN-NEW-FLOOR-ROUND-v73`). The scene's poses change, so a v72 client cannot play with it.
 
-- **1c, a full round:** Holding at the drawn Holding, the card doors with side and top pieces, no shifting wall and no test panel (decision 129: the layout hides them), the paper map drawn from the new walls, the code puzzle in the stations, the exit and its landing. A room-build check fails when a shared object still stands at its old place. One four-player test plays a whole round on the new floor.
-- **1d, cameras and defense:** ten camera places and the slow zone in the drawing, camera mounts below 2.9 m, and the Security wall map.
+**What the code check found before this step** (three read-only searches, 2026-12-22):
+
+1. The exit stands 15 m too far east. The exit's own origin is 15.15 m in front of its door, and the layout put the origin at the door. The door is behind solid wall, which has no opening.
+2. Holding's three spots are in solid rock. They sit 7 to 13 m from the capture set's own centre.
+3. The code terminal's standing place is inside a 2.4 m block.
+4. The new floor shows today's Floor 1 paper map. The map check also finds only walls exactly 3 m high.
+5. No check looks at whether a placed object fits. `CheckLayout` only asks whether it has a place.
+
+**Places** (drawing coordinates; the room-build check proves each one):
+
+| Object | Place | Faces |
+| --- | --- | --- |
+| Exit | Origin at (45.02, 0, 43.75), so the door leaf closes the drawn door in the Exit hall's east wall | East, into the landing |
+| Exit landing | A new room for the game only, [60, 42.5, 64.5, 45], 3 m high, with the Exit hall's look. The drawing and the test floor stay unchanged | |
+| Code terminal | Exit hall, west wall, centre z 40.75 | East |
+| Symbol clue | Station 1, south wall, centre x -52.75 | North |
+| Translation key | Station 2, east wall, centre z 102 | West |
+| Holding | Three spots in a column at x -45.5, z 63, 66 and 69. A rescuer stands 1.5 m south of a spot | |
+| Card doors | In the three drawn openings. The saved game floor has two side pieces and a wall piece from 2.4 m to the ceiling for each | |
+| Card | The first drawn card spot, as in 1b | |
+| Paper map | The drawn **Paper map** spot in Security, on the nearest wall at shelf height | Into the room |
+| Shifting wall | Hidden and switched off (decision 129) | |
+| Test panel | 50 m below the floor, out of reach (decision 129). It stays spawned: the round start and other labels need it | |
+
+**Review focus:**
+
+1. A player who joins as a spectator during a new-floor round also has no shifting wall, the new map and the fitted objects.
+2. The shifting wall and the test panel are back, and work, in the next round on today's Floor 1.
+3. A caught survivor stands on free floor and can walk out after a rescue.
+4. A closed card door or exit door leaves no way past it, beside it or above it.
+5. Today's two paper maps do not change by one pixel.
+
+### Task 7: the round test, written first
+
+**Files:** `Runtime/NewFloorRoundProbe.cs` (new, partial `CctvLifecycleProbe`), `Runtime/CctvLifecycleProbe.cs` (dispatch), `Runtime/LanSession.cs` (protocol name), `Editor/CommandListFixture.cs` (`NewFloorRoundFixture.Run`, port 7993, menu **BackroomsPvP > Local PvP > Run New Floor Round Test**), `Scripts/NewFloorRoundFixtureCommands.txt` (new), `Scripts/Test-CctvLifecycle.ps1` (`-NewFloorRound`).
+
+- [ ] **Step 1: the command list (31 commands).** `ready`, `layout-record`, `floor-start`, `layout-check-new-floor`, `floor-check-off`, `floor-check-map`, `floor-check-places`, `floor-read-map`, `security-pickup`, `security-deny-door`, `security-door1`, `security-door2`, `security-door3`, `floor-place-attack`, `capture`, `floor-place-rescue`, `rescue`, `floor-walk-out`, `floor-leave`, `floor-return`, `journey-code-position`, `journey-solve`, `floor-escape`, `floor-check-result`, `layout-check-base`, `layout-start-base`, `layout-check-base-round`, `floor-check-on`, `end-round`, `stop-host`, `finish`. The host is the monster. Client 1 is caught, client 2 reads the map, rescues and enters the code, client 3 leaves and returns.
+- [ ] **Step 2: the new commands.**
+  - `floor-start`: the host starts a one-floor round on the new floor with itself as the monster.
+  - `floor-check-off`, on all four: the shifting wall's view is inactive, the host's `TryShiftWall()` returns false, and the panel is more than 10 m below the floor.
+  - `floor-check-map`, on all four: the shown sheet is for layout 3 and has no shifting wall mark; the map pickup stands within 0.05 m of the layout's map home.
+  - `floor-check-places`, on the host: every place the test puts a player at (terminal, Holding spots and rescuer places, map, card, card doors, exit lanes, landing) has a ceiling above, floor below and room for a body. The test moves players by hand, so without this it would pass with a place in solid rock.
+  - `floor-read-map`: client 2 picks the map up at its shelf and reads it; only the carrier sees the sheet.
+  - `floor-place-attack`: the monster and the victim stand 1.5 m apart behind the entries; the others stand at their entries.
+  - `floor-place-rescue`: the caught survivor is at its Holding spot (within 0.3 m), and client 2 stands 1.5 m south of it.
+  - `floor-walk-out`: the rescued survivor's owner walks east for 3 s and must have moved more than 1.5 m.
+  - `floor-leave`, `floor-return`: the host disconnects client 3; the round goes on. Client 3 joins again and must be a spectator who sees the new floor, no shifting wall, no panel, sheet 3 and every placed object at its pose.
+  - `floor-escape`: the free survivors stand 2 m in front of the open exit door, in the hall. Each owner walks east. The round must end.
+  - `floor-check-result`: the round is over, the reason is `SurvivorsWon`, `LastResult.Floor == 0` and the result's content names `new-floor-one`.
+  - `floor-check-on`, on all four in a round on today's Floor 1: the wall's view is active with `HasWallPresentation`, the host's `TryShiftWall()` works, and the panel is above the floor.
+- [ ] **Step 3: run it after a Mac room build.** Expected: FAIL at `floor-check-off` (the wall is shown).
+
+### Task 8: no shifting wall, no test panel
+
+**Files:** `Runtime/JourneyFloorLayout.cs` (`public bool HidesShiftingWall;`), `Runtime/RoomShiftingWall.cs`, `Runtime/RoomPvpLobby.cs` (`ApplyLayout`), `Editor/NewFloorOneLayout.cs`.
+
+- [ ] **Step 1:** `RoomTestRun.WallHidden` is true while the shown layout has `HidesShiftingWall`. `ApplyLayout` and the end of `CreateShiftingWall` set the wall view active or inactive, before the wall takes its pose. While it is hidden the wall does not move, `TryShiftWall()` returns false and the host's wall controls do not draw. The round-start preflight stays as it is. A hidden wall view is not bound (`HasBindings` needs an active object), but every reset runs while today's floor shows, so the preflight passes. A reset that runs on the new floor (a journey step onto it, step 6) must first let the preflight accept a hidden wall.
+- [ ] **Step 2:** `Author` sets `HidesShiftingWall` and gives the panel a pose 50 m below its place. `CheckLayout` requires both.
+- [ ] **Step 3: run** `Author`, the room build and the round test. Expected: FAIL at `floor-check-map`.
+
+### Task 9: the paper map of the new floor
+
+**Files:** `Runtime/FloorMapSheet.cs`, `Runtime/RoomFloorMap.cs`, `Runtime/LanPlayerFieldMap.cs`, `Runtime/JourneyFloorLayout.cs` (`public Transform MapHome;`), `Editor/HandheldMapAssets.cs`, `Editor/NewFloorOneLayout.cs`; new `Settings/NewFloorOneMapSheet.asset` and `Materials/NewFloorOneMap.png`.
+
+- [ ] **Step 1: the failing check.** `HandheldMapAssets.CheckWiring` requires a third sheet when the scene has the new layout: for layout 3, different from the other two, titled **FLOOR 1**, with three sector letters and no shifting wall mark. Expected: FAIL, the sheet is missing.
+- [ ] **Step 2: walls.** `IsFixedWall` keeps today's rule and also accepts a box that stands on the floor and is at least 3.5 m high, at any thickness (walls, pillars, mesh cages and tall blocks of the new floor).
+- [ ] **Step 3: the sheet.** `Survey` and `Regenerate` work for any `JourneyFloorLayout`. A layout with `HidesShiftingWall` gets no ring, no dashes, no legend line and no 6 m rule. The fingerprint text of floors 1 and 2 stays exactly as it is. The new floor's paper is 0.31 m wide and 0.30 m high with a 0.5 m blank band, so that a wall line is 2.2 px wide; floors 1 and 2 keep their sizes. Each sheet height is a constant the compiler works out: worked out while running, the last digit differs and today's sheets change.
+- [ ] **Step 4: runtime.** `RoomFloorMap` gets `NewFloorMap`; `MapSheet` and `HasMapSheets` know layout 3; `LanPlayerFieldMap` expects floor 3 there. A layout's `MapHome`, when set, is the pickup's place. The shelf turns with the home on every layout but today's.
+- [ ] **Step 5: run** **Redraw Handheld Maps**, then compare `FloorOneMap.png` and `FloorTwoMap.png` with git: no change. Run the room build and the round test. Expected: FAIL at `floor-check-places` (a place is in rock or in a block).
+
+### Task 10: everything fits
+
+**Files:** `Editor/NewFloorOneFit.cs` (new, partial: `GameMap()` and the fit checks), `Editor/NewFloorOneLayout.cs`, `Editor/NewFloorOneAssets.cs`, `Editor/FloorOneMap.cs` (`With(Room)`), `Editor/FloorOneDraft.cs` (the card door pieces of the game floor).
+
+- [ ] **Step 1: the failing check.** `CheckLayout` calls `CheckFit(run, map)`, which shows the layout in the open scene and uses the real colliders. It reports every failure in one message:
+  - Exit: the closed leaf fills the drawn opening from just behind the wall's line; the landing behind it is the room `Exit landing`, closed on its other three sides; no body passes the closed door; with the leaf off a body walks in on three lanes and `ContainsLanding` is true; the landing has its hall's voice sector.
+  - Card doors: each stands across its drawn opening with free floor on both sides. The door is as wide as the opening its side pieces leave (2.2 m) and as high as the wall piece over it starts (2.4 m). With a door closed no body passes on any lane across the opening, each lane starts and ends on free floor, and a ray every 5 cm across the opening is stopped at three heights and above the door. With it off a body walks through.
+  - Holding: each spot is free floor in the Holding room, and the place 1.5 m south is free with a clear line to the spot.
+  - Terminal and both clues: the back lies on a wall (at most 3 cm from the visible face and not in it) at both ends and the middle, nothing stands in the board, the standing place is free floor in the right room, and a ray from eye height reaches the object first. A clue's text faces the room.
+  - Card and map: the card's stand stands free with a free place in front; the map's shelf is at a wall with a free place in front.
+  Expected: FAIL with the exit, Holding and terminal named.
+- [ ] **Step 2: the game's map.** `NewFloorOneAssets.GameMap()` is the drawing plus the room `Exit landing`. `Save`, `CheckSaved`, `Author`, `VoiceRegions` and `CheckLayout` use it. The test floor keeps `FloorOneMap.Load()`.
+- [ ] **Step 3: places.** `Author` uses the table above. The game floor (`BuildShell`, game shell only) gets the card door pieces, so they wear the walls' materials and `CheckSaved` covers them.
+- [ ] **Step 4: run** `Save`, `Author`, `CheckDarkness`, the room build and the round test. Expected: `[BPVP-NEW-FLOOR-FIT] PASS checks=44`, `[BPVP-NEW-FLOOR-LAYOUT] PASS`, the round test PASS with 31 commands.
+- [ ] **Step 5: two faults the round test finds.** A late client gets its networked objects at the host's places before the lobby state: each layout reads today's places in `RoomLayout.Awake` (`JourneyFloorLayout.RememberHome`), so the end of the round puts them back. The first build after `Save` re-saves the new materials after the fingerprint: `Save` finishes each material with its shader inspector's `ValidateMaterial`.
+
+### Task 11: green, evidence, and Bora's round
+
+- [ ] **Step 1: the suite.** Room build; `NewFloorRound` 31; `LayoutChoice` 26; journey 69; chase 28; Editor clients 22 + 4x SMOKE; Quick; Walk 376 with the same five brightness values; `CheckDarkness` PASS.
+- [ ] **Step 2: docs.** Evidence, Checklist, the guide's section for a round on the new floor, the version name where docs name the current build.
+- [ ] **Step 3: Bora tries.** A round in four windows on the new floor: take the card, open a door, get caught and rescued, read the clues, enter the code, escape.
+
+## Step 1d
+
+Written out after Bora's round in 1c.
+
+- **1d, cameras and defense:** ten camera places and the slow zone in the drawing, camera mounts below 2.9 m, the Security seat, and the Security wall map.
 
 [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md) · [Plan](Plan.md)

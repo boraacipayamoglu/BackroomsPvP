@@ -22,21 +22,30 @@ namespace BackroomsPvP
         private readonly NetworkVariable<MapLocation> floorMap = new(new MapLocation(ulong.MaxValue, default));
         internal BoxCollider MapPickup { get; private set; }
         // The printed sheet for each floor, drawn from its walls by HandheldMapAssets.
-        public FloorMapSheet FloorOneMap, FloorTwoMap;
-        internal FloorMapSheet MapSheet => Lobby.Layout == FloorLayouts.Ventilation ? FloorTwoMap : FloorOneMap;
+        public FloorMapSheet FloorOneMap, FloorTwoMap, NewFloorMap;
+        // The number a layout's sheet carries: 1 for today's Floor 1, 2 for Floor 2, 3 for the new Floor 1.
+        internal static int SheetOf(int layout) => layout == FloorLayouts.Ventilation ? 2 : layout == FloorLayouts.NewFloorOne ? 3 : 1;
+        internal FloorMapSheet MapSheet => Lobby.Layout == FloorLayouts.Ventilation ? FloorTwoMap :
+            Lobby.Layout == FloorLayouts.NewFloorOne ? NewFloorMap : FloorOneMap;
         public bool HasMapSheets => FloorOneMap != null && FloorOneMap.IsFor(1) &&
             (Session == null || Session.Rooms == null || Session.Rooms.FloorTwoLayout == null ||
-                FloorTwoMap != null && FloorTwoMap.IsFor(2));
+                FloorTwoMap != null && FloorTwoMap.IsFor(2)) &&
+            (Session == null || Session.Rooms == null || Session.Rooms.NewFloorLayout == null ||
+                NewFloorMap != null && NewFloorMap.IsFor(3));
         public bool HasFloorMap(ulong id) => PvpRunning && id != ulong.MaxValue && floorMap.Value.Carrier == id;
         private SecurityFloorMap MapAnchor => Session?.Rooms?.Level?.Facility?.SecurityMap;
 
         private GameObject mapRack;
-        private Vector3 MapHome(int layout)
+        // Where the map lies at the start of a round, and how its shelf is turned.
+        private Pose MapHome(int layout)
         {
-            // Floor 2 and the new Floor 1 keep the map beside their CCTV station.
+            // A layout with its own place for the map (the new Floor 1: the drawn spot in Security).
+            var own = Session.Rooms.LayoutFor(layout);
+            if (own != null && own.MapHome != null) return new Pose(own.MapHome.position, own.MapHome.rotation);
+            // Floor 2 keeps the map beside its CCTV station.
             if (layout != FloorLayouts.Base)
-                return CctvStationPosition + Devices.CctvPose.right * 1.05f + CctvStationFront * 0.18f;
-            return MapAnchor.transform.position - MapAnchor.transform.forward * 0.20f - Vector3.up * 0.35f;
+                return new Pose(CctvStationPosition + Devices.CctvPose.right * 1.05f + CctvStationFront * 0.18f, Devices.CctvPose.rotation);
+            return new Pose(MapAnchor.transform.position - MapAnchor.transform.forward * 0.20f - Vector3.up * 0.35f, MapAnchor.transform.rotation);
         }
 
         private void SpawnFloorMap()
@@ -76,17 +85,15 @@ namespace BackroomsPvP
         private void ResetFloorMap(int layout)
         {
             if (!IsServer || MapPickup == null) return;
-            Vector3 home = MapHome(layout);
-            floorMap.Value = new MapLocation(ulong.MaxValue, home);
+            floorMap.Value = new MapLocation(ulong.MaxValue, MapHome(layout).position);
         }
 
         private void FloorMapChanged(MapLocation before, MapLocation after) => DrawFloorMap();
         private void DrawFloorMap()
         {
             if (MapPickup == null) return;
-            bool second = Lobby.Layout == FloorLayouts.Ventilation;
-            mapRack.transform.SetPositionAndRotation(MapHome(Lobby.Layout) - Vector3.up * 0.045f,
-                second ? Devices.CctvPose.rotation : MapAnchor.transform.rotation);
+            var home = MapHome(Lobby.Layout);
+            mapRack.transform.SetPositionAndRotation(home.position - Vector3.up * 0.045f, home.rotation);
             mapRack.SetActive(PvpRunning);
             MapPickup.transform.position = floorMap.Value.Position;
             MapPickup.gameObject.SetActive(PvpRunning && floorMap.Value.Carrier == ulong.MaxValue);

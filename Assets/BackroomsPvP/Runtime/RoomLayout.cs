@@ -45,6 +45,13 @@ namespace BackroomsPvP
         public JourneyFloorLayout LayoutFor(int layout) =>
             layout == FloorLayouts.Ventilation ? FloorTwoLayout : layout == FloorLayouts.NewFloorOne ? NewFloorLayout : null;
         // The authored layout that is showing, or null while today's Floor 1 shows.
+        // The scene has just loaded and nothing has moved: each layout learns today's places of the objects it moves.
+        private void Awake()
+        {
+            if (FloorTwoLayout != null) FloorTwoLayout.RememberHome();
+            if (NewFloorLayout != null) NewFloorLayout.RememberHome();
+        }
+
         public JourneyFloorLayout ShownLayout => FloorTwoLayout != null && FloorTwoLayout.Showing ? FloorTwoLayout :
             NewFloorLayout != null && NewFloorLayout.Showing ? NewFloorLayout : null;
         public byte IdOf(JourneyFloorLayout layout) =>

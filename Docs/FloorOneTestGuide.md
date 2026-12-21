@@ -125,9 +125,9 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 
 Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-## The new floor in the game (step 1b)
+## The new floor in the game (steps 1b and 1c)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it. It is a first look: the walls, gates, light and voice are there, but the game's objects are not fitted yet.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it and be played to the end with today's code puzzle: card, doors, capture, rescue, clues, code and escape (build **NEW-FLOOR-ROUND-v73**). The stone puzzle, the keys and the items of the test floor are not in the game yet.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -142,14 +142,40 @@ What to look at:
 - The monster always sees with dark sight. There is no **N** key in the game yet.
 - Is it as dark as the test floor? Walk the halls and roads as survivor and as monster.
 
-What is not there yet:
+A round on the new floor (step 1c). These are first places; say which ones to move.
 
-- The game's objects stand at their drawn places, not against walls: the code terminal, the clues, the CCTV seat, the switch, the fuse, Holding, the card stand, the three card doors and the exit. Step 1c fits them. The shifting wall and the test panel stand there too; step 1c takes them out (decision 129).
-- The paper map still shows today's Floor 1. Step 1c draws the new one.
-- The cameras are off and the CCTV station refuses. Step 1d places them.
-- None of the test floor's own things: no puzzle, items, keys or card-door shapes. The six locked gates stay closed and the other gates are open frames.
+| What | Where |
+| --- | --- |
+| Paper map | On a shelf at the south wall of **Security**, in the east of sector A. It is the new floor's own map, titled **FLOOR 1**, without a shifting wall mark. |
+| Security card | On its stand at the first drawn card spot, in **Hidden stacks** in the south-west. |
+| Card doors | **Door 1** between Lockers and Supplies, **door 2** on the ramp north of the Exit hall, **door 3** at Holding's back door. Each fills its opening, with a steel piece on both sides. |
+| Symbol clue | **Station 1**, on the south wall. |
+| Translation key | **Station 2**, on the east wall. |
+| Code terminal | **Exit hall**, on the west wall south of the pump door. |
+| Exit | The door in the Exit hall's east wall. Behind it is a landing 4.5 m deep. All free survivors must stand on it. |
+| Holding | Three spots in a column along the west side of the **Holding** room. |
+
+1. As a survivor, aim at the paper map and press **E**. Hold **M** to raise it and find your red dot.
+2. Take the card and open a card door with **E**.
+3. Let the monster capture a survivor (two hits they see, or one they do not see). The survivor stands in Holding. Hold **E** on them for 2 seconds to rescue them, and walk out together.
+4. Read the symbol clue and the translation key, enter the code at the terminal, and walk through the exit onto the landing.
+
+What to look at:
+
+- Does every object sit on its wall, and can you stand in front of it?
+- Is there a way past a closed card door or the closed exit door?
+- Can you read the paper map? Its wall lines are thinner than on today's maps (2.2 px at 1080p), because the floor is larger.
+- Are Holding, the terminal and the clues in good places? They are a first choice.
+
+What is not there:
+
+- No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
+- The cameras are off and the CCTV station refuses. Its seat, the power switch, the fuse and the slow zone stand at their drawn places, not fitted. Step 1d places them and draws the Security wall map.
+- None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed and the other gates are open frames.
 
 Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
+
+A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (31 commands) plays a round on the new floor with four local players. It reads the paper map, takes the card, opens the three doors, catches and rescues a survivor, lets one player leave and return as a spectator, enters the code and escapes. Then it starts a round on today's Floor 1 and checks that the shifting wall and the panel are back. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (44 checks): the exit, the terminal, the clues, Holding, the card doors, the card and the map fit the walls.
 
 Darkness, without a person: `NewFloorOneAssets.CheckDarkness` (batch mode, with graphics) takes pictures at three spots: a lit room as survivor, a dark room as survivor, and the monster's dark sight. It compares the game scene with the same floor built from the drawing. The pictures go to `TestResults/NewFloorDarkness/`.
 

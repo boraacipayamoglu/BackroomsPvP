@@ -33,6 +33,7 @@ param(
     [switch]$NavigationTrials,
     [switch]$Chase,
     [switch]$LayoutChoice,
+    [switch]$NewFloorRound,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
@@ -67,6 +68,7 @@ if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) 
 if ($NavigationTrials) { $kind = 'NavigationTrials' }
 if ($Chase) { $kind = 'Chase' }
 if ($LayoutChoice) { $kind = 'LayoutChoice'; $SessionTrace=$true }
+if ($NewFloorRound) { $kind = 'NewFloorRound'; $SessionTrace=$true }
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
@@ -379,6 +381,10 @@ try {
         # The Editor runner (BackroomsPvP.Editor.LayoutChoiceFixture.Run) reads the same list, also on the Mac.
         $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\LayoutChoiceFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
     }
+    if ($NewFloorRound) {
+        # The Editor runner (BackroomsPvP.Editor.NewFloorRoundFixture.Run) reads the same list, also on the Mac.
+        $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\NewFloorRoundFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    }
     if ($Chase) {
         # The Editor runner (BackroomsPvP.Editor.ChaseFixture.Run) reads the same list, also on the Mac.
         $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\ChaseFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
@@ -499,6 +505,7 @@ try {
     if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
     if ($Chase) { $cases = 'chase-rules-in-four-players' }
     if ($LayoutChoice) { $cases = 'layout-round-start,layout-round-end,base-round,monster-departure,journey-after-layout' }
+    if ($NewFloorRound) { $cases = 'no-wall-no-panel,new-map,card-doors,capture-rescue,spectator-return,code-escape,base-round-wall-and-panel' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

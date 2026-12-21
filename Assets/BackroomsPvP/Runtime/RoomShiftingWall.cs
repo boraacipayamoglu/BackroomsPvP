@@ -19,6 +19,19 @@ namespace BackroomsPvP
         private ShiftingWallPresentation wallView;
         public bool HasWallPresentation => WallPrefab!=null && WallPrefab.HasBindings && wallView!=null && wallView.IsBoundTo(this);
         private BoxCollider wallCollider;
+        // A layout without a shifting wall (decision 129) hides it and switches it off while it shows.
+        private bool WallHidden
+        {
+            get
+            {
+                var shown = Session != null && Session.Rooms != null ? Session.Rooms.ShownLayout : null;
+                return shown != null && shown.HidesShiftingWall;
+            }
+        }
+        private void ShowWall() { if (wallView != null) wallView.gameObject.SetActive(!WallHidden); }
+#if UNITY_EDITOR || DEBUG
+        public bool TestWallShown => wallView != null && wallView.gameObject.activeInHierarchy;
+#endif
         private readonly Dictionary<ulong, WallCrossingTracker> wallCrossings = new Dictionary<ulong, WallCrossingTracker>();
         private readonly List<ulong> staleWallCrossings = new List<ulong>(4);
         private void CreateShiftingWall()
@@ -36,6 +49,7 @@ namespace BackroomsPvP
             }
             wallView.name = "Shifting wall Room 1-2";
             wallCollider = wallView.Solid;
+            ShowWall(); // A late join can find a layout without the wall already showing.
             ApplyWallPose();
         }
         private void WallChanged(ShiftingWallState before, ShiftingWallState after) => ApplyWallPose();
@@ -46,7 +60,7 @@ namespace BackroomsPvP
         }
         public bool TryShiftWall()
         {
-            if (!IsSpawned || !IsHost || !GameplayOpen || NetworkManager.ShutdownInProgress ||
+            if (!IsSpawned || !IsHost || !GameplayOpen || NetworkManager.ShutdownInProgress || WallHidden ||
                 !HasWallPresentation || wallCollider == null || !Wall.TryQueue(out var queued)) return false;
             shiftingWall.Value = queued; return true;
         }
@@ -59,7 +73,7 @@ namespace BackroomsPvP
                 if (Wall.Pending) shiftingWall.Value = Wall.Cancel();
                 return;
             }
-            if(!HasWallPresentation){ResetWallCrossings();return;}
+            if(!HasWallPresentation || WallHidden){ResetWallCrossings();return;}
             Vector3 origin = WallFrame.position;
             Quaternion worldToWall = Quaternion.Inverse(WallFrame.rotation);
             ObserveWallCrossings(origin, worldToWall);
@@ -103,7 +117,7 @@ namespace BackroomsPvP
         }
         internal void DrawShiftingWallControls()
         {
-            if (!IsSpawned) return;
+            if (!IsSpawned || WallHidden) return;
             GUILayout.BeginHorizontal();
             double remaining = Wall.AutoReadyAt - NetworkManager.ServerTime.Time;
             GUILayout.Label("Wall " + (Wall.Layout == 0 ? "A" : "B") +
