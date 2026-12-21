@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+namespace BackroomsPvP.Editor
+{
+    // The new Floor 1 for the game (Docs/NewFloorPlan.md, step 1a): the game shell of the test floor's builder, saved as a
+    // prefab with its meshes and materials, so the game does not build it at run time. CheckSaved fails the room build when
+    // the drawing or the builder changed and nobody saved the floor again.
+    public static partial class NewFloorOneAssets
+    {
+        internal const string PrefabPath = "Assets/BackroomsPvP/Prefabs/NewFloorOne.prefab";
+        internal const string PartsFolder = "Assets/BackroomsPvP/Materials/NewFloorOne";
+        internal const string PartsPath = PartsFolder + "/NewFloorOneParts.asset";
+        private const float Metre = 0.001f, Amount = 0.001f;
+
+        [MenuItem("BackroomsPvP/Level/Save New Floor 1")]
+        public static void Save()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) throw new InvalidOperationException("Stop Play mode before saving the new Floor 1.");
+            var map = FloorOneMap.Load();
+            Apart(() =>
+            {
+                var root = BuildShell(map);
+                if (!AssetDatabase.IsValidFolder(PartsFolder)) AssetDatabase.CreateFolder("Assets/BackroomsPvP/Materials", "NewFloorOne");
+                AssetDatabase.DeleteAsset(PartsPath);
+                // Every mesh and material the builder made in memory goes into one asset; the prefab points at them.
+                var made = new List<Object>();
+                foreach (var filter in root.GetComponentsInChildren<MeshFilter>(true))
+                    if (filter.sharedMesh != null && !AssetDatabase.Contains(filter.sharedMesh) && !made.Contains(filter.sharedMesh)) made.Add(filter.sharedMesh);
+                foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
+                    foreach (var material in renderer.sharedMaterials)
+                        if (material != null && !AssetDatabase.Contains(material) && !made.Contains(material)) made.Add(material);
+                if (made.Count == 0 || !(made[0] is Mesh)) throw new InvalidOperationException("The new Floor 1 shell made no mesh.");
+                AssetDatabase.CreateAsset(made[0], PartsPath);
+                foreach (var part in made.Skip(1)) AssetDatabase.AddObjectToAsset(part, PartsPath);
+                AssetDatabase.SaveAssets();
+                PrefabUtility.SaveAsPrefabAsset(root.gameObject, PrefabPath, out bool saved);
+                if (!saved) throw new InvalidOperationException("Could not save " + PrefabPath);
+                Debug.Log("[BPVP-NEW-FLOOR] Saved " + PrefabPath + " with " + made.Count + " meshes and materials in " + PartsPath);
+            });
+        }
+
+        // Builds the game shell in memory and compares it with the saved prefab. Writes nothing.
+        public static void CheckSaved()
+        {
+            var saved = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
+            if (saved == null) throw new InvalidOperationException("[BPVP-NEW-FLOOR-SAVED] FAIL: " + PrefabPath + " is missing. Run BackroomsPvP > Level > Save New Floor 1.");
+            string difference = null; int parts = 0;
+            var map = FloorOneMap.Load();
+            Apart(() =>
+            {
+                var root = BuildShell(map);
+                if (Same(root, saved.transform, out difference)) parts = root.GetComponentsInChildren<Transform>(true).Length;
+            });
+            if (difference != null)
+                throw new InvalidOperationException("[BPVP-NEW-FLOOR-SAVED] FAIL: the saved new Floor 1 is out of date: " + difference +
+                    ". Run BackroomsPvP > Level > Save New Floor 1.");
+            Debug.Log("[BPVP-NEW-FLOOR-SAVED] PASS parts=" + parts + "; colliders, lights and renderers match the drawing.");
+        }
+
+        // The comparison itself notices a change: one block moved 0.5 m east, a glow colour changed, a mesh's texture
+        // coordinates changed inside the same bounds. Two builds of the same drawing match, and the builds leave no mesh
+        // or material behind in memory.
+        public static void CheckSavedDetectsChange()
+        {
+            var drawing = FloorOneMap.Load(); var moved = FloorOneMap.Load();
+            var block = moved.solids[0]; block.r[0] += 0.5f; block.r[2] += 0.5f;
+            var failures = new List<string>();
+            string difference = null, twice = null, glow = null, texture = null;
+            int before = MadeInMemory();
+            Apart(() =>
+            {
+                var first = BuildShell(drawing);
+                var second = BuildShell(FloorOneMap.Load());
+                if (!Same(first, second, out twice)) failures.Add("two builds of the same drawing differ: " + twice);
+                var renderer = second.GetComponentsInChildren<Renderer>(true).First(r => r.sharedMaterials.Length > 0 && r.sharedMaterials[0] != null);
+                var looks = renderer.sharedMaterials;
+                var brighter = new Material(looks[0]) { name = looks[0].name };
+                brighter.SetColor("_EmissionColor", looks[0].GetColor("_EmissionColor") + new Color(0.05f, 0.05f, 0.05f, 0));
+                renderer.sharedMaterials = new[] { brighter }.Concat(looks.Skip(1)).ToArray();
+                if (Same(first, second, out glow)) failures.Add("a changed glow colour went unnoticed");
+                renderer.sharedMaterials = looks;
+                var filter = second.GetComponentsInChildren<MeshFilter>(true).First(f => f.sharedMesh != null && f.sharedMesh.uv.Length > 0);
+                var shape = filter.sharedMesh;
+                var shifted = Object.Instantiate(shape); shifted.name = shape.name;
+                var uv = shifted.uv; uv[0] += new Vector2(0.05f, 0); shifted.uv = uv;
+                filter.sharedMesh = shifted;
+                if (Same(first, second, out texture)) failures.Add("changed texture coordinates went unnoticed");
+                filter.sharedMesh = shape;
+                if (Same(BuildShell(drawing), BuildShell(moved), out difference) || difference == null) failures.Add("a block moved 0.5 m went unnoticed");
+            });
+            int after = MadeInMemory();
+            if (after > before) failures.Add("the builds left " + (after - before) + " meshes and materials in memory");
+            if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-SAVED-CHECK] FAIL: " + string.Join("; ", failures));
+            Debug.Log("[BPVP-NEW-FLOOR-SAVED-CHECK] PASS two builds of the drawing match; found: " + difference + "; " + glow + "; " + texture +
+                "; nothing left in memory");
+        }
+
+        // Meshes and materials made in memory (not saved in an asset), as the builder makes them.
+        private static int MadeInMemory() => InMemory().Count();
+
+        private static IEnumerable<Object> InMemory() =>
+            Resources.FindObjectsOfTypeAll<Mesh>().Cast<Object>().Concat(Resources.FindObjectsOfTypeAll<Material>())
+                .Where(o => o.hideFlags == HideFlags.None && !EditorUtility.IsPersistent(o)).ToList();
+
+        private static Transform BuildShell(FloorOneMap map) => FloorOneDraft.BuildShell(map, FloorOneDraft.Shell.Game);
+
+        // Runs the action with its own additive scene active and closes that scene again, so what it builds never stays in the
+        // open scene. Unity makes no second untitled scene: with an untitled scene open, the action builds there and its new
+        // objects are removed afterwards.
+        // The meshes and materials the action made in memory are removed afterwards (saved ones stay).
+        private static void Apart(Action action)
+        {
+            var kept = new HashSet<Object>(InMemory());
+            try { InScene(action); }
+            finally
+            {
+                foreach (var made in InMemory()) if (!kept.Contains(made)) Object.DestroyImmediate(made);
+                FloorOneDraft.Forget();
+            }
+        }
+
+        private static void InScene(Action action)
+        {
+            var previous = SceneManager.GetActiveScene();
+            if (string.IsNullOrEmpty(previous.path))
+            {
+                var before = new HashSet<GameObject>(previous.GetRootGameObjects());
+                try { action(); }
+                finally { foreach (var made in previous.GetRootGameObjects()) if (!before.Contains(made)) Object.DestroyImmediate(made); }
+                return;
+            }
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+            try { SceneManager.SetActiveScene(scene); action(); }
+            finally { SceneManager.SetActiveScene(previous); EditorSceneManager.CloseScene(scene, true); }
+        }
+
+        // Every transform, collider, light and renderer of the two in the same order, placed relative to each root.
+        internal static bool Same(Transform built, Transform saved, out string difference)
+        {
+            difference = null;
+            sameMeshes.Clear(); sameMaterials.Clear();
+            var a = built.GetComponentsInChildren<Transform>(true); var b = saved.GetComponentsInChildren<Transform>(true);
+            if (a.Length != b.Length) { difference = "it has " + a.Length + " parts, the saved one " + b.Length; return false; }
+            for (int i = 0; i < a.Length; i++)
+            {
+                string where = Path(built, a[i]);
+                if (where != Path(saved, b[i])) { difference = "part " + i + " is " + where + ", the saved one " + Path(saved, b[i]); return false; }
+                if (a[i].gameObject.activeSelf != b[i].gameObject.activeSelf || a[i].gameObject.layer != b[i].gameObject.layer)
+                { difference = where + " is shown or layered differently"; return false; }
+                if (!Near(built.worldToLocalMatrix * a[i].localToWorldMatrix, saved.worldToLocalMatrix * b[i].localToWorldMatrix))
+                { difference = where + " stands elsewhere"; return false; }
+                if (!SameColliders(a[i], b[i], out difference) || !SameLight(a[i], b[i], out difference) || !SameLook(a[i], b[i], out difference))
+                { difference = where + ": " + difference; return false; }
+            }
+            return true;
+        }
+
+        private static bool SameColliders(Transform a, Transform b, out string difference)
+        {
+            difference = null;
+            var ca = a.GetComponents<Collider>(); var cb = b.GetComponents<Collider>();
+            if (ca.Length != cb.Length) { difference = ca.Length + " colliders, the saved one " + cb.Length; return false; }
+            for (int i = 0; i < ca.Length; i++)
+            {
+                if (ca[i].GetType() != cb[i].GetType() || ca[i].isTrigger != cb[i].isTrigger || ca[i].enabled != cb[i].enabled)
+                { difference = "collider " + i + " differs in type, trigger or enabled"; return false; }
+                if (ca[i] is BoxCollider x && cb[i] is BoxCollider y && (!Near(x.center, y.center) || !Near(x.size, y.size)))
+                { difference = "box " + i + " is " + x.center + " " + x.size + ", the saved one " + y.center + " " + y.size; return false; }
+            }
+            return true;
+        }
+
+        private static bool SameLight(Transform a, Transform b, out string difference)
+        {
+            difference = null;
+            var la = a.GetComponent<Light>(); var lb = b.GetComponent<Light>();
+            if (la == null && lb == null) return true;
+            if (la == null || lb == null || la.type != lb.type || !Near((Vector4)la.color, (Vector4)lb.color) ||
+                Mathf.Abs(la.intensity - lb.intensity) > Amount || Mathf.Abs(la.range - lb.range) > Metre || la.enabled != lb.enabled)
+            { difference = "its light differs"; return false; }
+            return true;
+        }
+
+        private static bool SameLook(Transform a, Transform b, out string difference)
+        {
+            difference = null;
+            var ra = a.GetComponent<Renderer>(); var rb = b.GetComponent<Renderer>();
+            if (ra == null && rb == null) return true;
+            if (ra == null || rb == null || ra.enabled != rb.enabled) { difference = "one has a renderer, the other none"; return false; }
+            var ma = a.GetComponent<MeshFilter>()?.sharedMesh; var mb = b.GetComponent<MeshFilter>()?.sharedMesh;
+            if (ma == null || mb == null) { difference = "a mesh is missing"; return false; }
+            if (ma.vertexCount != mb.vertexCount || Indices(ma) != Indices(mb) || !Near(ma.bounds.center, mb.bounds.center) || !Near(ma.bounds.size, mb.bounds.size))
+            { difference = "its mesh has " + ma.vertexCount + " corners in " + ma.bounds + ", the saved one " + mb.vertexCount + " in " + mb.bounds; return false; }
+            if (!SameMesh(ma, mb, out difference)) return false;
+            var la = ra.sharedMaterials; var lb = rb.sharedMaterials;
+            if (la.Length != lb.Length) { difference = la.Length + " materials, the saved one " + lb.Length; return false; }
+            for (int i = 0; i < la.Length; i++) if (!SameMaterial(la[i], lb[i], out difference)) return false;
+            return true;
+        }
+
+        // Pairs already found equal in this comparison (meshes and materials are shared by many parts).
+        private static readonly HashSet<(Object, Object)> sameMeshes = new HashSet<(Object, Object)>(), sameMaterials = new HashSet<(Object, Object)>();
+
+        // Corners, texture coordinates, normals and triangles, not only their number and bounds.
+        private static bool SameMesh(Mesh a, Mesh b, out string difference)
+        {
+            difference = null;
+            if (a == b || sameMeshes.Contains((a, b))) return true;
+            var va = a.vertices; var vb = b.vertices;
+            for (int i = 0; i < va.Length; i++) if (!Near(va[i], vb[i])) { difference = "mesh " + a.name + " corner " + i + " moved"; return false; }
+            var ua = a.uv; var ub = b.uv;
+            if (ua.Length != ub.Length) { difference = "mesh " + a.name + " has other texture coordinates"; return false; }
+            for (int i = 0; i < ua.Length; i++) if (!Near((Vector4)ua[i], (Vector4)ub[i])) { difference = "mesh " + a.name + " texture coordinate " + i + " changed"; return false; }
+            var na = a.normals; var nb = b.normals;
+            if (na.Length != nb.Length) { difference = "mesh " + a.name + " has other normals"; return false; }
+            for (int i = 0; i < na.Length; i++) if (!Near((Vector4)na[i], (Vector4)nb[i])) { difference = "mesh " + a.name + " normal " + i + " changed"; return false; }
+            if (a.subMeshCount != b.subMeshCount) { difference = "mesh " + a.name + " has other parts"; return false; }
+            for (int s = 0; s < a.subMeshCount; s++)
+                if (!a.GetIndices(s).SequenceEqual(b.GetIndices(s))) { difference = "mesh " + a.name + " has other triangles"; return false; }
+            sameMeshes.Add((a, b));
+            return true;
+        }
+
+        // Name, shader, keywords, queue, light flags and every shader property: colours (glow), numbers and textures.
+        private static bool SameMaterial(Material a, Material b, out string difference)
+        {
+            difference = null;
+            if (a == b) return true;
+            if (a == null || b == null) { difference = "a material is missing"; return false; }
+            if (sameMaterials.Contains((a, b))) return true;
+            if (a.name != b.name || a.shader != b.shader)
+            { difference = "material " + a.name + " (saved " + b.name + ") differs in name or shader"; return false; }
+            var shader = a.shader;
+            for (int i = 0; i < shader.GetPropertyCount(); i++)
+            {
+                string property = shader.GetPropertyName(i);
+                // URP copies _BaseColor and _BaseMap into these obsolete hidden ones when it saves a material; rendering
+                // does not use them (CLAUDE.md, material colours).
+                if (Obsolete.Contains(property)) continue;
+                bool same = shader.GetPropertyType(i) switch
+                {
+                    UnityEngine.Rendering.ShaderPropertyType.Color => Near((Vector4)a.GetColor(property), (Vector4)b.GetColor(property)),
+                    UnityEngine.Rendering.ShaderPropertyType.Vector => Near(a.GetVector(property), b.GetVector(property)),
+                    UnityEngine.Rendering.ShaderPropertyType.Float or UnityEngine.Rendering.ShaderPropertyType.Range =>
+                        Mathf.Abs(a.GetFloat(property) - b.GetFloat(property)) <= Amount,
+                    UnityEngine.Rendering.ShaderPropertyType.Int => a.GetInteger(property) == b.GetInteger(property),
+                    UnityEngine.Rendering.ShaderPropertyType.Texture => TextureOf(a.GetTexture(property)) == TextureOf(b.GetTexture(property)) &&
+                        Near((Vector4)a.GetTextureScale(property), (Vector4)b.GetTextureScale(property)) &&
+                        Near((Vector4)a.GetTextureOffset(property), (Vector4)b.GetTextureOffset(property)),
+                    _ => true
+                };
+                if (!same) { difference = "material " + a.name + " differs in " + property; return false; }
+            }
+            // After a property was read: URP checks a loaded material then and sets its keywords again (its glow keyword
+            // only with an emissive light flag), so the saved one shows here what the game will show.
+            if (b.HasProperty("_EmissionColor") && b.GetColor("_EmissionColor").maxColorComponent > 0 && !b.IsKeywordEnabled("_EMISSION"))
+            { difference = "material " + b.name + " lost its glow when Unity loaded it (light flags " + b.globalIlluminationFlags + ")"; return false; }
+            if (a.renderQueue != b.renderQueue || a.globalIlluminationFlags != b.globalIlluminationFlags ||
+                !a.shaderKeywords.OrderBy(k => k).SequenceEqual(b.shaderKeywords.OrderBy(k => k)))
+            { difference = "material " + a.name + " differs in keywords, queue or light flags"; return false; }
+            sameMaterials.Add((a, b));
+            return true;
+        }
+
+        private static readonly HashSet<string> Obsolete = new HashSet<string> { "_Color", "_MainTex", "_Glossiness", "_GlossMapScale", "_GlossyReflections" };
+
+        private static string TextureOf(Texture texture) => texture == null ? "none" : AssetDatabase.GetAssetPath(texture) + ":" + texture.name;
+
+        private static long Indices(Mesh mesh) { long n = 0; for (int i = 0; i < mesh.subMeshCount; i++) n += mesh.GetIndexCount(i); return n; }
+        private static string Path(Transform root, Transform t) => t == root ? "" : (t.parent == root ? t.name : Path(root, t.parent) + "/" + t.name);
+        private static bool Near(Vector3 a, Vector3 b) => (a - b).sqrMagnitude <= Metre * Metre;
+        private static bool Near(Vector4 a, Vector4 b) => (a - b).sqrMagnitude <= Amount * Amount;
+        private static bool Near(Matrix4x4 a, Matrix4x4 b)
+        {
+            // Positions in metres and rotation-scale parts alike to 0.001.
+            for (int i = 0; i < 16; i++) if (Mathf.Abs(a[i] - b[i]) > Amount) return false;
+            return true;
+        }
+    }
+}

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BackroomsPvP
 {
@@ -15,16 +16,33 @@ namespace BackroomsPvP
 
         public GameObject BaseGeometry;
         public FloorContentAsset Content;
+        // The content this layout must carry (decision 128 adds the new Floor 1 beside Floor 2).
+        public string FloorId = "ventilation-maze";
+        // A layout with its own light sets it on every computer while it shows and puts back the light it found. The local
+        // monster sees with dark sight (the test floor's values).
+        public bool OwnLight;
+        public Color Ambient = new Color(0.14f, 0.14f, 0.17f), MonsterAmbient = new Color(0.45f, 0.45f, 0.5f);
+        public float Reflections;
+        // Lights outside the layout that its own light switches off, such as the scene's sun: without shadows it would
+        // shine through the ceilings.
+        public Light[] SceneLights;
+        // Its cameras have no places yet (new floor plan, step 1d): while it shows, the cameras are off and CCTV refuses.
+        public bool HidesCameras;
         public Transform[] Entries;
         public Placement[] Placements;
         public Transform CardStand, DefenseZone;
         private Pose[] basePoses;
+        private bool lit;
+        private AmbientMode foundMode;
+        private Color foundAmbient;
+        private float foundReflections;
+        private bool[] foundLights;
         internal bool Showing { get; private set; }
 
         public bool TryGetIdentity(out FloorContentIdentity identity)
         {
             if (Content != null && Content.TryGetIdentity(out identity) &&
-                identity.FloorId == "ventilation-maze" && identity.LayoutId == FloorContentIdentity.BaseLayout) return true;
+                identity.FloorId == FloorId && identity.LayoutId == FloorContentIdentity.BaseLayout) return true;
             identity = null;
             return false;
         }
@@ -44,7 +62,7 @@ namespace BackroomsPvP
             for (int i = 0; i < Entries.Length; i++)
             {
                 if (!Owns(Entries[i]) || !RoomCaptureSet.ValidFeet(Entries[i].position) ||
-                    !rooms.TryGetVoiceProfile(Entries[i].position, 2, out int sector, out _) || sector == 0) return false;
+                    !rooms.TryGetVoiceProfile(Entries[i].position, rooms.IdOf(this), out int sector, out _) || sector == 0) return false;
                 for (int j = 0; j < i; j++)
                 {
                     float distance = Vector3.Distance(Entries[i].position, Entries[j].position);
@@ -85,10 +103,37 @@ namespace BackroomsPvP
             BaseGeometry.SetActive(!show);
             gameObject.SetActive(show);
             if (!show) basePoses = null;
+            if (!show && lit)
+            {
+                RenderSettings.ambientMode = foundMode; RenderSettings.ambientLight = foundAmbient;
+                RenderSettings.reflectionIntensity = foundReflections;
+                for (int i = 0; SceneLights != null && i < SceneLights.Length; i++)
+                    if (SceneLights[i] != null) SceneLights[i].enabled = foundLights[i];
+                lit = false;
+            }
+        }
+
+        // Sets this layout's light while it shows, with dark sight for the local monster.
+        internal void ApplyLight(bool monster)
+        {
+            if (!OwnLight || !Showing) return;
+            if (!lit)
+            {
+                foundMode = RenderSettings.ambientMode; foundAmbient = RenderSettings.ambientLight;
+                foundReflections = RenderSettings.reflectionIntensity;
+                foundLights = new bool[SceneLights?.Length ?? 0];
+                for (int i = 0; i < foundLights.Length; i++) foundLights[i] = SceneLights[i] != null && SceneLights[i].enabled;
+                lit = true;
+            }
+            foreach (var light in SceneLights ?? Array.Empty<Light>()) if (light != null) light.enabled = false;
+            RenderSettings.ambientMode = AmbientMode.Flat;
+            RenderSettings.ambientLight = monster ? MonsterAmbient : Ambient;
+            RenderSettings.reflectionIntensity = Reflections;
         }
 
 #if UNITY_EDITOR
         public void Preview(bool show) => Show(show);
+        public void PreviewLight(bool monster) => ApplyLight(monster);
 #endif
     }
 }

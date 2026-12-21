@@ -125,4 +125,32 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 
 Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-[Map plan](FloorOneMapPlan.md) · [Stone puzzle](StonePuzzlePlan.md) · [Build plan](FloorOneBuildPlan.md) · [Verification](Verification/FloorOneDraftEvidence.txt)
+## The new floor in the game (step 1b)
+
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it. It is a first look: the walls, gates, light and voice are there, but the game's objects are not fitted yet.
+
+1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
+2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
+3. Choose **BackroomsPvP > Local PvP > Launch 3 Local Clients**.
+4. At **4/4**, click **Start new Floor 1 test**. The survivors start in the Start room and the monster in its own start room.
+5. One of the four windows is the monster. Switch with Cmd+Tab (Alt+Tab on Windows) and Esc.
+6. Click **End test / return to lobby** to stop. Today's Floor 1 and its light come back.
+
+What to look at:
+
+- Survivors see the test floor's light: dark, with the flashlight (**F**) as the main light. The scene's sun is off on the new floor and comes back with today's Floor 1.
+- The monster always sees with dark sight. There is no **N** key in the game yet.
+- Is it as dark as the test floor? Walk the halls and roads as survivor and as monster.
+
+What is not there yet:
+
+- The game's objects stand at their drawn places, not against walls: the code terminal, the clues, the CCTV seat, the switch, the fuse, Holding, the card stand, the three card doors and the exit. Step 1c fits them. The shifting wall and the test panel stand there too; step 1c takes them out (decision 129).
+- The paper map still shows today's Floor 1. Step 1c draws the new one.
+- The cameras are off and the CCTV station refuses. Step 1d places them.
+- None of the test floor's own things: no puzzle, items, keys or card-door shapes. The six locked gates stay closed and the other gates are open frames.
+
+Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
+
+Darkness, without a person: `NewFloorOneAssets.CheckDarkness` (batch mode, with graphics) takes pictures at three spots: a lit room as survivor, a dark room as survivor, and the monster's dark sight. It compares the game scene with the same floor built from the drawing. The pictures go to `TestResults/NewFloorDarkness/`.
+
+[Map plan](FloorOneMapPlan.md) · [Stone puzzle](StonePuzzlePlan.md) · [Build plan](FloorOneBuildPlan.md) · [Verification](Verification/FloorOneDraftEvidence.txt) · [New floor plan](NewFloorPlan.md) · [New floor evidence](Verification/NewFloorEvidence.txt)

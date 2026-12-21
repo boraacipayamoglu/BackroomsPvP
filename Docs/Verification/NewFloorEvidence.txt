@@ -1,0 +1,114 @@
+The new Floor 1 in the game, decision 128. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch new-floor.
+Plan: Docs/NewFloorPlan.md. Build plan: Docs/NewFloorBuildPlan.md.
+
+Step 0, choose a floor, 2026-12-21. Room protocol BackroomsPvP-LAN-FLOOR-CHOICE-v72 (was FOOTSTEPS-v71). Base commit 478950a.
+What changed: the lobby snapshot carries a layout (0 today's Floor 1, 2 the ventilation maze, 3 the new Floor 1) beside
+the journey's floor. Every place that asked "is Floor 2 showing?" now asks for the layout: the shown geometry, voice
+areas and sectors, content identity, entries, paper map, card stand, defense and cameras. The host can start a
+one-floor round on another layout. A journey still starts on today's Floor 1. The end of a round, a monster who leaves
+and a stop all bring back today's Floor 1, with every shared object at its old place.
+
+Red first:
+  PvpLobbyChecks and RoundLifecycleChecks with the new checks: error CS1061 'PvpLobbyState' has no 'Layout'.
+  Layout choice fixture before the start code: FAIL step=2 slot=0 layout-start-ventilation: layout-start-ventilation was refused
+
+After the change:
+  PvpLobbyChecks: [BPVP-LOBBY-CHECKS] PASS checks=38 (the snapshot round trip carries the layout).
+  RoundLifecycleChecks: [BPVP-ROUND-CHECKS] PASS checks=213 (a stop returns to layout 0 and floor 0).
+  BuildMac: BUILD SUCCEEDED, 63 check lines PASS, no compile error.
+  LayoutChoiceFixture.Run (BackroomsPvP > Local PvP > Run Layout Choice Test):
+    [BPVP-LAYOUT-CHOICE-FIXTURE] PASS commands=18, folder TestResults/LayoutChoice/a13f8adee232425d9bef12cd9f0dfb1e
+    A one-floor round on Floor 2 (layout 2, floor 0): Floor 2 shows alone, no elevator, all four stand at Floor 2's
+    entries, round voice uses its four sectors, the host accepted the ventilation-maze content. The end of the round
+    brings back today's floor: every placement at its recorded place within 1 mm, everyone at the spawn places.
+    A normal round after it starts at today's entries. A second Floor 2 round ends when the monster leaves; the three
+    left see today's floor. A journey after that starts on today's Floor 1. An unknown layout is refused.
+  JourneyProgressionFixture.Run (BackroomsPvP > Local PvP > Run Journey Test), new on the Mac:
+    [BPVP-JOURNEY-FIXTURE] PASS commands=69, folder TestResults/JourneyProgression/ec817909394b45de8a0f6ffccf269c91
+    Its command list moved to Scripts/JourneyProgressionFixtureCommands.txt; the PowerShell script reads the same file.
+  After the start code changed, again in one sequence: BuildMac 63 check lines, the layout choice fixture above,
+  the journey fixture above, ChaseFixture.Run [BPVP-CHASE-FIXTURE] PASS commands=28
+  (TestResults/Chase/2ab0f09271944b62840424f4b3a41058), LocalPvpClientChecks.RunSmoke PASS checks=22 and 4x SMOKE PASS.
+  Not run (pending on Windows): Build-Windows.ps1 -Scene Rooms, Test-EditorClients.ps1, Test-CctvLifecycle.ps1
+  -LayoutChoice, -JourneyProgression, -Chase and the other four-process fixtures that start rounds.
+
+Step 1a, the saved floor, 2026-12-21. Protocol unchanged (FLOOR-CHOICE-v72).
+What changed: FloorOneDraft.Build is now ApplyTestLight plus BuildShell(map, TestFloor). BuildShell(map, Game) builds
+the floor without the test floor's card doors, marks, things and puzzle; the 20 unlocked gates get only their frame and
+the six locked ones stand closed, with one box across each opening on the default layer. BackroomsPvP > Level >
+Save New Floor 1 saves it as Prefabs/NewFloorOne.prefab (2.7 MB) with Materials/NewFloorOne/NewFloorOneParts.asset
+(4.7 MB, 288 meshes and materials). The room build rebuilds the shell in memory and compares every part, collider,
+light and renderer with the saved prefab.
+
+The test floor is unchanged: FloorOneDraftChecks.Quick MAP 176, SCENE 252, STONE-PUZZLE 23137; Walk with graphics
+PASS checks=376 with the same five brightness values as before (without graphics it skips them: 363).
+Red first: CheckSaved before saving: [BPVP-NEW-FLOOR-SAVED] FAIL ... NewFloorOne.prefab is missing.
+After saving: [BPVP-NEW-FLOOR-SAVED] PASS parts=1446. After a builder change without saving: FAIL ... it has 1446
+  parts, the saved one 1470. Saving again keeps both GUIDs.
+  CheckSavedDetectsChange (in Quick): two builds of the drawing match; a block moved 0.5 m is found.
+  BuildMac: 64 check lines PASS (the new check included). ChaseFixture.Run PASS commands=28
+  (TestResults/Chase/51fedbb0094546dca06f99d012bb803d). LocalPvpClientChecks.RunSmoke PASS checks=22, 4x SMOKE PASS.
+
+Step 1b, in the game, 2026-12-21. Protocol unchanged (FLOOR-CHOICE-v72).
+What changed: BackroomsPvP > Level > Put New Floor 1 Into The Scene adds the hidden "New Floor 1 - layout" beside
+Floor 2: the saved floor, the content new-floor-one, four entries (survivors 2 m apart in Start, the monster in Monster
+start), the test floor's light (flat ambient 0.14 0.14 0.17, reflections 0) and, for the local monster, dark sight
+(0.45 0.45 0.5). 24 shared objects stand at drawn places, not fitted (step 1c). The cameras are off (step 1d). Voice
+uses today's three sectors with 44 boxes from the drawing: each room belongs to the sector with most of its floor, the
+Pillar Ring to A. The host's lobby has Start new Floor 1 test. The scene gains 70 documents; RoomLayout and Floor 2's
+layout gain the new fields (Floor 2 keeps FloorId ventilation-maze and no light of its own).
+
+Red first: layout choice fixture with the new commands: FAIL step=1 slot=2 layout-record: the scene has the new Floor 1
+  (TestResults/LayoutChoice/501af82dd2ce48dbaa53dbe97528a4fc).
+  The first room build after authoring failed: Unexpected unbound communication footprint (the voice bounds count did
+  not include the new floor's). Fixed in VoiceBoundsAssets.CheckWiring.
+After the change, in one sequence:
+  BuildMac: BUILD SUCCEEDED, 65 check lines PASS. New: [BPVP-NEW-FLOOR-LAYOUT] PASS placements=24 floor cells=25574
+    in 44 voice boxes (every floor cell of the drawing lies in its room's sector). Peak memory 7.2 GB (was 4.8 GB).
+  LayoutChoiceFixture.Run: [BPVP-LAYOUT-CHOICE-FIXTURE] PASS commands=22, folder
+    TestResults/LayoutChoice/b1a3cc3fe5564093b4ccd73780fd9cd5. On all four: a one-floor round on layout 3, the new floor
+    shows alone without the elevator, each player at their entry, the survivor light or the monster's dark sight, a
+    voice sector at the entry, round voice with three sectors, the cameras off, the host accepted new-floor-one. The
+    end of the round brings back today's floor, its light and every object at its old place. This run also passes the
+    Floor 2 fence check from step 0 (round voice ID differs from the journey's Floor 2), which had not run before.
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/682dbf73843c41b39ed2461dcaa5581b).
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/9f2b3fad85ee4843a89e58c867315755).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk with graphics: PASS checks=376, the same five brightness values (survivor-lit 0.472,
+    survivor-dark 0.041, flashlight 0.056, monster-dark 0.121, dark sight 0.229).
+Review fixes, 2026-12-21. A fresh review of steps 0 to 1b asked for four fixes. A fifth problem came up while fixing.
+  1. The scene's sun lit the new floor. The layout now turns off every directional light outside it (SceneLights)
+     and turns them back on with today's Floor 1. Red: layout choice FAIL step=19 layout-check-new-floor: no sun lights
+     the new floor: 1 directional lights are on (TestResults/LayoutChoice/752adefc3b8644e88dba3f261f8c6c6a).
+  2. The saved-floor check missed glow colours and mesh contents. It now compares every shader property and every
+     vertex, texture coordinate and normal. Red: a changed glow colour and changed texture coordinates went unnoticed.
+     It skips URP's hidden _Color, _MainTex, _Glossiness, _GlossMapScale and _GlossyReflections (copies URP makes).
+  3. The layout fixture now sends real voice packets on Floor 2 and on the new floor (26 commands). Voice from the
+     player's own floor is heard; voice marked with another floor is dropped by the host. Red: with a planted mistake
+     (a client takes today's Floor 1 voice content on the new floor): FAIL step=21 layout-voice: voice on layout 3 was
+     not heard (TestResults/LayoutChoice/9fa068ebbbec4c99ae3d707422bfc44d).
+  4. Building the floor in memory left 1234 meshes and materials behind. The check now removes them. The room build's
+     peak memory fell from 7.2 GB to 4.4 GB.
+  5. New: with the sun off, the game's lit rooms were nearly black. Glowing materials had no emissive light flag, and
+     URP removes the glow keyword from a loaded material without one. The room build's own check loaded the saved
+     materials, and Unity saved all 100 glowing ones without glow. They now carry RealtimeEmissive. Realtime light
+     bouncing is off in the scene, so the glow stays on its own surface. Red: the saved-floor check: a material lost
+     its glow when Unity loaded it; the darkness check: Cell Row game=0.068 against 0.477.
+  New check: NewFloorOneAssets.CheckDarkness renders three spots in the game scene, the saved floor and the same floor
+  built from the drawing, with one plain camera at eye height (TestResults/NewFloorDarkness/).
+After the fixes, in one sequence:
+  BuildMac: BUILD SUCCEEDED, 65 check lines PASS, peak 4.4 GB.
+  LayoutChoiceFixture.Run: PASS commands=26 (TestResults/LayoutChoice/5d724e11767c4e679cb6407d73a69292).
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/55f220942f434e4faf5fff3fa65a6c21).
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/086be2fafed6442d9c2c428a5f83ea43).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS (finds a moved
+    block, a changed glow colour and changed texture coordinates; nothing left in memory).
+  FloorOneDraftChecks.Walk with graphics: PASS checks=376, the same five brightness values.
+  CheckDarkness: PASS. Game, saved floor and drawing: Cell Row lit 0.477, Dark Ward 0.042, dark sight in the Pillar
+    Ring 0.229. The full test floor with its lamps and things: 0.394, 0.042, 0.229.
+User-accepted: Bora walked the new floor in the game as survivor and as monster on 2026-12-21. It is as dark as the
+  test floor (decision 129).
+Pending: on Windows: the room build,
+  Test-EditorClients.ps1 and Test-CctvLifecycle.ps1 -LayoutChoice, -JourneyProgression, -Chase.

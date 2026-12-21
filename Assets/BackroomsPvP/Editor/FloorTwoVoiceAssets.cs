@@ -93,7 +93,7 @@ namespace BackroomsPvP.Editor
             var signs = rooms.FloorTwoSigns;
             if (signs == null || signs.activeSelf || !signs.transform.IsChildOf(rooms.Level.Facility.transform) ||
                 !EditorUtility.IsPersistent(rooms.FloorTwoCommunication) ||
-                !rooms.TryGetCommunication(1, out var first) || first.RoomCount != 3 ||
+                !rooms.TryGetCommunication(FloorLayouts.Base, out var first) || first.RoomCount != 3 ||
                 !rooms.TryGetCommunication(2, out var second) || second.RoomCount != 4)
                 throw new InvalidOperationException("Expected authored three- and four-sector footprints and inactive Floor 2 signs.");
 

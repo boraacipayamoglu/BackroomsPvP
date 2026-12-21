@@ -13,6 +13,8 @@ namespace BackroomsPvP
         public PvpStopReason Reason;
         public uint Round;
         public byte Floor;
+        // The authored layout the round shows (FloorLayouts). Floor is the step of the journey.
+        public byte Layout;
         public ulong Player0, Player1, Player2, Player3, Monster, Departed;
         public bool InProgress => Phase == PvpPhase.Running || Phase == PvpPhase.Intermission;
         public static PvpLobbyState Empty => new PvpLobbyState { Phase = PvpPhase.Lobby,
@@ -43,14 +45,14 @@ namespace BackroomsPvP
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Phase); serializer.SerializeValue(ref Reason); serializer.SerializeValue(ref Round);
-            serializer.SerializeValue(ref Floor);
+            serializer.SerializeValue(ref Floor); serializer.SerializeValue(ref Layout);
             serializer.SerializeValue(ref Player0); serializer.SerializeValue(ref Player1);
             serializer.SerializeValue(ref Player2); serializer.SerializeValue(ref Player3);
             serializer.SerializeValue(ref Monster); serializer.SerializeValue(ref Departed);
         }
 
         public bool Equals(PvpLobbyState other) => Phase == other.Phase && Reason == other.Reason && Round == other.Round &&
-            Floor == other.Floor &&
+            Floor == other.Floor && Layout == other.Layout &&
             Player0 == other.Player0 && Player1 == other.Player1 && Player2 == other.Player2 && Player3 == other.Player3 &&
             Monster == other.Monster && Departed == other.Departed;
     }

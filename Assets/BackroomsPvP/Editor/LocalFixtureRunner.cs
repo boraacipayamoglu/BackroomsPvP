@@ -16,8 +16,8 @@ namespace BackroomsPvP.Editor
         private static readonly Regex Failure = new Regex(@"\[BPVP-(?:CCTV-LIFECYCLE|NET-CONDITIONS)\] FAIL[^\n]*|\w+Exception:[^\n]*");
         private const int StepSeconds = 60;
 
-        // Returns the run folder under TestResults/<kind>/<guid>. Throws on the first failure.
-        public static string Run(string kind, IReadOnlyList<string> commands, ushort port)
+        // Returns the run folder under TestResults/<kind>/<guid>. Throws on the first failure. Extra flags go to every peer.
+        public static string Run(string kind, IReadOnlyList<string> commands, ushort port, params string[] extra)
         {
             if (commands == null || commands.Count == 0 || commands[commands.Count - 1] != "finish")
                 throw new ArgumentException("A fixture command list must end with finish.");
@@ -33,6 +33,7 @@ namespace BackroomsPvP.Editor
                 for (int slot = 0; slot < 4; slot++)
                 {
                     var args = new List<string> { "-batchmode", "-cctvLifecycleSlot", slot.ToString(), "-cctvLifecycleFolder", folder, "-lanPort", port.ToString() };
+                    args.AddRange(extra);
                     args.AddRange(slot == 0 ? new[] { "-lanHost", "-pvpLobby" } : new[] { "-lanJoin", "127.0.0.1" });
                     logs[slot] = Path.Combine(folder, "peer-" + slot + ".log");
                     peers[slot] = LocalPvpClients.StartProcessAt(player, logs[slot], true, args.ToArray());

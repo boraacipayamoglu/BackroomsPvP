@@ -23,7 +23,7 @@ namespace BackroomsPvP
         internal BoxCollider MapPickup { get; private set; }
         // The printed sheet for each floor, drawn from its walls by HandheldMapAssets.
         public FloorMapSheet FloorOneMap, FloorTwoMap;
-        internal FloorMapSheet MapSheet => Lobby.Floor == 2 ? FloorTwoMap : FloorOneMap;
+        internal FloorMapSheet MapSheet => Lobby.Layout == FloorLayouts.Ventilation ? FloorTwoMap : FloorOneMap;
         public bool HasMapSheets => FloorOneMap != null && FloorOneMap.IsFor(1) &&
             (Session == null || Session.Rooms == null || Session.Rooms.FloorTwoLayout == null ||
                 FloorTwoMap != null && FloorTwoMap.IsFor(2));
@@ -31,9 +31,10 @@ namespace BackroomsPvP
         private SecurityFloorMap MapAnchor => Session?.Rooms?.Level?.Facility?.SecurityMap;
 
         private GameObject mapRack;
-        private Vector3 MapHome(bool second)
+        private Vector3 MapHome(int layout)
         {
-            if (second)
+            // Floor 2 and the new Floor 1 keep the map beside their CCTV station.
+            if (layout != FloorLayouts.Base)
                 return CctvStationPosition + Devices.CctvPose.right * 1.05f + CctvStationFront * 0.18f;
             return MapAnchor.transform.position - MapAnchor.transform.forward * 0.20f - Vector3.up * 0.35f;
         }
@@ -68,14 +69,14 @@ namespace BackroomsPvP
             Destroy(shelfCollider);
             mapRack.GetComponent<Renderer>().sharedMaterial = Security.Doors[0].GetComponent<Renderer>().sharedMaterial;
             floorMap.OnValueChanged += FloorMapChanged;
-            ResetFloorMap(false);
+            ResetFloorMap(FloorLayouts.Base);
             DrawFloorMap();
         }
 
-        private void ResetFloorMap(bool second)
+        private void ResetFloorMap(int layout)
         {
             if (!IsServer || MapPickup == null) return;
-            Vector3 home = MapHome(second);
+            Vector3 home = MapHome(layout);
             floorMap.Value = new MapLocation(ulong.MaxValue, home);
         }
 
@@ -83,8 +84,8 @@ namespace BackroomsPvP
         private void DrawFloorMap()
         {
             if (MapPickup == null) return;
-            bool second = Lobby.Floor == 2;
-            mapRack.transform.SetPositionAndRotation(MapHome(second) - Vector3.up * 0.045f,
+            bool second = Lobby.Layout == FloorLayouts.Ventilation;
+            mapRack.transform.SetPositionAndRotation(MapHome(Lobby.Layout) - Vector3.up * 0.045f,
                 second ? Devices.CctvPose.rotation : MapAnchor.transform.rotation);
             mapRack.SetActive(PvpRunning);
             MapPickup.transform.position = floorMap.Value.Position;

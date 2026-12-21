@@ -54,7 +54,7 @@ namespace BackroomsPvP
         private void UpdateCctvCameraIndicators()
         {
             if (cameraIndicatorRoot == null) return;
-            cameraIndicatorRoot.SetActive(PvpEnabled);
+            cameraIndicatorRoot.SetActive(PvpEnabled && Session?.Rooms?.ShownLayout is not { HidesCameras: true });
             double now = IsSpawned ? NetworkManager.ServerTime.Time : 0;
             for (int i = 0; i < cameraLeds.Length; i++)
             {

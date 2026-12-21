@@ -17,6 +17,9 @@ namespace BackroomsPvP
                 session.GetComponent<NetworkManager>() != manager) return false;
             if(startingRoster.HasValue && (!RoundLifecycleRules.ValidRunningRoster(startingRoster.Value) ||
                 manager.ConnectedClients.Count!=4 || session.Rooms.PvpEntries==null || !session.Rooms.PvpEntries.IsValid))return false;
+            // A round on an authored layout starts at that layout's entries (FloorLayouts).
+            var layout = startingRoster.HasValue ? session.Rooms.LayoutFor(startingRoster.Value.Layout) : null;
+            if (startingRoster.HasValue && startingRoster.Value.Layout != FloorLayouts.Base && layout == null) return false;
             var candidate = new RoomResetPlan();
             foreach (var client in manager.ConnectedClients.Values)
             {
@@ -25,7 +28,8 @@ namespace BackroomsPvP
                 if (obj == null || !obj.IsSpawned || player == null || !player.IsSpawned || !player.IsServer || player.OwnerClientId != client.ClientId ||
                     !session.TryGetSpawnPosition(client.ClientId,out var feet)) return false;
                 // Keep admission-data preflight; PvP reset destinations come from the accepted new roles.
-                if(startingRoster.HasValue && !session.Rooms.PvpEntries.TryGetPosition(startingRoster.Value,client.ClientId,out feet))return false;
+                if(startingRoster.HasValue && !(layout != null ? layout.TryGetEntry(startingRoster.Value,client.ClientId,out feet) :
+                    session.Rooms.PvpEntries.TryGetPosition(startingRoster.Value,client.ClientId,out feet)))return false;
                 candidate.players.Add((player,feet));
             }
             if (candidate.players.Count == 0) return false;
@@ -37,7 +41,7 @@ namespace BackroomsPvP
         {
             plan = null;
             var entries = session.Rooms.PvpEntries;
-            var floor = session.Rooms.FloorTwoLayout;
+            var floor = session.Rooms.LayoutFor(next.Layout);
             if (entries == null || !entries.IsValid || roster == null || !roster.IsOpen ||
                 !RoundLifecycleRules.ValidRunningRoster(next)) return false;
 

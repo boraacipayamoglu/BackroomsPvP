@@ -40,8 +40,8 @@ namespace BackroomsPvP
         {
             if (Security == null || !Security.HasBindings(this)) return;
             baseCardStand = Security.Card.transform.position;
-            var floor = Session.Rooms.FloorTwoLayout;
-            cardStand = floor != null && floor.Showing ? floor.CardStand.position : baseCardStand;
+            var floor = Session.Rooms.ShownLayout;
+            cardStand = floor != null ? floor.CardStand.position : baseCardStand;
             cardView = Security.Card.GetComponent<Renderer>();
             securityDoorViews = new Renderer[SecurityAccessLayout.DoorCount];
             for (int i = 0; i < securityDoorViews.Length; i++) securityDoorViews[i] = Security.Doors[i].GetComponent<Renderer>();

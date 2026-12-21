@@ -64,7 +64,7 @@ namespace BackroomsPvP
                     Require(!session.Rooms.FloorTwoSigns.activeSelf &&
                         !session.Rooms.FloorTwoLayout.gameObject.activeSelf &&
                         session.Rooms.FloorTwoLayout.BaseGeometry.activeSelf &&
-                        session.Rooms.TryGetVoiceProfile(new Vector3(38, 0.1f, 47), 1, out int firstSector, out _) &&
+                        session.Rooms.TryGetVoiceProfile(new Vector3(38, 0.1f, 47), FloorLayouts.Base, out int firstSector, out _) &&
                         firstSector == 3, "Floor 1 inherited Floor 2 voice or signs");
                     break;
                 case "journey-voice-prime": case "journey-voice-stale": case "journey-voice-fresh":

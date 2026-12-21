@@ -94,6 +94,7 @@ namespace BackroomsPvP
         {
             var next = Lobby;
             next.Floor = 2;
+            next.Layout = FloorLayouts.Ventilation;
             next.Phase = PvpPhase.Running;
             if (!ResetTestWorld(next, nextFloor: true))
             {

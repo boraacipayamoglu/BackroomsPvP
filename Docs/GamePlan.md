@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **FOOTSTEPS-v71**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **FLOOR-CHOICE-v72**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -203,7 +203,8 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 3. Build the chase in four slices with adjustable numbers and automatic checks: speeds, sprint, lunge and footsteps. Built and automatically verified (FOOTSTEPS-v71). Bora tries each slice. [Chase guide](ChaseTestGuide.md)
 4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 5. Decide the other open decisions in section 6, in order. Record each one the same way.
-6. Build the puzzle of the new Floor 1 from section 4 (decision 120).
+6. Build the puzzle of the new Floor 1 from section 4 (decision 120). It is built on the test floor (decisions 125 to 127).
+7. Bring the new Floor 1 into the game in the steps of the [new floor plan](NewFloorPlan.md) (decision 128). Steps 0 to 1b are built, and Bora accepted the darkness on 2026-12-21. The new floor has no shifting wall and no test panel; CCTV stays. The shifting wall stays on Floor 2 (decision 129). Friends play today's Floor 1 before they play the new one.
 
 ## Where things live
 

@@ -12,7 +12,7 @@ namespace BackroomsPvP.Editor
         // Every check that needs no Play mode in one start of Unity: the puzzle's rules, the drawing and the built scene.
         public static void Quick()
         {
-            StonePuzzleChecks.Run(); FloorOneMapChecks.Run(); Scene();
+            StonePuzzleChecks.Run(); FloorOneMapChecks.Run(); Scene(); NewFloorOneAssets.CheckSavedDetectsChange();
         }
 
         private static void CheckPuzzleObjects(Transform root, FloorOneMap map, Action<bool, string> check)

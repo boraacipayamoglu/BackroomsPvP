@@ -58,7 +58,7 @@ namespace BackroomsPvP
         private void CreateHeldMap(RoomTestRun run)
         {
             var sheet = run.MapSheet;
-            if (sheet == null || !sheet.IsFor(run.Lobby.Floor == 2 ? 2 : 1)) return;
+            if (sheet == null || !sheet.IsFor(run.Lobby.Layout == FloorLayouts.Ventilation ? 2 : 1)) return;
             heldSheet = sheet;
             heldMap = new GameObject("Handheld sector map");
             heldMap.transform.SetParent(LocalCamera.transform, false);

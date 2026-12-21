@@ -31,8 +31,10 @@ namespace BackroomsPvP.Editor
         [Serializable] internal sealed class Doorway { public string n; public float[] r; }   // an open doorway: a frame and the wall above 2.4 m
         // A place at a wall: the free floor in front of it, and the side of that floor where the wall is (N, E, S or W).
         [Serializable] internal sealed class WallPlace { public string n, side; public float[] r; }
+        [Serializable] internal sealed class Sector { public string n; public float[] r; }   // a radio sector as drawn: A, B or C
         [Serializable] internal sealed class Picture { public string file; public float x0, y0, k; }     // pixel = (x0 + x*k, y0 - z*k) from the top left
         public Room[] rooms; public Block[] solids, mesh; public Spot[] items, landmarks; public Door[] doors; public Gate[] gates; public Bar[] bars; public Doorway[] doorways; public Picture[] picture;
+        public Sector[] sectors;
         public WallPlace[] stones, exitdoor;      // the stone puzzle: the five walls one of which hides the stones, and the door of the Exit hall
 
         internal readonly struct Face
@@ -198,9 +200,14 @@ namespace BackroomsPvP.Editor
         {
             var cells = roomOf.Where(p => p.Value.n == room).Select(p => p.Key).ToList();
             if (cells.Count == 0) throw new InvalidOperationException("New Floor 1 drawing: no room is called " + room);
-            var average = new Vector3(cells.Average(c => Centre(c).x), 0, cells.Average(c => Centre(c).z));
-            var gate = new HashSet<Vector2Int>(bars.SelectMany(b => Cells(b.r)));   // never in a gateway, where a closed gate stands
-            return Centre(Nearest(Body().Where(c => roomOf[c].n == room && !gate.Contains(c)).DefaultIfEmpty(Nearest(Body(), average)), average));
+            return Near(room, new Vector3(cells.Average(c => Centre(c).x), 0, cells.Average(c => Centre(c).z)));
+        }
+
+        // The place in a room nearest to a point where a body fits, never in a gateway, where a closed gate stands.
+        internal Vector3 Near(string room, Vector3 point)
+        {
+            var gate = new HashSet<Vector2Int>(bars.SelectMany(b => Cells(b.r)));
+            return Centre(Nearest(Body().Where(c => roomOf[c].n == room && !gate.Contains(c)).DefaultIfEmpty(Nearest(Body(), point)), point));
         }
 
         // Toward the wall of a wall place, as a step on the grid.

@@ -61,23 +61,30 @@ namespace BackroomsPvP
 
         private void UpdateFloorSigns(PvpLobbyState state)
         {
-            bool show = state.Phase == PvpPhase.Running && state.Floor == 2;
-            ApplyJourneyLayout(show);
+            // A round shows its layout; the lobby and the elevator ride show today's Floor 1.
+            byte shown = state.Phase == PvpPhase.Running ? state.Layout : FloorLayouts.Base;
+            ApplyLayout(shown);
+            var manager = NetworkManager;
+            Session?.Rooms?.ShownLayout?.ApplyLight(manager != null && manager.IsConnectedClient && state.Monster == manager.LocalClientId);
             if (Elevator != null)
             {
                 Elevator.gameObject.SetActive(state.Floor == 1 && state.InProgress);
                 Exit?.RefreshLabel();
             }
             var signs = Session != null && Session.Rooms != null ? Session.Rooms.FloorTwoSigns : null;
-            if (signs != null) signs.SetActive(show);
+            if (signs != null) signs.SetActive(shown == FloorLayouts.Ventilation);
         }
 
-        private void ApplyJourneyLayout(bool show)
+        // Shows one layout (FloorLayouts). A showing layout is hidden first, so today's floor gets its own places back.
+        private void ApplyLayout(byte id)
         {
             var rooms = Session != null ? Session.Rooms : null;
-            var layout = rooms != null ? rooms.FloorTwoLayout : null;
-            if (layout == null || layout.Showing == show || show && !layout.HasBindings(rooms)) return;
-            layout.Show(show);
+            if (rooms == null) return;
+            var target = rooms.LayoutFor(id);
+            var shown = rooms.ShownLayout;
+            if (shown == target || target != null && !target.HasBindings(rooms)) return;
+            if (shown != null) shown.Show(false);
+            if (target != null) target.Show(true);
             if (wallView != null)
             {
                 wallView.Relocate();
@@ -86,7 +93,7 @@ namespace BackroomsPvP
             if (defenseView != null) PlaceDefense();
             if (stationRoot != null) PlaceCctvStation();
             if (cameraIndicatorRoot != null) PlaceCctvCameras();
-            cardStand = show ? layout.CardStand.position : baseCardStand;
+            cardStand = target != null ? target.CardStand.position : baseCardStand;
             Physics.SyncTransforms();
         }
 
@@ -124,18 +131,25 @@ namespace BackroomsPvP
             return StartPvpRound(Random.Range(0, 4), twoFloors: true);
         }
 
-        private bool StartPvpRound(int monsterIndex, bool twoFloors = false)
+        // One round on the new Floor 1 (decision 128, step 1b).
+        public bool TryStartNewFloorRound() => StartPvpRound(Random.Range(0, 4), false, FloorLayouts.NewFloorOne);
+
+        private bool StartPvpRound(int monsterIndex, bool twoFloors = false, byte layout = FloorLayouts.Base)
         {
-            if ((twoFloors && Elevator == null) || !IsHost || !PvpEnabled || JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
+            // A journey starts on today's Floor 1; a one-floor round may show any authored layout.
+            if (twoFloors && layout != FloorLayouts.Base || layout != FloorLayouts.Base && Session?.Rooms?.LayoutFor(layout) == null ||
+                (twoFloors && Elevator == null) || !IsHost || !PvpEnabled || JourneyInProgress || transitionInProgress || NetworkManager.ShutdownInProgress ||
                 NetworkManager.ConnectedClients.Count != LanSession.PlayerLimit) return false;
             var current = ReadRoster(Lobby);
             if (!RoundLifecycleRules.TryStart(current,Stamp,monsterIndex,out var started,out uint nextStamp) ||
-                !TryPrepareJourneyRoster(started,out var roster) || !ResetTestWorld(started)) return false;
-            acceptedJourneyRoster?.Close(); acceptedJourneyRoster = roster;
+                !TryPrepareJourneyRoster(started,out var roster)) return false;
             started.Floor = twoFloors ? (byte)1 : (byte)0;
+            started.Layout = layout;
+            if (!ResetTestWorld(started)) return false;
+            acceptedJourneyRoster?.Close(); acceptedJourneyRoster = roster;
             stamp.Value = nextStamp; // New generation invalidates all previously queued gameplay requests.
             lobby.Value = started;
-            Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster);
+            Debug.Log("[BPVP-LOBBY] Started role test round=" + started.Round + " monster=" + started.Monster + " layout=" + started.Layout);
             return true;
         }
 
@@ -199,7 +213,7 @@ namespace BackroomsPvP
                 return;
             }
             int depth = GUI.depth; GUI.depth = -20;
-            float lobbyHeight = Mathf.Min(360, Screen.height);
+            float lobbyHeight = Mathf.Min(390, Screen.height);
             GUILayout.BeginArea(new Rect((Screen.width - 420) * 0.5f, (Screen.height - lobbyHeight) * 0.5f, 420, lobbyHeight), GUI.skin.box);
             GUILayout.Label("PVP LOBBY | " + Lobby.Count + "/4 players ready");
 #if UNITY_EDITOR || DEBUG
@@ -213,6 +227,8 @@ namespace BackroomsPvP
             GUILayout.Label("One random monster and three survivors on start.");
             bool entriesReady=Session!=null && Session.Rooms!=null && Session.Rooms.PvpEntries!=null && Session.Rooms.PvpEntries.IsValid;
             bool contentReady=Session!=null && Session.Rooms!=null && Session.Rooms.TryGetContentIdentity(out _);
+            var newFloor = contentReady ? Session.Rooms.NewFloorLayout : null;
+            bool newFloorReady = newFloor != null && newFloor.HasBindings(Session.Rooms);
             if(IsHost && !contentReady)GUILayout.Label("Floor content identity is missing, invalid or unsupported. Repair the scene before starting.");
             if(IsHost && !entriesReady)GUILayout.Label("PvP start positions are missing or invalid. Repair the scene before starting.");
             if (Lobby.Reason == PvpStopReason.PlayerLeft)
@@ -229,6 +245,8 @@ namespace BackroomsPvP
             GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady && contentReady;
             if (GUILayout.Button("Start PvP test")) TryStartPvpRound();
             if (GUILayout.Button("Start two-floor journey")) TryStartJourney();
+            GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady && contentReady && newFloorReady;
+            if (GUILayout.Button("Start new Floor 1 test")) TryStartNewFloorRound();
             GUI.enabled = previous;
 #if UNITY_EDITOR || DEBUG
             if (IsHost && Debug.isDebugBuild && GUILayout.Button("Navigation trials")) showTrialOptions = true;
@@ -240,6 +258,7 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
         public bool StartTestPvpRound(int monsterIndex) => Debug.isDebugBuild && StartPvpRound(monsterIndex);
         public bool StartTestJourney(int monsterIndex) => Debug.isDebugBuild && StartPvpRound(monsterIndex, twoFloors: true);
+        public bool StartTestPvpRound(int monsterIndex, byte layout) => Debug.isDebugBuild && StartPvpRound(monsterIndex, false, layout);
 #endif
     }
 }

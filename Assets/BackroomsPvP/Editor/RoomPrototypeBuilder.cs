@@ -158,6 +158,8 @@ namespace BackroomsPvP.Editor
             LabyrinthFitAssets.CheckWiring();
             LabyrinthWallFixAssets.CheckWiring();
             HandheldMapAssets.CheckWiring();
+            NewFloorOneAssets.CheckSaved();
+            NewFloorOneAssets.CheckLayout();
             ChaseChecks.Run();
             ChaseAssets.CheckWiring();
             LevelBlockoutChecks.Run();

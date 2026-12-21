@@ -11,10 +11,11 @@ namespace BackroomsPvP
         private ulong topologyId;
         public VoiceContext CommunicationContext => communicationContext;
         public bool PartyVoice => HasCurrentVoiceContext && communicationContext.Scope==VoiceScope.Party;
-        private int SpatialFloor => RoomTestRun.Active is { PvpRunning: true } run &&
-            run.Session != null && run.Session.Rooms == roomLayout ? run.Lobby.Floor : 0;
+        // The layout whose voice areas a running round uses (FloorLayouts).
+        private int SpatialLayout => RoomTestRun.Active is { PvpRunning: true } run &&
+            run.Session != null && run.Session.Rooms == roomLayout ? run.Lobby.Layout : FloorLayouts.Base;
         private FloorCommunicationDefinition SpatialCommunication => !AutomaticRooms?FloorCommunicationDefinition.ThreeRoomPrototype:
-            roomLayout.TryGetCommunication(SpatialFloor, out var definition)?definition:null;
+            roomLayout.TryGetCommunication(SpatialLayout, out var definition)?definition:null;
         private bool HasCurrentVoiceContext => hasCommunicationContext && communicationContext.IsUsable && communicationContext.Equals(LiveVoiceContext);
         private VoiceContext LiveVoiceContext
         {
@@ -37,13 +38,14 @@ namespace BackroomsPvP
         private ulong RoundTopology(RoomTestRun run)
         {
             var definition = SpatialCommunication;
-            return definition == null ? 0 : TopologyFor(run, definition, run.Lobby.Floor);
+            return definition == null ? 0 : TopologyFor(run, definition, run.Lobby.Layout, run.Lobby.Floor);
         }
 
-        private ulong TopologyFor(RoomTestRun run, FloorCommunicationDefinition definition, int floor)
+        // The content comes from the layout; the ID also fences the journey's floors from each other.
+        private ulong TopologyFor(RoomTestRun run, FloorCommunicationDefinition definition, int layout, int floor)
         {
             FloorContentIdentity content = run.AcceptedContent;
-            if (!manager.IsServer && !roomLayout.TryGetContentIdentity(floor, out content)) return 0;
+            if (!manager.IsServer && !roomLayout.TryGetContentIdentity(layout, out content)) return 0;
             if (content == null) return 0;
             if (topologyDefinition != definition || topologyLayout != content.ResultTag || topologyFloor != floor)
             {

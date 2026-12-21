@@ -32,7 +32,7 @@ namespace BackroomsPvP
                 acceptedJourneyRoster?.Close();
                 lastResult.Value = result;
                 stamp.Value = nextStamp;
-                if (Lobby.Floor == 2 && Session.Rooms.FloorTwoLayout != null)
+                if (Lobby.Layout != FloorLayouts.Base)
                     foreach (var client in NetworkManager.ConnectedClients.Values)
                         if (client.ClientId != departed && client.PlayerObject != null &&
                             client.PlayerObject.TryGetComponent<LanPlayer>(out var player) &&
@@ -66,21 +66,27 @@ namespace BackroomsPvP
                 return false;
             }
             RoomResetPlan plan;
+            byte layout = startingRoster.HasValue ? startingRoster.Value.Layout : FloorLayouts.Base;
+            if (nextFloor && (!startingRoster.HasValue || acceptedContent == null || !content.ResultTag.Equals(acceptedContent.ResultTag)))
+            {
+                UnityEngine.Debug.LogWarning("[BPVP-JOURNEY] Current floor identity changed before departure.");
+                return false;
+            }
+            if (layout != FloorLayouts.Base)
+            {
+                // The layout the round goes to must be whole before anything changes: bindings, content and voice areas.
+                var rooms = Session.Rooms;
+                var destination = rooms.LayoutFor(layout);
+                if (destination == null || !destination.HasBindings(rooms) ||
+                    !rooms.TryGetContentIdentity(layout, out content) || !rooms.TryGetCommunication(layout, out _))
+                {
+                    UnityEngine.Debug.LogWarning((nextFloor ? "[BPVP-JOURNEY] Destination" : "[BPVP-LOBBY] Round") +
+                        " layout, content or voice bounds are invalid: layout=" + layout);
+                    return false;
+                }
+            }
             if (nextFloor)
             {
-                if (!startingRoster.HasValue || acceptedContent == null || !content.ResultTag.Equals(acceptedContent.ResultTag))
-                {
-                    UnityEngine.Debug.LogWarning("[BPVP-JOURNEY] Current floor identity changed before departure.");
-                    return false;
-                }
-                var rooms = Session.Rooms;
-                if ((rooms.FloorTwoLayout != null && !rooms.FloorTwoLayout.HasBindings(rooms)) ||
-                    !rooms.TryGetContentIdentity(startingRoster.Value.Floor, out content) ||
-                    !rooms.TryGetCommunication(startingRoster.Value.Floor, out _))
-                {
-                    UnityEngine.Debug.LogWarning("[BPVP-JOURNEY] Destination layout, content or voice bounds are invalid.");
-                    return false;
-                }
                 if (!RoomResetPlan.TryCreateForNextFloor(Session, NetworkManager, startingRoster.Value, acceptedJourneyRoster, out plan))
                 {
                     UnityEngine.Debug.LogWarning("[BPVP-JOURNEY] Destination player entry preflight failed.");
@@ -92,7 +98,7 @@ namespace BackroomsPvP
             try
             {
                 if(startingRoster.HasValue)acceptedContent=content;
-                if (nextFloor) ApplyJourneyLayout(true);
+                if (startingRoster.HasValue) ApplyLayout(layout); // Before the players move, so they land on the shown floor.
                 // Preserve the characterized order: move players before closing the exit/wall.
                 plan.ApplyPlayers();
                 Terminal.ResetOnServer(); Panel.ResetOnServer();
@@ -100,7 +106,7 @@ namespace BackroomsPvP
                 station.Value = Station.Change(ulong.MaxValue);
                 shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
                 ResetSecurityAccess(nextFloor);
-                ResetFloorMap(nextFloor);
+                ResetFloorMap(layout);
                 escapeFinale.Value = Finale.Reset();
                 if(startingRoster.HasValue)acceptedPuzzleId=Terminal.PuzzleId;
                 return true;

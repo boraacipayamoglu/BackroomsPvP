@@ -58,7 +58,7 @@ namespace BackroomsPvP.Editor
             if (rooms == null || !rooms.HasValidVoiceBounds)
                 throw new InvalidOperationException("Expected an explicitly bound base communication footprint.");
             var bounds=rooms.VoiceBounds;var position=bounds.transform.position;string name=bounds.name;
-            int expectedCount = rooms.FloorTwoVoiceBounds == null ? 1 : 2;
+            int expectedCount = 1 + (rooms.FloorTwoVoiceBounds == null ? 0 : 1) + (rooms.NewFloorVoiceBounds == null ? 0 : 1);
             if (rooms.GetComponentsInChildren<RoomVoiceBounds>(true).Length != expectedCount)
                 throw new InvalidOperationException("Unexpected unbound communication footprint.");
             string serialized = JsonUtility.ToJson(bounds);

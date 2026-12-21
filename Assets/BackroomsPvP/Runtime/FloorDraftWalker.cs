@@ -411,7 +411,7 @@ namespace BackroomsPvP
         public bool DarkSight { get; private set; }
 
         private const float LookSensitivity = 0.12f, PitchLimit = 85, TakeRange = 1.2f, DoorRange = 1.5f, Chest = 1.2f, RouteReach = 0.3f;
-        private static readonly Color DarkSightAmbient = new Color(0.45f, 0.45f, 0.5f);
+        public static readonly Color DarkSightAmbient = new Color(0.45f, 0.45f, 0.5f);
         private CharacterController controller;
         private ChaseStamina stamina;
         private float verticalVelocity, yaw, pitch;

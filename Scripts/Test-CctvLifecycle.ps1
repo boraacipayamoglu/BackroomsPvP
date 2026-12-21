@@ -32,6 +32,7 @@ param(
     [switch]$WallPresentation,
     [switch]$NavigationTrials,
     [switch]$Chase,
+    [switch]$LayoutChoice,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
@@ -65,6 +66,7 @@ if ($VoiceBounds) { $kind = 'VoiceBounds' + $(if ($NetworkConditions) { '-Networ
 if ($WallPresentation) { $kind = 'WallPresentation' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($NavigationTrials) { $kind = 'NavigationTrials' }
 if ($Chase) { $kind = 'Chase' }
+if ($LayoutChoice) { $kind = 'LayoutChoice'; $SessionTrace=$true }
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
@@ -138,19 +140,8 @@ try {
     }
     if ($JourneyProgression) {
         # flashlight-first: the first F press after round start, after a rescue and after the elevator ride.
-        $journeyCapture = @('place-attack','capture','place-rescue','rescue','flashlight-first','protection-expired','place-attack','eliminate')
-        $commands = @('ready','journey-start','flashlight-first','journey-voice-prime') + $journeyCapture + @('target-client3','place-attack','capture',
-            'journey-code-position','journey-solve','journey-land','party-intermission','journey-arrived','flashlight-first','journey-voice-stale','journey-voice-fresh',
-            'journey-radio-a','journey-radio-b','journey-radio-c','journey-radio-d','journey-radio-d-to-c','journey-radio-c-to-d',
-            'station-place-peer2','station-enter2','station-warning7','station-exit2',
-            'zone-place-switch','zone-activate','zone-place-fuse','zone-break','zone-place-repair','zone-repair',
-            'journey-code-position','journey-stale-code','journey-solve','journey-land','journey-final-result',
-            'journey-start-return','journey-code-position','journey-solve','journey-land','journey-vote-before-return','journey-return','journey-arrived',
-            'end-round','ready',
-            'journey-start-client-monster','journey-code-position','journey-solve','journey-land','journey-interrupt',
-            'rejoin-client','ready','journey-start','journey-code-position','journey-solve','journey-partial-boarding',
-            'journey-land','journey-ready-except-one','journey-last-rider-leaves',
-            'stop-host','finish')
+        # The Editor runner (BackroomsPvP.Editor.JourneyProgressionFixture.Run) reads the same list, also on the Mac.
+        $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\JourneyProgressionFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
     }
     if ($SecurityAccess) {
         $commands = @('ready','start-client','security-initial','security-monster-light','security-deny-door',
@@ -384,6 +375,10 @@ try {
             'journey-code-position','journey-solve','journey-land','security-ride','map-new-floor','map-pickup1','map-read') + $dots +
             @('map-carrier-leaves','stop-host','finish')
     }
+    if ($LayoutChoice) {
+        # The Editor runner (BackroomsPvP.Editor.LayoutChoiceFixture.Run) reads the same list, also on the Mac.
+        $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\LayoutChoiceFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    }
     if ($Chase) {
         # The Editor runner (BackroomsPvP.Editor.ChaseFixture.Run) reads the same list, also on the Mac.
         $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\ChaseFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
@@ -503,6 +498,7 @@ try {
     if ($FieldMap) { $cases='single-owner-map,carrier-marker,printed-walls-and-dot-at-eight-check-points,capture-drop-both,recovery,floor-local-reset' }
     if ($JourneyCard) { $cases='elevator-carrier-retained,arrival-lock-reset,owner-unlock,left-behind-unavailable,journey-restart,carrier-departure' }
     if ($Chase) { $cases = 'chase-rules-in-four-players' }
+    if ($LayoutChoice) { $cases = 'layout-round-start,layout-round-end,base-round,monster-departure,journey-after-layout' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

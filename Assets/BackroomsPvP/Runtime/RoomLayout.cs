@@ -16,6 +16,10 @@ namespace BackroomsPvP
         public RoomVoiceBounds FloorTwoVoiceBounds;
         public GameObject FloorTwoSigns;
         public JourneyFloorLayout FloorTwoLayout;
+        // The new Floor 1 (decision 128): its own layout and voice areas; its sectors use today's three-sector voice.
+        public FloorCommunicationAsset NewFloorCommunication;
+        public RoomVoiceBounds NewFloorVoiceBounds;
+        public JourneyFloorLayout NewFloorLayout;
         public PrototypeLevelLayout Level;
         public const float RoomWidth = 10f, HalfDepth = 5f, DoorHalfWidth = 1.5f;
 
@@ -33,8 +37,19 @@ namespace BackroomsPvP
         {
             identity=null;return isActiveAndEnabled && Content!=null && Content.TryGetCurrentIdentity(out identity);
         }
-        public bool TryGetContentIdentity(int floor, out FloorContentIdentity identity) =>
-            floor == 2 && FloorTwoLayout != null ? FloorTwoLayout.TryGetIdentity(out identity) : TryGetContentIdentity(out identity);
+        // The content of a layout (FloorLayouts): an authored layout's own identity, or today's Floor 1.
+        public bool TryGetContentIdentity(int layout, out FloorContentIdentity identity) =>
+            LayoutFor(layout) is { } authored ? authored.TryGetIdentity(out identity) : TryGetContentIdentity(out identity);
+
+        // The authored layout behind a layout ID (FloorLayouts); null for today's Floor 1.
+        public JourneyFloorLayout LayoutFor(int layout) =>
+            layout == FloorLayouts.Ventilation ? FloorTwoLayout : layout == FloorLayouts.NewFloorOne ? NewFloorLayout : null;
+        // The authored layout that is showing, or null while today's Floor 1 shows.
+        public JourneyFloorLayout ShownLayout => FloorTwoLayout != null && FloorTwoLayout.Showing ? FloorTwoLayout :
+            NewFloorLayout != null && NewFloorLayout.Showing ? NewFloorLayout : null;
+        public byte IdOf(JourneyFloorLayout layout) =>
+            layout == null ? FloorLayouts.Base : layout == FloorTwoLayout ? FloorLayouts.Ventilation :
+            layout == NewFloorLayout ? FloorLayouts.NewFloorOne : FloorLayouts.Base;
 
         public bool HasValidCommunication => TryGetCommunication(out _);
         public bool TryGetCommunication(out FloorCommunicationDefinition definition)
@@ -47,9 +62,18 @@ namespace BackroomsPvP
             return false;
         }
 
-        public bool TryGetCommunication(int floor, out FloorCommunicationDefinition definition)
+        public bool TryGetCommunication(int layout, out FloorCommunicationDefinition definition)
         {
-            if (!UsesFloorTwoVoice(floor)) return TryGetCommunication(out definition);
+            if (layout == FloorLayouts.NewFloorOne)
+            {
+                definition = null;
+                if (!OwnsBounds(NewFloorVoiceBounds) || !NewFloorVoiceBounds.IsValid || !NewFloorVoiceBounds.HasAuthoredRegions ||
+                    NewFloorCommunication == null || !NewFloorCommunication.TryGetSameSectorDefinition(3, out var sectors) ||
+                    !NewFloorVoiceBounds.Matches(sectors)) return false;
+                definition = sectors;
+                return true;
+            }
+            if (!UsesFloorTwoVoice(layout)) return TryGetCommunication(out definition);
             definition = null;
             if (!OwnsBounds(FloorTwoVoiceBounds) || !FloorTwoVoiceBounds.IsValid || !FloorTwoVoiceBounds.HasAuthoredRegions ||
                 FloorTwoCommunication == null || !FloorTwoCommunication.TryGetSameSectorDefinition(4, out var candidate) ||
@@ -58,17 +82,17 @@ namespace BackroomsPvP
             return true;
         }
 
-        private bool UsesFloorTwoVoice(int floor) => floor == 2 &&
+        private bool UsesFloorTwoVoice(int layout) => layout == FloorLayouts.Ventilation &&
             (FloorTwoCommunication != null || FloorTwoVoiceBounds != null || FloorTwoSigns != null);
 
         public bool TryGetVoiceProfile(Vector3 feet,out int room,out int area)
             => TryGetVoiceProfile(feet, 0, out room, out area);
 
-        public bool TryGetVoiceProfile(Vector3 feet, int floor, out int room, out int area)
+        public bool TryGetVoiceProfile(Vector3 feet, int layout, out int room, out int area)
         {
             room=0;area=-1;
-            var bounds = UsesFloorTwoVoice(floor) ? FloorTwoVoiceBounds : VoiceBounds;
-            if (!TryGetCommunication(floor, out var definition) || !OwnsBounds(bounds) ||
+            var bounds = BoundsFor(layout);
+            if (!TryGetCommunication(layout, out var definition) || !OwnsBounds(bounds) ||
                 !bounds.TryGetRegion(feet, out int found, out int acoustic)) return false;
             if (found == 0) return true;
             if (!bounds.HasAuthoredRegions && !definition.TryGetSingleAcousticArea(found, out acoustic)) return false;
@@ -76,6 +100,10 @@ namespace BackroomsPvP
             area = acoustic;
             return true;
         }
+
+        // The voice areas of a layout (FloorLayouts).
+        private RoomVoiceBounds BoundsFor(int layout) => layout == FloorLayouts.NewFloorOne ? NewFloorVoiceBounds :
+            UsesFloorTwoVoice(layout) ? FloorTwoVoiceBounds : VoiceBounds;
 
         private bool OwnsBounds(RoomVoiceBounds bounds) => isActiveAndEnabled && bounds != null &&
             bounds.transform != transform && bounds.transform.IsChildOf(transform);
@@ -85,7 +113,7 @@ namespace BackroomsPvP
         public bool TryGetVoiceRoom(Vector3 feet, out int room)
         {
             room = 0;
-            var bounds = FloorTwoLayout != null && FloorTwoLayout.Showing ? FloorTwoVoiceBounds : VoiceBounds;
+            var bounds = BoundsFor(IdOf(ShownLayout));
             return OwnsBounds(bounds) && bounds.TryGetRegion(feet, out room, out _);
         }
 

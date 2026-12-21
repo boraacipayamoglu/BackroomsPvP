@@ -48,9 +48,9 @@ namespace BackroomsPvP
         }
         private void PlaceDefense()
         {
-            var floor = Session.Rooms.FloorTwoLayout;
+            var floor = Session.Rooms.ShownLayout;
             defenseView.transform.localPosition = Vector3.zero;
-            if (floor != null && floor.Showing)
+            if (floor != null)
                 defenseView.transform.position += floor.DefenseZone.position - defenseView.Zone.transform.position;
             Place(defenseView.SwitchTarget.transform, defenseView.SwitchText.transform, Devices.DefenseSwitch,
                 DefensePrefab.SwitchTarget.transform, DefensePrefab.SwitchText.transform);

@@ -127,7 +127,7 @@ namespace BackroomsPvP
             int room = 0,area=-1;
             if (manager.ConnectedClients.TryGetValue(profile.Id, out var client) &&
                 client.PlayerObject != null && client.PlayerObject.IsSpawned)
-                roomLayout.TryGetVoiceProfile(client.PlayerObject.transform.position, SpatialFloor, out room, out area);
+                roomLayout.TryGetVoiceProfile(client.PlayerObject.transform.position, SpatialLayout, out room, out area);
             bool changed = profile.Room != room || profile.Area != area;
             profile.Room = room; profile.Area = area;
             return changed;
@@ -226,8 +226,9 @@ namespace BackroomsPvP
             // the packet's topology; playback still requires the local lobby and voice context to agree.
             if (room == 4)
                 return context.Scope == VoiceScope.Round && context.IsUsable && RoomTestRun.Active != null &&
-                    roomLayout.TryGetCommunication(2, out var floorTwo) && floorTwo.AcceptsSpatialProfile(room, area) &&
-                    context.Topology == TopologyFor(RoomTestRun.Active, floorTwo, 2);
+                    roomLayout.TryGetCommunication(FloorLayouts.Ventilation, out var floorTwo) && floorTwo.AcceptsSpatialProfile(room, area) &&
+                    (context.Topology == TopologyFor(RoomTestRun.Active, floorTwo, FloorLayouts.Ventilation, 2) ||
+                     context.Topology == TopologyFor(RoomTestRun.Active, floorTwo, FloorLayouts.Ventilation, 0));
             return roomLayout.isActiveAndEnabled && roomLayout.Communication!=null &&
                 roomLayout.Communication.TryGetDefinition(out var definition,out _) && definition.AcceptsSpatialProfile(room,area);
         }
@@ -290,7 +291,7 @@ namespace BackroomsPvP
             {
                 if (sender.Role != VoiceRole.Survivor || sender.LifeState != VoiceLifeState.Free ||
                     !TryGetCameraSpeaker(from, cameraRevision, out var position) ||
-                    !roomLayout.TryGetVoiceProfile(position, SpatialFloor, out int room, out int area)) { DroppedPackets++; return; }
+                    !roomLayout.TryGetVoiceProfile(position, SpatialLayout, out int room, out int area)) { DroppedPackets++; return; }
                 sender = new VoiceParticipant(from, sender.Role, sender.LifeState, room, area, position);
             }
             double now = Time.realtimeSinceStartupAsDouble;

@@ -43,6 +43,8 @@ namespace BackroomsPvP
                 if (!isActiveAndEnabled || !ValidFrame(transform) || Owner==null || !Owner.isActiveAndEnabled || Owner.CctvCameras!=this ||
                     transform==Owner.transform || !transform.IsChildOf(Owner.transform) ||
                     Feeds==null || Feeds.Length!=CctvRules.CameraCount) return false;
+                // A layout without camera places has no cameras (new floor plan, step 1d).
+                if (Owner.ShownLayout is { HidesCameras: true }) return false;
                 for (int i = 0; i < CctvRules.CameraCount; i++)
                 {
                     var feed=Feeds[i];var anchor = Anchor(i);var signal=Signal(i);
@@ -52,7 +54,7 @@ namespace BackroomsPvP
                     if(signal==null || signal==transform || !signal.gameObject.activeInHierarchy || !signal.IsChildOf(transform) ||
                         !ValidFrame(signal) || !Finite(signal.position.x) || !Finite(signal.position.y) || !Finite(signal.position.z) ||
                         signal.position.y<0.2f || signal.position.y>2.9f || signal==anchor)return false;
-                    bool secondFloor = Owner.FloorTwoLayout != null && Owner.FloorTwoLayout.Showing;
+                    bool secondFloor = Owner.ShownLayout != null;
                     if (!Owner.TryGetVoiceRoom(anchor.position, out int cameraSector) || cameraSector == 0 ||
                         !Owner.TryGetVoiceRoom(signal.position, out int signalSector) || signalSector != cameraSector ||
                         (!secondFloor && cameraSector != feed.Sector)) return false;

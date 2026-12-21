@@ -947,3 +947,16 @@ Bora tried the stone place on the test floor and likes how it feels. Bora thinks
 Bora tried the whole stone puzzle on the test floor. It is clear what to do. Searching for the glasses and the sheet is not a chore, and other things to find, such as the stun gun, will make exploring more rewarding. Cutting and hanging feel better, and Bora wants them much better later. Bora did not measure how long a game takes and thinks it is fine.
 
 Bora changed the fire room. A survivor takes a paper in the hand and puts it into the fire by hand. The wait between papers comes from the hand: it gets hot when it goes into the fire twice in a row. The papers burn faster. The numbers are first versions for Bora to judge: 0.7 seconds to put a paper in, 1.5 seconds to burn instead of 3, and a hand that is hot for 4 seconds after two papers within 4 seconds. Only the fire needs a cool hand. Each survivor has their own hand, so in the game two survivors can take turns. Replaces "one paper at a time". [Stone puzzle design](StonePuzzlePlan.md) · [Test floor guide](FloorOneTestGuide.md#the-stone-puzzle)
+
+## 128 - The new Floor 1 goes into the game beside today's Floor 1 (2026-12-21)
+
+Bora approved the plan for bringing the new Floor 1 into the real game for four players. It stands beside today's Floor 1, with its own button in the host's lobby, and is first played with today's code puzzle. Step 0 lets a round start on a chosen floor. Step 1 builds the floor with its light and the monster's dark sight, but without gates: the six locked openings stay closed and look like locked gates. Cameras and the electrical defense come after the first evening with friends on the new floor. That evening decides whether the gates or the stone puzzle come next. Friends play today's Floor 1 before they play the new one. Today's Floor 1 and its tests stay until the new floor replaces it. A council of five AI reviewers argued the plan before Bora approved it. [New floor plan](NewFloorPlan.md)
+
+## 129 - The new Floor 1 has no shifting wall and no test panel; CCTV stays (2026-12-21)
+
+Bora walked the new Floor 1 in the game as survivor and as monster. It is as dark as the test floor. Step 1b is accepted.
+
+Bora chose to leave the shifting wall and the test panel out of the new Floor 1. Step 1c does not place them there, and nothing on the new floor waits for them. CCTV stays: step 1d still gives the new floor its camera places and the Security seat. Bora chose to keep the shifting wall on Floor 2. Today's Floor 1 keeps its shifting wall and test panel until the switch in step 6; after it, the shifting wall stays only on Floor 2.
+
+[New floor plan](NewFloorPlan.md) · [Verification](Verification/NewFloorEvidence.txt)
+

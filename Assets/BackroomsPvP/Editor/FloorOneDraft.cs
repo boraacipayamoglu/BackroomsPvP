@@ -42,7 +42,20 @@ namespace BackroomsPvP.Editor
             Debug.Log("[BPVP-FLOOR1] Built the new Floor 1 test floor from " + Drawing + ". Press Play to walk; it is not saved.");
         }
 
+        // Which pieces a build gets (Docs/NewFloorPlan.md, step 1a). The test floor walks alone with its card doors, working
+        // gates, marks, things and puzzle. The game gets the shell that the game's own objects go into later: at the 20
+        // unlocked gates only the frame, at the six locked ones the gate standing closed.
+        internal enum Shell { TestFloor, Game }
+        internal const string GameRootName = "New Floor 1";
+
         internal static Transform Build(FloorOneMap map)
+        {
+            ApplyTestLight();
+            return BuildShell(map, Shell.TestFloor);
+        }
+
+        // The test floor's light: only the ambient light, no fog, sun or reflections. A shell never touches it.
+        internal static void ApplyTestLight()
         {
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = Ambient;
@@ -52,11 +65,16 @@ namespace BackroomsPvP.Editor
             RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom;
             RenderSettings.customReflectionTexture = null;
             RenderSettings.reflectionIntensity = 0;
+        }
 
-            var root = new GameObject(RootName).transform;
+        internal static Transform BuildShell(FloorOneMap map, Shell shell)
+        {
+            bool test = shell == Shell.TestFloor;
+            var root = new GameObject(test ? RootName : GameRootName).transform;
             Transform Part(string name) { var t = new GameObject(name).transform; t.SetParent(root, false); return t; }
             var floor = Part("Floor"); var walls = Part("Walls"); var blocks = Part("Blocks"); var surfaces = Part("Surfaces");
-            var ceilings = Part("Ceilings"); var cardDoors = Part("Card doors"); var marks = Part("Marks"); var things = Part("Things");
+            var ceilings = Part("Ceilings"); var cardDoors = test ? Part("Card doors") : null; var marks = test ? Part("Marks") : null;
+            var things = test ? Part("Things") : null;
             var signs = Part("Signs"); var landmarks = Part("Landmarks"); var gates = Part("Gates"); var doorways = Part("Doorways"); var stops = Part("Ceiling stops");
             box = UnitBox();
             var looks = new Dictionary<string, Look>();
@@ -122,7 +140,7 @@ namespace BackroomsPvP.Editor
             }
 
             bool Dark(Vector3 at) => map.RoomAt(FloorOneMap.CellAt(at))?.light == "dark";
-            foreach (var door in map.doors)
+            foreach (var door in test ? map.doors : new FloorOneMap.Door[0])
             {
                 var r = Rect.MinMaxRect(door.r[0], door.r[1], door.r[2], door.r[3]);
                 var at = new Vector3(r.center.x, 0, r.center.y);
@@ -153,7 +171,10 @@ namespace BackroomsPvP.Editor
             }
             (Look plus, Look minus, Look under) PieceLooks(float[] r) => (SideLook(r, 1), SideLook(r, -1), LookOf(map.RoomAt(FloorOneMap.CellAt(Mid(r)))));
             Vector3 Mid(float[] r) => new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
-            foreach (var bar in map.bars) BuildGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
+            foreach (var bar in map.bars)
+                if (test) BuildGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
+                else if (bar.locked) BuildClosedGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
+                else BuildOpening(map, gates, bar.n, bar.r, PieceLooks(bar.r), Dark(Mid(bar.r)), true);
             // Open doorways (Bora 2026-12-19): only the wall piece above 2.4 m, no frame; the sides of the opening are plain wall.
             foreach (var doorway in map.doorways) BuildOpening(map, doorways, doorway.n, doorway.r, PieceLooks(doorway.r), Dark(Mid(doorway.r)), false);
             // Ceilings stop a jumping body: boxes 0.5 m thick on every ceiling, on the Ignore Raycast layer like the gates, so
@@ -164,12 +185,12 @@ namespace BackroomsPvP.Editor
                 var stop = Collider(stops, "Ceiling stop " + n++, r, h, h + 0.5f);
                 stop.layer = BodyOnlyLayer;
             }
-            foreach (var gate in map.gates)
+            foreach (var gate in test ? map.gates : new FloorOneMap.Gate[0])
                 Mark(marks, "Later gate: " + gate.n, Rect.MinMaxRect(gate.r[0], gate.r[1], gate.r[2], gate.r[3]), LowestCeiling(map, gate.r) - 0.1f,
                     Plain("Gate mark", new Color(1f, 0.3f, 0.7f), 1.2f));
 
             var thingLooks = new Dictionary<string, Material>();
-            foreach (var spot in map.items)
+            foreach (var spot in test ? map.items : new FloorOneMap.Spot[0])
             {
                 var at = new Vector3(spot.at[0], 0, spot.at[1]);
                 var colour = spot.n == "Item" ? new Color(1f, 0.45f, 0.08f) : spot.n == "Stun gun spot" ? Color.white : spot.n == "Key" ? new Color(0.05f, 0.8f, 0.7f) :
@@ -188,7 +209,7 @@ namespace BackroomsPvP.Editor
                 Label(signs, "Station " + i, i.ToString(), BlockIn(map, "Station " + i) + Vector3.up * 3f, 0.9f,
                     Plain("Sign", new Color(0.95f, 0.95f, 0.9f), 0.8f));
             BuildLandmarks(map, landmarks, at => LookOf(map.RoomAt(FloorOneMap.CellAt(at))));
-            BuildPuzzle(map, Part("Puzzle"));
+            if (test) BuildPuzzle(map, Part("Puzzle"));
             return root;
         }
 
@@ -268,6 +289,23 @@ namespace BackroomsPvP.Editor
             }
             var bent = Show(gate, "Bent", Bars(width, 1), iron);
             bent.SetActive(false);
+        }
+
+        // The game's locked gate: standing closed, with one box across the opening on the default layer, so hits and E stop
+        // there; the bars themselves stay on the Ignore Raycast layer. Nobody breaks it yet, so its bent bars stay out of the
+        // saved floor (each is a large mesh).
+        private static void BuildClosedGate(FloorOneMap map, Transform parent, FloorOneMap.Bar bar, (Look plus, Look minus, Look under) looks, bool dark)
+        {
+            BuildGate(map, parent, bar, looks, dark);
+            var gate = parent.GetChild(parent.childCount - 1);
+            var bars = gate.Find("Bars");
+            foreach (var hidden in new[] { gate.Find("Bent") }.Concat(Enumerable.Range(1, FloorDraftWalker.BreakJolts).Select(k => bars.Find("Bend " + k))))
+                Object.DestroyImmediate(hidden.gameObject);
+            float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = FloorDraftWalker.GateHeight;
+            var blocker = new GameObject("Blocker");
+            blocker.transform.SetParent(gate, false);
+            var stop = blocker.AddComponent<BoxCollider>();
+            stop.center = new Vector3(0, h / 2, 0); stop.size = new Vector3(width, h, 0.1f);
         }
 
         // An opening: the wall piece from 2.4 m up to the highest ceiling over the opening (a body stop on the Ignore Raycast
@@ -516,6 +554,9 @@ namespace BackroomsPvP.Editor
         // Materials of the road landmarks, made once per build and per dark or lit road.
         private static readonly Dictionary<string, Material> roadMaterials = new Dictionary<string, Material>();
 
+        // Forgets the materials and the box kept between builds, after the builds' meshes and materials were removed or saved.
+        internal static void Forget() { gateMaterials.Clear(); roadMaterials.Clear(); box = null; }
+
         private static Material RoadMaterial(string name, Color colour, float glow, bool dark)
         {
             string key = name + (dark ? " dark" : "");
@@ -691,8 +732,9 @@ namespace BackroomsPvP.Editor
                 material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
                 material.DisableKeyword("_EMISSION"); material.SetColor("_EmissionColor", Color.black); return;
             }
-            // Emission shows on the surface itself only: no global illumination carries it into a neighbouring area.
-            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            // URP keeps _EMISSION on a loaded material only with an emissive light flag. Realtime GI is off in the game scene
+            // and the test floor, so the emission still shows on the surface itself only, never in a neighbouring area.
+            material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             material.EnableKeyword("_EMISSION");
             material.SetTexture("_EmissionMap", map);
             material.SetColor("_EmissionColor", colour * glow);
