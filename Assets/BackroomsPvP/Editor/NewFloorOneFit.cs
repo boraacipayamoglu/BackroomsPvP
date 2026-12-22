@@ -34,6 +34,92 @@ namespace BackroomsPvP.Editor
 
         // The room build's check that the round's objects fit the floor. It shows the floor, looks with the physics a body
         // and a view meet in the game, and puts everything back. All failures come in one message. Writes nothing.
+        // The gates (decision 131). Closed: no body passes on any lane and no ray passes at any height, every 5 cm across the
+        // opening, so nothing reaches between the bars. Fully up: bodies and rays pass. Half up: a ray passes under the bars
+        // and stops at them. The six locked gates stand closed in the same way. The floor shows only for the look.
+        private static void CheckGates(JourneyFloorLayout floor, FloorOneMap map, Action<bool, string> check)
+        {
+            const int bodies = ~0;
+            int views = Physics.DefaultRaycastLayers;
+            var set = floor.Gates;
+            if (set == null || !set.IsValid) { check(false, "the new floor has no valid gate set"); return; }
+            HandheldMapAssets.OnLayout(floor, () =>
+            {
+                // From 0.9 m before the opening's middle line to 0.9 m behind it, `off` metres along the opening.
+                bool Body(Bounds opening, bool alongX, float off)
+                {
+                    Vector3 along = alongX ? Vector3.right : Vector3.forward, across = alongX ? Vector3.forward : Vector3.right;
+                    var from = new Vector3(opening.center.x, 0.1f, opening.center.z) + along * off - across * 0.9f;
+                    return !Physics.CheckCapsule(from + Vector3.up * 0.4f, from + Vector3.up * 1.5f, BodyRadius, bodies, QueryTriggerInteraction.Ignore) &&
+                        !Physics.CapsuleCast(from + Vector3.up * 0.4f, from + Vector3.up * 1.5f, BodyRadius, across, 1.8f, bodies, QueryTriggerInteraction.Ignore);
+                }
+                bool Ray(Bounds opening, bool alongX, float off, float height)
+                {
+                    Vector3 along = alongX ? Vector3.right : Vector3.forward, across = alongX ? Vector3.forward : Vector3.right;
+                    var from = new Vector3(opening.center.x, height, opening.center.z) + along * off - across * 0.6f;
+                    return !Physics.Raycast(from, across, 1.2f, views, QueryTriggerInteraction.Ignore) &&
+                        !Physics.Raycast(from + across * 1.2f, -across, 1.2f, views, QueryTriggerInteraction.Ignore);
+                }
+                // How many of the lanes a body passes and how many of the rays pass at this height.
+                (int bodies, int lanes, int rays, int lines) Passing(Bounds opening, float height)
+                {
+                    bool alongX = opening.size.x > opening.size.z;
+                    float width = alongX ? opening.size.x : opening.size.z;
+                    int passed = 0, lanes = 0, rays = 0, lines = 0;
+                    foreach (float lane in new[] { -(width / 2 - BodyRadius - 0.12f), 0, width / 2 - BodyRadius - 0.12f }) { lanes++; if (Body(opening, alongX, lane)) passed++; }
+                    for (float off = -(width / 2 - 0.08f); off <= width / 2 - 0.08f + 0.0001f; off += 0.05f) { lines++; if (Ray(opening, alongX, off, height)) rays++; }
+                    return (passed, lanes, rays, lines);
+                }
+                for (int i = 0; i < set.Count; i++)
+                {
+                    string name = set.Gates[i].Name;
+                    var opening = set.Opening(i);
+                    try
+                    {
+                        foreach (float height in new[] { 0.3f, 1.2f, 2.1f })
+                        {
+                            var closed = Passing(opening, height);
+                            check(closed.bodies == 0 && closed.rays == 0, name + " closed lets " + closed.bodies + " bodies and " + closed.rays + " of " + closed.lines + " rays pass at " + height + " m");
+                        }
+                        // A player 0.9 m before the gate, on either side, takes hold of it. Through a wall nobody does.
+                        bool gateAlongX = opening.size.x > opening.size.z;
+                        Vector3 gateAcross = gateAlongX ? Vector3.forward : Vector3.right;
+                        foreach (float side in new[] { -1f, 1f })
+                        {
+                            var feet = new Vector3(opening.center.x, 0.1f, opening.center.z) + gateAcross * (0.9f * side);
+                            Vector3 eye = feet + Vector3.up * GateRules.StandEye, look = -gateAcross * side;
+                            float distance = set.HoldDistance(i, feet, eye, look);
+                            check(distance > 0.45f && set.Clear(i, eye, look, distance), name + " cannot be taken from " + feet + ": distance " + distance);
+                            var wall = new GameObject("Test wall", typeof(BoxCollider));
+                            try
+                            {
+                                wall.transform.position = eye + look * 0.4f;
+                                wall.transform.localScale = gateAlongX ? new Vector3(1, 1, 0.05f) : new Vector3(0.05f, 1, 1);
+                                Physics.SyncTransforms();
+                                check(!set.Clear(i, eye, look, distance), name + " can be taken through a wall from " + feet);
+                            }
+                            finally { UnityEngine.Object.DestroyImmediate(wall); Physics.SyncTransforms(); }
+                        }
+                        set.Apply(i, 1); Physics.SyncTransforms();
+                        var open = Passing(opening, 1.2f);
+                        check(open.bodies == open.lanes && open.rays == open.lines, name + " fully up lets only " + open.bodies + " of " + open.lanes + " bodies and " + open.rays + " of " + open.lines + " rays pass");
+                        set.Apply(i, 0.5f); Physics.SyncTransforms();
+                        var low = Passing(opening, 0.3f); var high = Passing(opening, 2.1f);
+                        check(low.bodies == 0 && low.rays == low.lines && high.rays == 0, name + " half up: " + low.bodies + " bodies pass, " + low.rays + " of " + low.lines +
+                            " rays pass under the bars, " + high.rays + " pass at the bars");
+                    }
+                    finally { set.Apply(i, 0); set.Show(i, 0); Physics.SyncTransforms(); }
+                }
+                foreach (var bar in map.bars.Where(b => b.locked))
+                {
+                    var opening = new Bounds(new Vector3((bar.r[0] + bar.r[2]) / 2, GateRules.Height / 2, (bar.r[1] + bar.r[3]) / 2),
+                        new Vector3(bar.r[2] - bar.r[0], GateRules.Height, bar.r[3] - bar.r[1]));
+                    var closed = Passing(opening, 1.2f);
+                    check(closed.bodies == 0 && closed.rays == 0, "the locked gate " + bar.n + " lets " + closed.bodies + " bodies and " + closed.rays + " rays pass");
+                }
+            });
+        }
+
         internal static void CheckFit(RoomTestRun run, FloorOneMap map)
         {
             var rooms = run.Session.Rooms;
@@ -300,9 +386,11 @@ namespace BackroomsPvP.Editor
                 }
                 Check(freeCells.Count >= 8 && reached.Count == freeCells.Count, "the slow zone covers " + freeCells.Count + " free cells in more than one piece (" + reached.Count + " lie with its middle)");
             });
+            CheckGates(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
-                "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues.");
+                "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +
+                "the gates stop bodies and rays when closed and let them pass when up.");
         }
     }
 }

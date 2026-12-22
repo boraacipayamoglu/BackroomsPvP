@@ -57,6 +57,7 @@ namespace BackroomsPvP.Editor
             floor.Reflections = 0; floor.HidesCameras = false; floor.HidesShiftingWall = true;
             floor.SceneLights = SunsOutside(floor);
             PrefabUtility.InstantiatePrefab(prefab, root.transform);
+            floor.Gates = root.GetComponentInChildren<FloorGateSet>(true);
 
             var assignments = new List<JourneyFloorLayout.Placement>();
             var poses = new GameObject("Floor placements").transform;
@@ -454,6 +455,19 @@ namespace BackroomsPvP.Editor
                 Vector2.Distance(new Vector2(floor.MapHome.position.x, floor.MapHome.position.z), new Vector2(spot.at[0], spot.at[1])) <
                     map.NearestWall(new Vector3(spot.at[0], 0, spot.at[1])).distance + 0.01f &&
                 Mathf.Abs(floor.MapHome.position.y - MapShelfHeight) < 0.01f, "the paper map lies on a shelf at the wall beside its drawn spot");
+            // The gates that players lift: every unlocked gate of the drawing, in its order, each closed and at its drawn place.
+            var drawn = map.bars.Where(b => !b.locked).ToArray();
+            var gates = floor.Gates;
+            Require(gates != null && gates.transform.IsChildOf(instances[0]) && gates.IsValid && gates.Count == drawn.Length && gates.Count <= GateRules.MaxGates,
+                "it has the drawing's " + drawn.Length + " unlocked gates as its gate set");
+            for (int i = 0; i < drawn.Length; i++)
+            {
+                var gate = gates.Gates[i]; var r = drawn[i].r; var opening = gates.Opening(i);
+                Require(gate.Name == drawn[i].n && Vector3.Distance(opening.center, new Vector3((r[0] + r[2]) / 2, GateRules.Height / 2, (r[1] + r[3]) / 2)) < 0.001f &&
+                    Vector3.Distance(opening.size, new Vector3(r[2] - r[0], GateRules.Height, r[3] - r[1])) < 0.001f, "gate " + i + " is " + drawn[i].n + " at its drawn opening");
+                Require(gates.BarsLift(i) == 0 && gates.StopsLift(i) == 0 && gate.Bars.GetComponent<Collider>() == null &&
+                    gate.Stops.GetComponentsInChildren<Collider>(true).All(c => c.enabled && !c.isTrigger), gate.Name + " stands closed");
+            }
             var panel = floor.Placements.First(p => p.Target == run.Panel.transform);
             Require(Mathf.Abs(panel.Pose.position.y - (run.Panel.transform.position.y - PanelDepth)) < 0.01f, "the test panel lies " + PanelDepth + " m below its place, out of reach");
             CheckFit(run, map);

@@ -161,6 +161,7 @@ namespace BackroomsPvP.Editor
             NewFloorOneAssets.CheckSaved();
             NewFloorOneAssets.CheckLayout();
             ChaseChecks.Run();
+            GateRulesChecks.Run();
             ChaseAssets.CheckWiring();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();

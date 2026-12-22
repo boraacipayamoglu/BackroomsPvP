@@ -165,7 +165,8 @@ namespace BackroomsPvP.Editor
                 { difference = where + " is shown or layered differently"; return false; }
                 if (!Near(built.worldToLocalMatrix * a[i].localToWorldMatrix, saved.worldToLocalMatrix * b[i].localToWorldMatrix))
                 { difference = where + " stands elsewhere"; return false; }
-                if (!SameColliders(a[i], b[i], out difference) || !SameLight(a[i], b[i], out difference) || !SameLook(a[i], b[i], out difference))
+                if (!SameColliders(a[i], b[i], out difference) || !SameLight(a[i], b[i], out difference) || !SameLook(a[i], b[i], out difference) ||
+                    !SameGates(built, a[i], saved, b[i], out difference))
                 { difference = where + ": " + difference; return false; }
             }
             return true;
@@ -182,6 +183,23 @@ namespace BackroomsPvP.Editor
                 { difference = "collider " + i + " differs in type, trigger or enabled"; return false; }
                 if (ca[i] is BoxCollider x && cb[i] is BoxCollider y && (!Near(x.center, y.center) || !Near(x.size, y.size)))
                 { difference = "box " + i + " is " + x.center + " " + x.size + ", the saved one " + y.center + " " + y.size; return false; }
+            }
+            return true;
+        }
+
+        // The gates that players lift, as the floor's gate set lists them.
+        private static bool SameGates(Transform built, Transform a, Transform saved, Transform b, out string difference)
+        {
+            difference = null;
+            var ga = a.GetComponent<FloorGateSet>(); var gb = b.GetComponent<FloorGateSet>();
+            if (ga == null && gb == null) return true;
+            if (ga == null || gb == null || ga.Count != gb.Count) { difference = "its gate set differs in the number of gates"; return false; }
+            for (int i = 0; i < ga.Count; i++)
+            {
+                var x = ga.Gates[i]; var y = gb.Gates[i];
+                if (x.Name != y.Name || x.Bars == null || y.Bars == null || x.Stops == null || y.Stops == null ||
+                    Path(built, x.Bars) != Path(saved, y.Bars) || Path(built, x.Stops) != Path(saved, y.Stops) || !Near(x.Centre, y.Centre) || !Near(x.Size, y.Size))
+                { difference = "gate " + i + " (" + x.Name + ") is listed differently"; return false; }
             }
             return true;
         }

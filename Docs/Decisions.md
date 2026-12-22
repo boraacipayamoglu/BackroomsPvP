@@ -974,3 +974,26 @@ Claude reads the decision for the new Floor 1. Today's Floor 1 and Floor 2 still
 Bora also asked for jumps for the host, like the test floor's, to check the game without walking. They are test keys and not part of the game.
 
 [New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-1d)
+
+## 131 - Nothing reaches through closed bars, and the monster cannot attack while it lifts a gate (2026-12-22)
+
+Bora chose the small gates step as the next step on the new Floor 1: the 20 unlocked gates, lifting and pulling down, in a four-player round. Bora chose its two open rules:
+
+- Closed bars stop the monster's hit and lunge, a rescue and every **E** use. Players only see and shine through them. Under a half-lifted gate, the gap below the bars is open.
+- While the monster holds **E** and lifts a gate, it cannot attack or lunge. It lets go first, and a gate that is not latched yet falls shut.
+
+Bora also played a four-window round on the new Floor 1 the same day: the host's jump keys, the three plain doorways, the Security seat, the ten camera views, the warning lamps and the paper map are good, and the places of the switch, the slow zone and the fuse are good for now. Holding, capture and rescue are not tried yet.
+
+[Gates build plan](NewFloorGatesBuildPlan.md) · [New floor plan](NewFloorPlan.md)
+
+## 132 - The monster waits until a gate it let go is down (2026-12-22)
+
+The review of the small gates step found that the monster could lift a gate part of the way, let go and swing under it while it fell, for about half a second. Bora chose that the monster must wait.
+
+- When the monster lets a gate go before the latch, its hand stays on the gate while it falls. Until the gate is down, the monster cannot attack or lunge.
+- The hand is free earlier when the gate stops over a body under its bars, or when someone takes the gate.
+- A survivor's hands are free at once, as before.
+
+The same review found three faults against decision 131, and they are fixed: a survivor who looks at the monster through the bars sees it, so a hit under a half-lifted gate is a seen hit; nobody takes a gate through a wall; one press of **E** is one lift or one tug.
+
+[Gates build plan](NewFloorGatesBuildPlan.md) · [Verification](Verification/NewFloorEvidence.txt)

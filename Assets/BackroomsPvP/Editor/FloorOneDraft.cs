@@ -43,8 +43,8 @@ namespace BackroomsPvP.Editor
         }
 
         // Which pieces a build gets (Docs/NewFloorPlan.md, step 1a). The test floor walks alone with its card doors, working
-        // gates, marks, things and puzzle. The game gets the shell that the game's own objects go into later: at the 20
-        // unlocked gates only the frame, at the six locked ones the gate standing closed.
+        // gates, marks, things and puzzle. The game gets the shell that the game's own objects go into later: the 20
+        // unlocked gates that players lift and pull down (FloorGateSet), and the six locked ones standing closed.
         internal enum Shell { TestFloor, Game }
         internal const string GameRootName = "New Floor 1";
 
@@ -171,10 +171,12 @@ namespace BackroomsPvP.Editor
             }
             (Look plus, Look minus, Look under) PieceLooks(float[] r) => (SideLook(r, 1), SideLook(r, -1), LookOf(map.RoomAt(FloorOneMap.CellAt(Mid(r)))));
             Vector3 Mid(float[] r) => new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+            var working = new List<FloorGateSet.Gate>();
             foreach (var bar in map.bars)
                 if (test) BuildGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
                 else if (bar.locked) BuildClosedGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
-                else BuildOpening(map, gates, bar.n, bar.r, PieceLooks(bar.r), Dark(Mid(bar.r)), true);
+                else working.Add(BuildWorkingGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r))));
+            if (!test) gates.gameObject.AddComponent<FloorGateSet>().Gates = working.ToArray();
             // Open doorways (Bora 2026-12-19): only the wall piece above 2.4 m, no frame; the sides of the opening are plain wall.
             foreach (var doorway in map.doorways) BuildOpening(map, doorways, doorway.n, doorway.r, PieceLooks(doorway.r), Dark(Mid(doorway.r)), false);
             // The game has no card doors (decision 130). Their drawn openings are plain doorways there, like the open doorways:
@@ -279,7 +281,7 @@ namespace BackroomsPvP.Editor
         // Body stops (gate bars, wall pieces, ceilings) are on the Ignore Raycast layer: bodies collide with them, default rays
         // and views pass.
         internal const int BodyOnlyLayer = 2;
-        private const float BarThick = 0.03f, BarGap = 0.12f;
+        private const float BarThick = GateRules.BarThickness, BarGap = 0.12f;
 
         // One gate across an opening: local x along its width, z across. The frame and wall piece (BuildFrame), the bars (2.4 m,
         // 3 cm, about 12 cm apart, two cross bars) with one collider each, a lock box on both sides when locked, the bars bent a
@@ -332,6 +334,35 @@ namespace BackroomsPvP.Editor
             blocker.transform.SetParent(gate, false);
             var stop = blocker.AddComponent<BoxCollider>();
             stop.center = new Vector3(0, h / 2, 0); stop.size = new Vector3(width, h, 0.1f);
+        }
+
+        // The game's gate that players lift and pull down: the frame and wall piece, the bars as a picture (no lock boxes and no
+        // bent bars: nobody locks or breaks it), and beside them what stops: one collider per bar for bodies, on the Ignore
+        // Raycast layer, and one box across the opening on the default layer, so nothing reaches between closed bars (decision
+        // 131). The host lifts the stops, each computer the picture. The answer is the gate as the floor's gate set lists it.
+        private static FloorGateSet.Gate BuildWorkingGate(FloorOneMap map, Transform parent, FloorOneMap.Bar bar, (Look plus, Look minus, Look under) looks, bool dark)
+        {
+            var gate = BuildOpening(map, parent, bar.n, bar.r, looks, dark, true);
+            float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = GateRules.Height;
+            var bars = Show(gate, "Bars", Bars(width, 0), GateMaterial("Iron bars", new Color(0.24f, 0.24f, 0.25f), 0.55f, dark));
+            var stops = new GameObject("Stops");
+            stops.transform.SetParent(gate, false);
+            stops.layer = BodyOnlyLayer;
+            int count = Mathf.RoundToInt(width / BarGap);
+            for (int i = 0; i < count; i++)
+            {
+                var c = stops.AddComponent<BoxCollider>();
+                c.center = new Vector3(-width / 2 + (i + 0.5f) * width / count, h / 2, 0); c.size = new Vector3(BarThick, h, BarThick);
+            }
+            var blocker = new GameObject("Blocker");
+            blocker.transform.SetParent(stops.transform, false);
+            var across = blocker.AddComponent<BoxCollider>();
+            across.center = new Vector3(0, h / 2, 0); across.size = new Vector3(width, h, 0.1f);
+            return new FloorGateSet.Gate
+            {
+                Name = bar.n, Bars = bars.transform, Stops = stops.transform,
+                Centre = new Vector3((bar.r[0] + bar.r[2]) / 2, h / 2, (bar.r[1] + bar.r[3]) / 2), Size = new Vector3(bar.r[2] - bar.r[0], h, bar.r[3] - bar.r[1]),
+            };
         }
 
         // An opening: the wall piece from 2.4 m up to the highest ceiling over the opening (a body stop on the Ignore Raycast

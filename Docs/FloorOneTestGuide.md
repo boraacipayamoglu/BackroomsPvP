@@ -127,7 +127,7 @@ Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the pu
 
 ## The new floor in the game (steps 1b to 1d)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat and the slow zone work there (build **NEW-FLOOR-NO-CARD-v75**). It has no security card, no card doors, no code terminal and no codes (decision 130). The stone puzzle, the keys and the items of the test floor are not in the game yet, so nothing opens the exit: the host ends the round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone and the 20 unlocked gates work there (build **NEW-FLOOR-GATES-v76**). It has no security card, no card doors, no code terminal and no codes (decision 130). The stone puzzle, the keys and the items of the test floor are not in the game yet, so nothing opens the exit: the host ends the round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -156,7 +156,7 @@ What to look at:
 - The monster always sees with dark sight. There is no **N** key in the game yet.
 - Is it as dark as the test floor? Walk the halls and roads as survivor and as monster.
 
-A round on the new floor (step 1c). These are first places; say which ones to move.
+A round on the new floor (step 1c). Bora checked the paper map and the three doorways on 2026-12-22: the map is readable, and nothing of the old doors shows. Holding, capture and rescue are not tried yet. These are first places; say which ones to move.
 
 **Decision 130 (2026-12-22):** the security card, the card doors, the code terminal and the codes are not part of the new floor. The key and the gates replace the card and its doors, and the stone puzzle replaces the terminal and the codes. Since build v75 none of them is on the new floor.
 
@@ -180,7 +180,7 @@ What to look at:
 - Can you read the paper map? Its wall lines are thinner than on today's maps (2.2 px at 1080p), because the floor is larger.
 - Is Holding in a good place? It is a first choice.
 
-The cameras and the slow zone (step 1d). Bora has not chosen these places. They are first places from the build; say which ones to move.
+The cameras and the slow zone (step 1d). Bora tried them on 2026-12-22: the Security seat and the ten camera views are all good, the warning lamps are fine, and the places of the switch, the slow zone and the fuse are good for now. They are first places from the build; say which ones to move.
 
 | What | Where |
 | --- | --- |
@@ -203,15 +203,46 @@ What to look at:
 - Is the slow zone in a good place? It lies on the west way into the Exit hall. The switch is far away, in Power in the north.
 - Are the seat, the switch and the fuse on good walls?
 
+The gates (the small gates step, build **NEW-FLOOR-GATES-v76**). Bora's try is pending.
+
+The 20 unlocked gates work in a round. Every round starts with all of them closed. The six locked gates stay closed until keys and breaking are in the game.
+
+- **Lift:** stand within 1.5 m, look at the gate and hold **E**. Nobody takes hold of a gate through a wall. A survivor latches it after 1.5 seconds, the monster after 1.1 seconds. Your view goes down to the lower bar and comes up with the gate. While you lift you move at 1.5 m/s at most and cannot sprint.
+- **Let go early:** the gate falls shut by its weight.
+- **Pull down:** as a survivor, hold **E** for a third of a second at an open gate. The latch lets go and the gate falls. The monster cannot pull a gate down.
+- **A body under the bars:** the gate waits over it and falls when it has stepped out. A player who only stands close to the bars does not hold the gate up. This differs from the test floor, where a gate you let go hangs while you stand within about 0.7 m of it.
+- **One press of E is one lift or one tug.** After a latch or a tug, let **E** go before you start the next one. Looking away and back with **E** still down starts nothing.
+- **Through closed bars (decision 131):** you see and shine through them. The monster's hit and lunge, a rescue and every **E** use stop at them. Under a half-lifted gate the gap below the bars is open. A survivor who looks at the monster through the bars sees it: a hit under a half-lifted gate is then a seen hit, an injury and not a capture.
+- **The monster while it lifts (decision 131):** it cannot attack or lunge. It lets go first, and a gate that is not latched falls shut.
+- **The monster after it lets go (decision 132):** its hand stays on the falling gate. It cannot attack or lunge until the gate is down, about half a second. A line on the screen says so.
+- The numbers are the test floor's first numbers, in `Rules/GateRules.cs`.
+
+1. As a survivor, hold **E** at a gate until it latches. Walk through.
+2. Hold **E** at a closed gate and let go halfway.
+3. Pull an open gate down. Then let a friend stand in the opening and pull it down again.
+4. As the monster, lift a gate. Click to attack in the middle of the lift: nothing happens. Let go halfway and click at once: nothing happens until the gate is down.
+5. As the monster, attack and lunge at a survivor behind closed bars. As a survivor, try to rescue through closed bars. Holding has three gates (key **5**).
+6. Start a second round on the new floor. Every gate is closed again.
+
+What to look at:
+
+- Is 1.5 seconds against the monster's 1.1 right in a chase?
+- Does a gate move cleanly on the other players' screens? The host moves it, and the others see it a moment later.
+- Is your view going down and up good in the game? Other players see the gate move, not you going down.
+- Is it right that nothing reaches through closed bars, and that the monster cannot attack while it lifts?
+- As the monster, lift a gate part of the way, let go and click at once: nothing happens until the gate is down (decision 132). Is that wait right?
+- Are you shut in anywhere at the start of a round where you should not be?
+
 What is not there:
 
+- No duck-under, crouch or jump, no keys and no breaking yet. No gate sounds: who hears a gate, and how far, is open.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
-- None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed and the other gates are open frames.
+- None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed.
 
 Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
-A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (39 commands) plays a round on the new floor with four local players. It checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each of the nine jump places, reads the paper map, walks a survivor through the three plain doorways, uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (159 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways.
+A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (59 commands) plays a round on the new floor with four local players. It checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each of the nine jump places, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (345 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall.
 
 Doorway pictures, without a person: `NewFloorOneAssets.DoorwayViews` (batch mode, with graphics) saves each of the three doorways from both sides to `TestResults/NewFloorDoorways/`.
 

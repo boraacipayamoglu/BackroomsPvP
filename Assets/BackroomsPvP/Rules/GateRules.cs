@@ -1,0 +1,159 @@
+using System;
+
+namespace BackroomsPvP
+{
+    // Iron-bar gates (decisions 102 to 108 and 131). A player lifts a gate by the body: down to grab the lower bar, then the
+    // pull comes up with the legs, slow at first and faster as they straighten, then on over the head into a latch. A gate
+    // let go before the latch falls by its weight. A survivor tugs an open gate's latch free; the monster cannot pull a gate
+    // down. First numbers from the test floor, all here. The test floor's walker and the game read them.
+    public static class GateRules
+    {
+        public const float Reach = 1.5f;                 // hold E within this many metres of a gate, looking at it
+        public const float Height = 2.4f;                // the bars; the wall piece above closes the opening up to the ceiling
+        public const float BarThickness = 0.03f;         // each bar, and the line of bars across the opening
+        public const float StandEye = 1.65f, CrouchEye = 0.9f;   // the eye over the feet, standing and down at the lower bar
+        // A survivor pulls with both hands.
+        public const float SurvivorGrabSeconds = 0.35f;      // going down to the crouch; nothing lifts yet
+        public const float SurvivorStandUpSeconds = 0.8f;    // the legs straighten: eye from the crouch to standing ...
+        public const float SurvivorStandUpLift = 0.45f;      // ... and the gate up this share with it (its lower edge at 1.08 m)
+        public const float SurvivorLegsSpeedUp = 0.75f;      // 0: an even rise, 1: from a standstill
+        public const float SurvivorOverheadSeconds = 0.25f;  // then on over the head to the top, still speeding up
+        public const float SurvivorLatchSeconds = 1.5f;      // latched after this long in all
+        // The monster lifts with one hand (decision 107): the same motion, a bit faster and more even.
+        public const float MonsterGrabSeconds = 0.25f, MonsterStandUpSeconds = 0.55f, MonsterStandUpLift = 0.7f,
+            MonsterLegsSpeedUp = 0.25f, MonsterOverheadSeconds = 0.2f, MonsterLatchSeconds = 1.1f;
+        public const float LatchOvershoot = 0.03f;       // over the top into the latch, and back
+        public const float FallGravity = 9.81f;          // let go before the latch, the gate falls by its weight
+        public const float TugSeconds = 0.3f;            // a survivor's short tug on an open gate frees the latch; then it falls
+        public const float TugDip = 0.02f;               // the tug pulls the gate this share down against the latch
+        public const float LiftMoveSpeed = 1.5f;         // the most a player moves while going down and pulling; no sprint
+        // A gate never comes lower over a body in its opening than the body's head, its step, its skin and this margin.
+        public const float Headroom = 0.07f;
+        public const int MaxGates = 24;                  // as many as the game's gate board holds
+
+        // One lift's numbers: the survivor's two-handed pull or the monster's one-handed lift.
+        public readonly struct Shape
+        {
+            public readonly float Grab, StandUp, StandUpLift, SpeedUp, Overhead, Latch;
+            public float PullEnd => Grab + StandUp + Overhead;   // the top, before the latch's overshoot
+            public Shape(float grab, float standUp, float standUpLift, float speedUp, float overhead, float latch)
+            { Grab = grab; StandUp = standUp; StandUpLift = standUpLift; SpeedUp = speedUp; Overhead = overhead; Latch = latch; }
+        }
+
+        public static readonly Shape Survivor = new Shape(SurvivorGrabSeconds, SurvivorStandUpSeconds, SurvivorStandUpLift,
+            SurvivorLegsSpeedUp, SurvivorOverheadSeconds, SurvivorLatchSeconds);
+        public static readonly Shape Monster = new Shape(MonsterGrabSeconds, MonsterStandUpSeconds, MonsterStandUpLift,
+            MonsterLegsSpeedUp, MonsterOverheadSeconds, MonsterLatchSeconds);
+        public static Shape For(bool monster) => monster ? Monster : Survivor;
+
+        private static float Clamp01(float x) => x < 0 ? 0 : x > 1 ? 1 : x;
+        public static float ClampLift(float lift) => lift < 0 ? 0 : lift > 1 + LatchOvershoot ? 1 + LatchOvershoot : lift;
+        private static float Sin(float x) => (float)Math.Sin(x);
+        private const float Pi = (float)Math.PI;
+
+        // The legs' share of the stand-up from 0 to 1 over its time share x: slow at first, faster as they straighten.
+        private static float Legs(in Shape s, float x) { x = Clamp01(x); return (1 - s.SpeedUp) * x + s.SpeedUp * x * x; }
+
+        // Over the head: from StandUpLift to the top, starting as fast as the legs ended and speeding up if it must.
+        private static float Overhead(in Shape s, float y)
+        {
+            y = Clamp01(y);
+            float start = s.StandUpLift * (1 + s.SpeedUp) / s.StandUp;   // the legs' lift speed at the end
+            float a = Clamp01(start * s.Overhead / (1 - s.StandUpLift));
+            return a * y + (1 - a) * y * y;
+        }
+
+        // How high the gate stands at this time of holding E: 0 while grabbing, then the pull, then the latch.
+        public static float LiftAt(in Shape s, float t)
+        {
+            if (t <= s.Grab) return 0;
+            if (t <= s.Grab + s.StandUp) return s.StandUpLift * Legs(s, (t - s.Grab) / s.StandUp);
+            if (t <= s.PullEnd) return s.StandUpLift + (1 - s.StandUpLift) * Overhead(s, (t - s.Grab - s.StandUp) / s.Overhead);
+            return 1 + LatchOvershoot * Sin(Pi * Clamp01((t - s.PullEnd) / (s.Latch - s.PullEnd)));
+        }
+
+        // Where the eye goes at this time of a lift: down at the lower bar while grabbing, up with the legs, standing after.
+        public static float EyeAt(in Shape s, float t) =>
+            t <= s.Grab ? CrouchEye : CrouchEye + (StandEye - CrouchEye) * Legs(s, (t - s.Grab) / s.StandUp);
+
+        // The eye goes down (and back up after a lift) this fast.
+        public static float EyeSpeed(in Shape s) => (StandEye - CrouchEye) / s.Grab;
+
+        // The time on the rising curve at which the gate stands at this lift: a lift goes on from where a half-lifted or
+        // falling gate is.
+        public static float TimeAt(in Shape s, float lift)
+        {
+            if (lift <= 0) return 0;
+            float lo = 0, hi = s.PullEnd;
+            for (int k = 0; k < 30; k++) { float m = (lo + hi) / 2; if (LiftAt(s, m) < lift) lo = m; else hi = m; }
+            return hi;
+        }
+
+        // The little pull down against the latch at this time of a tug.
+        public static float TugLift(float t) => 1 - TugDip * Sin(Pi * Clamp01(t / TugSeconds));
+    }
+
+    // Fall: the monster's hand is still on a gate that it let go before the latch, until the gate is down (decision 132).
+    public enum GateAction : byte { None, Lift, Tug, Fall }
+
+    // One gate's motion in the game. Lift: 0 down, 1 fully up in the wall piece (a little more in the latch). Open: latched.
+    public struct GateMotion
+    {
+        public float Lift, Speed;
+        public bool Open, Falling;
+
+        // What holding E starts at this gate. None: the monster at an open gate (it cannot pull a gate down). A gate that is
+        // not down is caught where it is.
+        public GateAction Begin(bool monster, out float holdTime)
+        {
+            holdTime = 0;
+            if (Open) return monster ? GateAction.None : GateAction.Tug;
+            Falling = false; Speed = 0;
+            if (Lift > 0) holdTime = GateRules.TimeAt(GateRules.For(monster), Lift);
+            return GateAction.Lift;
+        }
+
+        // One step of a held gate. True when the action is finished: the gate is latched, or its latch is free and it falls.
+        public bool Hold(GateAction action, bool monster, ref float holdTime, float dt)
+        {
+            if (action == GateAction.Lift)
+            {
+                var shape = GateRules.For(monster);
+                holdTime += dt;
+                Lift = GateRules.ClampLift(GateRules.LiftAt(shape, holdTime));
+                if (holdTime < shape.Latch - 0.0001f) return false;
+                Lift = 1; Open = true; Falling = false; Speed = 0;
+                return true;
+            }
+            if (action == GateAction.Tug)
+            {
+                holdTime += dt;
+                Lift = GateRules.TugLift(holdTime);
+                if (holdTime < GateRules.TugSeconds - 0.0001f) return false;
+                Lift = 1; Open = false; Falling = true; Speed = 0;
+                return true;
+            }
+            return false;
+        }
+
+        // The holder lets go before the end: a gate lifted short of the latch falls by its weight, a tug that has not freed
+        // the latch is undone.
+        public void LetGo(GateAction action)
+        {
+            if (action == GateAction.Lift && !Open) { Falling = Lift > 0; Speed = 0; }
+            if (action == GateAction.Tug && Open) Lift = 1;
+        }
+
+        // One step of a gate nobody holds: a released gate falls by its weight and stays at `rest`, the lowest lift that the
+        // bodies in its opening allow, until the opening is free.
+        public void Tick(float rest, float dt)
+        {
+            if (!Falling) return;
+            Speed += GateRules.FallGravity / GateRules.Height * dt;
+            float next = Lift - Speed * dt, stop = Math.Min(Lift, rest);
+            if (next <= stop) { next = stop; Speed = 0; }
+            Lift = GateRules.ClampLift(next);
+            if (Lift <= 0) Falling = false;
+        }
+    }
+}

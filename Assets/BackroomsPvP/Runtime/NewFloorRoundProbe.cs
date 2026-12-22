@@ -336,6 +336,8 @@ namespace BackroomsPvP
                             Require(Vector3.Distance(placement.Target.position, placement.Pose.position) < 0.001f &&
                                 Quaternion.Angle(placement.Target.rotation, placement.Pose.rotation) < 0.05f,
                                 "the late join has " + placement.Target.name + " at its new-floor place");
+                        // The gates as the host has them: the one the monster left open stands open, the others closed.
+                        RequireGates(floor, 0);
                     }
                     break;
                 }

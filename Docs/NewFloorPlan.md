@@ -24,14 +24,14 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 | **0. Choose a floor** | The game can start a round on a chosen floor and return from it. Tested with today's two floors. | Nothing to see |
 | **1a. The saved floor** | The new floor is saved into the game from the same drawing and the same builder as the test floor | Nothing to see |
 | **1b. Walk in** | Lobby button, starts, light, dark sight, voice areas, back to the lobby | A short walk as survivor and as monster: is it as dark as the test floor? Yes (Bora, 2026-12-21) |
-| **1c. A full round** | Holding, card doors, paper map, code puzzle, exit. No shifting wall and no test panel (decision 129). The card, the card doors and the code puzzle were taken out again in build v75 (decision 130) | A round in four windows, then **the first evening with friends on the new floor** |
-| **1d. Cameras and defense** | Ten camera places and the slow zone, which the drawing does not have yet | The Security seat |
+| **1c. A full round** | Holding, card doors, paper map, code puzzle, exit. No shifting wall and no test panel (decision 129). The card, the card doors and the code puzzle were taken out again in build v75 (decision 130) | A round in four windows, then **the first evening with friends on the new floor**. Bora's round on 2026-12-22: the paper map is readable and the three doorways are plain. Holding, capture and rescue are not tried yet |
+| **1d. Cameras and defense** | Ten camera places and the slow zone, which the drawing does not have yet | The Security seat. All good (Bora, 2026-12-22): the seat, the ten views and the lamps. The places of the switch, the slow zone and the fuse are good for now |
 | **2 and 3. Gates and stone puzzle** | Two steps. The evening after 1c decides which comes first (see below) | Each one alone, then with friends |
 | **4. The rest of moving** | The six locked gates with keys and breaking, jump, crouch, ducking under gates | Chases over desks and under gates |
 | **5. Things to find** | Bandage, door wedge, energy drink, stun gun, one at a time. Then a new look at the monster's speed (5.0 m/s) | Exploring for loot |
 | **6. The switch** | The new floor becomes Floor 1 of the journey. The old floor stays hidden until its tests are moved, then it goes | A two-floor journey |
 
-**Small gates step:** the 20 unlocked gates, lifting and pulling down. Nothing else, because jump and crouch break fights with today's code: a lunge goes over a crouched survivor, and a jump leaves the slow zone.
+**Small gates step:** the 20 unlocked gates, lifting and pulling down. Nothing else, because jump and crouch break fights with today's code: a lunge goes over a crouched survivor, and a jump leaves the slow zone. **Built in build NEW-FLOOR-GATES-v76 (2026-12-22)** after the [gates build plan](NewFloorGatesBuildPlan.md). Bora's try is pending.
 
 **Stone puzzle step, in three parts:**
 
@@ -74,7 +74,7 @@ The host writes the times down by itself. The simulation says 57 s for the first
 
 | Step | Question | The council's pick |
 | --- | --- | --- |
-| Gates | Can anyone hit, rescue or take things through closed bars? | No. You only see through them. |
+| Gates | Can anyone hit, rescue or take things through closed bars? | No. You only see through them. **Bora chose no (decision 131).** Bora also chose that the monster cannot attack or lunge while it lifts a gate |
 | Puzzle | When do the 120 seconds start? | See above |
 | Puzzle | What happens to the key, the sheet and the glasses when their carrier is caught or leaves? | Caught: they drop on the spot. Eliminated or gone: they return to where they were found. |
 | Puzzle | Does the radio work in the colour room? It is in the same sector as two of the five stone places, so there the silent radio would replace the loud pipe. | No |

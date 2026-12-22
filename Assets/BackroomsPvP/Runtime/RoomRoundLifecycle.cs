@@ -105,6 +105,7 @@ namespace BackroomsPvP
                 defense.Value = Defense.Reset(); warning.Value = default;
                 station.Value = Station.Change(ulong.MaxValue);
                 shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
+                ResetGatesOnServer();
                 ResetSecurityAccess(nextFloor);
                 ResetFloorMap(layout);
                 escapeFinale.Value = Finale.Reset();

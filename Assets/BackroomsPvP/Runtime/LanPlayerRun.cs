@@ -37,7 +37,7 @@ namespace BackroomsPvP
             nextInputSend = 0;
 #if UNITY_EDITOR || DEBUG
             testAxes = Vector2.zero; testInputExpiresAt = 0;
-            testRescueExpires = 0;
+            testRescueExpires = 0; testGateExpires = 0;
             testRepairExpires = 0;
 #endif
             if ((current & 1) == 0)
@@ -57,7 +57,7 @@ namespace BackroomsPvP
             serverAxes = Vector2.zero; serverYaw = 90; verticalVelocity = 0;
             lastServerInput = 0; nextInteraction = 0; flashlightPitch.Value = 0;
             nextServerAttack = 0; ClearChaseOnServer();
-            CancelRescueOnServer();
+            CancelRescueOnServer(); ClearGateOnServer();
             controller.enabled = false;
             networkTransform.Teleport(position, Quaternion.Euler(0, 90, 0), transform.localScale);
             RefreshLifePresentation();

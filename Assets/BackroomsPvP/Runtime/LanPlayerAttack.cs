@@ -25,7 +25,8 @@ namespace BackroomsPvP
 
         private bool RequestAttack(float yaw, float pitch)
         {
-            if (!IsOwner || !CanAttack || !AttackGeometry.ValidAim(yaw, pitch) ||
+            // A monster with a gate in the hand lets go first (decision 131).
+            if (!IsOwner || !CanAttack || gateHold.Value.Gate != 0 || !AttackGeometry.ValidAim(yaw, pitch) ||
                 Time.realtimeSinceStartupAsDouble < nextLocalAttack) return false;
             nextLocalAttack = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, AttackCooldown);
             AttackRpc(yaw, pitch, inputStamp, inputLifeEpoch);
@@ -41,7 +42,8 @@ namespace BackroomsPvP
                 !AttackGeometry.Finite(SurvivorViewAngle) || SurvivorViewAngle <= 0 || SurvivorViewAngle > 180) return;
             double now = Time.realtimeSinceStartupAsDouble;
             // A stopped monster cannot swing, and neither can one in the middle of a lunge (decision 097).
-            if (now < nextServerAttack || MonsterStopped || lunge.Busy) return;
+            // Nor one with a gate in the hand (decision 131).
+            if (now < nextServerAttack || MonsterStopped || lunge.Busy || HoldingGate >= 0) return;
             nextServerAttack = now + AttackCooldown; // A missed swing also consumes the cooldown.
             Vector3 eye = transform.TransformPoint(cameraOffset);
             Vector3 aim = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
@@ -72,10 +74,7 @@ namespace BackroomsPvP
                     {
                         // Use the latest accepted survivor look, including pitch, not cosmetic camera FOV.
                         Vector3 view = Quaternion.Euler(candidate.flashlightPitch.Value, candidate.serverYaw, 0) * Vector3.forward;
-                        bool seen = AttackGeometry.InsideView(eye - targetEye, view, SurvivorViewAngle) &&
-                            Physics.Raycast(targetEye, (eye - targetEye).normalized, out var sight, AttackReach,
-                                Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
-                            sight.collider.GetComponentInParent<LanPlayer>() == this;
+                        bool seen = AttackGeometry.InsideView(eye - targetEye, view, SurvivorViewAngle) && SeenFromOnServer(targetEye, eye);
                         if(candidate.IsProtected){target=candidate;result=AttackTestResult.Protected;}
                         else if(candidate.ReceiveHitOnServer(seen))
                         { target=candidate;result=seen?AttackTestResult.HitSeen:AttackTestResult.HitUnseen; }
@@ -83,6 +82,25 @@ namespace BackroomsPvP
                 }
             }
             return result;
+        }
+
+        // Whether a survivor's eye has this player's eye in sight. Players see through the bars of a gate (decision 131):
+        // the box that stops a hit between the bars does not stop sight, so a hit under a half-lifted gate is a seen one.
+        private bool SeenFromOnServer(Vector3 from, Vector3 eye)
+        {
+            var set = RoomTestRun.Active != null ? RoomTestRun.Active.GateSet : null;
+            Vector3 direction = (eye - from).normalized;
+            float left = AttackReach;
+            for (int i = 0; i < 4 && left > 0; i++)
+            {
+                if (!Physics.Raycast(from, direction, out var sight, left, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+                if (set == null || !set.Holds(sight.collider))
+                    return sight.collider.GetComponentInParent<LanPlayer>() == this;
+                // On from just inside the bars' box: a ray does not meet the box it starts in.
+                float step = sight.distance + 0.01f;
+                from += direction * step; left -= step;
+            }
+            return false;
         }
 
         // A seen hit that injures stops the monster (decision 097).

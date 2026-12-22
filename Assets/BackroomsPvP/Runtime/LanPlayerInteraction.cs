@@ -122,6 +122,7 @@ namespace BackroomsPvP
             DrawRescuePrompt();
             DrawDefensePrompt();
             DrawCctvStationPrompt();
+            DrawGatePrompt();
             if (PuzzleInteractionAllowed && securityPrompt != null)
                 GUI.Box(new Rect(Screen.width * 0.5f - 170, Screen.height * 0.5f + 28, 340, 40), securityPrompt);
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;

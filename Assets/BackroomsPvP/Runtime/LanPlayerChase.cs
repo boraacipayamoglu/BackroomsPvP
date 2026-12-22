@@ -70,7 +70,8 @@ namespace BackroomsPvP
             var tuning = ChaseTuningOrNull();
             if (tuning == null || !run.PvpRunning) { sprintingNow = false; return; }
             bool survivor = run.AssignedRole(OwnerClientId) == VoiceRole.Survivor;
-            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0;
+            // Nobody sprints while going down at a gate and pulling it up.
+            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !LiftingGateOnServer;
             sprintingNow = stamina.Step(tuning, wants, Time.fixedDeltaTime);
             float fraction = stamina.Fraction(tuning);
             bool edge = (fraction <= 0 || fraction >= 1) && fraction != staminaFraction.Value;
@@ -86,7 +87,8 @@ namespace BackroomsPvP
             if (run == null || !run.PvpRunning || !run.HasChaseSettings) return WalkSpeed;
             if (MonsterStopped || lunge.Stopped(FixedNow)) return 0;
             bool monster = run.AssignedRole(OwnerClientId) == VoiceRole.Monster;
-            return ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
+            float speed = ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
+            return LiftingGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : speed;
         }
 
         // A 160 x 10 bar above the life status box, for a survivor who can move. Hidden for the monster and at the station.
@@ -107,7 +109,7 @@ namespace BackroomsPvP
         // Right mouse button, for the monster with the mouse captured. A short local delay stops repeated requests.
         private bool RequestLunge()
         {
-            if (!IsOwner || !CanAttack || Time.realtimeSinceStartupAsDouble < nextLocalLunge) return false;
+            if (!IsOwner || !CanAttack || gateHold.Value.Gate != 0 || Time.realtimeSinceStartupAsDouble < nextLocalLunge) return false;
             nextLocalLunge = Time.realtimeSinceStartupAsDouble + 0.25;
             LungeRpc(inputStamp, inputLifeEpoch);
             return true;
@@ -118,7 +120,7 @@ namespace BackroomsPvP
         {
             var tuning = ChaseTuningOrNull();
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !CanAttack || !AcceptPlayerInput(stamp, epoch) ||
-                tuning == null || !GameplayAllowed || !Life.IsFree || MonsterStopped || !lunge.TryStart(tuning, FixedNow)) return;
+                tuning == null || !GameplayAllowed || !Life.IsFree || MonsterStopped || HoldingGate >= 0 || !lunge.TryStart(tuning, FixedNow)) return;
             dashAimed = false; lungeStamp = stamp;
             lungeReadyAt.Value = NetworkManager.ServerTime.Time + tuning.LungeWarningSeconds + tuning.LungeDashSeconds + tuning.LungeCooldownSeconds;
             LungeWarningRpc(stamp);

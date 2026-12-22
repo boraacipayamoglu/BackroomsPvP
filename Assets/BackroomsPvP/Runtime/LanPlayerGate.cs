@@ -1,0 +1,185 @@
+using System;
+using Unity.Netcode;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace BackroomsPvP
+{
+    // What a player's own computer knows of the gate in the hands: which gate, lifting or tugging, and when it began.
+    public struct GateHoldState : INetworkSerializable, IEquatable<GateHoldState>
+    {
+        public byte Gate;        // the gate's number plus one; 0: none
+        public GateAction Action;
+        public double Began;     // server time at which the action would have begun from nothing
+
+        public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
+        {
+            serializer.SerializeValue(ref Gate);
+            serializer.SerializeValue(ref Action);
+            serializer.SerializeValue(ref Began);
+        }
+
+        public bool Equals(GateHoldState other) => Gate == other.Gate && Action == other.Action && Began == other.Began;
+    }
+
+    // A player at an iron-bar gate (GateRules, decision 131). The player's computer says only which gate E is held on. The
+    // host checks reach and aim every physics step, moves the gate (RoomGates.cs) and tells the player what the hands do.
+    public sealed partial class LanPlayer
+    {
+        private int aimedGate = -1;          // owner: the gate that E would take
+        private bool gateTaken, gateLetGo, gateSpent;   // owner: the host took a gate on this press of E; E was let go since; the host ended it with E still down
+        private float gateDip;               // owner: how far the eye is down at the lower bar; 0 standing
+        private byte serverGateInput;        // host: the gate in the latest input, plus one
+        private bool gateFinished;           // host: a lift or tug has finished; E must be let go before the next
+        private int serverGate = -1;         // host: the gate in the hands
+        private GateAction serverGateAction;
+        private readonly NetworkVariable<GateHoldState> gateHold = new NetworkVariable<GateHoldState>(default,
+            NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
+
+        // Host only: the gate this player lifts or tugs, or -1.
+        internal int HoldingGate => serverGate;
+        private bool LiftingGateOnServer => serverGateAction == GateAction.Lift;
+
+        // Free survivors and the monster use gates, in a round.
+        private bool GateAllowed
+        {
+            get
+            {
+                var run = RoomTestRun.Active;
+                return GameplayAllowed && Life.IsFree && !UsingCctvStation && run != null && run.PvpRunning &&
+                    run.AssignedRole(OwnerClientId) != VoiceRole.Unknown;
+            }
+        }
+
+        private void SetGateInput(byte gate)
+        {
+            serverGateInput = gate;
+            if (gate == 0) gateFinished = false;
+        }
+
+        // Host, every physics step: the gate this player holds E on and can hold, or -1. Position, eye and view are the
+        // host's own.
+        internal int GateWishOnServer(FloorGateSet set)
+        {
+            if (!IsServer || !IsSpawned || set == null || serverGateInput == 0 || gateFinished || !GateAllowed || !controller.enabled ||
+                Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout || MonsterStopped || lunge.Busy) return -1;
+            int gate = serverGateInput - 1;
+            Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(flashlightPitch.Value, serverYaw, 0) * Vector3.forward;
+            float distance = set.HoldDistance(gate, transform.position, eye, look);
+            return distance >= 0 && set.Clear(gate, eye, look, distance) ? gate : -1;
+        }
+
+        // Host: the gate is in this player's hands (or no longer: gate -1).
+        internal void SetGateHoldOnServer(int gate, GateAction action, float holdTime)
+        {
+            if (!IsServer || !IsSpawned) return;
+            if (gate < 0 || action == GateAction.None) { gate = -1; action = GateAction.None; }
+            if (gate == serverGate && action == serverGateAction) return;
+            serverGate = gate; serverGateAction = action;
+            gateHold.Value = gate < 0 ? default : new GateHoldState
+            { Gate = (byte)(gate + 1), Action = action, Began = NetworkManager.ServerTime.Time - holdTime };
+        }
+
+        // Host: the lift or the tug is done. The hands are free; E starts nothing until it has been let go.
+        internal void EndGateHoldOnServer()
+        {
+            SetGateHoldOnServer(-1, GateAction.None, 0);
+            gateFinished = true;
+        }
+
+        // Host: the gate this monster let go is down, stopped or taken.
+        internal void EndGateFallOnServer(int gate)
+        {
+            if (serverGate == gate && serverGateAction == GateAction.Fall) SetGateHoldOnServer(-1, GateAction.None, 0);
+        }
+
+        // Host: a new round, a new floor or a new place.
+        private void ClearGateOnServer()
+        {
+            serverGateInput = 0; gateFinished = false;
+            SetGateHoldOnServer(-1, GateAction.None, 0);
+        }
+
+        // Owner: the gate that E would take, when nothing else in view uses E.
+        private void UpdateGateAim()
+        {
+            aimedGate = -1;
+            var run = RoomTestRun.Active;
+            var set = run != null ? run.GateSet : null;
+            if (!IsOwner || set == null || !GateAllowed || CodeWindowOpen || LocalCamera == null || !LocalCamera.enabled) return;
+            if (lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
+                lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
+            Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
+            int gate = set.Aimed(transform.position, eye, look);
+            if (gate >= 0 && set.Clear(gate, eye, look, set.HoldDistance(gate, transform.position, eye, look))) aimedGate = gate;
+        }
+
+        private byte ReadGateInput(ulong rescue)
+        {
+            bool held = Application.isFocused && Cursor.lockState == CursorLockMode.Locked &&
+                Keyboard.current != null && Keyboard.current.eKey.isPressed;
+            int gate = held && rescue == ulong.MaxValue ? aimedGate : -1;
+#if UNITY_EDITOR || DEBUG
+            if (Time.realtimeSinceStartupAsDouble < testGateExpires) { held = true; gate = testGate; }
+#endif
+            // One press of E is one lift or one tug. When the host has ended it with E still down, E starts nothing until it
+            // has been let go: a look away and back must not pull down the gate that was just latched.
+            if (!held) { gateSpent = false; gateLetGo = true; }
+            if (gateHold.Value.Gate != 0) { if (!gateTaken) { gateTaken = true; gateLetGo = !held; } }
+            else if (gateTaken) { gateTaken = false; gateSpent = held && !gateLetGo; }
+            if (gateSpent) gate = -1;
+            return GateAllowed && gate >= 0 && gate < GateRules.MaxGates ? (byte)(gate + 1) : (byte)0;
+        }
+
+        // Owner: how long the hands have been at the gate, by the host's clock.
+        private float GateHoldSeconds => gateHold.Value.Gate == 0 ? 0 : Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - gateHold.Value.Began));
+
+        // Owner, every frame: the eye goes down to the lower bar with a lift and comes up with the legs. Only the picture:
+        // the body and the host's eye stay standing.
+        private float StepGateDip()
+        {
+            var shape = GateRules.For(CanAttack);
+            float target = gateHold.Value.Action == GateAction.Lift ? GateRules.EyeAt(shape, GateHoldSeconds) - GateRules.StandEye : 0;
+            gateDip = Mathf.MoveTowards(gateDip, target, GateRules.EyeSpeed(shape) * Time.deltaTime);
+            return gateDip;
+        }
+
+        private void DrawGatePrompt()
+        {
+            var run = RoomTestRun.Active;
+            if (run == null || run.GateSet == null || !GateAllowed) return;
+            var hold = gateHold.Value;
+            bool monster = CanAttack;
+            string text;
+            if (hold.Action == GateAction.Lift)
+            {
+                var shape = GateRules.For(monster);
+                float t = GateHoldSeconds;
+                text = (t < shape.Grab ? "Grabbing the lower bar" : monster ? "Lifting it with one hand" : "Pulling the gate up") + "\n" +
+                    Mathf.RoundToInt(Mathf.Clamp01(t / shape.Latch) * 100) + "% | Keep holding E; let go and it falls";
+            }
+            else if (hold.Action == GateAction.Tug) text = "Tugging the latch free";
+            else if (hold.Action == GateAction.Fall) text = "The gate falls with your hand on it.\nNo attack or lunge until it is down";
+            else if (aimedGate < 0) return;
+            else if (run.GateOpen(aimedGate))
+                text = monster ? "An open gate. The monster cannot pull it down." : "An open gate, latched.\nHold E: tug the latch free; it falls by its weight";
+            else text = monster ? "A gate.\nHold E: lift it with one hand" : "A heavy gate.\nHold E: grab it and pull it up";
+            GUI.Box(new Rect(Screen.width * 0.5f - 190, Screen.height * 0.5f + 28, 380, 50), text);
+        }
+
+#if UNITY_EDITOR || DEBUG
+        private int testGate = -1;
+        private double testGateExpires;
+        // Test driver calls this each frame, like a held E on that gate (-1: E held with no gate in view); the host still
+        // checks reach and aim.
+        public void HoldTestGate(int gate)
+        {
+            if (!Debug.isDebugBuild || !IsOwner || !IsSpawned) return;
+            testGate = gate; testGateExpires = Time.realtimeSinceStartupAsDouble + 0.15;
+        }
+        // Owner: what this player's own computer knows of the gate in the hands, and where its eye is.
+        internal (int Gate, GateAction Action, float Seconds, float Dip) TestGateHold =>
+            (gateHold.Value.Gate - 1, gateHold.Value.Action, GateHoldSeconds, gateDip);
+#endif
+    }
+}

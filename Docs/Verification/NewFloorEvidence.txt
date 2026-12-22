@@ -297,3 +297,109 @@ Nobody can speak through a camera on the new floor, because that needs the card.
   Open: cameras 4 and 7 look at the places where the clues hung. The test floor for one person still has its card doors and its card.
 Pending: Bora's look at the three doorways in the game. On Windows: the room build, Test-EditorClients.ps1 and
   Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase.
+
+Bora's four-window round on NEW-FLOOR-NO-CARD-v75, 2026-12-22, on the Mac (hands-on)
+Bora played a round on the new Floor 1 with four windows and the host's jump keys. Bora's results:
+  Jump keys: worked.
+  The three plain doorways: nothing of the old door shows, from what Bora saw.
+  Security seat and the ten camera views: all good.
+  Warning lamps under the cameras: fine.
+  Switch, slow zone, fuse: places good for now.
+  Paper map: readable.
+  Holding, capture and rescue: not tested.
+Bora marked nothing as wrong, so nothing was changed in the game. No build or test ran for this record.
+Pending: Bora's try of Holding, capture and rescue on the new floor. On Windows: the room build,
+  Test-EditorClients.ps1 and Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase.
+
+The small gates step (NEW-FLOOR-GATES-v76, decision 131), 2026-12-22, on the Mac. Stopped at a checkpoint: see "Open".
+Bora chose the step and its two rules: nothing reaches through closed bars, and the monster cannot attack or lunge
+  while it lifts a gate.
+What changed:
+  The gate numbers and curves are in Rules/GateRules.cs; the test floor's walker reads them from there.
+  The saved floor has the bars of the 20 unlocked gates, with a box across each opening that stops rays, and lists
+    them in a FloorGateSet. The host moves the gates in its physics step and publishes one board. A player sends only
+    the gate that E is held on.
+  A gate waits only over a body under its bars' line. The test floor counts every body in the half-metre opening.
+Seen to fail first:
+  Round test: FAIL step=16 gate-lift-early: gate 0 (Security / Shower passage) stands closed: 0.3490196
+    (TestResults/NewFloorRound/5a2eea5914c04dd2a8e190d1910a8cd4). A gate let go halfway hung in the air while the lifter
+    stood at the bars. Fixed with the rule above.
+  Planted fault, a host that skips the reach check: FAIL step=24 slot=0 gate-holder-moved: a lifter who was moved away
+    keeps the gate (TestResults/NewFloorRound/fec4ad4e9e9144f99763750246e24061). The fault is removed.
+Passed:
+  GateRulesChecks.Run: [BPVP-GATE-RULES] PASS checks=470.
+  After the walker read the rules: FloorOneDraftChecks.Quick MAP 176, SCENE 252, STONE-PUZZLE 23137; Walk with
+    graphics PASS checks=376, the same five brightness values.
+  Save, Author: [BPVP-NEW-FLOOR-FIT] PASS checks=265 (159 before): each of the 20 gates stops bodies and rays when
+    closed (a ray every 5 cm at 0.3, 1.2 and 2.1 m), lets them pass when fully up, lets a ray pass under the bars when
+    half up; the six locked gates stop both. [BPVP-NEW-FLOOR-LAYOUT] PASS placements=43. The paper maps did not change.
+  BuildMac: BUILD SUCCEEDED, 67 check lines PASS, also after the planted fault was removed.
+  NewFloorRoundFixture.Run: PASS commands=56, folder TestResults/NewFloorRound/1a7340e30d694bd38f2f7515b0fb6da0. This
+    build still held the planted-fault line, switched off. New steps at one gate, on four players: every gate starts
+    closed; the monster's hit stops at closed bars and lands from the same places through the open gate; a lift let go
+    after about a second falls shut; a survivor latches in 1.3 to 1.8 s and the monster in 0.95 to 1.4 s; E held on
+    starts nothing; the monster cannot pull a gate down; a freed gate stays over a body and falls in under 1.2 s when
+    it steps out; the monster moves 0.4 to 1.0 m in half a second of lifting; an attack and a lunge in the middle of
+    its lift are refused; a lifter moved away loses the gate; a spectator who joins late sees the gate that was left
+    open; a second round on the new floor starts with every gate closed.
+The whole Mac suite on that build, after the checkpoint (2026-12-22): all passed. NewFloorRound 56
+  (1a3c4e7b51534e1fb0c0de1dbc402f76), LayoutChoice 26, journey 69, chase 28, Editor clients 22 + 4x SMOKE, Quick, Walk
+  376 with the same five brightness values, CheckDarkness.
+The review (one fresh reviewer over the whole change, read-only) and what followed:
+  Found 1: the box that stops a hit between the bars also stopped the survivor's sight of the monster, so a hit under
+    a half-lifted gate counted as unseen and captured at once. Decision 131 says players see through bars. Fixed: the
+    sight ray passes a gate's box (LanPlayerAttack.SeenFromOnServer).
+  Found 2: nobody checked for a wall between a player and the gate they take. Fixed: the host and the player's own
+    computer need a clear view line to the opening (FloorGateSet.Clear).
+  Found 3: with E still down after a latch, a look away and back started a tug, and the gate fell shut. Fixed: one
+    press of E is one lift or one tug (LanPlayerGate.ReadGateInput).
+  Found 4: the gate set was looked over at every use. Now once for each layout that shows (RoomGates.GateSet).
+  Not changed: a new floor whose layout lost its gate set would still start a round. The room build's layout check
+    refuses such a scene; a search at run time in every lobby frame is not worth it.
+  For Bora to decide: the monster can lift a gate part of the way, let go and swing under it while it falls (about
+    half a second). The rules as chosen allow it.
+  Clean by the review's reading: host authority (but found 2), stuck states, the rays of decision 131, today's floors
+    and the arena, the network values, the lift rules.
+Seen to fail first, each with its fault planted and removed again:
+  Wall: the room build stops with [BPVP-NEW-FLOOR-FIT] FAIL (40 of 345): each of the 20 gates can be taken through a
+    wall from both sides.
+  Look away and back: FAIL step=17 slot=0 gate-lift: E held on after the latch takes the gate again
+    (TestResults/NewFloorRound/962b6d1c898e458a8009786fe6b6c7a0).
+  Sight: FAIL step=54 slot=0 gate-hit-under: the hit under the half-lifted gate is a seen one: HitUnseen; the
+    survivor is Imprisoned on the other three (TestResults/NewFloorRound/289ec5487ba24ad3896802cbd64ceac9).
+Passed on the final build (no fault code in it):
+  BuildMac: BUILD SUCCEEDED, 67 check lines PASS. [BPVP-GATE-RULES] PASS checks=470. [BPVP-NEW-FLOOR-FIT] PASS
+    checks=345 (265 before): each gate can be taken from 0.9 m on either side, and not through a wall.
+  NewFloorRoundFixture.Run: PASS commands=58, folder TestResults/NewFloorRound/5a0b593255234debb418a9ad6d2e21c9. New:
+    after the latch E stays down while the lifter looks away and back, and the gate stays open; in the second round
+    the monster swings 47 degrees down under a gate that a survivor lifts, at a survivor 0.5 m behind the bars who
+    looks at it: a seen hit, the survivor is injured, and the gate falls shut.
+  LayoutChoiceFixture.Run: PASS commands=26, folder ae88cb1c915149f8a4644cc6c0362b05.
+  JourneyProgressionFixture.Run: PASS commands=69, folder e81b881c6f364e45b027b7cb2e049341.
+  ChaseFixture.Run: PASS commands=28, folder 380933efa2834452a8a6f0b2a2066cea.
+  LocalPvpClientChecks.RunSmoke: PASS checks=22 and 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk, with graphics: PASS checks=376; brightness 0.121, 0.229, 0.041, 0.056, 0.472, as before.
+  NewFloorOneAssets.CheckDarkness: PASS (Cell Row 0.477, Dark Ward 0.042, Pillar Ring 0.229).
+  No process was left running. Nothing is committed.
+Not covered by a test: a rescue and an E use through closed bars in a round (the fit check's rays cover the box); a
+  holder who is captured or leaves (the test moves the holder away instead).
+Decision 132 (2026-12-22): Bora chose that the monster waits until a gate it let go is down.
+  Built: the monster's hand stays on a gate that it let go before the latch (GateAction.Fall), so its attack and lunge
+    are refused until the gate is down, stops over a body or is taken. A line on the monster's screen says so.
+  Seen to fail first, with the rule switched off by a planted fault that is removed again: FAIL step=55 slot=0
+    gate-monster-drop: a swing under a gate the monster let go is refused: HitSeen, survivor Imprisoned
+    (TestResults/NewFloorRound/6444bddef451408197a8efc602f8ebae).
+  Passed on the final build (no fault code in it): BuildMac 67 check lines, GATE-RULES 470, FIT 345.
+    NewFloorRoundFixture.Run: PASS commands=59, folder TestResults/NewFloorRound/2a23e7bf584b4612bf8fff10e9d8c3de. New:
+      in the second round the monster lifts a gate to about half, lets go and swings and lunges at once at the injured
+      survivor close behind the bars: both are refused and its hand is on the gate; when the gate is down the hand is
+      free and the next swing meets closed bars.
+    LayoutChoice PASS commands=26 (f6d9117045204471b5d3ae40f3e30621). Journey PASS commands=69
+      (961c47564bbe462a9084ae5e556f9320). Chase PASS commands=28 (710c5006f53d4a2d8b10bf1d1ad63cba).
+    LocalPvpClientChecks.RunSmoke: PASS checks=22 and 4x SMOKE PASS. Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137.
+    Walk, with graphics: PASS checks=376; brightness 0.121, 0.229, 0.041, 0.056, 0.472, as before. CheckDarkness: PASS.
+    No process was left running.
+  Nothing is committed.
+Pending: Bora's try of the gates in four windows. On Windows: the room build, Test-EditorClients.ps1 and
+  Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.

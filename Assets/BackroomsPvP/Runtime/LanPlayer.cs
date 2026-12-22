@@ -177,19 +177,19 @@ namespace BackroomsPvP
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue));
             }
         }
 
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0)
         {
-            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch);
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
         private void SubmitInputRpc(Vector2 axes, bool sprint, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, RpcParams rpcParams = default)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
@@ -202,6 +202,7 @@ namespace BackroomsPvP
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
             SetRescueInput(rescue, rescueEpoch);
+            SetGateInput(gate);
         }
 
         private void FixedUpdate()
@@ -239,13 +240,14 @@ namespace BackroomsPvP
                 if (IsServer && HostViewSmoothing)
                     position = hostView.Sample(position,
                         (float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime));
-                LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset),
+                LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset) + Vector3.up * StepGateDip(),
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
             if (IsOwner) UpdateHeldMap();
             WarmFlashlightShaders();
             UpdateFlashlightPose();
             UpdateInteraction();
+            UpdateGateAim();
         }
 
         private (Vector3, Quaternion, Vector3) RejectClientTransform(Vector3 position, Quaternion rotation, Vector3 scale)
