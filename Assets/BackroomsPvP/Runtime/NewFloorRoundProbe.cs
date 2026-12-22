@@ -164,7 +164,7 @@ namespace BackroomsPvP
                     break;
                 }
                 case "floor-check-ended":
-                    // Nothing opens the exit until the stone puzzle is in the game: the host ends the round.
+                    // The host ends this round; the third round ends through the exit (stone-escape).
                     if (Run.PvpRunning || Elapsed < 0.5) return true;
                     Require(Run.Lobby.Reason == PvpStopReason.HostEnded, "the host ended the round on the new floor: " + Run.Lobby.Reason);
                     break;
@@ -189,7 +189,8 @@ namespace BackroomsPvP
                         string name = RoomTestRun.HostJumpNames[jumpStep];
                         var (feet, look) = JumpPlace(floor, (RoomTestRun.HostJump)jumpStep);
                         var body = Player(0).transform.position;
-                        Require(Vector2.Distance(new Vector2(body.x, body.z), new Vector2(feet.x, feet.z)) < 0.3f && body.y < 0.5f,
+                        // The host lands 0.9 m beside the rolled sheet, on a side with room: at most 1.3 m from the place north of it.
+                        Require(Vector2.Distance(new Vector2(body.x, body.z), new Vector2(feet.x, feet.z)) < ((RoomTestRun.HostJump)jumpStep == RoomTestRun.HostJump.Stones ? 1.85f : 0.3f) && body.y < 0.5f,
                             "the host stands at " + name + ": " + body + ", not " + feet);
                         var flat = look - body; flat.y = 0;
                         if (flat.magnitude > 0.5f)
@@ -261,6 +262,15 @@ namespace BackroomsPvP
                     if (!selected) { selected = true; local.TestReadMap = true; began = Time.realtimeSinceStartupAsDouble; return true; }
                     if (Elapsed < 1.2) return true;
                     Require(local.TestMapVisible == (slot == reader), "only the carrier sees the new floor's map in the hand");
+                    // The map marks the stone wall of this round, for its carrier alone.
+                    int stoneWall = StonePuzzleDeal.Create(StoneSeed, StoneRules.Spots).Place;
+                    Require(local.StoneMark == (slot == reader ? stoneWall : -1), "only the map's carrier knows the stone wall from the map: " + local.StoneMark);
+                    if (slot == reader)
+                    {
+                        var onPaper = Run.MapSheet.OnPaper(floor.Stones.Places[stoneWall].position);
+                        Require(local.TestMark != null && local.TestMark.gameObject.activeInHierarchy &&
+                            Vector2.Distance(local.TestMark.localPosition, onPaper) < 0.0005f, "the map shows its mark at the stone wall");
+                    }
                     local.TestReadMap = false;
                     break;
                 }
@@ -373,12 +383,23 @@ namespace BackroomsPvP
                     return (hold + Vector3.back * 1.5f, hold);
                 case RoomTestRun.HostJump.PaperMap: return (floor.MapHome.position + floor.MapHome.forward * 1.1f, floor.MapHome.position);
                 case RoomTestRun.HostJump.Exit:
-                    return (Run.Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, 0)), Run.Exit.transform.TransformPoint(new Vector3(17.3f, 0.1f, 0)));
+                {
+                    // One metre in front of the door leaf, so the exit key opens the door from where the jump lands.
+                    var exit = Run.Exit.transform; var leaf = Run.ExitLeaf;
+                    Require(leaf != null, "the exit has its door leaf");
+                    Vector3 door = exit.InverseTransformPoint(leaf.GetComponentInChildren<Collider>(true).bounds.center);
+                    Vector3 stand = exit.TransformPoint(new Vector3(door.x - 1, 0, door.z)); stand.y = exit.TransformPoint(new Vector3(13.15f, 0.1f, 0)).y;
+                    Vector3 face = exit.TransformPoint(new Vector3(door.x, 0, door.z)); face.y = stand.y;
+                    return (stand, face);
+                }
                 case RoomTestRun.HostJump.Camera:
                 {
                     var eye = session.Rooms.CctvCameras.Anchor(0);
                     return (eye.position + eye.forward * ((eye.position.y - 1) / -eye.forward.y), eye.position);
                 }
+                case RoomTestRun.HostJump.Stones:
+                    Require(Run.Stones.Lies(StoneThing.Sheet), "the rolled sheet lies somewhere at the start");
+                    return (Run.Stones.SheetAt + Vector3.forward * 0.9f, Run.Stones.SheetAt);
                 default:
                     Require(floor.TryGetEntry(Run.Lobby, ids[0], out var start), "the host's entry");
                     return (start, start);

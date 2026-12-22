@@ -24,6 +24,26 @@ namespace BackroomsPvP.Editor
             BuildSheet(puzzle); BuildFire(map, puzzle); BuildColours(map, puzzle); BuildGlasses(puzzle); BuildTrail(puzzle);
         }
 
+        // The game's saved floor: the pieces of part 1 of the stone puzzle in the game (the five walls, the sheet and the marks
+        // of the trail) and the list of them. RoomStonePuzzle and StoneView show, hide and move them.
+        private static void BuildGamePuzzle(FloorOneMap map, Transform puzzle)
+        {
+            var set = puzzle.gameObject.AddComponent<StoneSet>();
+            set.Places = new Transform[map.stones.Length];
+            for (int i = 0; i < map.stones.Length; i++)
+            {
+                set.Places[i] = WallPlace(map, puzzle, "Stone place " + i, map.stones[i], out bool dark);
+                BuildStonePlace(set.Places[i], dark, 31 + i);
+            }
+            BuildSheet(puzzle); BuildTrail(puzzle);
+            set.Sheet = puzzle.Find("Sheet"); set.Trail = puzzle.Find("Trail");
+            set.PlaceNames = map.stones.Select(s => s.n).ToArray();
+            set.Spots = map.OpenItems().Select(i => new Vector3(i.at[0], 0, i.at[1])).ToArray();
+            set.Symbols = Enumerable.Range(0, StonePuzzleDeal.Symbols).Select(s => SymbolMesh(s, SymbolSize, SymbolLine)).ToArray();
+            set.Red = Paper("Symbol red", SymbolRed, 0.9f); set.Blue = Paper("Symbol blue", SymbolBlue, 0.9f);
+            set.DarkRooms = map.rooms.Where(r => r.light == "dark").Select(r => Rect.MinMaxRect(r.r[0], r.r[1], r.r[2], r.r[3])).ToArray();
+        }
+
         private static Transform WallPlace(FloorOneMap map, Transform parent, string name, FloorOneMap.WallPlace p, out bool dark)
         {
             var (foot, into) = map.Wall(p);

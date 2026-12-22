@@ -403,3 +403,116 @@ Decision 132 (2026-12-22): Bora chose that the monster waits until a gate it let
   Nothing is committed.
 Pending: Bora's try of the gates in four windows. On Windows: the room build, Test-EditorClients.ps1 and
   Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.
+
+The stone puzzle, part 1 (NEW-FLOOR-STONES-v77, decision 133), 2026-12-23, on the Mac.
+Bora tried the gates briefly on 2026-12-23 and reported nothing wrong; a closer test comes later. Bora then chose
+  step 3, the stone puzzle, and its three open rules (decision 133): the 120 seconds start when the exit door opens,
+  everyone hears an alarm when the right stone comes out, and a carried thing always drops on the spot.
+Built after Docs/NewFloorStonesBuildPlan.md: the rolled sheet, the five stone walls, cutting, hanging and pulling, the
+  curse with its trail, the exit key and the exit door. The host deals each round and checks every act, reach and aim.
+  The fire room, the colour room, the glasses and the voice pipes are not in the game (parts 2 and 3).
+Seen to fail first, each with a fault planted in the host and removed again (short list: the puzzle round only):
+  Reach check off: FAIL step=6 slot=1 stone-search-early: the host takes a search from out of reach
+    (TestResults/NewFloorRound/c64d59b177bc4da39b93cf5ea63a4bca).
+  Curse check off: FAIL step=15 slot=2 stone-curse: a cursed hand works at the sheet
+    (TestResults/NewFloorRound/0fa6c257870d4c0dbf8fdbe25da1d949).
+A fresh review of the new code (read only) confirmed the host's refusals, the owner-only values and the resets, and
+  found seven things. All are fixed:
+  1. The deal came from a 32-bit seed, and the board shows everyone the strips and the sheet's place: a changed client
+     could have tried every seed and read the wall and the right square. The host now deals from 64 random bits
+     (StonePuzzleDeal.Create(ulong, int)); two new rule checks.
+  2. The host refused a hang-up that the survivor's own screen offered from the side or from far. A new fit check
+     compares offer and host for 42 stands and 59 looks at each wall. Seen to fail first: [BPVP-NEW-FLOOR-FIT] FAIL
+     (5 of 566), 4 to 27 refused acts at each wall (TestResults/st3-author.log). Then PASS checks=566.
+  3. A cursed hand could take the paper map and so learn the stone wall. Seen to fail first: FAIL step=15 slot=2
+     stone-curse: a cursed hand takes the paper map (TestResults/NewFloorRound/d3e3b4d4a44c478fbcd2d7d109dcb3e8).
+     The host now refuses it, and the map marks nothing while its carrier is cursed.
+  4. One press of E could go on from a finished act at the puzzle to a gate, and the other way; a quick new press
+     could be lost on a slow link. Both are fixed on the player's own computer. No test.
+  5. A broken piece list did not stop a round (the exit would have waited for the code terminal under the floor). The
+     layout's bindings now refuse it, and the list checks every piece that the pictures move. No test.
+  6. The pictures searched their pieces by name and laid out a still sheet every frame. Fixed. No test of the cost.
+  7. An alarm could run on into a round started within six seconds, and a changed client could take a thing with a
+     gate in its hands. Fixed. No test.
+Passed on the final build (no fault code in it, all seven fixes in):
+  BuildMac: BUILD SUCCEEDED, 68 check lines PASS (67 before: the room build now runs the stone rules).
+    [BPVP-STONE-PUZZLE] PASS checks=23151 (23137 before: 12 checks of the acts' seconds and of the packing of an act
+    into the input packet, 2 of the 64-bit deal). [BPVP-GATE-RULES] PASS checks=470. [BPVP-NEW-FLOOR-FIT] PASS
+    checks=566 (345 before): each of the five walls is searched from one metre in front at three places along it,
+    not from three metres and not from behind; the sheet is laid down there, and each corner square of the lying and
+    of the hanging sheet is in reach while a look at one corner is not taken for the opposite one; the host takes
+    every act that a survivor's own computer offers; the sheet's 15 places are drawn item places on free floor and
+    the sheet is taken from 0.9 m beside each; no piece shows or has a collider before a round.
+    [BPVP-NEW-FLOOR-SAVED] PASS parts=1779. [BPVP-NEW-FLOOR-LAYOUT] PASS placements=43.
+  NewFloorRoundFixture.Run: PASS commands=80 (59 before), folder
+    TestResults/NewFloorRound/184164f2b5294e70abe4db8c7a390e34. New in the first round: the host's jump key to the
+    rolled sheet, and the paper map marks the dealt stone wall on its carrier's computer alone, at the wall's place on
+    the paper. New: a third round that plays the whole puzzle with four players from one test seed. Every computer
+    checks the board and its own pictures at each step. The monster's held E at the right wall and its press of E on
+    the sheet do nothing. Three seconds at another wall find nothing. A search of the right wall asked from the other
+    wall is refused, and half a search finds nothing. Three seconds at the right wall bring the pipe out. A press of E
+    from across the map takes nothing; beside the sheet it takes it; G puts it at the feet. The monster catches the
+    carrier and the sheet lies where the carrier stood; another survivor takes it. One second lays it down, and E
+    held on starts no cut. A second survivor waits while the first has their hands on the sheet; the first lets go
+    and nothing is cut; the second cuts in three seconds of their own. Three seconds hang the sheet. A wrong stone
+    curses the puller and sticks the stones for 20 seconds: the puller cannot take the sheet down, the other
+    survivor's pull is refused, the monster's computer shows at least two trail marks and the other three none, the
+    cursed hand lifts a gate at half speed, does not rescue the prisoner and does not take the paper map; after 20
+    seconds all of it is over. The sheet comes down, the right square is cut (the old hole stays), the sheet hangs
+    again and the right stone comes out: the key lies in its hole and every computer counts one alarm; no exit opens
+    yet. The key is taken. At the exit door a survivor without the key opens nothing; the carrier opens it in one
+    second, the key is gone and the 120 seconds run on every computer. The two free survivors stand on the landing
+    and the round ends with the survivors' win; the prisoner does not block it.
+  LayoutChoiceFixture.Run: PASS commands=26, folder e1c5f0b79898481b8422b1910b8f644d.
+  JourneyProgressionFixture.Run: PASS commands=69, folder b8a5f28dfca2448eba9ed3c934fb9b6c (the code terminal still
+    opens the exit on today's Floor 1 and on Floor 2).
+  ChaseFixture.Run: PASS commands=28, folder cd0734b590eb40e39970c3c9fae8766d.
+  LocalPvpClientChecks.RunSmoke: PASS checks=22 and 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23151, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk, with graphics: PASS checks=376; brightness 0.121, 0.229, 0.041, 0.056, 0.472, as before.
+  NewFloorOneAssets.CheckDarkness: PASS (Cell Row 0.477, Dark Ward 0.042, Pillar Ring 0.229).
+  No process was left running. Nothing is committed.
+Not covered by a test: the alarm's sound and the pictures' look (the test windows are silent and check only which
+  pieces show); a monster on a client computer (the host is the monster in the test, so the trail does not cross the
+  network there); a carrier who is eliminated or leaves (the test catches the carrier); the key dropped and taken
+  from the floor; fixes 4 to 7 of the review; a round on a Windows computer.
+A round played by hand in the built app (2026-12-23, Claude through computer use; no test code drove it):
+  Four windows of Builds/RoomsMac/BackroomsPvP.app, the host a survivor, the round started with the host's lobby
+  button. Seen on the host's screen: the answer line (P), the rolled sheet taken (E) and put down (G), a press at
+  bare floor takes nothing, a short hold finds no pipe and 3.4 s bring it out, the sheet laid down, a short hold
+  cuts nothing and 3.6 s cut a wrong square, "One square at a time", the sheet hung up, the wrong stone curses the
+  hand ("Your hand is cursed: 19 s", "The stones are stuck for 11 s", no take-down while cursed), the sheet taken
+  down, the old hole stays ("This square is already cut out"), the right square cut, the sheet hung again, the right
+  stone out with the key behind it and the alarm line, the key taken, put down at the start and taken again, the
+  exit door opened with the key after a 1.4 s hold (0.5 s opens nothing) and "ESCAPE: 119 s"; a client's window
+  showed the same countdown.
+  Found: every client showed a red Development Console. Each client logged "[Netcode] [GetPlayerNetworkObject] Only
+  the server can find player objects from other clients." once a frame while hands were at the sheet (9505, 9943 and
+  9521 lines in the three client logs; the host 0), from RoomTestRun.UpdateStoneView. The earlier round test's client
+  logs hold the same line (516, 52 and 567 in folder 184164f2b5294e70abe4db8c7a390e34); no test looked at it.
+  Fix: each computer finds the player among the objects it knows, once per change of hands (RoomStonePuzzle.cs).
+  New check: the round test fails when a computer logs an error during the puzzle.
+  Fail first (new check, old lookup): [BPVP-CCTV-LIFECYCLE] FAIL step=12 slot=1 stone-lay: this computer logged an
+    error during the puzzle: [Netcode] [GetPlayerNetworkObject] ..., folder dc9b30c4e7c74ce6a6e9defb11ad8449
+    (short command list).
+  Passed on the fixed build: BuildMac BUILD SUCCEEDED, 68 check lines, [BPVP-STONE-PUZZLE] PASS checks=23151,
+    [BPVP-NEW-FLOOR-FIT] PASS checks=566. NewFloorRoundFixture.Run PASS commands=80, folder
+    9996d57f04234806bff5b25c955c465b (0 such lines in its four logs). LayoutChoiceFixture.Run PASS commands=26,
+    folder ed96c96794ea4d81b8f1c026c117d3e6. JourneyProgressionFixture.Run PASS commands=69, folder
+    1a03684f829b4067a7a09e9cf58d3d86. ChaseFixture.Run PASS commands=28, folder b5cbe813de374391ba220afde0945af4.
+    LocalPvpClientChecks.RunSmoke PASS checks=22 and 4x SMOKE PASS. FloorOneDraftChecks and CheckDarkness were not
+    run again (the fix does not touch the test floor). No process was left running.
+  Seen by hand on the fixed build: a new four-window round; the host takes the sheet, searches the wall and lays the
+    sheet down; no client window shows the console and all four logs hold 0 error lines.
+  Not played by hand: a client's own acts (only the host has jump keys), the monster's trail on its screen, the
+    alarm's sound, a caught carrier's drop, the paper map's mark, a cursed hand at a gate.
+  Changed after it (Bora, 2026-12-23: "Move the jump"): on the floor with the stone puzzle the 7 jump lands one metre
+    in front of the exit door's leaf (RoomHostJump.cs); it landed about 4 m away, where no line showed. The round
+    test expects the new place: BuildMac BUILD SUCCEEDED, 68 check lines; NewFloorRoundFixture.Run PASS commands=80,
+    folder d7faa338a35d49d3888683234269cc37. Seen by hand in four windows: right after 7 the screen reads "The exit
+    door. It needs the exit key." The other four-player tests were not run again after this change.
+  Noticed, not changed: in a 960 x 600 window the frame-rate box hides the second line of the answer; the key behind a
+    bottom-row stone needs a step back, because the view does not tilt further down; E on the key from more than
+    1.5 m shows no line.
+Pending: Bora's try of part 1 in four windows. On Windows: the room build, Test-EditorClients.ps1 and
+  Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.

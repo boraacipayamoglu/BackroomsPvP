@@ -24,7 +24,8 @@ namespace BackroomsPvP
                 progressBehaviour.IsSpawned && progressBehaviour.NetworkManager == NetworkManager && progressPublisher != null &&
                 FloorPuzzleProgress.TryCreate(1, progressPublisher.IsSolved ? 1 : 0, out progress);
         }
-        public bool FloorExitReady => TryGetFloorProgress(out var progress) && progress.AllComplete;
+        // On a floor with the stone puzzle the exit key opens the exit (decisions 130 and 133); elsewhere the code does.
+        public bool FloorExitReady => StoneSetShown != null ? StonesOpenExit : TryGetFloorProgress(out var progress) && progress.AllComplete;
         private void InitializeFloorProgression()
         {
             progressSlots = PuzzleSlots;

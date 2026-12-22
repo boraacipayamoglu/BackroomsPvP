@@ -80,6 +80,7 @@ namespace BackroomsPvP
 
         private void Step()
         {
+            RoomTestRun.TestStoneSeed = StoneSeed;   // every computer of a test deals the same stone puzzle
             var local = Local;
             if (StepChase()) return;
             if (StepFlashlightFirst()) return;
@@ -89,6 +90,7 @@ namespace BackroomsPvP
             if (StepJourneyProgression()) return;
             if (StepLayoutChoice()) return;
             if (StepNewFloorGates()) return;
+            if (StepNewFloorStones()) return;
             if (StepNewFloorRound()) return;
             if (StepSpectatorRejoin()) return;
             if (StepParticipantIdentity()) return;

@@ -34,6 +34,7 @@ namespace BackroomsPvP
                     lookedAtPrisoner = hit.collider.GetComponentInParent<LanPlayer>();
                     lookedAtStation = hit.collider.GetComponent<CctvStationTarget>();
                     securityPrompt = RoomTestRun.Active?.SecurityPrompt(hit.collider as BoxCollider, OwnerClientId);
+                    if (securityPrompt != null && Cursed && hit.collider == RoomTestRun.Active.MapPickup) securityPrompt = "Your hand is cursed.";
                 }
             }
             if (lookedAtTerminal != null && lookedAtTerminal.IsSpawned && !lookedAtTerminal.IsSolved &&
@@ -123,6 +124,7 @@ namespace BackroomsPvP
             DrawDefensePrompt();
             DrawCctvStationPrompt();
             DrawGatePrompt();
+            DrawStonePrompt();
             if (PuzzleInteractionAllowed && securityPrompt != null)
                 GUI.Box(new Rect(Screen.width * 0.5f - 170, Screen.height * 0.5f + 28, 340, 40), securityPrompt);
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;

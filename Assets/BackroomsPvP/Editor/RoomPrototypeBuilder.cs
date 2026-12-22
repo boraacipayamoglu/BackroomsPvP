@@ -162,6 +162,7 @@ namespace BackroomsPvP.Editor
             NewFloorOneAssets.CheckLayout();
             ChaseChecks.Run();
             GateRulesChecks.Run();
+            StonePuzzleChecks.Run();   // the stone puzzle's rules are in the game since part 1
             ChaseAssets.CheckWiring();
             LevelBlockoutChecks.Run();
             DefenseZoneChecks.Run();

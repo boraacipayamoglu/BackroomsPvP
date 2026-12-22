@@ -20,7 +20,34 @@ namespace BackroomsPvP.Editor
             Curse(Check);
             Fire(Check);
             Drawings(Check);
+            Wishes(Check);
             Debug.Log("[BPVP-STONE-PUZZLE] PASS checks=" + checks);
+        }
+
+        // What a player's computer sends while E is held at the puzzle (StoneRules.Pack).
+        private static void Wishes(Action<bool, string> Check)
+        {
+            var seconds = new[] { 0f, 3, 1, 3, 3, 1.5f, 1.5f, 1 };
+            for (int act = 0; act <= (int)StoneAct.OpenExit; act++)
+                Check(StoneRules.Seconds((StoneAct)act) == seconds[act], "E is held " + seconds[act] + " s for " + (StoneAct)act);
+            Check(StoneRules.AtSheet(StoneAct.LayDown) && StoneRules.AtSheet(StoneAct.Cut) && StoneRules.AtSheet(StoneAct.HangUp) && StoneRules.AtSheet(StoneAct.TakeDown) &&
+                StoneRules.AtSheet(StoneAct.Pull) && !StoneRules.AtSheet(StoneAct.Search) && !StoneRules.AtSheet(StoneAct.OpenExit) && !StoneRules.AtSheet(StoneAct.None),
+                "five acts have the hands on the sheet");
+            int wishes = 0;
+            for (int wish = 0; wish <= ushort.MaxValue; wish++)
+            {
+                StoneRules.Unpack((ushort)wish, out var act, out int a, out int b);
+                if (act == StoneAct.None) { if (a != 0 || b != 0) Check(false, "a wish that is nothing carries numbers: " + wish); continue; }
+                wishes++;
+                if (StoneRules.Pack(act, a, b) != wish) Check(false, "wish " + wish + " does not pack to itself");
+            }
+            // Five walls, 64 squares to cut and 64 to pull, and one each of the four others.
+            Check(wishes == 5 + 64 + 64 + 4, "137 wishes exist: " + wishes);
+            Check(StoneRules.Pack(StoneAct.None, 0, 0) == 0 && StoneRules.Pack(StoneAct.Search, 5, 0) == 0 && StoneRules.Pack(StoneAct.Search, 0, 1) == 0 &&
+                StoneRules.Pack(StoneAct.Cut, 8, 0) == 0 && StoneRules.Pack(StoneAct.Pull, 0, 8) == 0 && StoneRules.Pack(StoneAct.Cut, -1, 0) == 0 &&
+                StoneRules.Pack(StoneAct.LayDown, 1, 0) == 0 && StoneRules.Pack((StoneAct)8, 0, 0) == 0, "a wish out of range is nothing");
+            StoneRules.Unpack(StoneRules.Pack(StoneAct.Pull, 7, 5), out var pull, out int column, out int row);
+            Check(pull == StoneAct.Pull && column == 7 && row == 5, "a pull keeps its column and row");
         }
 
         private static string Text(StonePuzzleDeal d)
@@ -33,6 +60,16 @@ namespace BackroomsPvP.Editor
 
         private static void Deals(Action<bool, string> Check)
         {
+            // The game's 64-bit deals: a small number deals as before, and the upper 32 bits count.
+            bool Same(StonePuzzleDeal a, StonePuzzleDeal b) => a.Place == b.Place && a.Column == b.Column && a.Row == b.Row && a.SheetSpot == b.SheetSpot &&
+                a.GlassesSpot == b.GlassesSpot && a.RedIsColumns == b.RedIsColumns &&
+                Enumerable.Range(0, StonePuzzleDeal.Symbols).All(i => a.ColumnSymbol(i) == b.ColumnSymbol(i) && a.RowSymbol(i) == b.RowSymbol(i) && a.WallSymbol(i) == b.WallSymbol(i));
+            Check(Same(StonePuzzleDeal.Create(7, 15), StonePuzzleDeal.Create(7UL, 15)) && Same(StonePuzzleDeal.Create(-3, 15), StonePuzzleDeal.Create(unchecked((ulong)-3L), 15)),
+                "a 32-bit seed deals as the same 64-bit number");
+            int other = 0;
+            for (ulong high = 1; high <= 200; high++)
+                if (!Same(StonePuzzleDeal.Create(7UL, 15), StonePuzzleDeal.Create(7UL | high << 32, 15))) other++;
+            Check(other >= 199, "the upper 32 bits of a seed change the deal: " + other + " of 200");
             var all = Enumerable.Range(0, StonePuzzleDeal.Symbols).ToList();
             var places = new HashSet<int>(); var squares = new HashSet<(int, int)>(); int redColumns = 0;
             for (int seed = 0; seed < 2000; seed++)

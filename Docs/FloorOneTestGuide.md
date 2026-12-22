@@ -125,9 +125,9 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 
 Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-## The new floor in the game (steps 1b to 1d)
+## The new floor in the game (steps 1b to 3, part 1)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone and the 20 unlocked gates work there (build **NEW-FLOOR-GATES-v76**). It has no security card, no card doors, no code terminal and no codes (decision 130). The stone puzzle, the keys and the items of the test floor are not in the game yet, so nothing opens the exit: the host ends the round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and part 1 of the stone puzzle work there (build **NEW-FLOOR-STONES-v77**). It has no security card, no card doors, no code terminal and no codes (decision 130). The exit opens with the stone puzzle's key ([part 1 below](#the-stone-puzzle-in-the-game-part-1)). The fire room, the colour room, the voice pipes, the gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -149,6 +149,9 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **7** | The exit door |
 | **8** | The next camera: you stand where it looks and face the camera. Press again for the next of the ten |
 | **0** | Your own start |
+| **9** | The stone puzzle: the rolled sheet while it lies somewhere, then the stone wall. Only on a floor with the stone puzzle |
+
+**P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, and the column and row to cut.
 
 What to look at:
 
@@ -164,13 +167,13 @@ A round on the new floor (step 1c). Bora checked the paper map and the three doo
 | --- | --- |
 | Paper map | On a shelf at the south wall of **Security**, in the east of sector A. It is the new floor's own map, titled **FLOOR 1**, without a shifting wall mark. |
 | Three plain doorways | Where card doors stood: between Lockers and Supplies, on the ramp north of the Exit hall, and at Holding's back door. Each is an empty opening like the other doorways, with only the wall piece above 2.4 m. |
-| Exit | The door in the Exit hall's east wall. It stays shut until the stone puzzle is in the game. Behind it is a landing 4.5 m deep. |
+| Exit | The door in the Exit hall's east wall. The stone puzzle's key opens it. Behind it is a landing 4.5 m deep. |
 | Holding | Three spots in a column along the west side of the **Holding** room. |
 
 1. As a survivor, aim at the paper map and press **E**. Hold **M** to raise it and find your red dot.
 2. Walk through the three plain doorways. Nothing of the old doors may show in them.
 3. Let the monster capture a survivor (two hits they see, or one they do not see). The survivor stands in Holding. Hold **E** on them for 2 seconds to rescue them, and walk out together.
-4. Look at the exit door (key **7**). It stays shut. End the round as the host.
+4. Look at the exit door (key **7**). It stays shut without the stone puzzle's key. End the round as the host.
 
 What to look at:
 
@@ -233,9 +236,52 @@ What to look at:
 - As the monster, lift a gate part of the way, let go and click at once: nothing happens until the gate is down (decision 132). Is that wait right?
 - Are you shut in anywhere at the start of a round where you should not be?
 
+### The stone puzzle in the game, part 1
+
+Part 1 of the stone puzzle (build **NEW-FLOOR-STONES-v77**, decision 133). Bora's try is pending.
+
+In the game are: the rolled sheet, the five stone walls, cutting, hanging and pulling, the curse with its trail, the exit key and the exit door. Not in the game yet: the fire room, the colour room, the glasses and the voice pipes (parts 2 and 3). They would tell which wall, which column and which row. Until then the host presses **P** and reads the answer to the survivors.
+
+Every round deals a new puzzle: one of the five walls, a new place for the sheet (one of 15), new symbols and a new right square.
+
+- **The rolled sheet** lies on the floor somewhere on the map. Look at it and press **E** to take it. **G** puts it down at your feet. You carry one thing at a time.
+- **Search a wall:** at one of the five stone places, hold **E** for 3 seconds. At a wrong wall you read "Nothing here." At the right wall the plaster falls off, a pipe comes out and the stones show. Every player sees it.
+- **Lay the sheet down:** carry the sheet to the stones, look at the wall and hold **E** for 1 second. It rolls out on the floor.
+- **Cut a square:** look at a square of the lying sheet and hold **E** for 3 seconds. One square each time the sheet lies. Holes stay for the whole round.
+- **Hang it up:** look at the sheet's edge and hold **E** for 3 seconds. **Take it down** with **E** for 1.5 seconds on its edge or on an uncut square.
+- **Pull a stone:** look at a hole in the hanging sheet and hold **E** for 1.5 seconds.
+- **One pair of hands works at the sheet.** A second survivor reads "Somebody else has their hands on the sheet."
+- **One press of E is one act.** Let **E** go before the next one, also between the puzzle and a gate.
+- **The right stone** comes out and the exit key lies in its hole. Everyone hears an alarm, the monster too, and reads "An alarm sounds. A stone is out of a wall." It does not say where.
+- **A wrong stone** does not move. The hand that pulled is cursed for 20 seconds, and all stones are stuck for everyone for 20 seconds.
+- **A cursed hand** cuts, hangs, pulls, searches and takes nothing, rescues nobody, and neither takes the paper map nor raises it. It lifts a gate at half speed and can still put its thing down with **G**. While the survivor walks free, a green mark stays on the floor every metre for 10 seconds. Only the monster's own view shows the marks.
+- **The paper map** marks the stone wall with a blue dot for the survivor who carries the map. Nobody else sees the dot.
+- **The exit key:** press **E** to take it out of the hole. At the exit door, hold **E** for 1 second. The door opens, the key stays in the lock, and the 120 seconds start (decision 133). The round then ends as on the other floors.
+- **A carrier who is caught, eliminated or leaves** drops the sheet or the key on the spot (decision 133).
+- **The monster** cannot search, take, cut or pull. It sees the sheet, the stones and the key like everyone else.
+- The numbers are the test floor's, in `Rules/StoneRules.cs`.
+
+1. As the host, press **P** and read the answer. Press **9** to jump to the rolled sheet.
+2. As a survivor, take the sheet. Put it down with **G** and take it again.
+3. Let the monster catch the survivor with the sheet. The sheet lies where they stood.
+4. Search a wrong wall, then the right one (key **9** jumps to it once the sheet is in a hand).
+5. Lay the sheet down. Cut a wrong square, hang the sheet up and pull that stone. Walk away as the cursed survivor and look at the floor in the monster's window.
+6. Wait 20 seconds. Take the sheet down, cut the right square, hang it up and pull the stone. Listen for the alarm in every window.
+7. Take the key, carry it to the exit door (key **7**) and open it. Stand on the landing with every free survivor.
+
+What to look at:
+
+- Do the sheet, the knife, the pins and the stones look right in the other windows, and in a dark room with the flashlight?
+- Is the alarm good: its sound, its length (4 seconds) and its line of text? It is a first sound.
+- Is the trail readable for the monster, and is it right that cameras and spectators do not see it?
+- You do not see a carried sheet or key in a player's hands, like the paper map today. Should you?
+- Is 1.5 m a good reach for taking the sheet from the floor, and can you take the key from every hole?
+- Does the blue dot on the paper map help, and is it right that only the map's carrier sees it?
+
 What is not there:
 
 - No duck-under, crouch or jump, no keys and no breaking yet. No gate sounds: who hears a gate, and how far, is open.
+- No fire room, colour room, glasses or voice pipes yet (parts 2 and 3 of the puzzle step). A carried thing cannot be swapped for one on the floor yet: the sheet and the key are never out at the same time.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
 - None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed.

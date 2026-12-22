@@ -68,6 +68,7 @@ namespace BackroomsPvP
         {
             if (!IsSpawned || !IsServer) return;
             StepGatesOnServer(Time.fixedDeltaTime);
+            StepStonesOnServer(Time.fixedDeltaTime);
             if (!GameplayOpen || NetworkManager.ShutdownInProgress)
             {
                 ResetWallCrossings();

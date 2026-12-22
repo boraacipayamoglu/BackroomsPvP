@@ -30,7 +30,7 @@ namespace BackroomsPvP
         public const float LegsSpeedUp = GateRules.SurvivorLegsSpeedUp;          // 0: an even rise, 1: from a standstill
         public const float OverheadSeconds = GateRules.SurvivorOverheadSeconds;      // then on over the head to the top, still speeding up
         public const float LatchOvershoot = GateRules.LatchOvershoot;       // over the top into the latch, and back ...
-        public const float CursedLift = 0.5f;            // a survivor with a cursed hand lifts this much slower
+        public const float CursedLift = StoneRules.CursedLift;            // a survivor with a cursed hand lifts this much slower
         public const float LatchSeconds = GateRules.SurvivorLatchSeconds;          // ... latched after this long in all; it stays open until someone pulls it down
         public const float EyeSpeed = (StandEye - CrouchEye) / GrabSeconds;   // the eye goes down (and back up after a lift) this fast
         public const float LiftMoveSpeed = GateRules.LiftMoveSpeed;         // the most a survivor moves while going down and pulling; no sprint, no jump

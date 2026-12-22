@@ -206,8 +206,10 @@ namespace BackroomsPvP
                 if (gateAction[g] != GateAction.None)
                 {
                     var holder = gatePlayers[GatePlayer(gateHolder[g])];
-                    bool done = gateMotion[g].Hold(gateAction[g], IsMonster(holder), ref gateHoldTime[g], dt);
-                    holder.SetGateHoldOnServer(g, gateAction[g], gateHoldTime[g]);
+                    // A cursed hand lifts at half speed (Docs/StonePuzzlePlan.md, the curse).
+                    bool slow = gateAction[g] == GateAction.Lift && holder.CursedOnServer;
+                    bool done = gateMotion[g].Hold(gateAction[g], IsMonster(holder), ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt);
+                    holder.SetGateHoldOnServer(g, gateAction[g], gateHoldTime[g], slow);
                     if (done)
                     {
                         holder.EndGateHoldOnServer();

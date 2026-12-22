@@ -39,6 +39,8 @@ namespace BackroomsPvP
         public Transform MapHome;
         // Its iron-bar gates that players lift and pull down. Without a set it has none.
         public FloorGateSet Gates;
+        // The stone puzzle's pieces on this floor, or null: today's Floor 1 and Floor 2 have none.
+        public StoneSet Stones;
         private Pose[] basePoses;
         private bool lit;
         private AmbientMode foundMode;
@@ -60,7 +62,8 @@ namespace BackroomsPvP
             if (BaseGeometry == null || BaseGeometry == gameObject || transform.IsChildOf(BaseGeometry.transform) ||
                 rooms == null || !TryGetIdentity(out _) || !Owns(CardStand) || !Owns(DefenseZone) ||
                 Entries == null || Entries.Length != 4 || Placements == null || Placements.Length == 0 ||
-                Gates != null && (!Owns(Gates.transform) || !Gates.IsValid)) return false;
+                Gates != null && (!Owns(Gates.transform) || !Gates.IsValid) ||
+                Stones != null && (!Owns(Stones.transform) || !Stones.IsValid)) return false;
             var targets = new HashSet<Transform>();
             foreach (var placement in Placements)
                 // NGO moves the session root and its anchors to the persistent scene on startup.

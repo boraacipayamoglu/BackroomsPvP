@@ -12,10 +12,11 @@ namespace BackroomsPvP
     // At a wall place local x goes to the right and y up for somebody who looks at the wall, and z goes into the wall.
     public sealed partial class FloorDraftPuzzle : MonoBehaviour
     {
-        // How long E is held, in seconds, and from how far. First numbers, all here.
-        public const float SearchSeconds = 3, LayDownSeconds = 1, CutSeconds = 3, HangUpSeconds = 3, TakeDownSeconds = 1.5f, PullSeconds = 1.5f, ExitSeconds = 1;
-        public const float Reach = 1.5f, SheetReach = 2.5f;
-        public const float SquareSize = 0.22f, StripSize = 0.24f, SheetSize = 2f, PipeX = 1.25f;
+        // How long E is held, in seconds, and from how far: the game's numbers (StoneRules).
+        public const float SearchSeconds = StoneRules.SearchSeconds, LayDownSeconds = StoneRules.LayDownSeconds, CutSeconds = StoneRules.CutSeconds, HangUpSeconds = StoneRules.HangUpSeconds,
+            TakeDownSeconds = StoneRules.TakeDownSeconds, PullSeconds = StoneRules.PullSeconds, ExitSeconds = StoneRules.ExitSeconds;
+        public const float Reach = StoneRules.Reach, SheetReach = StoneRules.SheetReach;
+        public const float SquareSize = StoneRules.SquareSize, StripSize = StoneRules.StripSize, SheetSize = StoneRules.SheetSize, PipeX = 1.25f;
         private const float WallHalf = 1.5f, WallTop = 2.4f, DoorHalf = 0.75f, NoteSeconds = 2.5f;
         private const float SheetMiddle = 1.2f, HangingZ = -0.075f, HoleZ = -0.066f, KeyZ = -0.1f, LyingY = 0.012f, LyingGap = 0.2f;
         private const string CursedLine = "Your hand is cursed.";

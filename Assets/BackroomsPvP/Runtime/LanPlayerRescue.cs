@@ -52,7 +52,7 @@ namespace BackroomsPvP
         private bool CanRescue(LanPlayer target)
         {
             var run = RoomTestRun.Active;
-            if (!PuzzleInteractionAllowed || run == null || !run.PvpRunning || target == null || target == this ||
+            if (!PuzzleInteractionAllowed || CursedOnServer || run == null || !run.PvpRunning || target == null || target == this ||
                 !target.IsSpawned || target.Life.Condition != SurvivorCondition.Imprisoned ||
                 target.Life.Epoch != rescueTargetEpoch || run.AssignedRole(target.OwnerClientId) != VoiceRole.Survivor) return false;
             Vector3 eye = transform.TransformPoint(cameraOffset), other = target.transform.TransformPoint(target.cameraOffset);

@@ -12,8 +12,8 @@ namespace BackroomsPvP
         public double HotLeft => heat.HotLeft(Now);
         public int HeldPaper { get; private set; } = -1;
         public const float FireX = -0.2f, FireY = 0.42f, FireZ = -0.2f, PaperSize = 0.3f, PaperStep = 0.4f;
-        public const int TrailSize = 60;                                        // 10 s of sprinting leave about 55 marks
-        private const float TrailMetres = 1, TrailSeconds = 10, TrailFade = 3, BackSeconds = 0.6f, CrumbleSeconds = 0.8f, FireHalf = 1.25f, OnFloor = 0.012f;
+        public const int TrailSize = StoneRules.TrailSize;
+        private const float TrailMetres = StoneRules.TrailMetres, TrailSeconds = StoneRules.TrailSeconds, TrailFade = StoneRules.TrailFade, BackSeconds = 0.6f, CrumbleSeconds = 0.8f, FireHalf = 1.25f, OnFloor = 0.012f;
         // What is in the hand stands here in the view, drawn at half its size and distance: it looks the same and never goes into a wall.
         private static readonly Vector3 InView = new Vector3(0.27f, -0.2f, 0.62f); private const float InViewSize = 0.5f;
 

@@ -13,6 +13,7 @@ namespace BackroomsPvP
         private Material paperMaterial, inkMaterial;
         private Mesh sheetMesh, dotMesh;
         private Transform mapDot;
+        private Transform mapMark;           // the stone place, on a floor with the stone puzzle
         private FloorMapSheet heldSheet;
         private float mapLift;
 #if UNITY_EDITOR || DEBUG
@@ -22,12 +23,15 @@ namespace BackroomsPvP
         internal FloorMapSheet TestSheet => heldSheet;
         internal Transform TestMap => heldMap.transform;
         internal Transform TestDot => mapDot;
+        internal Transform TestMark => mapMark;
 #endif
+        private static readonly Color StoneMarkColor = new Color(0.1f, 0.35f, 0.95f);
+
         private void UpdateHeldMap()
         {
             var run = RoomTestRun.Active;
             if (run == null || !run.HasFloorMap(OwnerClientId) || !Life.IsFree || CodeWindowOpen ||
-                remoteViewMode != 0 || !LocalCamera.enabled || !PuzzleInteractionAllowed ||
+                remoteViewMode != 0 || !LocalCamera.enabled || !PuzzleInteractionAllowed || Cursed ||
                 heldMap != null && heldSheet != run.MapSheet)
             {
                 if (heldMap != null) ClearHeldMap();
@@ -53,6 +57,15 @@ namespace BackroomsPvP
             var window = heldSheet.Window;
             mapDot.localPosition = new Vector3(Mathf.Clamp(point.x, window.xMin, window.xMax),
                 Mathf.Clamp(point.y, window.yMin, window.yMax), -0.0003f);
+            // The map marks the stone place for the survivor who carries it. The monster never sees the mark.
+            var stones = run.StoneSetShown; int place = StoneMark;
+            bool marked = stones != null && place >= 0 && place < stones.Places.Length;
+            mapMark.gameObject.SetActive(marked);
+            if (marked)
+            {
+                var at = heldSheet.OnPaper(stones.Places[place].position);
+                mapMark.localPosition = new Vector3(at.x, at.y, -0.0002f);
+            }
         }
 
         private void CreateHeldMap(RoomTestRun run)
@@ -84,6 +97,8 @@ namespace BackroomsPvP
             Flat("Dot edge", dotMesh, inkMaterial, mapDot, new Vector3(0, 0, 0.00015f),
                 Vector3.one * (FloorMapSheet.DotDiameter + 0.0011f), ink);
             Flat("Dot", dotMesh, inkMaterial, mapDot, Vector3.zero, Vector3.one * FloorMapSheet.DotDiameter, FloorMapSheet.DotColor);
+            mapMark = Flat("Stone place", dotMesh, inkMaterial, heldMap.transform, Vector3.zero, Vector3.one * FloorMapSheet.DotDiameter * 1.6f, StoneMarkColor);
+            mapMark.gameObject.SetActive(false);
             // The hands hold the side margins, clear of the drawn floor.
             float halfWidth = sheet.PaperSize.x / 2, halfHeight = sheet.PaperSize.y / 2;
             for (int side = -1; side <= 1; side += 2)
@@ -172,7 +187,7 @@ namespace BackroomsPvP
             if (inkMaterial != null) Destroy(inkMaterial);
             if (sheetMesh != null) Destroy(sheetMesh);
             if (dotMesh != null) Destroy(dotMesh);
-            heldMap = null; mapDot = null; paperMaterial = null; inkMaterial = null; sheetMesh = null; dotMesh = null;
+            heldMap = null; mapDot = null; mapMark = null; paperMaterial = null; inkMaterial = null; sheetMesh = null; dotMesh = null;
             heldSheet = null; mapLift = 0;
         }
     }

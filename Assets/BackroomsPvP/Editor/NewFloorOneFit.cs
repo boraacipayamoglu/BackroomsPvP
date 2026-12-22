@@ -120,6 +120,133 @@ namespace BackroomsPvP.Editor
             });
         }
 
+        // The stone puzzle's pieces (Docs/NewFloorStonesBuildPlan.md): every wall can be searched from in front of it and not
+        // through it, the sheet can lie and be taken at each of its places, and nothing shows or stops a body before a round.
+        private static void CheckStones(JourneyFloorLayout floor, FloorOneMap map, Action<bool, string> check)
+        {
+            const int bodies = ~0;
+            const float eyeHeight = 1.65f;
+            var set = floor.Stones;
+            if (set == null || !set.IsValid) { check(false, "the new floor has no valid stone set"); return; }
+            HandheldMapAssets.OnLayout(floor, () =>
+            {
+                bool Room(Vector3 feet) => map.IsFree(FloorOneMap.CellAt(feet)) &&
+                    !Physics.CheckCapsule(feet + Vector3.up * 0.4f, feet + Vector3.up * 1.5f, BodyRadius, bodies, QueryTriggerInteraction.Ignore);
+                check(set.GetComponentsInChildren<Collider>(true).Length == 0, "a piece of the stone puzzle has a collider");
+                check(set.Places.Length == map.stones.Length, "the saved floor has " + set.Places.Length + " stone walls for " + map.stones.Length + " drawn ones");
+                var nothing = new StoneBoard { Active = true, SheetCarrier = StoneBoard.Nobody, KeyCarrier = StoneBoard.Nobody, Doer = StoneBoard.Nobody, SheetAt = Vector3.down * 100 };
+                for (int i = 0; i < set.Places.Length && i < map.stones.Length; i++)
+                {
+                    var place = set.Places[i]; string name = "the stone wall in " + map.stones[i].n;
+                    var (foot, into) = map.Wall(map.stones[i]);
+                    check(Vector3.Distance(place.position, set.transform.TransformPoint(foot)) < 0.001f && Vector3.Angle(place.forward, -into) < 0.05f &&
+                        set.PlaceNames[i] == map.stones[i].n, name + " does not stand at its drawn wall");
+                    foreach (string piece in StoneSet.HiddenPieces)
+                        check(!place.Find(piece).gameObject.activeSelf, name + " shows its " + piece + " before a round");
+                    foreach (float off in new[] { -1f, 0, 1f })
+                    {
+                        // From one metre in front of the wall, a look at the wall searches this wall.
+                        Vector3 feet = place.TransformPoint(off, 0.1f, -1), eye = feet + Vector3.up * eyeHeight, at = place.TransformPoint(off, 1.2f, 0);
+                        var view = new Ray(eye, (at - eye).normalized);
+                        var aim = set.Aim(nothing, StoneThing.None, StoneAct.None, view, feet, null, 0);
+                        check(Room(feet), name + " has no standing room " + off + " m along it");
+                        check(aim.Act == StoneAct.Search && aim.A == i && set.Reaches(nothing, StoneAct.Search, i, 0, view, feet, null),
+                            name + " cannot be searched from one metre in front, " + off + " m along it: " + aim.Act + " " + aim.A);
+                        // From three metres away it is out of reach, also with the host's slack.
+                        Vector3 far = place.TransformPoint(off, 0.1f, -3), farEye = far + Vector3.up * eyeHeight;
+                        var farView = new Ray(farEye, (at - farEye).normalized);
+                        check(set.Aim(nothing, StoneThing.None, StoneAct.None, farView, far, null, 0).Act == StoneAct.None &&
+                            !set.Reaches(nothing, StoneAct.Search, i, 0, farView, far, null), name + " can be searched from three metres away");
+                        // From behind the wall nothing reaches it.
+                        Vector3 behind = place.TransformPoint(off, 0.1f, 1), behindEye = behind + Vector3.up * eyeHeight;
+                        var behindView = new Ray(behindEye, (at - behindEye).normalized);
+                        check(set.Aim(nothing, StoneThing.None, StoneAct.None, behindView, behind, null, 0).Act == StoneAct.None &&
+                            !set.Reaches(nothing, StoneAct.Search, i, 0, behindView, behind, null), name + " can be searched from behind");
+                    }
+                    // With the pipe out, the sheet is laid down there, and each corner square can be cut and pulled from the sheet's foot.
+                    var open = nothing; open.Pipe = (byte)(i + 1); open.SheetCarrier = 7;
+                    Vector3 stand = place.TransformPoint(0, 0.1f, -1), standEye = stand + Vector3.up * eyeHeight;
+                    var wallView = new Ray(standEye, (place.TransformPoint(0, 1.2f, 0) - standEye).normalized);
+                    check(set.Aim(open, StoneThing.Sheet, StoneAct.None, wallView, stand, null, 0).Act == StoneAct.LayDown &&
+                        set.Reaches(open, StoneAct.LayDown, 0, 0, wallView, stand, null), "the sheet cannot be laid down at " + name);
+                    foreach (bool hanging in new[] { false, true })
+                    {
+                        var sheet = open; sheet.Sheet = hanging ? SheetState.Hanging : SheetState.OnFloor; sheet.SheetCarrier = StoneBoard.Nobody; sheet.Holes = ulong.MaxValue * (hanging ? 1ul : 0);
+                        var pose = set.SheetPose(place, hanging);
+                        Vector3 from = place.TransformPoint(0, 0.1f, hanging ? -1.2f : -2.3f), fromEye = from + Vector3.up * eyeHeight;
+                        foreach (int column in new[] { 0, 7 })
+                            foreach (int row in new[] { 0, 7 })
+                            {
+                                var square = pose.position + pose.rotation * StoneSet.SquareMiddle(column, row);
+                                var look = new Ray(fromEye, (square - fromEye).normalized);
+                                var aim = set.Aim(sheet, StoneThing.None, StoneAct.None, look, from, null, 0);
+                                var wanted = hanging ? StoneAct.Pull : StoneAct.Cut;
+                                check(aim.Act == wanted && aim.A == column && aim.B == row && set.Reaches(sheet, wanted, column, row, look, from, null),
+                                    "square " + column + " " + row + " of the " + (hanging ? "hanging" : "lying") + " sheet at " + name + " is out of reach: " + aim.Act + " " + aim.A + " " + aim.B);
+                                check(!set.Reaches(sheet, wanted, 7 - column, 7 - row, look, from, null), "the host takes a look at one corner of the sheet at " + name + " for the opposite corner");
+                            }
+                    }
+                }
+                // Whatever a survivor's own computer offers, the host takes: the same stand and the same look.
+                int offered = 0;
+                for (int i = 0; i < set.Places.Length; i++)
+                {
+                    var place = set.Places[i]; string name = "the stone wall in " + set.PlaceNames[i];
+                    var open = nothing; open.Pipe = (byte)(i + 1); open.SheetCarrier = 7;
+                    var lying = open; lying.Sheet = SheetState.OnFloor; lying.SheetCarrier = StoneBoard.Nobody; lying.Holes = 1;
+                    var hanging = lying; hanging.Sheet = SheetState.Hanging; hanging.Holes = ulong.MaxValue;
+                    Pose onFloor = set.SheetPose(place, false), onWall = set.SheetPose(place, true);
+                    var looks = new List<Vector3>();
+                    foreach (float x in new[] { -1.4f, 0, 1.4f }) foreach (float y in new[] { 0.3f, 1.2f, 2.3f }) looks.Add(place.TransformPoint(x, y, 0));
+                    foreach (float x in new[] { -0.95f, -0.5f, 0, 0.5f, 0.95f })
+                        foreach (float y in new[] { -0.95f, -0.5f, 0, 0.5f, 0.95f })
+                        { looks.Add(onFloor.position + onFloor.rotation * new Vector3(x, y, 0)); looks.Add(onWall.position + onWall.rotation * new Vector3(x, y, 0)); }
+                    int refused = 0; string first = null;
+                    foreach (float x in new[] { -3.4f, -2, -1, 0, 1, 2, 3.4f })
+                        foreach (float z in new[] { -0.6f, -1.2f, -2.4f, -3.2f, -3.6f, -4.4f })
+                        {
+                            Vector3 feet = place.TransformPoint(x, 0.1f, z), eye = feet + Vector3.up * eyeHeight;
+                            if (!Room(feet)) continue;
+                            foreach (var look in looks)
+                                foreach (var (board, carrying) in new[] { (nothing, StoneThing.None), (open, StoneThing.Sheet), (lying, StoneThing.None), (hanging, StoneThing.None) })
+                                {
+                                    var view = new Ray(eye, (look - eye).normalized);
+                                    var aim = set.Aim(board, carrying, StoneAct.None, view, feet, null, 0);
+                                    if (aim.Act == StoneAct.None) continue;
+                                    offered++;
+                                    if (set.Reaches(board, aim.Act, aim.A, aim.B, view, feet, null)) continue;
+                                    refused++;
+                                    if (first == null) first = aim.Act + " from " + x + ", " + z + " m at the wall";
+                                }
+                        }
+                    check(refused == 0, "at " + name + " the host refuses " + refused + " acts that the survivor's own computer offers; the first: " + first);
+                }
+                check(offered > 500, "the stands and looks at the stone walls offer only " + offered + " acts");
+                var drawn = map.OpenItems();
+                check(set.Spots.Length == StoneRules.Spots && drawn.Count == StoneRules.Spots, "the sheet has " + set.Spots.Length + " places, the drawing " + drawn.Count);
+                for (int i = 0; i < set.Spots.Length && i < drawn.Count; i++)
+                {
+                    var spot = set.Spot(i); string name = "the sheet's place " + i + " at " + spot;
+                    check(Vector3.Distance(set.Spots[i], new Vector3(drawn[i].at[0], 0, drawn[i].at[1])) < 0.001f && map.IsFree(FloorOneMap.CellAt(spot)) &&
+                        Physics.Raycast(spot + Vector3.up * 0.5f, Vector3.down, out var ground, 1f, bodies, QueryTriggerInteraction.Ignore) && ground.point.y < 0.05f,
+                        name + " is not a drawn item place on free floor");
+                    // Somebody who stands 0.9 m away takes it with a look at its middle.
+                    var lying = nothing; lying.SheetAt = spot;
+                    bool taken = false;
+                    for (int turn = 0; turn < 8 && !taken; turn++)
+                    {
+                        Vector3 feet = spot + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f + Vector3.up * 0.1f, eye = feet + Vector3.up * eyeHeight;
+                        var view = new Ray(eye, (spot + Vector3.up * 0.4f - eye).normalized);
+                        taken = Room(feet) && set.Aim(lying, StoneThing.None, StoneAct.None, view, feet, null, 0).Thing == StoneThing.Sheet &&
+                            set.Sees(lying, StoneThing.Sheet, view, feet, 0) >= 0;
+                    }
+                    check(taken, name + " cannot be taken from 0.9 m away on any side");
+                }
+                check(!set.Sheet.Find("Roll").gameObject.activeSelf && !set.Sheet.Find("Flat").gameObject.activeSelf, "the sheet shows before a round");
+                check(set.Trail.Cast<Transform>().All(mark => !mark.gameObject.activeSelf), "a mark of the trail shows before a round");
+            });
+        }
+
         internal static void CheckFit(RoomTestRun run, FloorOneMap map)
         {
             var rooms = run.Session.Rooms;
@@ -387,10 +514,11 @@ namespace BackroomsPvP.Editor
                 Check(freeCells.Count >= 8 && reached.Count == freeCells.Count, "the slow zone covers " + freeCells.Count + " free cells in more than one piece (" + reached.Count + " lie with its middle)");
             });
             CheckGates(floor, map, Check);
+            CheckStones(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
                 "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +
-                "the gates stop bodies and rays when closed and let them pass when up.");
+                "the gates stop bodies and rays when closed and let them pass when up; the five stone walls and the sheet's 15 places are in reach.");
         }
     }
 }

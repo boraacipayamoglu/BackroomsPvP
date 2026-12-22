@@ -973,7 +973,7 @@ Claude reads the decision for the new Floor 1. Today's Floor 1 and Floor 2 still
 
 Bora also asked for jumps for the host, like the test floor's, to check the game without walking. They are test keys and not part of the game.
 
-[New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-1d)
+[New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-3-part-1)
 
 ## 131 - Nothing reaches through closed bars, and the monster cannot attack while it lifts a gate (2026-12-22)
 
@@ -997,3 +997,17 @@ The review of the small gates step found that the monster could lift a gate part
 The same review found three faults against decision 131, and they are fixed: a survivor who looks at the monster through the bars sees it, so a hit under a half-lifted gate is a seen hit; nobody takes a gate through a wall; one press of **E** is one lift or one tug.
 
 [Gates build plan](NewFloorGatesBuildPlan.md) · [Verification](Verification/NewFloorEvidence.txt)
+
+## 133 - The stone puzzle in the game: the countdown starts at the exit door, an alarm tells of the stone, and a carried thing drops where its carrier is (2026-12-23)
+
+Bora tried the gates briefly and chose the stone puzzle as the next step on the new Floor 1 (step 3 of the new floor plan, part 1 first). Bora chose three rules that the design had left open:
+
+- The 120 seconds start when the exit key opens the exit door. Before that no clock runs.
+- When the right stone comes out, everyone hears an alarm, the monster too. It does not tell where the stone place is.
+- The sheet or the exit key always drops on the spot: when its carrier is caught, is eliminated or leaves the game. The plan's council had proposed that it returns to where it was found when the carrier is gone; Bora chose the spot.
+
+The other rules of part 1 are the test floor's (decisions 109 to 127). What cameras and spectators see of the puzzle stays open; for now they see what stands in the world, and only the monster's own view shows the trail.
+
+Part 1 is built in build **NEW-FLOOR-STONES-v77** and automatically verified on the Mac. Bora's try is pending.
+
+[Stone puzzle build plan, part 1](NewFloorStonesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [Guide](FloorOneTestGuide.md#the-stone-puzzle-in-the-game-part-1) · [Verification](Verification/NewFloorEvidence.txt)

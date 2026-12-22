@@ -9,7 +9,7 @@ namespace BackroomsPvP
     public sealed class StonePuzzleDeal
     {
         public const int Symbols = 8, Places = 5;
-        public int Seed { get; private set; }
+        public int Seed { get; private set; }                // the lower 32 bits of what the deal was made from
         public bool RedIsColumns { get; private set; }      // else blue means columns
         public int Column { get; private set; }             // the right square: column 0 on the left ...
         public int Row { get; private set; }                // ... and row 0 at the top
@@ -23,11 +23,15 @@ namespace BackroomsPvP
         private StonePuzzleDeal() { }
 
         // spots: how many places the glasses and the sheet can lie in.
-        public static StonePuzzleDeal Create(int seed, int spots)
+        public static StonePuzzleDeal Create(int seed, int spots) => Create(unchecked((ulong)seed), spots);
+
+        // The game deals from 64 bits. A round shows everyone the strips and where the sheet lies; from a 32-bit seed a
+        // changed client could try every seed until those fit, and read the wall and the right square from it.
+        public static StonePuzzleDeal Create(ulong seed, int spots)
         {
             if (spots < 2) throw new ArgumentOutOfRangeException(nameof(spots), spots, "The glasses and the sheet need two places.");
             var random = new Dice(seed);
-            var deal = new StonePuzzleDeal { Seed = seed };
+            var deal = new StonePuzzleDeal { Seed = unchecked((int)seed) };
             // The order of the shuffled symbols gives the parts: right red, right blue, two false, two red and two blue that burn.
             int[] part = random.Shuffled(Symbols);
             for (int i = 0; i < Symbols; i++)
@@ -56,7 +60,7 @@ namespace BackroomsPvP
         private struct Dice
         {
             private ulong state;
-            public Dice(int seed) { state = unchecked((ulong)seed); }
+            public Dice(ulong seed) { state = seed; }
             private ulong Next()
             {
                 unchecked

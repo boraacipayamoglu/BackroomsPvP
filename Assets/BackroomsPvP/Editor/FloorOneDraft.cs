@@ -237,7 +237,7 @@ namespace BackroomsPvP.Editor
                 Label(signs, "Station " + i, i.ToString(), BlockIn(map, "Station " + i) + Vector3.up * 3f, 0.9f,
                     Plain("Sign", new Color(0.95f, 0.95f, 0.9f), 0.8f));
             BuildLandmarks(map, landmarks, at => LookOf(map.RoomAt(FloorOneMap.CellAt(at))));
-            if (test) BuildPuzzle(map, Part("Puzzle"));
+            if (test) BuildPuzzle(map, Part("Puzzle")); else BuildGamePuzzle(map, Part("Puzzle"));
             return root;
         }
 

@@ -58,6 +58,7 @@ namespace BackroomsPvP.Editor
             floor.SceneLights = SunsOutside(floor);
             PrefabUtility.InstantiatePrefab(prefab, root.transform);
             floor.Gates = root.GetComponentInChildren<FloorGateSet>(true);
+            floor.Stones = root.GetComponentInChildren<StoneSet>(true);
 
             var assignments = new List<JourneyFloorLayout.Placement>();
             var poses = new GameObject("Floor placements").transform;
@@ -468,6 +469,8 @@ namespace BackroomsPvP.Editor
                 Require(gates.BarsLift(i) == 0 && gates.StopsLift(i) == 0 && gate.Bars.GetComponent<Collider>() == null &&
                     gate.Stops.GetComponentsInChildren<Collider>(true).All(c => c.enabled && !c.isTrigger), gate.Name + " stands closed");
             }
+            Require(floor.Stones != null && floor.Stones.transform.IsChildOf(instances[0]) && floor.Stones.IsValid &&
+                floor.Stones.Places.Length == map.stones.Length, "it has the stone puzzle's pieces at the drawing's " + map.stones.Length + " stone walls as its stone set");
             var panel = floor.Placements.First(p => p.Target == run.Panel.transform);
             Require(Mathf.Abs(panel.Pose.position.y - (run.Panel.transform.position.y - PanelDepth)) < 0.01f, "the test panel lies " + PanelDepth + " m below its place, out of reach");
             CheckFit(run, map);

@@ -35,7 +35,7 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 
 **Stone puzzle step, in three parts:**
 
-1. Carrying, the stone wall, the curse with the trail, the key and the exit door.
+1. Carrying, the stone wall, the curse with the trail, the key and the exit door. **Built in build NEW-FLOOR-STONES-v77 (2026-12-23)** after the [stones build plan](NewFloorStonesBuildPlan.md). Bora chose its three open rules the same day (decision 133). Bora's try is pending. Until part 2 the host's test key **P** shows the answer that the fire room and the colour room will give.
 2. The fire room and the colour room.
 3. The two voice pipes, with their own test.
 
@@ -66,7 +66,7 @@ The host writes the times down by itself. The simulation says 57 s for the first
 | **Six locked openings before step 4** | Closed: four. Monster: leave the three shortcuts open, because the simulation had them open. | Closed, as in the finished game. Each looks like a locked gate, so nobody runs into a hidden dead end. The detours are 50, 59 and 89 m. |
 | **Cameras and defense** | After the first hunt: monster, scope, builder. Before friends come: survivor. Last piece of step 1: network. | After the first evening. The evening then tests only the hunt, and all three survivors are on the floor. |
 | **Voice pipes** | Part of the puzzle step: four. Own step: builder. | Part of the step, with their own test. |
-| **When do the 120 seconds start?** | When the stone comes out: monster, builder, scope. When the exit door opens: survivor, network. | Bora decides at the puzzle step. Proposal: the stone sets off an alarm that everyone hears, without telling where. The 120 seconds start when the door opens. Otherwise a monster at the door gets a free draw. |
+| **When do the 120 seconds start?** | When the stone comes out: monster, builder, scope. When the exit door opens: survivor, network. | Bora decides at the puzzle step. Proposal: the stone sets off an alarm that everyone hears, without telling where. The 120 seconds start when the door opens. Otherwise a monster at the door gets a free draw. **Bora chose the proposal (decision 133).** |
 
 ## Rules only Bora can decide, at their step
 
@@ -75,11 +75,11 @@ The host writes the times down by itself. The simulation says 57 s for the first
 | Step | Question | The council's pick |
 | --- | --- | --- |
 | Gates | Can anyone hit, rescue or take things through closed bars? | No. You only see through them. **Bora chose no (decision 131).** Bora also chose that the monster cannot attack or lunge while it lifts a gate |
-| Puzzle | When do the 120 seconds start? | See above |
-| Puzzle | What happens to the key, the sheet and the glasses when their carrier is caught or leaves? | Caught: they drop on the spot. Eliminated or gone: they return to where they were found. |
+| Puzzle | When do the 120 seconds start? | See above. **Bora chose: when the exit door opens, and an alarm for everyone when the stone comes out (decision 133).** |
+| Puzzle | What happens to the key, the sheet and the glasses when their carrier is caught or leaves? | Caught: they drop on the spot. Eliminated or gone: they return to where they were found. **Bora chose: they always drop on the spot (decision 133).** |
 | Puzzle | Does the radio work in the colour room? It is in the same sector as two of the five stone places, so there the silent radio would replace the loud pipe. | No |
 | Puzzle | Can a listener knock on the pipe, so that the speaker knows someone is there? | Yes, and the monster near the pipe hears it too |
-| Puzzle | What do cameras and spectators see of the symbols? | Open |
+| Puzzle | What do cameras and spectators see of the symbols? | Open. In part 1 they see what stands in the world: the sheet with its symbols, the stones and the key. Only the monster's own view shows the trail |
 | 4 | Can the monster jump and crouch? | Not at first |
 | 5 | The numbers of every item | Open |
 

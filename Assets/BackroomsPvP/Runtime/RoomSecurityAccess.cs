@@ -131,7 +131,8 @@ namespace BackroomsPvP
             var next = security.Value;
             if (hit == MapPickup)
             {
-                if (floorMap.Value.Carrier == ulong.MaxValue)
+                // A cursed hand takes nothing, the paper map included (the stone puzzle's curse).
+                if (floorMap.Value.Carrier == ulong.MaxValue && !player.CursedOnServer)
                     floorMap.Value = new MapLocation(player.OwnerClientId, floorMap.Value.Position);
                 return;
             }

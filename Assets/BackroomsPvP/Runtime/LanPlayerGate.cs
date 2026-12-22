@@ -11,15 +11,17 @@ namespace BackroomsPvP
         public byte Gate;        // the gate's number plus one; 0: none
         public GateAction Action;
         public double Began;     // server time at which the action would have begun from nothing
+        public bool Slow;        // a cursed hand: the seconds count at StoneRules.CursedLift
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Gate);
             serializer.SerializeValue(ref Action);
             serializer.SerializeValue(ref Began);
+            serializer.SerializeValue(ref Slow);
         }
 
-        public bool Equals(GateHoldState other) => Gate == other.Gate && Action == other.Action && Began == other.Began;
+        public bool Equals(GateHoldState other) => Gate == other.Gate && Action == other.Action && Began == other.Began && Slow == other.Slow;
     }
 
     // A player at an iron-bar gate (GateRules, decision 131). The player's computer says only which gate E is held on. The
@@ -33,6 +35,7 @@ namespace BackroomsPvP
         private bool gateFinished;           // host: a lift or tug has finished; E must be let go before the next
         private int serverGate = -1;         // host: the gate in the hands
         private GateAction serverGateAction;
+        private bool serverGateSlow;
         private readonly NetworkVariable<GateHoldState> gateHold = new NetworkVariable<GateHoldState>(default,
             NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
 
@@ -70,14 +73,15 @@ namespace BackroomsPvP
         }
 
         // Host: the gate is in this player's hands (or no longer: gate -1).
-        internal void SetGateHoldOnServer(int gate, GateAction action, float holdTime)
+        // slow: a cursed hand lifts; the player's own computer counts the seconds as slowly as the host does.
+        internal void SetGateHoldOnServer(int gate, GateAction action, float holdTime, bool slow = false)
         {
             if (!IsServer || !IsSpawned) return;
-            if (gate < 0 || action == GateAction.None) { gate = -1; action = GateAction.None; }
-            if (gate == serverGate && action == serverGateAction) return;
-            serverGate = gate; serverGateAction = action;
+            if (gate < 0 || action == GateAction.None) { gate = -1; action = GateAction.None; slow = false; }
+            if (gate == serverGate && action == serverGateAction && slow == serverGateSlow) return;
+            serverGate = gate; serverGateAction = action; serverGateSlow = slow;
             gateHold.Value = gate < 0 ? default : new GateHoldState
-            { Gate = (byte)(gate + 1), Action = action, Began = NetworkManager.ServerTime.Time - holdTime };
+            { Gate = (byte)(gate + 1), Action = action, Slow = slow, Began = NetworkManager.ServerTime.Time - holdTime / (slow ? StoneRules.CursedLift : 1) };
         }
 
         // Host: the lift or the tug is done. The hands are free; E starts nothing until it has been let go.
@@ -108,7 +112,7 @@ namespace BackroomsPvP
             var set = run != null ? run.GateSet : null;
             if (!IsOwner || set == null || !GateAllowed || CodeWindowOpen || LocalCamera == null || !LocalCamera.enabled) return;
             if (lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
-                lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
+                lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned || stoneAim.Line != null) return;
             Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
             int gate = set.Aimed(transform.position, eye, look);
             if (gate >= 0 && set.Clear(gate, eye, look, set.HoldDistance(gate, transform.position, eye, look))) aimedGate = gate;
@@ -118,7 +122,7 @@ namespace BackroomsPvP
         {
             bool held = Application.isFocused && Cursor.lockState == CursorLockMode.Locked &&
                 Keyboard.current != null && Keyboard.current.eKey.isPressed;
-            int gate = held && rescue == ulong.MaxValue ? aimedGate : -1;
+            int gate = held && rescue == ulong.MaxValue && !StoneUsesE ? aimedGate : -1;
 #if UNITY_EDITOR || DEBUG
             if (Time.realtimeSinceStartupAsDouble < testGateExpires) { held = true; gate = testGate; }
 #endif
@@ -127,12 +131,14 @@ namespace BackroomsPvP
             if (!held) { gateSpent = false; gateLetGo = true; }
             if (gateHold.Value.Gate != 0) { if (!gateTaken) { gateTaken = true; gateLetGo = !held; } }
             else if (gateTaken) { gateTaken = false; gateSpent = held && !gateLetGo; }
-            if (gateSpent) gate = -1;
+            // The press that finished an act at the stone puzzle or took a thing lifts no gate either.
+            if (gateSpent || stoneSpent) gate = -1;
             return GateAllowed && gate >= 0 && gate < GateRules.MaxGates ? (byte)(gate + 1) : (byte)0;
         }
 
         // Owner: how long the hands have been at the gate, by the host's clock.
-        private float GateHoldSeconds => gateHold.Value.Gate == 0 ? 0 : Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - gateHold.Value.Began));
+        private float GateHoldSeconds => gateHold.Value.Gate == 0 ? 0 :
+            Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - gateHold.Value.Began)) * (gateHold.Value.Slow ? StoneRules.CursedLift : 1);
 
         // Owner, every frame: the eye goes down to the lower bar with a lift and comes up with the legs. Only the picture:
         // the body and the host's eye stay standing.

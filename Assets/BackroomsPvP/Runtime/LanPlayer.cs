@@ -177,19 +177,20 @@ namespace BackroomsPvP
             {
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue));
+                ushort stone = ReadStoneInput(rescue);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone);
             }
         }
 
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0)
         {
-            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate);
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
         private void SubmitInputRpc(Vector2 axes, bool sprint, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, RpcParams rpcParams = default)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, ushort stone = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
@@ -203,6 +204,7 @@ namespace BackroomsPvP
             lastServerInput = Time.realtimeSinceStartupAsDouble;
             SetRescueInput(rescue, rescueEpoch);
             SetGateInput(gate);
+            SetStoneInput(stone);
         }
 
         private void FixedUpdate()
@@ -247,6 +249,7 @@ namespace BackroomsPvP
             WarmFlashlightShaders();
             UpdateFlashlightPose();
             UpdateInteraction();
+            UpdateStoneAim();
             UpdateGateAim();
         }
 

@@ -36,6 +36,10 @@ namespace BackroomsPvP.Editor
                 foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
                     foreach (var material in renderer.sharedMaterials)
                         if (material != null && !AssetDatabase.Contains(material) && !made.Contains(material)) made.Add(material);
+                // The stone puzzle's symbols and their two colours are on no piece until a round deals them.
+                foreach (var stones in root.GetComponentsInChildren<StoneSet>(true))
+                    foreach (var part in stones.Symbols.Cast<Object>().Concat(new Object[] { stones.Red, stones.Blue }))
+                        if (part != null && !AssetDatabase.Contains(part) && !made.Contains(part)) made.Add(part);
                 if (made.Count == 0 || !(made[0] is Mesh)) throw new InvalidOperationException("The new Floor 1 shell made no mesh.");
                 // A player build finishes every material it loads the way its shader's inspector does (URP copies the base
                 // colour into the hidden _Color and sets the render tags) and saves it, after the build has taken the clients'
@@ -166,7 +170,7 @@ namespace BackroomsPvP.Editor
                 if (!Near(built.worldToLocalMatrix * a[i].localToWorldMatrix, saved.worldToLocalMatrix * b[i].localToWorldMatrix))
                 { difference = where + " stands elsewhere"; return false; }
                 if (!SameColliders(a[i], b[i], out difference) || !SameLight(a[i], b[i], out difference) || !SameLook(a[i], b[i], out difference) ||
-                    !SameGates(built, a[i], saved, b[i], out difference))
+                    !SameGates(built, a[i], saved, b[i], out difference) || !SameStones(built, a[i], saved, b[i], out difference))
                 { difference = where + ": " + difference; return false; }
             }
             return true;
@@ -201,6 +205,28 @@ namespace BackroomsPvP.Editor
                     Path(built, x.Bars) != Path(saved, y.Bars) || Path(built, x.Stops) != Path(saved, y.Stops) || !Near(x.Centre, y.Centre) || !Near(x.Size, y.Size))
                 { difference = "gate " + i + " (" + x.Name + ") is listed differently"; return false; }
             }
+            return true;
+        }
+
+        // The stone puzzle's pieces, as the floor's stone set lists them.
+        private static bool SameStones(Transform built, Transform a, Transform saved, Transform b, out string difference)
+        {
+            difference = null;
+            var sa = a.GetComponent<StoneSet>(); var sb = b.GetComponent<StoneSet>();
+            if (sa == null && sb == null) return true;
+            if (sa == null || sb == null || !sa.IsValid || !sb.IsValid) { difference = "its stone set is missing or not valid"; return false; }
+            if (Path(built, sa.Sheet) != Path(saved, sb.Sheet) || Path(built, sa.Trail) != Path(saved, sb.Trail) || sa.DarkRooms.Length != sb.DarkRooms.Length ||
+                !SameMaterial(sa.Red, sb.Red, out _) || !SameMaterial(sa.Blue, sb.Blue, out _))
+            { difference = "its stone set lists the sheet, the trail, the dark rooms or the two colours differently"; return false; }
+            for (int i = 0; i < sa.Places.Length; i++)
+                if (Path(built, sa.Places[i]) != Path(saved, sb.Places[i]) || sa.PlaceNames[i] != sb.PlaceNames[i])
+                { difference = "stone place " + i + " is listed differently"; return false; }
+            for (int i = 0; i < sa.Spots.Length; i++)
+                if (!Near(sa.Spots[i], sb.Spots[i])) { difference = "sheet place " + i + " lies elsewhere"; return false; }
+            for (int i = 0; i < sa.DarkRooms.Length; i++)
+                if (sa.DarkRooms[i] != sb.DarkRooms[i]) { difference = "dark room " + i + " differs"; return false; }
+            for (int i = 0; i < sa.Symbols.Length; i++)
+                if (!SameMesh(sa.Symbols[i], sb.Symbols[i], out _)) { difference = "symbol " + i + " is drawn differently"; return false; }
             return true;
         }
 

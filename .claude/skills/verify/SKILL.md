@@ -1,0 +1,47 @@
+---
+name: verify
+description: How to start and drive the built BackroomsPvP room client by hand on the Mac, to see a change working in the real game.
+---
+
+# Verify BackroomsPvP on the Mac
+
+Play the built app. Unity stays closed. The four-player fixtures are tests, not this.
+
+## Build
+
+`BackroomsPvP.Editor.RoomPrototypeBuilder.BuildMac` (the command is in `CLAUDE.md`, "Working on Mac") writes
+`Builds/RoomsMac/BackroomsPvP.app`.
+
+## Start four windows
+
+Write every argument out. zsh does not split an unquoted `$VAR`, and the host then listens on the wrong port.
+
+```bash
+APP="$PWD/Builds/RoomsMac/BackroomsPvP.app/Contents/MacOS/BackroomsPvP"
+V=<scratch folder>; mkdir -p "$V/profiles"
+"$APP" -lanHost -pvpLobby -lanProfile 0 -screen-fullscreen 0 -screen-width 960 -screen-height 600 -lanPort 7811 -lanProfileDirectory "$V/profiles" -logFile "$V/host.log" &
+# wait about 8 s, then for i in 1 2 3:
+"$APP" -lanJoin 127.0.0.1 -lanProfile $i -screen-fullscreen 0 -screen-width 960 -screen-height 600 -lanPort 7811 -lanProfileDirectory "$V/profiles" -logFile "$V/client$i.log" &
+```
+
+Keep the four process ids and a time-limited kill beside them. Stop them by id when done; `pgrep -f BackroomsPvP.app` must show 0.
+
+## Drive it (computer use, bundle `com.Unity-Technologies.com.unity.template.urp-blank`)
+
+- The four windows open on top of each other, and the background tools reach only one. Take full-screen control and drag
+  the windows apart by their title bars. A drag must end inside the window it moves.
+- The host's lobby buttons start a round: **Start new Floor 1 test**. Press **Esc** before clicking a button.
+- **E**, **G** and mouse look work only in the focused window with the mouse captured (click the world; **Esc** lets go).
+  The host's jump keys (**1** to **9**, **0**, **P**) need only focus.
+- The jump keys already aim at the rolled sheet and at the stone wall, so the sheet, the search and laying down need no
+  mouse look. Hold **E** with `hold_key` (search 3.5 s, lay down 2.6 s, cut 3.6 s, hang up 3.5 s, pull 2 s, exit 1.4 s).
+- Mouse look with synthetic moves: after a capture, start a new call with `cursor_position` before `mouse_move`; the first
+  move is dropped and both axes are turned around. Step with **S**, **A**, **D** for 0.05 to 0.3 s to bring a floor target
+  under the crosshair, because the view does not tilt further down.
+- The **7** jump lands in reach of the exit door on the new Floor 1; the door's line shows at once.
+
+## Look at the clients too
+
+- A client that logs an error shows a red **Development Console** in its window. Look at every client window after the
+  host has acted, and count error lines in each `client<i>.log`.
+- Only the host has jump keys. A client's own acts need a walk to the place.

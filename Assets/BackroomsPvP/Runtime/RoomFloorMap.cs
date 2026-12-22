@@ -103,6 +103,7 @@ namespace BackroomsPvP
         {
             if (!IsServer || NetworkManager.ShutdownInProgress) return;
             DropSecurityCardOnServer(owner, feet);
+            DropStoneThingOnServer(owner, feet);
             if (floorMap.Value.Carrier == owner && owner != ulong.MaxValue)
                 floorMap.Value = new MapLocation(ulong.MaxValue, feet + Vector3.up * 0.04f);
         }

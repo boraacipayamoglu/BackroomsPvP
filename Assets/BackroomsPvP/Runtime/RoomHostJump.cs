@@ -9,23 +9,38 @@ namespace BackroomsPvP
     public sealed partial class RoomTestRun
     {
         // In the order of the keys 1 to 8 and 0.
-        public enum HostJump { Seat, Switch, Zone, Fuse, Holding, PaperMap, Exit, Camera, Start }
+        public enum HostJump { Seat, Switch, Zone, Fuse, Holding, PaperMap, Exit, Camera, Start, Stones }
         public static readonly string[] HostJumpNames =
-            { "the Security seat", "the switch", "the slow zone", "the fuse", "Holding", "the paper map", "the exit", "a camera", "the start" };
+            { "the Security seat", "the switch", "the slow zone", "the fuse", "Holding", "the paper map", "the exit", "a camera", "the start", "the stone puzzle" };
         private static readonly Key[] HostJumpKeyList =
-            { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit0 };
+            { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit0, Key.Digit9 };
         private const float HostJumpEye = 1.6f;
         private int hostJumpCamera = -1;
         private string hostJumpNote = "";
+        private bool hostStoneAnswer;        // P
 
         internal string HostJumpHelp => "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
-            (hostJumpNote.Length > 0 ? "\n" + hostJumpNote : "");
+            (StoneSetShown != null ? "\n9 the sheet, then the stone wall, P the answer" : "") +
+            (hostJumpNote.Length > 0 ? "\n" + hostJumpNote : "") + HostStoneAnswer;
+
+        // Everything the missing clues would tell, for a try of the puzzle before the fire room and the colour room are in the game.
+        private string HostStoneAnswer
+        {
+            get
+            {
+                var set = StoneSetShown;
+                if (!hostStoneAnswer || set == null || stoneDeal == null || !stones.Value.Active) return "";
+                return "\nAnswer: the stones are in " + set.PlaceNames[stoneDeal.Place] + ";\ncut column " + (stoneDeal.Column + 1) + " from the left, row " +
+                    (stoneDeal.Row + 1) + " from the top";
+            }
+        }
 
         internal void HostJumpKeys(Keyboard keyboard)
         {
             if (!Debug.isDebugBuild || !IsSpawned || !IsHost || !PvpRunning) return;
             for (int i = 0; i < HostJumpKeyList.Length; i++)
                 if (keyboard[HostJumpKeyList[i]].wasPressedThisFrame) TryHostJump((HostJump)i);
+            if (keyboard.pKey.wasPressedThisFrame) hostStoneAnswer = !hostStoneAnswer;
         }
 
         public bool TryHostJump(HostJump to)
@@ -73,7 +88,15 @@ namespace BackroomsPvP
                     feet = home.position + home.rotation * Vector3.forward * 1.1f; look = home.position; break;
                 }
                 case HostJump.Exit:
-                    feet = Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, 0)); look = Exit.transform.TransformPoint(new Vector3(17.3f, 1.3f, 0)); break;
+                    feet = Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, 0)); look = Exit.transform.TransformPoint(new Vector3(17.3f, 1.3f, 0));
+                    // On a floor with the stone puzzle the key opens the door by hand, so the jump lands within reach of it.
+                    if (StoneSetShown != null && ExitLeaf != null && ExitLeaf.GetComponentInChildren<Collider>(true) is Collider leaf)
+                    {
+                        Vector3 door = Exit.transform.InverseTransformPoint(leaf.bounds.center);
+                        feet = Exit.transform.TransformPoint(new Vector3(door.x - 1, 0, door.z)); feet.y = Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, 0)).y;
+                        look = Exit.transform.TransformPoint(new Vector3(door.x, 0, door.z)); look.y = feet.y + 1.2f;
+                    }
+                    break;
                 case HostJump.Camera:
                 {
                     // Each press goes to the next camera: the place it looks at, facing the camera.
@@ -83,6 +106,25 @@ namespace BackroomsPvP
                     var eye = cameras.Anchor(hostJumpCamera);
                     name = "camera " + (hostJumpCamera + 1) + " " + cameras.FeedName(hostJumpCamera);
                     feet = eye.position + eye.forward * ((eye.position.y - 1) / -eye.forward.y); look = eye.position; break;
+                }
+                case HostJump.Stones:
+                {
+                    // To the rolled sheet while it lies somewhere, and to the stone wall after that.
+                    var set = StoneSetShown; var board = stones.Value;
+                    if (set == null || stoneDeal == null || !board.Active) { name = "the stone puzzle (this floor has none)"; return false; }
+                    if (board.Lies(StoneThing.Sheet))
+                    {
+                        // Beside it, on the first of eight sides with room for a body.
+                        name = "the rolled sheet"; look = board.SheetAt + Vector3.up * 0.4f;
+                        for (int turn = 0; turn < 8; turn++)
+                        {
+                            feet = board.SheetAt + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f;
+                            if (HostJumpFree(ref feet)) return true;
+                        }
+                        return false;
+                    }
+                    else { var wall = set.Places[stoneDeal.Place]; name = "the stone wall"; feet = wall.TransformPoint(0, 0.1f, -1.2f); look = wall.TransformPoint(0, 1.2f, 0); }
+                    break;
                 }
                 default:
                     if (!(floor != null ? floor.TryGetEntry(Lobby, player.OwnerClientId, out feet) : rooms.PvpEntries.TryGetPosition(Lobby, player.OwnerClientId, out feet)))

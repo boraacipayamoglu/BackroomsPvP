@@ -198,6 +198,10 @@ namespace BackroomsPvP
                 if (local != null && HasSecurityCard(local.OwnerClientId)) GUILayout.Label("Carrying the security card");
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();
+                else if (DrawStoneHud(local)) GUILayout.Label(FloorExitReady ?
+                    "Exit open: gather all free survivors on the landing.\nPrisoners do not block a survivor victory." :
+                    AssignedRole(NetworkManager.LocalClientId) == VoiceRole.Monster ? "The survivors look for a key to the exit." :
+                    "Find the stone wall and the exit key, then open the exit.");
                 else if (Lobby.Floor == 1) GUILayout.Label(FloorExitReady ?
                     "Elevator open. Gather all free survivors inside." : "Solve the code to open the elevator.");
                 else GUILayout.Label(FloorExitReady ?
