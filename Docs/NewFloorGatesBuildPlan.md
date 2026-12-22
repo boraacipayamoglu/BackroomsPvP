@@ -204,7 +204,7 @@ public void HoldTestGate(int gate);             // test builds: holds E at this 
 
 ## Where the work stands (2026-12-22)
 
-All five tasks are done. Nothing is committed.
+All five tasks are done. The step is committed and pushed (2026-12-23).
 
 - The whole Mac suite passes on the final build: room build (67 check lines, `[BPVP-GATE-RULES]` 470, `[BPVP-NEW-FLOOR-FIT]` 345), `NewFloorRound` 59, `LayoutChoice` 26, journey 69, chase 28, Editor clients 22 + 4x SMOKE, Quick, Walk 376 with the same five brightness values, `CheckDarkness`.
 - The fresh review found three faults. Each is fixed with a test that failed first:
