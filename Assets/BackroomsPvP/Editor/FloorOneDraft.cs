@@ -47,7 +47,6 @@ namespace BackroomsPvP.Editor
         // unlocked gates only the frame, at the six locked ones the gate standing closed.
         internal enum Shell { TestFloor, Game }
         internal const string GameRootName = "New Floor 1";
-        internal const float CardDoorWidth = 2.2f;    // the game's card door (Security door 1 to 3)
 
         internal static Transform Build(FloorOneMap map)
         {
@@ -178,27 +177,30 @@ namespace BackroomsPvP.Editor
                 else BuildOpening(map, gates, bar.n, bar.r, PieceLooks(bar.r), Dark(Mid(bar.r)), true);
             // Open doorways (Bora 2026-12-19): only the wall piece above 2.4 m, no frame; the sides of the opening are plain wall.
             foreach (var doorway in map.doorways) BuildOpening(map, doorways, doorway.n, doorway.r, PieceLooks(doorway.r), Dark(Mid(doorway.r)), false);
-            // The game's card doors (2.2 m wide, 2.4 m high) stand in the drawn openings. Two side pieces fill the opening beside
-            // the door, on the default layer, so that no view or hit passes there; the wall piece closes the opening above.
+            // The game has no card doors (decision 130). Their drawn openings are plain doorways there, like the open doorways:
+            // only the wall piece above 2.4 m, no frame and no side pieces.
             if (!test)
             {
-                var frames = Part("Card door frames");
                 foreach (var door in map.doors.Where(d => d.k == "card"))
+                    BuildOpening(map, doorways, door.n, door.r, PieceLooks(door.r), Dark(Mid(door.r)), false);
+                // The game's cameras hang on steel wall brackets: a plate on the wall, an arm to above the eye and a short drop
+                // to the camera. The bracket stands at the wall point and looks into the room. No collider: nobody reaches it.
+                var brackets = Part(CameraBrackets);
+                foreach (var cam in map.cameras)
                 {
-                    bool alongX = FloorOneMap.AlongX(door.r), dark = Dark(Mid(door.r));
-                    float width = alongX ? door.r[2] - door.r[0] : door.r[3] - door.r[1], depth = alongX ? door.r[3] - door.r[1] : door.r[2] - door.r[0];
-                    float side = (width - CardDoorWidth) / 2;
-                    if (side < 0) throw new InvalidOperationException("Card door " + door.n + ": the opening is " + width + " m wide, narrower than the door.");
-                    var frame = BuildOpening(map, frames, door.n, door.r, PieceLooks(door.r), dark, false);
-                    var steel = GateMaterial("Gate frame", new Color(0.13f, 0.13f, 0.14f), 0.4f, dark);
-                    foreach (float s in new[] { -1f, 1f })
+                    var (wall, into, _, _, _) = map.Mount(cam);
+                    var steel = GateMaterial("Gate frame", new Color(0.13f, 0.13f, 0.14f), 0.4f, Dark(new Vector3(cam.at[0], 0, cam.at[1])));
+                    var bracket = new GameObject(CameraBracket + cam.n).transform;
+                    bracket.SetParent(brackets, false);
+                    bracket.SetPositionAndRotation(wall, Quaternion.LookRotation(into));
+                    void Piece(string name, Vector3 at, Vector3 size)
                     {
-                        if (side < 0.01f) break;
-                        var piece = Show(frame, "Side piece", box, steel);
-                        piece.transform.localPosition = new Vector3(s * (width - side) / 2, FloorDraftWalker.GateHeight / 2, 0);
-                        piece.transform.localScale = new Vector3(side, FloorDraftWalker.GateHeight, depth);
-                        piece.AddComponent<BoxCollider>();
+                        var piece = Show(bracket, name, box, steel);
+                        piece.transform.localPosition = at; piece.transform.localScale = size;
                     }
+                    Piece("Plate", new Vector3(0, BracketRise, 0.015f), new Vector3(0.2f, 0.2f, 0.03f));
+                    Piece("Arm", new Vector3(0, BracketRise, FloorOneMap.CameraReach / 2), new Vector3(0.05f, 0.05f, FloorOneMap.CameraReach));
+                    Piece("Drop", new Vector3(0, BracketRise / 2 + 0.03f, FloorOneMap.CameraReach - 0.025f), new Vector3(0.05f, BracketRise - 0.06f, 0.05f));
                 }
             }
             // Ceilings stop a jumping body: boxes 0.5 m thick on every ceiling, on the Ignore Raycast layer like the gates, so
@@ -383,6 +385,10 @@ namespace BackroomsPvP.Editor
             return gate;
         }
 
+        // The game's camera brackets: their part of the floor, each bracket's name before its camera's, and how far the arm
+        // lies above the eye.
+        internal const string CameraBrackets = "Camera brackets", CameraBracket = "Camera bracket ";
+        private const float BracketRise = 0.14f;
         private static readonly float[] CrossBars = { 0.25f, 2.25f };
         private static readonly Dictionary<string, Material> gateMaterials = new Dictionary<string, Material>();
         private static Material GateMaterial(string name, Color colour, float glow, bool dark)

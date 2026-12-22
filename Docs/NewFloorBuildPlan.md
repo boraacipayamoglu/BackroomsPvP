@@ -276,10 +276,103 @@ Build **NEW-FLOOR-ROUND-v73** (`BackroomsPvP-LAN-NEW-FLOOR-ROUND-v73`). The scen
 - [ ] **Step 2: docs.** Evidence, Checklist, the guide's section for a round on the new floor, the version name where docs name the current build.
 - [ ] **Step 3: Bora tries.** A round in four windows on the new floor: take the card, open a door, get caught and rescued, read the clues, enter the code, escape.
 
-## Step 1d
+## Step 1d: cameras and defense
 
-Written out after Bora's round in 1c.
+Build **NEW-FLOOR-CAMERAS-v74** (`BackroomsPvP-LAN-NEW-FLOOR-CAMERAS-v74`). The cameras come on and their poses move, so a v73 client cannot play with it. Bora asked for this step on 2026-12-22, before the round in 1c; that round stays pending.
 
-- **1d, cameras and defense:** ten camera places and the slow zone in the drawing, camera mounts below 2.9 m, the Security seat, and the Security wall map.
+**What the code check found before this step** (two read-only searches, 2026-12-22):
+
+1. The game has one camera set for every floor. A layout moves its 20 anchors (ten eyes, ten warning lamps). The set is valid only with eyes and lamps between 0.2 and 2.9 m, each pair in one voice sector, and `HidesCameras` off.
+2. The new floor's ceilings are 3.6 to 5.4 m and have no collider that a view ray meets. Today's mounts hang from a 3 m ceiling. The new floor needs wall brackets.
+3. The Security seat, the switch, the fuse and the slow zone stand at drawn spots in the open room. Nothing checks them.
+4. No floor shows a Security wall map today. `SecurityFloorMap` hides itself since the paper map came (the pickup replaced the wall display). Floor 2 has none. So this step draws none: the new floor's paper map already lies in Security.
+5. The slow-zone test commands work on Floor 2 only by name (`ventilation`). The station commands place the other players by fixed offsets.
+
+**Places** (drawing coordinates; first picks, the room-build check proves each one). The drawing gets two lists: `cameras` (name, a floor point at the wall, the point it looks at) and `zone` (the slow zone's middle).
+
+| Camera | At the wall | Looks at |
+| --- | --- | --- |
+| 1 Exit hall | south wall, (54.875, 39.125) | the place in front of the exit door, (59, 43.75) |
+| 2 Start | north wall, (-4.5, 7.75) | the room, (1.5, 3.5) |
+| 3 Pillar Ring | west wall of the south lobe, (-3.75, 42.75) | under the flickering tube, (3.5, 42.75) |
+| 4 Station 1 | north wall, (-50.875, 24.375) | the place in front of the symbol clue, (-52.75, 20.5) |
+| 5 Fuse | west wall, (-34.375, 43.125) | the place in front of the fuse, (-28.75, 52.25) |
+| 6 Holding | south wall, (-46.875, 61.125) | along the three spots, (-45.5, 66.5) |
+| 7 Station 2 | north wall, (-51.625, 105.875) | the place in front of the translation key, (-53, 102) |
+| 8 Boiler Plant | east wall, (-2.25, 93.25) | the middle aisle, (-13, 93.25) |
+| 9 Power | north wall, (24.5, 108.75) | the place in front of the switch, (23.5, 100.5) |
+| 10 Cell Row | west end, (10.75, 74) | along the row, (30, 74) |
+
+Five first places changed during the build. Blocks 2.2 to 2.4 m high hid the subjects of cameras 1, 4, 5, 6 and 7, and Holding's second place hid the spots behind a block. The Security screen shows the camera names of the drawing while the new floor shows (`JourneyFloorLayout.CameraNames`); other floors keep today's names. The game hides the clue texts in every camera view, as on today's floor.
+
+| Object | Place | Faces |
+| --- | --- | --- |
+| Camera eye | 0.45 m in front of its wall at 2.70 m, on a steel wall bracket that is part of the saved game floor | Its look point at 1 m height |
+| Warning lamp | On the wall under the camera, 0.25 m in front of the wall at 2.3 m. It is outside the camera's own picture | |
+| Security seat | The screen on Security's east wall at z 22.5; the user stands 1.9 m in front | West |
+| Switch | Power, east wall, z 100.5 | West |
+| Fuse | Fuse room, north wall, at the drawn x -28.75 | South |
+| Slow zone | The passage between the Pump Hall and the Exit hall, middle (47.5, 43.75). It covers the passage's whole width | |
+
+**Review focus:**
+
+1. A player who joins as a spectator during a new-floor round has ten camera housings at the new places, and at today's places after the round.
+2. The cameras, the station and the slow zone still work on today's Floor 1 and on Floor 2 after a round on the new floor.
+3. Every camera sees its subject, and nothing a player can walk into hangs in the way.
+4. The seat, the switch and the fuse can be used from the floor in front of them and from nowhere behind a wall.
+5. The test floor (the drawing's own scene) does not change.
+
+### Task 12: the round test, written first
+
+**Files:** `Runtime/NewFloorRoundProbe.cs`, `Runtime/DefenseBindingProbe.cs`, `Runtime/LayoutChoiceProbe.cs`, `Runtime/LanSession.cs`, `Scripts/NewFloorRoundFixtureCommands.txt`.
+
+- [ ] **Step 1:** the command list grows to 43. After `floor-check-places`: `floor-check-cameras`. After `security-door3`: `floor-place-station, station-enter2, station-warning5, station-exit2, zone-place-switch, zone-activate, floor-zone-walk, zone-place-fuse, zone-break, zone-place-repair, zone-repair`.
+  - `floor-check-cameras` (all four): the camera set is valid, the station is ready, and each of the ten housings shows at its placed eye, below 2.9 m, at least 5 m from the others, with a free line to its lamp. Each camera carries the new floor's name on the screen; `floor-check-on` requires today's names and places back on today's floor.
+  - `floor-check-places` also checks the place in front of the seat, the switch and the fuse, and the zone's middle.
+  - `floor-place-station` (host): client 2 stands at the seat; the others at their entries.
+  - `floor-zone-walk`: the monster starts 2 m west of the zone's middle and walks east for one second while the zone is on. It covers 1.6 to 2.5 m times the monster's speed factor and stays inside the zone.
+  - `floor-return` also requires ten housings on the returned client.
+  - The `zone-place-*` and `zone-activate` commands take their Floor 2 branch on every layout that is not today's floor.
+  - `layout-check-new-floor` (layout choice test) requires the cameras on.
+- [ ] **Step 2:** room build, then the round test. Expected: FAIL at `floor-check-cameras` ("the cameras are on").
+
+### Task 13: cameras, seat, switch, fuse and zone fit
+
+**Files:** `Docs/FloorOneMap.json` (`cameras`, `zone`), `Editor/FloorOneMap.cs` (`Cam`, `Mount(Cam)`), `Editor/FloorOneDraft.cs` (the brackets of the game floor), `Editor/NewFloorOneLayout.cs`, `Editor/NewFloorOneFit.cs`.
+
+- [ ] **Step 1: the failing check.** `CheckFit` adds:
+  - Each camera: its bracket is in the saved floor; the eye is 0.45 m in front of a wall on free floor, between 2.5 and 2.9 m; nothing stands in the housing; a ray reaches its look point and its lamp; the lamp is free and in the eye's voice sector.
+  - Seat, switch and fuse: a wall lies right behind the device, nothing stands in it, the place in front is free floor, and a ray from eye height reaches it.
+  - Slow zone: its middle is the drawn place on free floor, no drawn block stands in it, and its free floor is one piece.
+  Expected: FAIL with the cameras, the seat, the switch, the fuse and the zone named.
+- [ ] **Step 2:** `FloorOneMap.Mount(Cam)` gives the wall point, the eye, the aim and the lamp. `BuildShell` (game shell only) builds a bracket for each camera. `Author` places the 20 camera anchors, the seat, the switch, the fuse and the zone, sets `HidesCameras` off and sets the ten camera names. `CctvCameraSet.FeedName` shows a layout's own names (written after the round test fails on the names).
+- [ ] **Step 3:** `NewFloorOneAssets.CameraViews` (with graphics) saves the ten camera pictures under the new floor's light to `TestResults/NewFloorCameras/` and logs each picture's brightness. Look at the pictures; move a camera that shows a wall or nothing.
+- [ ] **Step 4: run** `Save`, `Author`, the room build and the round test. Expected: `[BPVP-NEW-FLOOR-FIT] PASS`, the round test PASS with 43 commands.
+
+### Task 14: green, evidence, and Bora's round
+
+- [ ] **Step 1: the suite.** Room build; `NewFloorRound` 43; `LayoutChoice` 26; journey 69; chase 28; Editor clients 22 + 4x SMOKE; Quick; Walk 376 with the same five brightness values; `CheckDarkness` PASS.
+- [ ] **Step 2: docs.** Evidence, Checklist, the guide, the version name.
+- [ ] **Step 3: Bora tries** the rounds of 1c and 1d together: the Security seat, the ten views, the warning lamp, the switch, the fuse and the slow zone.
 
 [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md) · [Plan](Plan.md)
+
+## After step 1d: no card, no card doors, no terminal, no codes (decision 130)
+
+Build **NEW-FLOOR-NO-CARD-v75**. Bora chose on 2026-12-22 that the new floor has none of them, and that nothing of the old doors may show in the empty entrances.
+
+| Thing | On the new floor |
+| --- | --- |
+| Security card, its stand and label | 50 m below their places, out of reach. The card's place for a round (`CardStand`) lies there too |
+| The three card doors and their labels | 50 m below their drawn openings |
+| Code terminal, symbol clue, translation key | 50 m below their places |
+| The three drawn card openings | Plain doorways in the saved floor: the wall piece above 2.4 m, no frame, no side pieces |
+| Exit | Stays shut. The host ends the round until the stone puzzle is in the game |
+
+The objects stay spawned because today's Floor 1 and Floor 2 use them. Written test first:
+
+- The round test checks that they are gone on all four players, walks a survivor through each doorway, and ends the round as the host (39 commands).
+- The fit check requires each object under the floor, no card door frames in the saved floor, a free way for a body across the whole width of each doorway, no collider in it and no face of any shown piece in it.
+- `NewFloorOneAssets.DoorwayViews` saves pictures of the three doorways for a person to look at.
+
+Nobody speaks through a camera on the new floor for now (Bora, 2026-12-22). The test floor for one person still has its card doors and its card.

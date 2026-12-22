@@ -135,6 +135,9 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             if (IsHost && Application.isFocused && keyboard != null && keyboard.f8Key.wasPressedThisFrame)
                 HostViewSmoothing = !HostViewSmoothing;
+            // The host's test keys jump to the places a round uses. Not while a code is typed: the digits belong to it.
+            if (IsHost && Application.isFocused && keyboard != null && !CodeWindowOpen && RoomTestRun.Active != null)
+                RoomTestRun.Active.HostJumpKeys(keyboard);
 #endif
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
             bool alreadyLocked = Cursor.lockState == CursorLockMode.Locked;
@@ -281,6 +284,15 @@ namespace BackroomsPvP
         {
             if (Debug.isDebugBuild && IsSpawned && IsOwner && IsHost) HostViewSmoothing = enabled;
         }
+
+#if UNITY_EDITOR || DEBUG
+        // A test jump turns its own player's view. The next input carries the direction to the host.
+        internal void FaceForTest(float yaw, float pitch)
+        {
+            if (!Debug.isDebugBuild || !IsSpawned || !IsOwner || !IsFinite(yaw) || !IsFinite(pitch)) return;
+            lookYaw = yaw % 360f; lookPitch = Mathf.Clamp(pitch, -85f, 85f);
+        }
+#endif
 
         // Test driver calls this each frame; ownership and server validation still apply.
         public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0, bool sprint = false)

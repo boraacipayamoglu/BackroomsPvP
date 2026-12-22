@@ -15,7 +15,8 @@ namespace BackroomsPvP
             Require(view!=null && view.IsBoundTo(Run),"defense fixture binding");
             var area=view.Area;
             bool walk=command=="zone-walk-inside" || command=="zone-walk-old";
-            bool ventilation = Run.Session.Rooms.FloorTwoLayout?.Showing == true;
+            // On Floor 2 and on the new Floor 1 the players stand in front of the placed devices; today's floor has fixed places.
+            bool ventilation = Run.Session.Rooms.ShownLayout != null;
             var target = command == "zone-activate" || command == "zone-place-switch" ? Run.Devices.DefenseSwitch : Run.Devices.DefenseFuse;
             float facing = Mathf.Repeat(target.eulerAngles.y + 180, 360);
             Local.SubmitTestInput(walk && (slot==0 || slot==2) && Elapsed>=0.8 && Elapsed<1.8?Vector2.up:Vector2.zero,walk?90:facing);

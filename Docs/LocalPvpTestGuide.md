@@ -11,6 +11,8 @@ The launcher automatically assigns saved LAN profiles Local 1, 2 and 3. Keep you
 3. Once the Editor shows **4/4**, click **Start PvP test**. Use Alt+Tab and Esc to switch between players. The first world click captures the pointer; a separate click attacks.
 4. Choose **Local PvP > Stop Launched Clients** to close these three clients. They also close when Play mode ends, scripts reload or the Editor exits. The launcher does not close the Editor or game windows it did not launch.
 
+In a round, the host has test keys that jump to the places a round uses (**1** to **8** and **0**: seat, switch, slow zone, fuse, Holding, paper map, exit, next camera, start). The host's panel lists them. See the [Floor 1 test guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-1d).
+
 The launcher requires an otherwise empty PvP lobby; it will refuse a second batch if clients are already present or still starting. Manually opened clients can still join normally.
 
 ## On a Mac

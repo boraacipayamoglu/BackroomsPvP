@@ -32,10 +32,30 @@ namespace BackroomsPvP.Editor
         // A place at a wall: the free floor in front of it, and the side of that floor where the wall is (N, E, S or W).
         [Serializable] internal sealed class WallPlace { public string n, side; public float[] r; }
         [Serializable] internal sealed class Sector { public string n; public float[] r; }   // a radio sector as drawn: A, B or C
+        // A camera of the game: a floor point at the wall it hangs on, and the floor point it looks at. n is its name on the screen.
+        [Serializable] internal sealed class Cam { public string n; public float[] at, look; }
         [Serializable] internal sealed class Picture { public string file; public float x0, y0, k; }     // pixel = (x0 + x*k, y0 - z*k) from the top left
         public Room[] rooms; public Block[] solids, mesh; public Spot[] items, landmarks; public Door[] doors; public Gate[] gates; public Bar[] bars; public Doorway[] doorways; public Picture[] picture;
         public Sector[] sectors;
         public WallPlace[] stones, exitdoor;      // the stone puzzle: the five walls one of which hides the stones, and the door of the Exit hall
+        public Cam[] cameras; public Spot[] zone; // the game's cameras and the middle of its slow zone; the test floor has neither
+
+        // A camera hangs on a wall bracket: its eye this far in front of the wall at this height (the game takes no eye above
+        // 2.9 m, and the ceilings are 3.6 m and more). Its warning lamp hangs on the wall under it, this far in front of the
+        // wall: behind the eye, so the 0.4 m bulb is never in the camera's own picture.
+        internal const float CameraHeight = 2.7f, CameraReach = 0.45f, CameraSubjectHeight = 1f, LampOut = 0.25f, LampHeight = 2.3f;
+
+        // Where a drawn camera hangs: the point on its wall, the way into the room, its eye and aim, and its warning lamp.
+        internal (Vector3 wall, Vector3 into, Vector3 eye, Quaternion aim, Vector3 lamp) Mount(Cam cam)
+        {
+            var at = new Vector3(cam.at[0], 0, cam.at[1]);
+            var (side, distance) = NearestWall(at);
+            var into = new Vector3(-side.x, 0, -side.y);
+            var wall = at - into * distance + Vector3.up * CameraHeight;
+            var eye = wall + into * CameraReach;
+            var subject = new Vector3(cam.look[0], CameraSubjectHeight, cam.look[1]);
+            return (wall, into, eye, Quaternion.LookRotation(subject - eye), wall + into * LampOut + Vector3.up * (LampHeight - CameraHeight));
+        }
 
         internal readonly struct Face
         {
@@ -63,7 +83,7 @@ namespace BackroomsPvP.Editor
             if (map == null || map.rooms == null || map.rooms.Length == 0) throw new InvalidOperationException("New Floor 1 drawing: there are no rooms");
             map.solids ??= new Block[0]; map.mesh ??= new Block[0]; map.items ??= new Spot[0]; map.landmarks ??= new Spot[0];
             map.doors ??= new Door[0]; map.gates ??= new Gate[0]; map.bars ??= new Bar[0]; map.doorways ??= new Doorway[0]; map.picture ??= new Picture[0];
-            map.stones ??= new WallPlace[0]; map.exitdoor ??= new WallPlace[0];
+            map.stones ??= new WallPlace[0]; map.exitdoor ??= new WallPlace[0]; map.cameras ??= new Cam[0]; map.zone ??= new Spot[0];
             foreach (var room in map.rooms)
             {
                 Grid(room.r, "room " + room.n);
@@ -90,9 +110,19 @@ namespace BackroomsPvP.Editor
                 if (Array.IndexOf(new[] { "N", "E", "S", "W" }, place.side) < 0)
                     throw new InvalidOperationException("New Floor 1 drawing: wall place " + place.n + " has side '" + place.side + "', not N, E, S or W");
             }
-            foreach (var spot in map.items.Concat(map.landmarks))
+            foreach (var spot in map.items.Concat(map.landmarks).Concat(map.zone))
                 if (spot.at == null || spot.at.Length != 2) throw new InvalidOperationException("New Floor 1 drawing: " + spot.n + " needs two numbers [x, z]");
+            foreach (var cam in map.cameras)
+                if (string.IsNullOrWhiteSpace(cam.n) || cam.n.Length > 48 || cam.at == null || cam.at.Length != 2 || cam.look == null || cam.look.Length != 2 ||
+                    map.cameras.Count(other => string.Equals(other.n, cam.n, StringComparison.OrdinalIgnoreCase)) != 1)
+                    throw new InvalidOperationException("New Floor 1 drawing: camera " + cam.n + " needs its own name of at most 48 letters, a place [x, z] and a look point [x, z]");
             map.Prepare();
+            foreach (var cam in map.cameras)
+                if (!map.IsFree(CellAt(new Vector3(cam.at[0], 0, cam.at[1]))) || !map.IsFree(CellAt(new Vector3(cam.look[0], 0, cam.look[1]))))
+                    throw new InvalidOperationException("New Floor 1 drawing: camera " + cam.n + " does not hang over free floor and look at free floor");
+            foreach (var spot in map.zone)
+                if (!map.IsFree(CellAt(new Vector3(spot.at[0], 0, spot.at[1]))))
+                    throw new InvalidOperationException("New Floor 1 drawing: the middle of " + spot.n + " is not on free floor");
             return map;
         }
 

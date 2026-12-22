@@ -170,3 +170,130 @@ After the changes and the review fixes, in one sequence:
   Peak memory 5.2 GB. No process was left running. Today's two paper maps and their sheets are unchanged.
 Pending: Bora's four-window round on the new floor. On Windows: the room build, Test-EditorClients.ps1 and
   Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase.
+
+Step 1d: cameras and defense (NEW-FLOOR-CAMERAS-v74), 2026-12-22, on the Mac
+Bora asked for this step before the round of step 1c. Bora has not chosen its places: the ten camera places, the
+  Security seat's wall, the switch's wall, the fuse's wall, the slow zone and the lamps' place are first places from
+  the build.
+What is built:
+  The drawing (Docs/FloorOneMap.json) has two new lists: cameras (name, a floor point at the wall, the point it looks
+    at) and zone (the slow zone's middle). The saved floor has a steel wall bracket for each camera.
+  On the new floor the ten cameras are on. Each eye hangs 0.45 m in front of its wall at 2.70 m and looks at its point
+    at 1 m height. Each warning lamp hangs on the wall under its camera, 0.25 m out at 2.3 m.
+  The Security screen shows the drawing's camera names while the new floor shows (Exit hall, Start, Pillar Ring,
+    Station 1, Fuse, Holding, Station 2, Boiler Plant, Power, Cell Row). Other floors keep today's names.
+  The Security seat hangs on Security's east wall, the switch on Power's east wall, the fuse on the Fuse room's north
+    wall. The slow zone lies in the passage between the Pump Hall and the Exit hall.
+  No Security wall map is drawn. No floor shows one: SecurityFloorMap hides itself since the paper map came.
+Seen to fail first:
+  Round test, cameras still off: FAIL step=3 layout-check-new-floor: the cameras are on
+    (TestResults/NewFloorRound/c9da3a3e83cb417b928362d308724ca6).
+  Room build before saving the floor: [BPVP-NEW-FLOOR-SAVED] FAIL: it has 1505 parts, the saved one 1464 (the brackets).
+  Room build before placing: [BPVP-NEW-FLOOR-FIT] FAIL (28 of 147): the cameras off, each camera without its drawn
+    name and not placed as drawn, no wall behind the seat, the switch and the fuse, the fuse's place in solid rock,
+    the zone's middle not the drawn place, a block in the zone. One first camera place (Station 1) hung in a gate's
+    wall piece; it was moved.
+  Round test, before the screen used the floor's names: FAIL step=7 floor-check-cameras: camera 1 carries the new
+    floor's name on the screen: Camera 01 (aa4e7518e87f40a7983e2d0a7847c53e).
+  An existing check caught the new lists: FloorOneDraftChecks.Quick failed at "the whole drawing is read". It counts
+    every place in the drawing and now counts the cameras and the zone.
+Camera pictures: NewFloorOneAssets.CameraViews saved ten pictures to TestResults/NewFloorCameras. Brightness 0.100
+  (Pillar Ring, a dark room) and 0.321 to 0.459 for the others. Five first places were moved after a sight check:
+  blocks 2.2 to 2.4 m high hid the subjects. Holding's camera was moved again after its picture showed a block.
+A fresh review of step 1d found no object at a wrong place for a late player or after a change of floor. It found:
+  1. Each warning lamp hung in the middle of its own camera's picture (the bulb is 0.4 m wide). New check, red:
+     [BPVP-NEW-FLOOR-FIT] FAIL (10 of 157): camera N has its warning lamp in its own picture, 0 to 10 degrees from its
+     aim. The lamps now hang on the wall under the cameras; the check passes.
+  2. Two new test steps had never failed. With a planted fault each fails:
+     Housings not moved with the floor: FAIL step=7 floor-check-cameras: camera 1 shows its housing at the eye
+       (1814802da373463c824f1854d3b98461).
+     Slow zone not moved with the floor: FAIL step=20 floor-zone-walk on all four: the monster walks inside the slow
+       zone: from (45.50, 0.08, 43.75) to (50.39, 0.08, 43.75) (91ceba9569424fe990d5e76988af81fb). The monster covers
+       4.9 m in one second there, its full speed.
+     Both planted lines are removed.
+After the changes and the review fixes, in one sequence:
+  BuildMac: BUILD SUCCEEDED, 66 check lines PASS. [BPVP-NEW-FLOOR-FIT] PASS checks=157 (the exit and its landing, the
+    code terminal, both clues, Holding, the three card doors, the card, the paper map, the ten cameras, the Security
+    seat, the switch, the fuse and the slow zone fit the walls). [BPVP-NEW-FLOOR-LAYOUT] PASS placements=43.
+    [BPVP-HANDHELD-MAP-CHECKS] PASS checks=167.
+  NewFloorRoundFixture.Run: [BPVP-NEW-FLOOR-ROUND-FIXTURE] PASS commands=43, folder
+    TestResults/NewFloorRound/a3dcd1793bf8482a878d5e53a8657c95. New on the new floor: ten cameras with their housings,
+    names and lamps on all four; a survivor takes the Security seat, flashes camera 5's lamp and leaves; a survivor
+    turns on the slow zone at the switch; the monster walks through the zone at half speed; the monster breaks the
+    fuse and a survivor repairs it; the returned spectator has the ten cameras at the new places. Then today's Floor 1
+    has its own camera names and places again.
+  LayoutChoiceFixture.Run: PASS commands=26 (TestResults/LayoutChoice/c5daeba4b0844a0297d3b52ec39fe4d6).
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/aca20e643b9d407f9c52d2d27741e508).
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/0a6889eb93fe4bb4b455e690f1d6327e).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk with graphics: PASS checks=376, the same five brightness values.
+  CheckDarkness: PASS. Game, saved floor and drawing: 0.477, 0.042, 0.229.
+  Peak memory 5.0 GB. No process was left running. The new floor's paper map and the two older maps are unchanged.
+Not tested by a machine: what a camera picture looks like in the game, camera voice (T) on the new floor, and the
+  look of the brackets, the seat, the switch and the fuse on their walls.
+Pending: Bora's four-window round on the new floor (steps 1c and 1d) and Bora's judgement of every place. On Windows:
+  the room build, Test-EditorClients.ps1 and Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression,
+  -Chase.
+
+After step 1d: the host's jump keys and decision 130, 2026-12-22, on the Mac
+Bora said that the security card, the card doors, the code terminal and the codes are no longer part of the game
+  (decision 130). The ones from step 1c are still on the new floor in this build. When they go is open.
+Bora asked for jumps for the host, like the test floor's. Built as test keys in the Editor and in test builds only:
+  1 Security seat, 2 switch, 3 slow zone, 4 fuse, 5 Holding, 6 paper map, 7 exit, 8 next camera, 0 start.
+  The host is the server, so nothing new is sent and the build name stays NEW-FLOOR-CAMERAS-v74.
+Seen to fail first: with a jump that does nothing, the round test stops at the new step:
+  FAIL step=8 slot=0 floor-host-jumps: the host jumps to the Security seat
+  (TestResults/NewFloorRound/04e0de363bbc4797b73e5371ae63ee0e).
+With the jump code:
+  BuildMac: BUILD SUCCEEDED, 66 check lines PASS.
+  NewFloorRoundFixture.Run: PASS commands=44, folder TestResults/NewFloorRound/f3143d90e0f6405e95817e88cc4323c8.
+    The new step: the host jumps to each of the nine places, stands within 0.3 m of it on the floor and faces the
+    thing; the three others do not move; a client's jump is refused.
+  LayoutChoiceFixture.Run: PASS commands=26 (TestResults/LayoutChoice/2b06263243b8472ebf55b88cd721771a).
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/a1a85e293fcb4908bbba51ca6a50ffd8).
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/cfcd9e4a995b4347ae2fedad11a3a0a6).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS. No process was left running.
+Not tested by a machine: the keys themselves, the list in the host's panel, and jumps on today's Floor 1 and Floor 2.
+Pending: Bora's try of the keys.
+
+Decision 130 carried out: no card, no card doors, no terminal, no codes (NEW-FLOOR-NO-CARD-v75), 2026-12-22, on the Mac
+Bora chose to take them off the new floor now, and does not want to see corners of the old doors in the empty entrances.
+What changed:
+  The saved floor has no card door frames. The three drawn card openings are plain doorways: the wall piece above
+    2.4 m, no frame and no side pieces.
+  On the new floor the game's card stand, its label, the card's place, the three doors with their labels, the code
+    terminal and the two clues with their texts lie 50 m below their places. They stay for today's Floor 1 and Floor 2.
+  Nothing opens the exit on the new floor until the stone puzzle is in the game. The host ends a round there.
+Seen to fail first, with the old floor:
+  Round test: FAIL step=6 slot=0 floor-check-places: the doorway where Security door 1 was, at 0 m is not free for a
+    body: (-28.25, 0.10, 17.75) (TestResults/NewFloorRound/e1dcfb87a6374e70be90a34d237ea918).
+  Room build: [BPVP-NEW-FLOOR-FIT] FAIL (30 of 159): the terminal, the four clue objects, the card's place, the three
+    doors, their six labels, the card stand and its label are still on the new floor; the saved floor still has card
+    door frames; at each of the three doorways no body passes, something solid stands in it, and a shown piece reaches
+    into it (Side piece of Card: supply; Security door 2; Side piece of Card: Holding back door).
+After the change, in one sequence:
+  Save, Author: [BPVP-NEW-FLOOR-FIT] PASS checks=159 (the exit and its landing, Holding, three plain doorways without
+    card doors, the paper map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls;
+    no card, terminal or clues). [BPVP-NEW-FLOOR-LAYOUT] PASS placements=43. [BPVP-HANDHELD-MAP-CHECKS] PASS checks=167.
+  DoorwayViews: 6 pictures in TestResults/NewFloorDoorways, each doorway from both sides. Claude looked at three: an
+    empty opening with the wall piece over it, no door, no frame, no label.
+  BuildMac: BUILD SUCCEEDED, 66 check lines PASS.
+  NewFloorRoundFixture.Run: PASS commands=39, folder TestResults/NewFloorRound/0afbb0131e6a47a2a3d44a515cec28ea.
+    New: on all four players the terminal, the clues, the card, its stand and the doors lie more than 40 m below, nobody
+    carries a card and the exit is shut; a body stands in each doorway and 1.6 m on both sides; a survivor walks through
+    each of the three doorways on their own feet; the host ends the round. The steps that took the card, opened the
+    doors, entered the code and escaped are gone.
+  LayoutChoiceFixture.Run: PASS commands=26 (TestResults/LayoutChoice/9edf52904ce84700893599bdfcbbb1ea).
+  JourneyProgressionFixture.Run: PASS commands=69 (TestResults/JourneyProgression/c2bfee0de7e244deb88662e2b2d0501a).
+    Today's Floor 1 and Floor 2 keep the card, the doors and the code puzzle.
+  ChaseFixture.Run: PASS commands=28 (TestResults/Chase/8f685e66dd654c59b7b1349cd2064caa).
+  LocalPvpClientChecks.RunSmoke: PASS checks=22, 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP 176, SCENE 252, STONE-PUZZLE 23137, NEW-FLOOR-SAVED-CHECK PASS.
+  FloorOneDraftChecks.Walk with graphics: PASS checks=376, the same five brightness values.
+  CheckDarkness: PASS. Game, saved floor and drawing: 0.477, 0.042, 0.229.
+  No process was left running.
+Nobody can speak through a camera on the new floor, because that needs the card. Bora chose to leave it so for now.
+  Open: cameras 4 and 7 look at the places where the clues hung. The test floor for one person still has its card doors and its card.
+Pending: Bora's look at the three doorways in the game. On Windows: the room build, Test-EditorClients.ps1 and
+  Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase.

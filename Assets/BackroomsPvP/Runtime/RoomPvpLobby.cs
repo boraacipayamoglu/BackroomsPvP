@@ -168,7 +168,18 @@ namespace BackroomsPvP
                 var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                     ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 return player != null && player.CctvAllowed ? new Rect(10, 250, 340, Mathf.Min(330,Screen.height-260)) :
-                    player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) : new Rect(10, 395, 340, 110);
+                    player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) : new Rect(10, 395, 340, 110 + TestKeyLines);
+            }
+        }
+        // Room in the panel for the host's test keys and their note.
+        private static float TestKeyLines
+        {
+            get
+            {
+#if UNITY_EDITOR || DEBUG
+                if (Debug.isDebugBuild && Active != null && Active.IsSpawned && Active.IsHost) return 66;
+#endif
+                return 0;
             }
         }
         public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
@@ -192,6 +203,9 @@ namespace BackroomsPvP
                 else GUILayout.Label(FloorExitReady ?
                     "Exit open: gather all free survivors on the landing.\nPrisoners do not block a survivor victory." :
                     "Solve the puzzle, then gather at the exit.\nPrisoners do not block a survivor victory.");
+#if UNITY_EDITOR || DEBUG
+                if (IsHost && Debug.isDebugBuild && local != null && !local.CctvAllowed && !local.SpectatingAllowed) GUILayout.Label(HostJumpHelp);
+#endif
                 if (IsHost && GUILayout.Button("End test / return to lobby")) TryEndPvpRound();
                 if (!IsHost) GUILayout.Label("Host can end this test.");
                 GUILayout.EndArea();

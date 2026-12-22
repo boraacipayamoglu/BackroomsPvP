@@ -4,13 +4,40 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // Step 1c of the new floor plan: one whole round on the new Floor 1 (card, card doors, capture, rescue, a survivor
-    // who returns as a spectator, the code, the escape), then a round on today's floor with its shifting wall and test
-    // panel back. Scripts/NewFloorRoundFixtureCommands.txt. The host is the monster; client 1 is caught.
+    // Steps 1c and 1d of the new floor plan: one whole round on the new Floor 1 (the cameras and the Security seat, the
+    // slow zone with its switch and fuse, card, card doors, capture, rescue, a survivor who returns as a spectator, the
+    // code, the escape), then a round on today's floor with its shifting wall and test panel back.
+    // Scripts/NewFloorRoundFixtureCommands.txt. The host is the monster; client 1 is caught.
     public sealed partial class CctvLifecycleProbe
     {
 #if UNITY_EDITOR || DEBUG
         private Vector3 walkFrom;
+        private int jumpStep;
+        private readonly Vector3[] jumpOthers = new Vector3[4];
+
+        // Each camera has its housing at the eye the new floor places: below 2.9 m, apart from the others, with a free
+        // line to its warning lamp.
+        private void RequireCameras(JourneyFloorLayout floor)
+        {
+            var rooms = session.Rooms;
+            var eyes = new Vector3[CctvRules.CameraCount];
+            for (int i = 0; i < eyes.Length; i++)
+            {
+                string name = "camera " + (i + 1);
+                var feed = rooms.CctvCameras.Feeds[i];
+                Require(rooms.TryGetCctvPose(i, out eyes[i], out var aim), name + " has a pose");
+                var placed = Array.Find(floor.Placements, p => p.Target == feed.Pose);
+                Require(placed.Pose != null && Vector3.Distance(eyes[i], placed.Pose.position) < 0.001f && Quaternion.Angle(aim, placed.Pose.rotation) < 0.05f,
+                    name + " looks from its new-floor place: " + eyes[i]);
+                Require(eyes[i].y > 2.4f && eyes[i].y <= 2.9f, name + " hangs between 2.4 and 2.9 m: " + eyes[i].y);
+                Require(floor.CameraNames != null && floor.CameraNames.Length == eyes.Length && Run.CctvFeedName(i) == floor.CameraNames[i] &&
+                    (i > 0 || floor.CameraNames[0] == "Exit hall"), name + " carries the new floor's name on the screen: " + Run.CctvFeedName(i));
+                var led = Run.TestCameraLed(i);
+                Require(led != null && led.gameObject.activeInHierarchy && Vector3.Distance(led.transform.position, eyes[i]) < 0.2f, name + " shows its housing at the eye");
+                Require(!Physics.Linecast(eyes[i], feed.Signal.position, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore), name + " sees its warning lamp");
+                for (int j = 0; j < i; j++) Require(Vector3.Distance(eyes[i], eyes[j]) > 5, name + " hangs apart from camera " + (j + 1));
+            }
+        }
 
         private bool StepNewFloorRound()
         {
@@ -66,7 +93,6 @@ namespace BackroomsPvP
                     if (Elapsed < 0.5) return true;
                     if (slot == 0)
                     {
-                        RequireStand(Run.Terminal.StandingFeet, "the place in front of the code terminal");
                         for (int i = 0; i < 3; i++)
                         {
                             Require(rooms.TryGetHoldingPosition(i, out var hold), "Holding spot " + (i + 1));
@@ -74,14 +100,146 @@ namespace BackroomsPvP
                             RequireStand(hold + Vector3.back * 1.5f, "the rescuer's place at Holding spot " + (i + 1));
                         }
                         RequireStand(floor.MapHome.position + floor.MapHome.forward * 1.1f, "the place in front of the paper map");
-                        RequireStand(Run.Security.Card.transform.position + Vector3.back * 1.55f, "the place in front of the card");
+                        // Decision 130: the three card door openings are plain doorways. A body stands in each and on both sides.
                         foreach (var door in Run.Security.Doors)
-                            RequireStand(door.transform.position + door.transform.forward * 1.55f, "the place in front of " + door.name);
+                            foreach (float along in new[] { -1.6f, 0, 1.6f })
+                                RequireStand(door.transform.position + door.transform.forward * along, "the doorway where " + door.name + " was, at " + along + " m");
                         for (int lane = -1; lane <= 1; lane++)
                             RequireStand(Run.Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, lane * 0.8f)), "the place in front of the exit door");
                         RequireStand(Run.Exit.transform.TransformPoint(new Vector3(17.3f, 0.1f, 0)), "the exit landing");
+                        RequireStand(Run.CctvStationUsePosition, "the place in front of the Security seat");
+                        RequireStand(Run.Devices.DefenseSwitch.position + Run.Devices.DefenseSwitch.forward * 1.65f, "the place in front of the switch");
+                        RequireStand(Run.Devices.DefenseFuse.position + Run.Devices.DefenseFuse.forward * 1.65f, "the place in front of the fuse");
+                        RequireStand(floor.DefenseZone.position, "the middle of the slow zone");
+                        RequireStand(floor.DefenseZone.position + Vector3.left * 2, "the monster's start in the slow zone");
                     }
                     break;
+                case "floor-check-cameras":
+                    // The ten cameras are on: every player has a housing at each placed eye.
+                    if (Elapsed < 0.5) return true;
+                    Require(rooms.CctvCameras.IsValid && Run.CctvReady, "the cameras are on");
+                    RequireCameras(floor);
+                    break;
+                case "floor-check-gone":
+                {
+                    // Decision 130: no security card, no card doors, no code terminal and no codes on the new floor. The
+                    // game's objects for them lie out of reach under the floor, nobody carries a card and the exit stays shut.
+                    if (Elapsed < 0.5) return true;
+                    const float gone = -40;
+                    Require(Run.Terminal.transform.position.y < gone, "the code terminal is gone: " + Run.Terminal.transform.position);
+                    foreach (string clue in new[] { "Room 1 symbol clue", "Room 1 symbol clue text", "Room 2 translation key", "Room 2 translation key text" })
+                        Require(Run.PrivateClues.Find(clue).position.y < gone, clue + " is gone: " + Run.PrivateClues.Find(clue).position);
+                    Require(Run.Security.Card.transform.position.y < gone, "the security card is gone: " + Run.Security.Card.transform.position);
+                    foreach (Transform item in Run.Security.transform)
+                        Require(item.position.y < gone, item.name + " is gone: " + item.position);
+                    for (int i = 0; i < 4; i++) Require(!Run.HasSecurityCard(ids[i]), "player " + i + " carries no card");
+                    Require(!Run.Exit.IsOpen && !Run.Finale.Started && !Run.FloorExitReady, "the exit is shut");
+                    break;
+                }
+                case "floor-walk-doorways":
+                {
+                    // A survivor walks through each of the three doorways on their own feet: no door and no frame is left.
+                    const float each = 3f;
+                    var doors = Run.Security.Doors;
+                    if (!acted) { acted = true; jumpStep = -1; }
+                    int at = Mathf.Min((int)(Elapsed / each), doors.Length);
+                    if (slot == 0 && at > jumpStep)
+                    {
+                        if (jumpStep >= 0)
+                        {
+                            var done = doors[jumpStep].transform;
+                            float passed = Vector3.Dot(Player(reader).transform.position - done.position, done.forward);
+                            Require(passed > 0.8f, "a survivor walks through the doorway where " + done.name + " was: " + passed + " m past its middle");
+                        }
+                        if (at < doors.Length)
+                            Player(reader).ResetForRunOnServer(new Vector3(doors[at].transform.position.x, 0.1f, doors[at].transform.position.z) - doors[at].transform.forward * 1.6f);
+                        jumpStep = at;
+                    }
+                    if (at < doors.Length)
+                    {
+                        float into = (float)(Elapsed - at * each);
+                        if (slot == reader) local.SubmitTestInput(into > 0.8f && into < 1.6f ? Vector2.up : Vector2.zero, doors[at].transform.eulerAngles.y);
+                        return true;
+                    }
+                    break;
+                }
+                case "floor-check-ended":
+                    // Nothing opens the exit until the stone puzzle is in the game: the host ends the round.
+                    if (Run.PvpRunning || Elapsed < 0.5) return true;
+                    Require(Run.Lobby.Reason == PvpStopReason.HostEnded, "the host ended the round on the new floor: " + Run.Lobby.Reason);
+                    break;
+                case "floor-host-jumps":
+                {
+                    // The host's test keys: each jump lands the host at its place, facing the thing, and moves nobody else.
+                    const float each = 0.7f;
+                    if (slot != 0)
+                    {
+                        if (!acted) { acted = true; Require(!Run.TryHostJump(RoomTestRun.HostJump.Seat), "only the host jumps"); }
+                        if (Elapsed < 0.3) return true;
+                        break;
+                    }
+                    if (!acted)
+                    {
+                        acted = true; jumpStep = -1;
+                        for (int i = 1; i < 4; i++) jumpOthers[i] = Player(i).transform.position;
+                    }
+                    int at = Mathf.Min((int)(Elapsed / each), RoomTestRun.HostJumpNames.Length);
+                    if (jumpStep >= 0 && at > jumpStep)
+                    {
+                        string name = RoomTestRun.HostJumpNames[jumpStep];
+                        var (feet, look) = JumpPlace(floor, (RoomTestRun.HostJump)jumpStep);
+                        var body = Player(0).transform.position;
+                        Require(Vector2.Distance(new Vector2(body.x, body.z), new Vector2(feet.x, feet.z)) < 0.3f && body.y < 0.5f,
+                            "the host stands at " + name + ": " + body + ", not " + feet);
+                        var flat = look - body; flat.y = 0;
+                        if (flat.magnitude > 0.5f)
+                            Require(Mathf.Abs(Mathf.DeltaAngle(Player(0).transform.eulerAngles.y, Quaternion.LookRotation(flat).eulerAngles.y)) < 15,
+                                "the host faces " + name + ": " + Player(0).transform.eulerAngles.y);
+                        for (int i = 1; i < 4; i++)
+                            Require(Vector3.Distance(Player(i).transform.position, jumpOthers[i]) < 0.05f, "player " + i + " stays where they are at " + name);
+                    }
+                    if (at > jumpStep && at < RoomTestRun.HostJumpNames.Length)
+                        Require(Run.TryHostJump((RoomTestRun.HostJump)at), "the host jumps to " + RoomTestRun.HostJumpNames[at]);
+                    jumpStep = at;
+                    if (at < RoomTestRun.HostJumpNames.Length) return true;
+                    break;
+                }
+                case "floor-place-station":
+                    // Client 2 stands at the Security seat; the others wait at their entries.
+                    if (!acted && slot == 0)
+                    {
+                        acted = true;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            Require(floor.TryGetEntry(Run.Lobby, ids[i], out var pos), "entry of player " + i);
+                            Player(i).ResetForRunOnServer(i == reader ? Run.CctvStationUsePosition : pos);
+                        }
+                    }
+                    local.SubmitTestInput(Vector2.zero, slot == reader ? Run.CctvStationFacingYaw : 90);
+                    if (Elapsed < 0.8) return true;
+                    Require(Vector3.Distance(Player(reader).transform.position, Run.CctvStationUsePosition) < 0.3f, "a survivor stands at the Security seat");
+                    break;
+                case "floor-zone-walk":
+                {
+                    // The monster walks east through the slow zone while it is on: half speed, and inside the zone all the way.
+                    var area = Run.GetComponentInChildren<DefensePresentation>(true).Area;
+                    if (!acted && slot == 0)
+                    {
+                        acted = true;
+                        var from = floor.DefenseZone.position + Vector3.left * 2;
+                        Player(monsterSlot).ResetForRunOnServer(new Vector3(from.x, 0.1f, from.z));
+                    }
+                    local.SubmitTestInput(slot == monsterSlot && Elapsed >= 0.8 && Elapsed < 1.8 ? Vector2.up : Vector2.zero, 90);
+                    if (!sampled && Elapsed >= 0.45) { sampled = true; walkFrom = Player(monsterSlot).transform.position; }
+                    if (Elapsed < 3.2) return true;
+                    Require(Run.DefenseActive, "the slow zone is still on when the walk is measured");
+                    float walked = Vector3.Distance(walkFrom, Player(monsterSlot).transform.position);
+                    float scale = Run.Chase.Tuning.MonsterWalk / Run.Chase.Tuning.SurvivorWalk;
+                    Require(area.ContainsFeet(walkFrom) && area.ContainsFeet(Player(monsterSlot).transform.position),
+                        "the monster walks inside the slow zone: from " + walkFrom + " to " + Player(monsterSlot).transform.position);
+                    Require(walked >= 1.6f * scale && walked <= 2.5f * scale, "the monster walks at half speed in the slow zone: " + walked + " m in one second");
+                    break;
+                }
                 case "floor-read-map":
                 {
                     // A survivor takes the paper map from its shelf and reads it.
@@ -173,6 +331,7 @@ namespace BackroomsPvP
                         Require(rooms.ShownLayout == floor && floor.gameObject.activeSelf && !floor.BaseGeometry.activeSelf, "the late join shows the new floor");
                         RequireWallAndPanelOff(floor);
                         RequireNewFloorMap(floor, false);
+                        RequireCameras(floor);
                         foreach (var placement in floor.Placements)
                             Require(Vector3.Distance(placement.Target.position, placement.Pose.position) < 0.001f &&
                                 Quaternion.Angle(placement.Target.rotation, placement.Pose.rotation) < 0.05f,
@@ -180,37 +339,14 @@ namespace BackroomsPvP
                     }
                     break;
                 }
-                case "floor-escape":
-                {
-                    // The free survivors stand 2 m in front of the open exit door and walk through it on their own feet.
-                    if (!acted && slot == 0)
-                    {
-                        acted = true;
-                        Require(Run.Exit.IsOpen && Run.Finale.Started, "the exit is open");
-                        int lane = 0;
-                        for (int i = 1; i < 4; i++)
-                            if (Run.AssignedRole(ids[i]) == VoiceRole.Survivor && Player(i).Life.IsFree)
-                                Player(i).ResetForRunOnServer(Run.Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, (lane++ - 1) * 0.8f)));
-                        Require(lane >= 2, "two free survivors are left");
-                    }
-                    bool walker = Run.PvpRunning && Run.AssignedRole(manager.LocalClientId) == VoiceRole.Survivor && local.Life.IsFree;
-                    float east = Quaternion.LookRotation(Run.Exit.transform.right).eulerAngles.y;
-                    if (walker) local.SubmitTestInput(Elapsed > 0.8 ? Vector2.up : Vector2.zero, east);
-                    if (Run.PvpRunning) return true;
-                    local.SubmitTestInput(Vector2.zero, 90);
-                    break;
-                }
-                case "floor-check-result":
-                    if (Run.PvpRunning || Elapsed < 0.5) return true;
-                    Require(Run.Lobby.Reason == PvpStopReason.SurvivorsWon && Run.LastResult.Reason == PvpStopReason.SurvivorsWon &&
-                        Run.LastResult.Floor == 0 && Run.LastResult.Content.ToString().Contains("new-floor-one"),
-                        "the survivors won a one-floor round on the new floor: " + Run.Lobby.Reason + " " + Run.LastResult.Content);
-                    break;
                 case "floor-check-on":
                     if (!Run.PvpRunning || Elapsed < 0.5) return true;
                     Require(Run.Lobby.Layout == FloorLayouts.Base && rooms.ShownLayout == null, "a round on today's Floor 1");
                     Require(Run.TestWallShown && Run.HasWallPresentation, "today's floor has its shifting wall");
                     Require(Run.Panel.transform.position.y > 0 && Run.Panel.gameObject.activeInHierarchy, "today's floor has its test panel: " + Run.Panel.transform.position);
+                    Require(rooms.CctvCameras.IsValid && Run.CctvFeedName(0) == rooms.CctvCameras.Feeds[0].Name, "today's floor has its own camera names: " + Run.CctvFeedName(0));
+                    Require(rooms.TryGetCctvPose(0, out var home, out _) && Run.TestCameraLed(0) != null && Vector3.Distance(Run.TestCameraLed(0).transform.position, home) < 0.2f,
+                        "today's floor has camera 1 back at its own place");
                     if (slot == 0) Require(Run.TryShiftWall(), "the host's button moves the shifting wall on today's floor");
                     break;
                 default: throw new InvalidOperationException("unknown new floor command " + command);
@@ -220,6 +356,33 @@ namespace BackroomsPvP
         }
 
         // A room has a ceiling (the rock between the rooms has none), floor under the feet and room for a body.
+        // Where each of the host's test keys must land and what the host must face there, worked out from the round's things.
+        private (Vector3 feet, Vector3 look) JumpPlace(JourneyFloorLayout floor, RoomTestRun.HostJump to)
+        {
+            var devices = Run.Devices;
+            switch (to)
+            {
+                case RoomTestRun.HostJump.Seat: return (Run.CctvStationUsePosition, devices.CctvPose.position);
+                case RoomTestRun.HostJump.Switch: return (devices.DefenseSwitch.position + devices.DefenseSwitch.forward * 1.65f, devices.DefenseSwitch.position);
+                case RoomTestRun.HostJump.Zone: return (floor.DefenseZone.position, floor.DefenseZone.position);
+                case RoomTestRun.HostJump.Fuse: return (devices.DefenseFuse.position + devices.DefenseFuse.forward * 1.65f, devices.DefenseFuse.position);
+                case RoomTestRun.HostJump.Holding:
+                    Require(session.Rooms.TryGetHoldingPosition(0, out var hold), "Holding spot 1");
+                    return (hold + Vector3.back * 1.5f, hold);
+                case RoomTestRun.HostJump.PaperMap: return (floor.MapHome.position + floor.MapHome.forward * 1.1f, floor.MapHome.position);
+                case RoomTestRun.HostJump.Exit:
+                    return (Run.Exit.transform.TransformPoint(new Vector3(13.15f, 0.1f, 0)), Run.Exit.transform.TransformPoint(new Vector3(17.3f, 0.1f, 0)));
+                case RoomTestRun.HostJump.Camera:
+                {
+                    var eye = session.Rooms.CctvCameras.Anchor(0);
+                    return (eye.position + eye.forward * ((eye.position.y - 1) / -eye.forward.y), eye.position);
+                }
+                default:
+                    Require(floor.TryGetEntry(Run.Lobby, ids[0], out var start), "the host's entry");
+                    return (start, start);
+            }
+        }
+
         private static void RequireStand(Vector3 feet, string what)
         {
             feet.y = 0.1f;

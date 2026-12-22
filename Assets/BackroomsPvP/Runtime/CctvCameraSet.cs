@@ -21,7 +21,14 @@ namespace BackroomsPvP
         [HideInInspector,FormerlySerializedAs("Room3")] public Transform LegacyRoom3;
         public Transform Anchor(int index) => Feeds!=null && index>=0 && index<Feeds.Length ? Feeds[index]?.Pose : null;
         public Transform Signal(int index) => Feeds!=null && index>=0 && index<Feeds.Length ? Feeds[index]?.Signal : null;
-        public string FeedName(int index) => IsValid && index>=0 && index<Feeds.Length ? Feeds[index].Name : "Unavailable";
+        // A layout with its own camera names shows those while it shows (the new Floor 1); else today's names.
+        public string FeedName(int index)
+        {
+            if (!IsValid || index < 0 || index >= Feeds.Length) return "Unavailable";
+            var shown = Owner.ShownLayout;
+            return shown != null && shown.CameraNames != null && shown.CameraNames.Length == Feeds.Length && !string.IsNullOrWhiteSpace(shown.CameraNames[index])
+                ? shown.CameraNames[index] : Feeds[index].Name;
+        }
         private static bool Finite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
         private static bool ValidFrame(Transform frame) =>
             Finite(frame.localToWorldMatrix.determinant) && Mathf.Abs(frame.localToWorldMatrix.determinant) > 0.000001f;

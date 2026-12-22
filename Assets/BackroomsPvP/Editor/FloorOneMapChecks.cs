@@ -86,8 +86,10 @@ namespace BackroomsPvP.Editor
             // Every room and item of the text is read: as many as the text names.
             string text = System.IO.File.ReadAllText(drawingPath);
             int Mentions(string words) => System.Text.RegularExpressions.Regex.Matches(text, words).Count;
-            Check(map.rooms.Length == Mentions("\"color\"\\s*:") && map.items.Length + map.landmarks.Length == Mentions("\"at\"\\s*:") - map.doors.Length,
-                "the whole drawing is read (" + map.rooms.Length + " rooms, " + map.items.Length + " things, " + map.landmarks.Length + " landmarks)");
+            Check(map.rooms.Length == Mentions("\"color\"\\s*:") &&
+                map.items.Length + map.landmarks.Length + map.cameras.Length + map.zone.Length == Mentions("\"at\"\\s*:") - map.doors.Length,
+                "the whole drawing is read (" + map.rooms.Length + " rooms, " + map.items.Length + " things, " + map.landmarks.Length + " landmarks, " +
+                map.cameras.Length + " cameras, " + map.zone.Length + " slow zone)");
             var extent = map.Extent;
             Check(map.CarvedCells.All(c => extent.Contains(new Vector2(FloorOneMap.Centre(c).x, FloorOneMap.Centre(c).z))) &&
                 map.rooms.Any(r => r.r[0] == extent.xMin) && map.rooms.Any(r => r.r[3] == extent.yMax), "the frame " + extent + " holds the whole drawing");

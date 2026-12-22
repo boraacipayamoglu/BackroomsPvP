@@ -5,9 +5,11 @@ using UnityEngine;
 
 namespace BackroomsPvP.Editor
 {
-    // The new Floor 1 in the game, step 1c (Docs/NewFloorBuildPlan.md): what a round needs fits the floor's walls. The exit
-    // closes the drawn door and its landing is a room of the floor, the code terminal and the two clues hang on walls with
-    // a place to stand in front, Holding lies in the Holding room, and each card door closes its drawn opening.
+    // The new Floor 1 in the game, steps 1c and 1d (Docs/NewFloorBuildPlan.md): what a round needs fits the floor's walls.
+    // The exit closes the drawn door and its landing is a room of the floor and Holding lies in the Holding room. Decision 130:
+    // no security card, no card doors, no code terminal and no clues; each drawn card opening is a plain, empty doorway.
+    // Each camera hangs on its wall bracket and sees its subject and its lamp; the Security seat, the switch and the fuse
+    // hang on walls with a place in front; the slow zone lies on one piece of free floor.
     public static partial class NewFloorOneAssets
     {
         internal const string LandingRoom = "Exit landing";
@@ -67,28 +69,25 @@ namespace BackroomsPvP.Editor
                     return !Physics.CheckCapsule(low, high, BodyRadius, bodies, QueryTriggerInteraction.Ignore) &&
                         !Physics.CapsuleCast(low, high, BodyRadius, step.normalized, step.magnitude, bodies, QueryTriggerInteraction.Ignore);
                 }
-                // A board hangs on a wall: behind both ends and the middle its back is on drawn free floor (in front of the visible
+                // A box hangs on a wall: behind both ends and the middle its back is on drawn free floor (in front of the visible
                 // face) and at most 3 cm from that face, and nothing stands in the board. A wall's collider lies 4 cm behind its
                 // face; a ceiling-high block's face is its collider. The answer says what is wrong, or nothing.
-                string Hangs(BoxCollider board, Vector3 front, Transform owner)
+                // The same for a box the game builds when it runs (the Security seat, the switch, the fuse): its size along
+                // its own right, up and front.
+                string HangsBox(Vector3 centre, Vector3 size, Quaternion turn, Vector3 front, Func<Collider, bool> own)
                 {
-                    var size = Vector3.Scale(board.size, board.transform.lossyScale);
-                    var centre = board.transform.TransformPoint(board.center);
+                    var right = turn * Vector3.right;
                     foreach (float o in new[] { -(size.x / 2 - 0.05f), 0, size.x / 2 - 0.05f })
                     {
-                        if (!Physics.Raycast(centre + board.transform.right * o, -front, out var wall, size.z / 2 + wallInset + 0.03f, views, QueryTriggerInteraction.Ignore))
-                            return "no wall behind it at " + (centre + board.transform.right * o);
-                        if (wall.distance < size.z / 2 - 0.005f || wall.collider.transform.IsChildOf(owner) ||
-                            !map.IsFree(FloorOneMap.CellAt(centre + board.transform.right * o - front * (size.z / 2 - 0.001f))))
+                        if (!Physics.Raycast(centre + right * o, -front, out var wall, size.z / 2 + wallInset + 0.03f, views, QueryTriggerInteraction.Ignore))
+                            return "no wall behind it at " + (centre + right * o);
+                        if (wall.distance < size.z / 2 - 0.005f || own(wall.collider) ||
+                            !map.IsFree(FloorOneMap.CellAt(centre + right * o - front * (size.z / 2 - 0.001f))))
                             return "it stands in " + wall.collider.name + " (" + wall.distance.ToString("0.000") + " m behind its middle)";
                     }
-                    var inside = Physics.OverlapBox(centre, size / 2 - Vector3.one * 0.005f, board.transform.rotation, bodies, QueryTriggerInteraction.Ignore)
-                        .FirstOrDefault(c => c != board && !c.transform.IsChildOf(owner));
+                    var inside = Physics.OverlapBox(centre, size / 2 - Vector3.one * 0.005f, turn, bodies, QueryTriggerInteraction.Ignore).FirstOrDefault(c => !own(c));
                     return inside != null ? inside.name + " stands in it" : null;
                 }
-                // From a standing place the eye sees the thing itself first.
-                bool Sees(Vector3 feet, Collider thing) =>
-                    Physics.Linecast(Feet(feet) + up * 1.5f, thing.bounds.center, out var seen, views, QueryTriggerInteraction.Ignore) && seen.collider == thing;
 
                 // The exit: the closed door fills the drawn opening, behind it lies the landing room, and the open door lets a body in.
                 var exit = run.Exit;
@@ -132,25 +131,17 @@ namespace BackroomsPvP.Editor
                 bool landingVoice = rooms.TryGetVoiceProfile(Feet(landing), FloorLayouts.NewFloorOne, out int landingSector, out _);
                 Check(hallVoice && landingVoice && landingSector != 0 && landingSector == hallSector, "the exit landing has no voice sector of its own hall");
 
-                // The code terminal on a wall of the Exit hall.
-                var terminal = run.Terminal.GetComponentInChildren<BoxCollider>();
-                string hangs = Hangs(terminal, run.Terminal.transform.forward, run.Terminal.transform);
-                Check(hangs == null, "the code terminal does not hang on a wall (it stands at " + run.Terminal.transform.position + "): " + hangs);
-                var typist = run.Terminal.StandingFeet;
-                Check(RoomOf(typist) == "Exit" && Stands(typist) && Sees(typist, terminal),
-                    "nobody stands in front of the code terminal in the Exit hall (the place " + typist + " is in " + RoomOf(typist) + ")");
-
-                // The two clues on walls of their stations.
-                foreach (var (name, room) in new[] { ("Room 1 symbol clue", "Station 1"), ("Room 2 translation key", "Station 2") })
-                {
-                    var board = run.PrivateClues.Find(name).GetComponent<BoxCollider>();
-                    var text = run.PrivateClues.Find(name + " text");
-                    var front = text.position - board.transform.position; front.y = 0; front.Normalize();
-                    var reader = board.transform.position + front * 1.2f;
-                    hangs = Hangs(board, front, board.transform);
-                    Check(hangs == null && Vector3.Dot(text.forward, -front) > 0.999f, name + " does not hang on a wall with its text to the room (it stands at " + board.transform.position + "): " + hangs);
-                    Check(RoomOf(reader) == room && Stands(reader) && Sees(reader, board), "nobody reads " + name + " in " + room + " (the place " + reader + " is in " + RoomOf(reader) + ")");
-                }
+                // Decision 130: no security card, no card doors, no code terminal and no codes. The game's shared objects for
+                // them lie out of reach under the floor.
+                const float gone = -40;
+                Check(run.Terminal.transform.position.y < gone, "the code terminal is still on the new floor at " + run.Terminal.transform.position);
+                foreach (string clue in new[] { "Room 1 symbol clue", "Room 1 symbol clue text", "Room 2 translation key", "Room 2 translation key text" })
+                    Check(run.PrivateClues.Find(clue).position.y < gone, clue + " is still on the new floor at " + run.PrivateClues.Find(clue).position);
+                Check(floor.CardStand != null && floor.CardStand.position.y < gone, "the security card still has a place on the new floor");
+                // The card itself is placed by the host when a round starts, at the card's place above.
+                foreach (Transform item in run.Security.transform)
+                    if (item != run.Security.Card.transform)
+                        Check(item.position.y < gone, item.name + " is still on the new floor at " + item.position);
 
                 // Holding: three free places in the Holding room, each with a free place for a rescuer 1.5 m south.
                 for (int i = 0; i < 3; i++)
@@ -162,66 +153,156 @@ namespace BackroomsPvP.Editor
                         "no rescuer stands 1.5 m south of Holding spot " + (i + 1) + " with a free view (" + rescuer + " is in " + RoomOf(rescuer) + ")");
                 }
 
-                // Each card door closes its drawn opening: no body and no view passes beside or over the closed door, and a
-                // body passes the open one.
+                // Each drawn card opening is a plain doorway (decision 130): nothing of a door or its frame is left. Every body
+                // lane and every view passes, nothing solid stands in the opening and no shown piece reaches into it.
                 var drawn = map.doors.Where(d => d.k == "card").ToArray();
-                for (int i = 0; i < run.Security.Doors.Length && i < drawn.Length; i++)
+                Check(drawn.Length == run.Security.Doors.Length, "the drawing has " + drawn.Length + " card openings, the game " + run.Security.Doors.Length + " doors to put away");
+                Check(!floor.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Card door frames" || t.name == "Side piece"), "the saved floor still has card door frames");
+                var shown = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(piece => piece.enabled).ToArray();
+                foreach (var door in drawn)
                 {
-                    var door = run.Security.Doors[i]; var r = drawn[i].r; string name = "door " + (i + 1) + " (" + drawn[i].n + ")";
+                    var r = door.r; string name = "the doorway of " + door.n;
                     bool alongX = FloorOneMap.AlongX(r);
                     var mid = new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
-                    var through = door.transform.forward; var across = door.transform.right;
-                    float halfWidth = (alongX ? r[2] - r[0] : r[3] - r[1]) / 2;
-                    float top = FloorOneMap.Cells(r).Max(c => map.Ceiling(c));
+                    var through = alongX ? Vector3.forward : Vector3.right; var across = alongX ? Vector3.right : Vector3.forward;
+                    float halfWidth = (alongX ? r[2] - r[0] : r[3] - r[1]) / 2, halfDepth = (alongX ? r[3] - r[1] : r[2] - r[0]) / 2;
                     var before = mid + through * 1.2f; var after = mid - through * 1.2f;
-                    Check(Vector3.Distance(Feet(door.bounds.center), Feet(mid)) < 0.01f && Mathf.Abs(Vector3.Dot(across, alongX ? Vector3.right : Vector3.forward)) > 0.999f,
-                        name + " does not stand across its drawn opening at " + mid);
-                    Check(Stands(before) && Stands(after), name + " has no free place on both sides");
-                    // The door is as wide as the opening its side pieces leave and as high as the wall piece over it starts.
-                    float doorWidth = alongX ? door.bounds.size.x : door.bounds.size.z;
-                    Check(Mathf.Abs(doorWidth - FloorOneDraft.CardDoorWidth) < 0.005f && Mathf.Abs(door.bounds.max.y - FloorDraftWalker.GateHeight) < 0.005f && door.bounds.min.y < 0.01f,
-                        name + " is " + doorWidth + " m wide and reaches " + door.bounds.max.y + " m; its frame leaves " + FloorOneDraft.CardDoorWidth + " m up to " + FloorDraftWalker.GateHeight + " m");
-                    // Every body lane across the opening starts and ends on free floor and is blocked between.
-                    bool lanes = true, shut = true, blind = true;
+                    bool lanes = Stands(mid) && Stands(mid + through * 1.6f) && Stands(mid - through * 1.6f), passes = true, clear = true;
                     for (float o = -(halfWidth - BodyRadius - 0.01f); o <= halfWidth - BodyRadius; o += 0.1f)
                     {
                         lanes &= Stands(before + across * o) && Stands(after + across * o);
-                        shut &= !Walks(before + across * o, after + across * o);
+                        passes &= Walks(before + across * o, after + across * o);
                     }
-                    // A view every 5 cm across the whole opening, at three heights below the door's top and one above it.
                     var near = Feet(mid + through * 0.45f); var far = Feet(mid - through * 0.45f);
                     for (float o = -(halfWidth - 0.02f); o <= halfWidth - 0.02f; o += 0.05f)
-                    {
                         foreach (float h in new[] { 0.2f, 1.1f, 2.2f })
-                            blind &= Physics.Linecast(near + across * o + up * h, far + across * o + up * h, views, QueryTriggerInteraction.Ignore);
-                        float over = (FloorDraftWalker.GateHeight + top) / 2 - 0.1f;
-                        blind &= Physics.Linecast(near + across * o + up * over, far + across * o + up * over, bodies, QueryTriggerInteraction.Ignore);
+                            clear &= !Physics.Linecast(near + across * o + up * h, far + across * o + up * h, bodies, QueryTriggerInteraction.Ignore);
+                    Check(lanes, name + " has no free floor in it and on both sides across its whole width");
+                    Check(passes, "a body does not pass " + name + " across its whole width");
+                    Check(clear, "something solid stands in " + name);
+                    // The opening itself and 0.3 m in front of it on both sides, 3 cm inside its sides, from above the floor to
+                    // under the wall piece over it: no face of a shown piece lies there.
+                    var inside = new Bounds(mid + up * (FloorDraftWalker.GateHeight / 2 + 0.05f),
+                        (across * (halfWidth - 0.03f) + through * (halfDepth + 0.3f)) * 2 + up * (FloorDraftWalker.GateHeight - 0.3f));
+                    string reaching = null;
+                    foreach (var piece in shown)
+                    {
+                        if (reaching != null || !piece.bounds.Intersects(inside)) continue;
+                        var filter = piece.GetComponent<MeshFilter>();
+                        if (filter == null || filter.sharedMesh == null) { if (inside.Contains(piece.bounds.center)) reaching = piece.name; continue; }
+                        // Face by face: a face whose own box touches the opening shows there (walls and pieces are upright or flat).
+                        var toWorld = piece.transform.localToWorldMatrix;
+                        var corners = filter.sharedMesh.vertices; var faces = filter.sharedMesh.triangles;
+                        for (int f = 0; f < faces.Length && reaching == null; f += 3)
+                        {
+                            var face = new Bounds(toWorld.MultiplyPoint3x4(corners[faces[f]]), Vector3.zero);
+                            face.Encapsulate(toWorld.MultiplyPoint3x4(corners[faces[f + 1]])); face.Encapsulate(toWorld.MultiplyPoint3x4(corners[faces[f + 2]]));
+                            if (face.Intersects(inside)) reaching = piece.name + " of " + (piece.transform.parent != null ? piece.transform.parent.name : "the scene");
+                        }
                     }
-                    Check(lanes, name + " has no free floor on both sides across its whole opening");
-                    Check(shut, "a body passes beside the closed " + name);
-                    Check(blind, "the closed " + name + " leaves a gap beside or over it");
-                    door.enabled = false;
-                    bool passes;
-                    try { passes = Walks(before, after); }
-                    finally { door.enabled = true; }
-                    Check(passes, "no body passes the open " + name);
+                    Check(reaching == null, "a shown piece reaches into " + name + ": " + reaching);
                 }
-                Check(drawn.Length == run.Security.Doors.Length, "the drawing has " + drawn.Length + " card doors, the game " + run.Security.Doors.Length);
 
-                // The card on its stand and the paper map on its shelf: free to walk up to.
-                // The card itself is placed by the host when a round starts; in the scene only its stand moves.
-                var card = floor.CardStand.position;
-                var stand = run.Security.transform.Cast<Transform>().First(t => t.name.StartsWith("Security card stand", StringComparison.Ordinal)).GetComponent<BoxCollider>();
-                Check(map.IsFree(FloorOneMap.CellAt(card)) && Stands(card + Vector3.back * 1.55f) &&
-                    Physics.OverlapBox(stand.bounds.center, stand.bounds.extents - Vector3.one * 0.01f, stand.transform.rotation, bodies, QueryTriggerInteraction.Ignore)
-                        .All(c => c == stand || c.transform == run.Security.Card.transform),
-                    "the security card's stand does not stand free with a place in front (" + card + " in " + RoomOf(card) + ")");
+                // The paper map on its shelf: free to walk up to.
                 var home = floor.MapHome;
                 Check(home != null && Physics.Raycast(home.position, -home.forward, MapShelfDepth + 0.05f, views, QueryTriggerInteraction.Ignore) && Stands(home.position + home.forward * 1.1f),
                     "the paper map's shelf is not at a wall with a place in front");
+
+                // Step 1d. The ten cameras: on, named as drawn, each on its bracket at a wall, seeing its subject and its lamp.
+                var set = rooms.CctvCameras;
+                var sectorOf = SectorOwners(map);
+                int Sector(Vector3 p) { var room = map.RoomAt(FloorOneMap.CellAt(p)); return room != null ? sectorOf[room.n] : 0; }
+                Check(!floor.HidesCameras && set.IsValid && map.cameras.Length == set.Feeds.Length, "the cameras are off on the new floor");
+                var bracketRoots = floor.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith(FloorOneDraft.CameraBracket, StringComparison.Ordinal)).ToArray();
+                Check(bracketRoots.Length == map.cameras.Length, "the saved floor has " + bracketRoots.Length + " camera brackets for " + map.cameras.Length + " cameras");
+                var eyes = new List<Vector3>();
+                for (int i = 0; i < Mathf.Min(map.cameras.Length, set.Feeds.Length); i++)
+                {
+                    var cam = map.cameras[i]; var feed = set.Feeds[i];
+                    string name = "camera " + (i + 1) + " (" + cam.n + ")";
+                    var (wall, toRoom, eye, aim, lamp) = map.Mount(cam);
+                    var subject = new Vector3(cam.look[0], FloorOneMap.CameraSubjectHeight, cam.look[1]);
+                    Check(floor.CameraNames != null && floor.CameraNames.Length == set.Feeds.Length && floor.CameraNames[i] == cam.n, name + " does not carry its drawn name");
+                    var eyePlace = floor.Placements.FirstOrDefault(p => p.Target == feed.Pose); var lampPlace = floor.Placements.FirstOrDefault(p => p.Target == feed.Signal);
+                    Check(eyePlace.Pose != null && lampPlace.Pose != null && Vector3.Distance(eyePlace.Pose.position, eye) < 0.001f &&
+                        Quaternion.Angle(eyePlace.Pose.rotation, aim) < 0.05f && Vector3.Distance(lampPlace.Pose.position, lamp) < 0.001f,
+                        name + " and its lamp are not placed as drawn");
+                    Check(CctvCameraSet.ValidPose(i, eye, aim) && eye.y >= 2.5f && eye.y <= 2.9f && lamp.y >= 0.2f && lamp.y <= 2.9f, name + " hangs outside 2.5 to 2.9 m or does not look down");
+                    Check(map.IsFree(FloorOneMap.CellAt(eye)) && Physics.Raycast(eye, -toRoom, out var back, FloorOneMap.CameraReach + wallInset + 0.02f, views, QueryTriggerInteraction.Ignore) &&
+                        back.distance >= FloorOneMap.CameraReach - 0.01f, name + " has no wall " + FloorOneMap.CameraReach + " m behind its eye at " + eye);
+                    Check(bracketRoots.Any(b => b.name == FloorOneDraft.CameraBracket + cam.n && Vector3.Distance(b.position, wall) < 0.001f && Vector3.Angle(b.forward, toRoom) < 0.05f),
+                        name + " has no bracket at its wall point " + wall);
+                    Check(!Physics.CheckBox(eye - aim * Vector3.forward * CctvRules.HousingBackOffset, CctvRules.HousingSize / 2, aim, bodies, QueryTriggerInteraction.Ignore),
+                        name + " hangs in something solid");
+                    bool hidden = Physics.Linecast(eye, subject, out var blocked, views, QueryTriggerInteraction.Ignore);
+                    Check(Stands(subject) && !hidden,
+                        name + " does not see its subject at " + subject + (hidden ? " (" + blocked.collider.name + " at " + blocked.point + " is in the way)" : " (nobody can stand there)"));
+                    // The lamp's bulb is 0.4 m wide and shows in every camera picture. It hangs outside its own camera's
+                    // picture, also at the edge of the user's aim and on a wide screen.
+                    Check(Vector3.Angle(aim * Vector3.forward, lamp - eye) > 75, name + " has its warning lamp in its own picture, " +
+                        Vector3.Angle(aim * Vector3.forward, lamp - eye).ToString("0") + " degrees from its aim");
+                    Check(map.IsFree(FloorOneMap.CellAt(lamp)) && !Physics.CheckSphere(lamp, 0.2f, bodies, QueryTriggerInteraction.Ignore) &&
+                        !Physics.Linecast(eye, lamp, views, QueryTriggerInteraction.Ignore) && Sector(eye) != 0 && Sector(eye) == Sector(lamp),
+                        name + " does not see its warning lamp in its own sector at " + lamp);
+                    Check(eyes.All(other => Vector3.Distance(other, eye) > 5), name + " hangs within 5 m of another camera");
+                    eyes.Add(eye);
+                }
+
+                // The Security seat: the screen and its stand on a wall, the user's place in front, the screen in reach.
+                Check(run.HasDeviceLayout, "the seat, the switch or the fuse has no valid anchor");
+                var screen = run.Devices.CctvPose; var use = run.Devices.CctvUse.position;
+                var screenSize = new Vector3(1.5f, 1.25f, StationDepth * 2 - 0.02f);
+                string seatFault = HangsBox(screen.position, screenSize, screen.rotation, screen.forward, c => false);
+                Check(seatFault == null, "the Security seat does not hang on a wall: " + seatFault);
+                float standHeight = screen.position.y - screenSize.y / 2;
+                Check(!Physics.CheckBox(new Vector3(screen.position.x, standHeight / 2 + 0.01f, screen.position.z), new Vector3(0.4f, standHeight / 2 - 0.01f, 0.195f), screen.rotation, bodies, QueryTriggerInteraction.Ignore),
+                    "something stands in the Security seat's stand");
+                var userEye = Feet(use) + up * 1.55f; var screenFront = screen.position + screen.forward * 0.16f;
+                Check(Stands(use) && Vector3.Dot(screen.forward, (Feet(use) - Feet(screen.position)).normalized) > 0.95f &&
+                    Vector3.Distance(userEye, screenFront) <= LanPlayer.InteractionReach - 0.3f && !Physics.Linecast(userEye, screenFront, views, QueryTriggerInteraction.Ignore),
+                    "the Security seat's user does not stand free in front of the screen within reach (" + use + " in " + RoomOf(use) + ")");
+
+                // The switch and the fuse: on a wall, a free place 1.65 m in front, in reach from there.
+                foreach (var (anchor, body, what) in new[] { (run.Devices.DefenseSwitch, run.DefensePrefab.SwitchTarget, "the slow zone's switch"), (run.Devices.DefenseFuse, run.DefensePrefab.FuseTarget, "the fuse") })
+                {
+                    var (size, _) = DeviceBox(run, anchor.rotation, body);
+                    string fault = HangsBox(anchor.position, size, anchor.rotation, anchor.forward, c => false);
+                    Check(fault == null, what + " does not hang on a wall: " + fault);
+                    var place = anchor.position + anchor.forward * 1.65f; var eye = Feet(place) + up * 1.55f; var face = anchor.position + anchor.forward * (size.z / 2 + 0.01f);
+                    Check(Stands(place) && Vector3.Distance(eye, face) <= LanPlayer.InteractionReach - 0.3f && !Physics.Linecast(eye, face, views, QueryTriggerInteraction.Ignore),
+                        what + " has no free place in front within reach (" + place + " in " + RoomOf(place) + ")");
+                }
+
+                // The slow zone: its middle as drawn, on one piece of free floor with no block in it.
+                var area = run.DefensePrefab.Area;
+                var zone = floor.DefenseZone.position;
+                float halfX = (area.LocalMax.x - area.LocalMin.x) / 2, halfZ = (area.LocalMax.z - area.LocalMin.z) / 2;
+                Check(map.zone.Length == 1 && Mathf.Abs(zone.x - map.zone[0].at[0]) < 0.001f && Mathf.Abs(zone.z - map.zone[0].at[1]) < 0.001f && Stands(zone),
+                    "the slow zone's middle is not the drawn place on free floor (" + zone + " in " + RoomOf(zone) + ")");
+                var inZone = new List<Vector2Int>();
+                var lowCell = FloorOneMap.CellAt(new Vector3(zone.x - halfX, 0, zone.z - halfZ)); var highCell = FloorOneMap.CellAt(new Vector3(zone.x + halfX, 0, zone.z + halfZ));
+                for (int x = lowCell.x; x <= highCell.x; x++)
+                    for (int z = lowCell.y; z <= highCell.y; z++)
+                    {
+                        var centre = FloorOneMap.Centre(new Vector2Int(x, z));
+                        if (Mathf.Abs(centre.x - zone.x) < halfX && Mathf.Abs(centre.z - zone.z) < halfZ) inZone.Add(new Vector2Int(x, z));
+                    }
+                var blockedCell = inZone.Where(c => map.IsCarved(c) && !map.IsFree(c)).Select(c => (Vector2Int?)c).FirstOrDefault();
+                Check(blockedCell == null, "a block stands in the slow zone at " + (blockedCell != null ? FloorOneMap.Centre(blockedCell.Value).ToString() : ""));
+                var freeCells = new HashSet<Vector2Int>(inZone.Where(map.IsFree));
+                var reached = new HashSet<Vector2Int> { FloorOneMap.CellAt(zone) };
+                var queue = new Queue<Vector2Int>(reached);
+                while (queue.Count > 0)
+                {
+                    var cell = queue.Dequeue();
+                    foreach (var side in FloorOneMap.Sides)
+                        if (freeCells.Contains(cell + side) && reached.Add(cell + side)) queue.Enqueue(cell + side);
+                }
+                Check(freeCells.Count >= 8 && reached.Count == freeCells.Count, "the slow zone covers " + freeCells.Count + " free cells in more than one piece (" + reached.Count + " lie with its middle)");
             });
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
-            Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, the code terminal, both clues, Holding, the three card doors, the card and the paper map fit the walls.");
+            Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
+                "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues.");
         }
     }
 }

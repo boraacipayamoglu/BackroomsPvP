@@ -960,3 +960,17 @@ Bora chose to leave the shifting wall and the test panel out of the new Floor 1.
 
 [New floor plan](NewFloorPlan.md) · [Verification](Verification/NewFloorEvidence.txt)
 
+## 130 - The new Floor 1 has no security card, no card doors, no code terminal and no codes (2026-12-22)
+
+Bora looked at the new Floor 1 in the game after step 1d and said that four things are no longer part of the game and must not be added:
+
+- The security card and the security doors. Bora chose the key and the gates in their place.
+- The code terminal and the codes. Bora chose the stone puzzle in their place: the three rooms, the symbols, the pipes and the sheets (decisions 109 to 127).
+
+Step 1c had placed the card, the three card doors, the terminal and the two clue walls on the new floor, so that a round could end before the puzzle was built. Bora chose to take them out now, and does not want to see corners of the old doors in the empty entrances. Build **NEW-FLOOR-NO-CARD-v75** has none of them on the new floor: the three card openings are plain doorways with nothing in them. The game's objects for them stay for the other floors and lie out of reach under the new floor. Nothing opens the exit on the new floor until the stone puzzle is in the game; the host ends a round there.
+
+Claude reads the decision for the new Floor 1. Today's Floor 1 and Floor 2 still have the card, the card doors and the code puzzle. One rule depends on the card: only the card's carrier can speak through a camera (**T**). Bora chose that nobody speaks through a camera on the new floor for now.
+
+Bora also asked for jumps for the host, like the test floor's, to check the game without walking. They are test keys and not part of the game.
+
+[New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-1d)

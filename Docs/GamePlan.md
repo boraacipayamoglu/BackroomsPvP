@@ -1,6 +1,6 @@
 # BackroomsPvP game plan
 
-Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **NEW-FLOOR-ROUND-v73**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
+Bora approved this plan on 2026-12-14 (decision 093). It describes the game at build **NEW-FLOOR-NO-CARD-v75**. When a rule changes, update this plan and add a numbered entry in [Decisions.md](Decisions.md).
 
 This is the one document that says what the game is, what is built, what Bora chose for later and what is still open. Each kind of statement has its own section:
 
@@ -139,7 +139,7 @@ Bora chose these directions. None is built. Check the open details with Bora bef
 | What | Chosen direction | Still open |
 | --- | --- | --- |
 | Three puzzles per floor | Not on the new Floor 1, which has one big puzzle (decision 120). On other floors, all three can be attempted from the start. Each solved puzzle opens the next of three gates, and each gate reveals a large new maze section. The countdown starts only after all three are solved. A solved puzzle stays solved. | What the two new puzzles are. How the gates fit with "all three from the start". How long the escape lasts. |
-| New Floor 1 | One labyrinth of about 135 x 120 m with areas that are different kinds of places, long roads, nooks with things to find and three dark areas (decisions 099 to 101). A test floor for one person exists. [Map plan](FloorOneMapPlan.md) | Bora's acceptance. Then the real floor: walls, card doors, cameras, maps, voice areas and spawns. |
+| New Floor 1 | One labyrinth of about 135 x 120 m with areas that are different kinds of places, long roads, nooks with things to find and three dark areas (decisions 099 to 101). A test floor for one person exists. [Map plan](FloorOneMapPlan.md) | The floor is in the game as a third layout with cameras, paper map, voice areas and starts ([new floor plan](NewFloorPlan.md)). It has no security card, no card doors, no code terminal and no codes: the key and the gates and the stone puzzle replace them (decision 130). Until the stone puzzle is in the game, nothing opens its exit. Nobody speaks through a camera there for now (Bora, 2026-12-22). |
 | Things to find | Bandage, door wedge, energy drink, one stun gun per floor, and keys (decisions 099 and 102). | Every number. Whether places change each round. |
 | Iron-bar gates | Gates at the important places only: stations, Holding, Security, the exit, the Dark Ward, the Laundry and some locked ones (decisions 102, 104 and 108). A survivor crouches, takes the lower side and pulls it up into a latch. It stays open until a survivor pulls it down. A survivor who stays crouched lifts it halfway and ducks under. The monster crouches and lifts an unlocked gate with one hand, a bit faster than a survivor, and three loud punches break a locked one for good (decisions 106 and 107). A survivor opens a locked gate with a key. | The times, how many gates are locked, how many keys there are, and what a broken gate does afterwards. |
 | Jump and crouch | Both come to the game (decision 103). Climbing from a low object onto a higher one stays (decision 105). The test floor has simple versions. | Heights and speeds. Whether the monster can do both. Whether a crouching survivor is harder to see or hear. |
@@ -204,7 +204,7 @@ Bora chose this order on 2026-12-15. The chase comes before the playtest, becaus
 4. Play one full round with four friends. Note how long it took, where the chases happened and what the monster's player did. [Playtest steps](JourneyTestGuide.md#playtest-navigation-and-chases-on-the-shared-layout)
 5. Decide the other open decisions in section 6, in order. Record each one the same way.
 6. Build the puzzle of the new Floor 1 from section 4 (decision 120). It is built on the test floor (decisions 125 to 127).
-7. Bring the new Floor 1 into the game in the steps of the [new floor plan](NewFloorPlan.md) (decision 128). Steps 0 to 1b are built, and Bora accepted the darkness on 2026-12-21. The new floor has no shifting wall and no test panel; CCTV stays. The shifting wall stays on Floor 2 (decision 129). Friends play today's Floor 1 before they play the new one.
+7. Bring the new Floor 1 into the game in the steps of the [new floor plan](NewFloorPlan.md) (decision 128). Steps 0 to 1d are built, and Bora accepted the darkness on 2026-12-21. The new floor has no shifting wall and no test panel; CCTV stays. The shifting wall stays on Floor 2 (decision 129). The new floor has no security card, no card doors, no code terminal and no codes; the key and the gates and the stone puzzle replace them (decision 130). Friends play today's Floor 1 before they play the new one.
 
 ## Where things live
 

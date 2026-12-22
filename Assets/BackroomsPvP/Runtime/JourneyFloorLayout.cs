@@ -26,8 +26,10 @@ namespace BackroomsPvP
         // Lights outside the layout that its own light switches off, such as the scene's sun: without shadows it would
         // shine through the ceilings.
         public Light[] SceneLights;
-        // Its cameras have no places yet (new floor plan, step 1d): while it shows, the cameras are off and CCTV refuses.
+        // A layout without camera places: while it shows, the cameras are off and CCTV refuses.
         public bool HidesCameras;
+        // What its ten cameras are called on the screen, in their order. Without names they keep today's.
+        public string[] CameraNames;
         // It has no shifting wall (decision 129): while it shows, the wall is hidden and does not move.
         public bool HidesShiftingWall;
         public Transform[] Entries;

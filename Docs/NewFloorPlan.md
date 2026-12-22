@@ -6,7 +6,9 @@ Claude wrote a draft. A council of five AI reviewers, each with a fixed role, at
 
 ## The way
 
-The new floor stands **beside** today's Floor 1 in the same game, with its own button in the host's lobby. It is first played with today's code puzzle. The stone puzzle follows. Today's Floor 1 and its tests keep working until the last step.
+The new floor stands **beside** today's Floor 1 in the same game, with its own button in the host's lobby. It is first played with today's code puzzle. The stone puzzle follows.
+
+**Changed on 2026-12-22 (decision 130):** the security card, the card doors, the code terminal and the codes are not part of the new floor. The key and the gates replace the card and its doors. The stone puzzle replaces the terminal and the codes. Step 1c had placed them; Bora chose to take them out now, and build v75 has none of them on the new floor. Until the stone puzzle is in the game, nothing opens the exit there. Today's Floor 1 and its tests keep working until the last step.
 
 All five voted for this way. The two others:
 
@@ -22,7 +24,7 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 | **0. Choose a floor** | The game can start a round on a chosen floor and return from it. Tested with today's two floors. | Nothing to see |
 | **1a. The saved floor** | The new floor is saved into the game from the same drawing and the same builder as the test floor | Nothing to see |
 | **1b. Walk in** | Lobby button, starts, light, dark sight, voice areas, back to the lobby | A short walk as survivor and as monster: is it as dark as the test floor? Yes (Bora, 2026-12-21) |
-| **1c. A full round** | Holding, card doors, paper map, code puzzle, exit. No shifting wall and no test panel (decision 129) | A round in four windows, then **the first evening with friends on the new floor** |
+| **1c. A full round** | Holding, card doors, paper map, code puzzle, exit. No shifting wall and no test panel (decision 129). The card, the card doors and the code puzzle were taken out again in build v75 (decision 130) | A round in four windows, then **the first evening with friends on the new floor** |
 | **1d. Cameras and defense** | Ten camera places and the slow zone, which the drawing does not have yet | The Security seat |
 | **2 and 3. Gates and stone puzzle** | Two steps. The evening after 1c decides which comes first (see below) | Each one alone, then with friends |
 | **4. The rest of moving** | The six locked gates with keys and breaking, jump, crouch, ducking under gates | Chases over desks and under gates |

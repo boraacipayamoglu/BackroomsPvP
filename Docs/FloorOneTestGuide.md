@@ -5,7 +5,7 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 ## Start
 
 1. Open the project in Unity.
-2. Choose **BackroomsPvP > Level > Open New Floor 1 Test**. Unity asks first if another scene has unsaved work.
+2. Choose **BackroomsPvP > Level > Open New Floor 1 Test**. Unity asks a question only when the scene that is open has unsaved changes: **Save** keeps them, **Don't Save** throws them away, and **Cancel** leaves everything as it is and does not open the test floor. With nothing unsaved, and when the test floor is already open, it asks nothing. In Play mode the menu item does nothing: stop Play first.
 3. Press **Play** and click into the Game view.
 4. When you leave the test floor, Unity may ask to save "Untitled". Choose **Don't Save**. The menu item builds the floor again.
 
@@ -125,9 +125,9 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 
 Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-## The new floor in the game (steps 1b and 1c)
+## The new floor in the game (steps 1b to 1d)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it and be played to the end with today's code puzzle: card, doors, capture, rescue, clues, code and escape (build **NEW-FLOOR-ROUND-v73**). The stone puzzle, the keys and the items of the test floor are not in the game yet.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat and the slow zone work there (build **NEW-FLOOR-NO-CARD-v75**). It has no security card, no card doors, no code terminal and no codes (decision 130). The stone puzzle, the keys and the items of the test floor are not in the game yet, so nothing opens the exit: the host ends the round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -135,6 +135,20 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 4. At **4/4**, click **Start new Floor 1 test**. The survivors start in the Start room and the monster in its own start room.
 5. One of the four windows is the monster. Switch with Cmd+Tab (Alt+Tab on Windows) and Esc.
 6. Click **End test / return to lobby** to stop. Today's Floor 1 and its light come back.
+
+**Jump keys for the host.** In the Editor window, the host jumps to the places of a round and keeps what they carry. The keys work in a round on every floor, for the monster and for a survivor. They do not work while you sit at the Security seat, type a code, or stand in Holding. The host's panel on the left lists them and says where the last jump went. They are test keys, not part of the game.
+
+| Key | Jumps to |
+| --- | --- |
+| **1** | The Security seat, facing the screen |
+| **2** | The switch of the slow zone |
+| **3** | The middle of the slow zone |
+| **4** | The fuse |
+| **5** | Holding, in front of the first spot |
+| **6** | The paper map's shelf |
+| **7** | The exit door |
+| **8** | The next camera: you stand where it looks and face the camera. Press again for the next of the ten |
+| **0** | Your own start |
 
 What to look at:
 
@@ -144,38 +158,64 @@ What to look at:
 
 A round on the new floor (step 1c). These are first places; say which ones to move.
 
+**Decision 130 (2026-12-22):** the security card, the card doors, the code terminal and the codes are not part of the new floor. The key and the gates replace the card and its doors, and the stone puzzle replaces the terminal and the codes. Since build v75 none of them is on the new floor.
+
 | What | Where |
 | --- | --- |
 | Paper map | On a shelf at the south wall of **Security**, in the east of sector A. It is the new floor's own map, titled **FLOOR 1**, without a shifting wall mark. |
-| Security card | On its stand at the first drawn card spot, in **Hidden stacks** in the south-west. |
-| Card doors | **Door 1** between Lockers and Supplies, **door 2** on the ramp north of the Exit hall, **door 3** at Holding's back door. Each fills its opening, with a steel piece on both sides. |
-| Symbol clue | **Station 1**, on the south wall. |
-| Translation key | **Station 2**, on the east wall. |
-| Code terminal | **Exit hall**, on the west wall south of the pump door. |
-| Exit | The door in the Exit hall's east wall. Behind it is a landing 4.5 m deep. All free survivors must stand on it. |
+| Three plain doorways | Where card doors stood: between Lockers and Supplies, on the ramp north of the Exit hall, and at Holding's back door. Each is an empty opening like the other doorways, with only the wall piece above 2.4 m. |
+| Exit | The door in the Exit hall's east wall. It stays shut until the stone puzzle is in the game. Behind it is a landing 4.5 m deep. |
 | Holding | Three spots in a column along the west side of the **Holding** room. |
 
 1. As a survivor, aim at the paper map and press **E**. Hold **M** to raise it and find your red dot.
-2. Take the card and open a card door with **E**.
+2. Walk through the three plain doorways. Nothing of the old doors may show in them.
 3. Let the monster capture a survivor (two hits they see, or one they do not see). The survivor stands in Holding. Hold **E** on them for 2 seconds to rescue them, and walk out together.
-4. Read the symbol clue and the translation key, enter the code at the terminal, and walk through the exit onto the landing.
+4. Look at the exit door (key **7**). It stays shut. End the round as the host.
 
 What to look at:
 
 - Does every object sit on its wall, and can you stand in front of it?
-- Is there a way past a closed card door or the closed exit door?
+- Is there a way past the closed exit door?
+- Do you see a corner, a frame or a label of an old door in the three doorways?
 - Can you read the paper map? Its wall lines are thinner than on today's maps (2.2 px at 1080p), because the floor is larger.
-- Are Holding, the terminal and the clues in good places? They are a first choice.
+- Is Holding in a good place? It is a first choice.
+
+The cameras and the slow zone (step 1d). Bora has not chosen these places. They are first places from the build; say which ones to move.
+
+| What | Where |
+| --- | --- |
+| Security seat | **Security**, on the east wall. Stand in front of the screen and press **E**. |
+| Cameras | Ten, each on a steel bracket 2.7 m up a wall: **1 Exit hall**, **2 Start**, **3 Pillar Ring**, **4 Station 1**, **5 Fuse**, **6 Holding**, **7 Station 2**, **8 Boiler Plant**, **9 Power**, **0 Cell Row**. The screen shows these names. |
+| Warning lamps | One on the wall under each camera, at 2.3 m. It is not in its own camera's picture. |
+| Switch | **Power**, on the east wall south of the east doorway. |
+| Slow zone | The passage between the **Pump Hall** and the **Exit hall**, 5 m long, over its whole width. |
+| Fuse | **Fuse** room, on the north wall in the north-east corner. |
+
+1. As a survivor, press **E** at the Security seat. Choose a camera with **1–9** or **0**. Hold the right mouse button to aim a little. Press **R** to flash that camera's warning lamp for 3 seconds. Nobody speaks through a camera (**T**) on the new floor for now: that needs the card, and the card is gone (decision 130; Bora, 2026-12-22). Leave with **E** or **Esc**.
+2. As a survivor, press **E** at the switch in Power. The zone is on for 8 seconds and can be used again after 20 seconds.
+3. As the monster, walk through the passage to the Exit hall while the zone is on: you move at half speed.
+4. As the monster, hit the fuse with a normal attack. The switch stops working. As a survivor, hold **E** on the fuse for 2 seconds to repair it.
+
+What to look at:
+
+- Does each camera show something useful? Is it right that the Security user does not see the warning lamp flash in the picture? On today's floor the lamps hang in the picture, 5 to 12 m away.
+- Camera 3 is in a dark room and shows little. Cameras 4 and 7 look at the places where the clues hung. The clues are gone (decision 130), so these two places want a new subject.
+- Is the slow zone in a good place? It lies on the west way into the Exit hall. The switch is far away, in Power in the north.
+- Are the seat, the switch and the fuse on good walls?
 
 What is not there:
 
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
-- The cameras are off and the CCTV station refuses. Its seat, the power switch, the fuse and the slow zone stand at their drawn places, not fitted. Step 1d places them and draws the Security wall map.
+- No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
 - None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed and the other gates are open frames.
 
 Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
-A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (31 commands) plays a round on the new floor with four local players. It reads the paper map, takes the card, opens the three doors, catches and rescues a survivor, lets one player leave and return as a spectator, enters the code and escapes. Then it starts a round on today's Floor 1 and checks that the shifting wall and the panel are back. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (44 checks): the exit, the terminal, the clues, Holding, the card doors, the card and the map fit the walls.
+A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (39 commands) plays a round on the new floor with four local players. It checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each of the nine jump places, reads the paper map, walks a survivor through the three plain doorways, uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (159 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways.
+
+Doorway pictures, without a person: `NewFloorOneAssets.DoorwayViews` (batch mode, with graphics) saves each of the three doorways from both sides to `TestResults/NewFloorDoorways/`.
+
+Camera pictures, without a person: `NewFloorOneAssets.CameraViews` (batch mode, with graphics) saves what each of the ten cameras shows to `TestResults/NewFloorCameras/`. The seat, the switch, the fuse and the warning lamps are missing in these pictures, because the game builds them when it runs. The clue texts show there; the game hides them in camera views.
 
 Darkness, without a person: `NewFloorOneAssets.CheckDarkness` (batch mode, with graphics) takes pictures at three spots: a lit room as survivor, a dark room as survivor, and the monster's dark sight. It compares the game scene with the same floor built from the drawing. The pictures go to `TestResults/NewFloorDarkness/`.
 
