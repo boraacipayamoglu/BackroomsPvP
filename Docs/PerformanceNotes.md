@@ -11,4 +11,6 @@ Read-only Windows hardware snapshot on 2026-10-26:
 
 No driver, Windows power setting, project quality setting, physics/input tick rate, display refresh or sensitivity was changed. Current functional test windows retain their test sizes/frame caps.
 
+Turn **Limit to 120 FPS** off before a measurement ([how the button works](LocalPvpTestGuide.md#limit-the-frame-rate)). While it is on, the bottom-left panel says **limited to 120 FPS**.
+
 A later representative baseline should record selected GPU, rendered resolution, build/quality/vsync settings, host/client role, participant/load arrangement, CPU/GPU frame time, frame-time percentiles, allocations and memory over repeated rounds. Agree detailed percentile/load acceptance from that baseline rather than invent thresholds now. Separate render FPS from network delay and movement interpolation. No benchmark, four-player performance acceptance or final-art performance claim has been made.

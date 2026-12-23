@@ -1,0 +1,45 @@
+Limit to 120 FPS, 2026-12-23. Unity 6000.6.6f1 on Bora's MacBook (Apple Silicon, Metal). Branch new-floor, base commit e52716f.
+Room protocol unchanged (BackroomsPvP-LAN-NEW-FLOOR-STONES-v77): the limit counts for one computer only and sends nothing.
+
+Problem: nothing limited the frame rate, so each game window ran at 400 to 860 FPS. Four windows took more than eight
+processor cores. Bora asked for a button that limits the game to about 120 FPS during tests.
+Decision: the button "Limit to 120 FPS" is in the top row of the top-left panel. It is off at first. The choice is a small
+file in the game's data folder. Every game window on the computer looks for it once a second, so one click reaches all of
+them, and the next windows start with it.
+
+Rule check (BackroomsPvP > Checks > Run FPS Limit Checks, also a room-build check):
+  Red first, without the rule for test probes: FPS limit: a test probe keeps its own rate, switch on
+  After the change: [BPVP-FPS-LIMIT] PASS checks=9
+  BuildMac: Build Finished, Result: Success, 69 check lines PASS, no compile error.
+
+By hand in the built game, a host and three client windows of 960 x 600 on one Mac:
+  A click in a client's window in the lobby, and a click in the host's window during a round on the new Floor 1, turned
+  the limit off and on. All four logs show each change. The panel read 827 and 863 FPS without the limit and 120 FPS with it.
+  A window that started while the limit was on logged it at its start. A -batchmode host with the same switch did not.
+  No error line in any of the four logs.
+
+The load of the same four windows (top for the processor, 100% is one core; ioreg for the graphics chip and for the
+Mac's own power reading, plugged in and fully charged):
+                               limit off     limit on
+  Processor, lobby             817%          164%
+  Processor, round             855%          130 to 149%
+  Graphics chip in use, round  75%           63 to 66%
+  Power of the whole Mac       81 W          22 to 23 W
+  The power readings are single readings, one minute apart, in a round where nobody moved.
+
+In the Editor (a normal Editor with its Game view in Play mode, driven by a temporary script that is not kept; the switch
+file was written and deleted directly):
+                               limit off     limit on     limit off again
+  Room Greybox, not hosting    1378 FPS      120 FPS      1380 FPS
+  New Floor 1 test floor       921 FPS       120 FPS      924 FPS
+
+Regressions on the same build, one at a time:
+  LocalPvpClientChecks.RunSmoke: [BPVP-LOCAL-CLIENT-CHECKS] PASS checks=22, and four hidden clients 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: map 176, scene 252, saved floor and stone puzzle (23151) PASS.
+  FloorOneDraftChecks.Walk: [BPVP-FLOOR1-WALK] PASS checks=376.
+  NewFloorOneAssets.CheckDarkness: [BPVP-NEW-FLOOR-DARKNESS] PASS, the same brightness values as before.
+  NewFloorRoundFixture.Run: [BPVP-NEW-FLOOR-ROUND-FIXTURE] PASS commands=80 (46caf62739654068b06a74c08f6ed3fe).
+
+Pending: Bora's try of the button. The button on Windows.
+Not run again after this change: the layout choice, journey and chase tests. They run with -batchmode, where the limit is
+never read.

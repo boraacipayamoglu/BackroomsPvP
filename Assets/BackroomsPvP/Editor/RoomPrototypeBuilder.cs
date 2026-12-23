@@ -121,6 +121,7 @@ namespace BackroomsPvP.Editor
             LanIdentityChecks.Run();
             JourneyRosterChecks.Run();
             VoicePanelChecks.Run();
+            FrameLimitChecks.Run();
             VoiceScopeChecks.Run();
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
             EditorSceneManager.OpenScene(ScenePath);

@@ -22,6 +22,16 @@ The launcher requires an otherwise empty PvP lobby; it will refuse a second batc
 
 Build the client on the Mac itself. Git does not carry builds between the computers, and macOS can block an app that was copied from Windows. If macOS asks for **Microphone** access, allow it only when you want to test voice. If it asks for **Local Network** access, allow it when another computer joins. The four players on one Mac use `127.0.0.1`.
 
+## Limit the frame rate
+
+Every game window draws as many frames as it can. Four windows together take most of the computer's power. With four windows open, Bora's MacBook drew 81 W without the limit and 22 W with it. The button **Limit to 120 FPS** at the top of the top-left panel turns the limit on.
+
+1. Click **Limit to 120 FPS: OFF** in any game window. In a round, press **Esc** first to release the mouse.
+2. The button reads **ON**. Within a second, every game window on this computer stays near 120 FPS, the Editor's Game view included. The bottom-left panel says **limited to 120 FPS**.
+3. Click the button again to turn the limit off.
+
+The computer remembers the choice, so the next windows start with it. It counts for this computer only: each player on the LAN has their own. The new Floor 1's test floor shows no button, but it follows the choice too. Automated tests ignore it.
+
 ## When a client needs rebuilding
 
 If the saved scene or its meshes change after a build, **Launch 3 Local Clients** shows which file changed. Choose **Stop Play and build** to update the client for the computer you are using. When the build finishes, enter Play mode, click **Host PvP**, and launch the clients again. **Stay in Play** keeps the current session open.

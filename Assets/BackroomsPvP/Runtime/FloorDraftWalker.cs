@@ -609,6 +609,7 @@ namespace BackroomsPvP
 
         private void Update()
         {
+            LocalFrameLimit.Follow();
             AnimateLandmarks(Time.time);
             if (Route != null && !RouteDone) { FollowRoute(Time.deltaTime); return; }
             var keyboard = Keyboard.current;

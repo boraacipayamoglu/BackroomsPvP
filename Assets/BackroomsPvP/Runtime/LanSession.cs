@@ -85,6 +85,7 @@ namespace BackroomsPvP
         private void Update()
         {
             TracePoll();
+            LocalFrameLimit.Follow();
             double now = Time.realtimeSinceStartupAsDouble;
             double frame = now - lastFrameTime;
             lastFrameTime = now;
@@ -302,7 +303,10 @@ namespace BackroomsPvP
                 ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
             if (localPlayer != null && localPlayer.CodeWindowOpen) return;
             GUILayout.BeginArea(new Rect(10, 10, 340, Rooms != null && !manager.IsListening ? 254 : 230), GUI.skin.box);
-            GUILayout.Label("BackroomsPvP | LAN connection test");
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("BackroomsPvP | LAN test");
+            if (GUILayout.Button("Limit to 120 FPS: " + (LocalFrameLimit.On ? "ON" : "OFF"), GUILayout.Width(160))) LocalFrameLimit.Toggle();
+            GUILayout.EndHorizontal();
             if (!manager.IsListening && !manager.ShutdownInProgress)
             {
                 if (Rooms != null) DrawLanProfile();
@@ -343,7 +347,7 @@ namespace BackroomsPvP
             GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
             GUILayout.Label(FrameTimingText);
             GUILayout.Label(LanNetworkConditions.Enabled ? LanNetworkConditions.Description :
-                Application.isFocused ? "Focused window | 0.5-second sample" : "Background window | 0.5-second sample");
+                (Application.isFocused ? "Focused window" : "Background window") + (LocalFrameLimit.On ? " | limited to 120 FPS" : " | 0.5-second sample"));
             GUILayout.Label(localPlayer == null ? "VIEW-v1 | Host or join to compare" : manager.IsHost
                 ? "F8: host smoothing " + (localPlayer.HostViewSmoothing ? "ON" : "OFF") + " | VIEW-v1"
                 : "Client movement uses network smoothing | VIEW-v1");
