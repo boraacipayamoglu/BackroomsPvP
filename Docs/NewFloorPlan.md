@@ -37,7 +37,7 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 
 1. Carrying, the stone wall, the curse with the trail, the key and the exit door. **Built in build NEW-FLOOR-STONES-v77 (2026-12-23)** after the [stones build plan](NewFloorStonesBuildPlan.md). Bora chose its three open rules the same day (decision 133). Bora's try is pending.
 2. The fire room and the colour room. **Built in build NEW-FLOOR-CLUES-v78 (2026-12-24)** after the [clues build plan](NewFloorCluesBuildPlan.md). Bora chose its two open rules the same day (decision 134). Bora's try is pending.
-3. The two voice pipes, with their own test.
+3. The two voice pipes, with their own test, and knocking. **Built in build NEW-FLOOR-PIPES-v79 (2026-12-24)** after the [pipes build plan](NewFloorPipesBuildPlan.md). Bora chose its open rules the same day (decision 135). Bora's try is pending.
 
 Friends play the puzzle only when all three parts work. The fire room and the colour room are in different sectors, so without pipes nobody can talk between them. Without the trail the monster gets no signs.
 
@@ -77,8 +77,8 @@ The host writes the times down by itself. The simulation says 57 s for the first
 | Gates | Can anyone hit, rescue or take things through closed bars? | No. You only see through them. **Bora chose no (decision 131).** Bora also chose that the monster cannot attack or lunge while it lifts a gate |
 | Puzzle | When do the 120 seconds start? | See above. **Bora chose: when the exit door opens, and an alarm for everyone when the stone comes out (decision 133).** |
 | Puzzle | What happens to the key, the sheet and the glasses when their carrier is caught or leaves? | Caught: they drop on the spot. Eliminated or gone: they return to where they were found. **Bora chose: they always drop on the spot (decision 133).** |
-| Puzzle | Does the radio work in the colour room? It is in the same sector as two of the five stone places, so there the silent radio would replace the loud pipe. | No |
-| Puzzle | Can a listener knock on the pipe, so that the speaker knows someone is there? | Yes, and the monster near the pipe hears it too |
+| Puzzle | Does the radio work in the colour room? It is in the same sector as two of the five stone places, so there the silent radio would replace the loud pipe. | No. **Bora chose: no radio on the whole new floor, only pipes (decision 135).** |
+| Puzzle | Can a listener knock on the pipe, so that the speaker knows someone is there? | Yes, and the monster near the pipe hears it too. **Bora chose yes, and the monster can knock too (decision 135).** |
 | Puzzle | What do cameras and spectators see of the symbols? | Open. They see what stands in the world: the papers, the white symbols, the sheet, the stones and the key. Only the monster's own view shows the trail. **Bora chose for the colours (decision 134): a spectator sees them while watching the wearer of the glasses. The Security screen always shows white.** |
 | 4 | Can the monster jump and crouch? | Not at first |
 | 5 | The numbers of every item | Open |

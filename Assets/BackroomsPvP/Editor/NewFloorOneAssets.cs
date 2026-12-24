@@ -211,7 +211,7 @@ namespace BackroomsPvP.Editor
 
         private static Material[] StoneLooks(StoneSet s) =>
             new[] { s.Red, s.Blue, s.WallWhite, s.WallRed, s.WallBlue, s.PaperWaiting, s.PaperBurning, s.PaperGlowing };
-        private static Transform[] StoneParts(StoneSet s) => new[] { s.Sheet, s.Trail, s.Fire, s.Colours, s.Glasses, s.Hand };
+        private static Transform[] StoneParts(StoneSet s) => new[] { s.Sheet, s.Trail, s.Fire, s.Colours, s.Glasses, s.Hand, s.Fist };
 
         // The stone puzzle's pieces, as the floor's stone set lists them.
         private static bool SameStones(Transform built, Transform a, Transform saved, Transform b, out string difference)
@@ -222,7 +222,7 @@ namespace BackroomsPvP.Editor
             if (sa == null || sb == null || !sa.IsValid || !sb.IsValid) { difference = "its stone set is missing or not valid"; return false; }
             if (!StoneParts(sa).Select(t => Path(built, t)).SequenceEqual(StoneParts(sb).Select(t => Path(saved, t))) || sa.DarkRooms.Length != sb.DarkRooms.Length ||
                 !StoneLooks(sa).Zip(StoneLooks(sb), (x, y) => SameMaterial(x, y, out _)).All(same => same))
-            { difference = "its stone set lists the sheet, the trail, the fire, the colours, the glasses, the hand, the dark rooms or a look differently"; return false; }
+            { difference = "its stone set lists the sheet, the trail, the fire, the colours, the glasses, the hand, the fist, the dark rooms or a look differently"; return false; }
             for (int i = 0; i < sa.Places.Length; i++)
                 if (Path(built, sa.Places[i]) != Path(saved, sb.Places[i]) || sa.PlaceNames[i] != sb.PlaceNames[i])
                 { difference = "stone place " + i + " is listed differently"; return false; }

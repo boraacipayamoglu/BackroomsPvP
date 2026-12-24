@@ -19,6 +19,9 @@ namespace BackroomsPvP
         // A cursed hand lifts a gate this much slower and leaves a mark every metre that lasts this long and shrinks at the end.
         public const float CursedLift = 0.5f, TrailMetres = 1, TrailSeconds = 10, TrailFade = 3;
         public const int TrailSize = 60;         // 10 s of sprinting leave about 55 marks
+        // The two pipes (decision 135). A survivor this near to an end, in metres, speaks into it, and goes on doing so a little
+        // further away; everybody this near to the other end hears it. A fist needs these seconds for one knock.
+        public const float PipeTalk = 1, PipeTalkStay = 1.25f, PipeHears = 8, KnockSeconds = 0.35f;
         public const int Spots = 15;             // the item places a survivor reaches without a key, where the glasses and the sheet can lie
 
         public static float Seconds(StoneAct act) =>

@@ -47,18 +47,25 @@ namespace BackroomsPvP
             => TryGetSameSectorDefinition(3, out definition);
 
         internal bool TryGetSameSectorDefinition(int sectors, out FloorCommunicationDefinition definition)
+            => TryGetSectors(sectors, sectors, out definition);
+        // The same sectors without any radio: the new Floor 1 (decision 135).
+        public bool TryGetNoRadioDefinition(int sectors, out FloorCommunicationDefinition definition)
+            => TryGetSectors(sectors, 0, out definition);
+
+        private bool TryGetSectors(int sectors, int links, out FloorCommunicationDefinition definition)
         {
-            if(TryGetDefinition(out definition,out _) && supportedSectorCount == sectors)return true;
+            if(TryGetDefinition(out definition,out _) && supportedSectorCount == sectors && definition.RadioLinkCount == links)return true;
             definition=null;return false;
         }
+        // Three or four sectors with an area each, and a radio in every sector or in none.
         private static int SupportedSectorCount(FloorCommunicationDefinition value)
         {
             if (value == null) return 0;
             int count = value.RoomCount;
             if ((count != 3 && count != 4) || value.AcousticAreaCount != count ||
-                value.AcousticRegionCount != count || value.RadioLinkCount != count) return 0;
+                value.AcousticRegionCount != count || value.RadioLinkCount != count && value.RadioLinkCount != 0) return 0;
             for (int room = 1; room <= count; room++)
-                if (!value.ContainsRegion(room, room) || !value.HasRadioLink(room, room)) return 0;
+                if (!value.ContainsRegion(room, room) || value.RadioLinkCount > 0 && !value.HasRadioLink(room, room)) return 0;
             return count;
         }
     }

@@ -108,6 +108,30 @@ namespace BackroomsPvP.Editor
             hand.gameObject.SetActive(false);
         }
 
+        // The left fist that knocks on a pipe (StonePipesView), seen by its owner: the origin is where the knuckles touch, and the
+        // arm comes from behind them. It has the looks of the hand.
+        private static void BuildFist(Transform puzzle)
+        {
+            var fist = new GameObject("Fist").transform; fist.SetParent(puzzle, false);
+            var skin = new MeshParts(1); var wrist = new Vector3(0, -0.02f, -0.21f);
+            skin.Beam(wrist, new Vector3(0, -0.012f, -0.1f), 0.05f);
+            skin.Beam(new Vector3(0, -0.016f, -0.125f), new Vector3(0, -0.016f, -0.04f), 0.066f);
+            for (int i = 0; i < 4; i++)
+            {
+                // Over the back of the hand to a knuckle, down the front of the fist and back into the palm.
+                float x = -0.037f + i * 0.0245f, high = i == 0 || i == 3 ? 0.01f : 0.018f;
+                skin.Beam(new Vector3(x * 0.7f, high - 0.012f, -0.13f), new Vector3(x, high, -0.013f), 0.022f);
+                skin.Beam(new Vector3(x, high, -0.013f), new Vector3(x, high - 0.05f, -0.018f), 0.0225f);
+                skin.Beam(new Vector3(x, high - 0.05f, -0.018f), new Vector3(x, high - 0.05f, -0.07f), 0.021f);
+            }
+            skin.Beam(new Vector3(0.04f, -0.006f, -0.13f), new Vector3(0.056f, -0.018f, -0.06f), 0.028f);     // the thumb
+            skin.Beam(new Vector3(0.056f, -0.018f, -0.06f), new Vector3(0.02f, -0.044f, -0.02f), 0.024f);
+            var sleeve = new MeshParts(1); sleeve.Beam(new Vector3(-0.05f, -0.3f, -1.25f), wrist + Vector3.forward * 0.03f, 0.085f);
+            foreach (var (part, mesh) in new[] { ("Skin", skin.ToMesh("Fist")), ("Sleeve", sleeve.ToMesh("Fist sleeve")) })
+                Show(fist, part, mesh, puzzle.Find("Hand/" + part).GetComponent<Renderer>().sharedMaterial).GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            fist.gameObject.SetActive(false);
+        }
+
         // Eight white symbols on a dark board, between the pipe from the fire and the pipe to the stones.
         private static void BuildColours(FloorOneMap map, Transform puzzle)
         {

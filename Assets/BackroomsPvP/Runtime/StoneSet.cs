@@ -8,6 +8,7 @@ namespace BackroomsPvP
         public StoneAct Act; public int A, B;
         public StoneThing Thing;         // a thing that a press of E takes
         public int Paper;                // which paper, when Thing is one
+        public PipeMouth Knock;          // the end of a pipe that a press of E knocks on
         public string Line;
         public ushort Wish => StoneRules.Pack(Act, A, B);
     }
@@ -192,6 +193,12 @@ namespace BackroomsPvP
                     nearest = distance;
                     best = TakeAim(thing, paper, carrying);
                 }
+            // The end of a pipe is as small, and free hands can knock on it.
+            if (holding == StoneAct.None)
+            {
+                var knock = PipeAim(board, view, feet, true, out float metal);
+                if (metal < nearest) return knock;
+            }
             if (best.Line != null) return best;
             if (board.Sheet != SheetState.Away)
             {

@@ -168,7 +168,7 @@ namespace BackroomsPvP.Editor
             floor.Placements = assignments.ToArray();
 
             rooms.NewFloorLayout = floor;
-            rooms.NewFloorCommunication = rooms.Communication;
+            rooms.NewFloorCommunication = Communication();
             var bounds = Object.Instantiate(rooms.VoiceBounds, rooms.transform);
             bounds.name = "New Floor 1 voice bounds";
             bounds.ConfigureRegions(regions);
@@ -182,6 +182,23 @@ namespace BackroomsPvP.Editor
             AssetDatabase.SaveAssets();
             CheckLayout();
             HandheldMapAssets.CheckWiring();
+        }
+
+        // Three sectors with an area each and no radio: friends talk nearby and through the pipes (decision 135).
+        private static FloorCommunicationAsset Communication()
+        {
+            const string path = "Assets/BackroomsPvP/Settings/NewFloorCommunication.asset";
+            var asset = AssetDatabase.LoadAssetAtPath<FloorCommunicationAsset>(path);
+            if (asset == null)
+            {
+                if (!FloorCommunicationAssets.CanCreateAtPath(path)) throw new InvalidOperationException("Something else lies at " + path + ".");
+                asset = ScriptableObject.CreateInstance<FloorCommunicationAsset>();
+                AssetDatabase.CreateAsset(asset, path);
+            }
+            JsonUtility.FromJsonOverwrite("{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[]}", asset);
+            asset.OnAfterDeserialize();
+            EditorUtility.SetDirty(asset);
+            return asset;
         }
 
         // With graphics: the new floor in the game scene is as dark as the test floor. The same plain camera looks from the
@@ -431,8 +448,9 @@ namespace BackroomsPvP.Editor
             var instances = floor.transform.Cast<Transform>().Where(t => PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)).ToList();
             Require(instances.Count == 1 && AssetDatabase.GetAssetPath(PrefabUtility.GetCorrespondingObjectFromSource(instances[0].gameObject)) == PrefabPath &&
                 !PrefabUtility.HasPrefabInstanceAnyOverrides(instances[0].gameObject, false), "it holds the saved floor, unchanged");
-            Require(rooms.NewFloorCommunication == rooms.Communication && rooms.TryGetCommunication(FloorLayouts.NewFloorOne, out var sectors) &&
-                sectors.RoomCount == 3, "its voice uses today's three sectors with its own areas");
+            Require(EditorUtility.IsPersistent(rooms.NewFloorCommunication) && rooms.NewFloorCommunication != rooms.Communication &&
+                rooms.TryGetCommunication(FloorLayouts.NewFloorOne, out var sectors) && sectors.RoomCount == 3 && sectors.RadioLinkCount == 0,
+                "its voice has three sectors with their own areas and no radio (decision 135)");
             var map = GameMap();
             var owner = SectorOwners(map);
             int cells = 0;

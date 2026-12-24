@@ -77,6 +77,8 @@ namespace BackroomsPvP
                     if (!Run.PvpRunning || Elapsed < 0.5 || voice.CommunicationContext.Scope != VoiceScope.Round ||
                         voice.CommunicationContext.Stamp != Run.Stamp || !voice.CommunicationContext.IsUsable) return true;
                     Require(Run.Lobby.Monster == ids[monsterSlot], "the host is the monster");
+                    // The host's test keys say nothing of the round before, and their list is as high as it was without the pipes.
+                    if (slot == 0) Require(!Run.HostJumpHelp.Contains("Player ") && !Run.HostJumpHelp.Contains("Jumped") && !Run.HostJumpHelp.Contains("Answer") && Run.HostJumpHelp.Split('\n').Length <= 3, "the host reads " + Run.HostJumpHelp);
                     break;
                 case "floor-check-off":
                     if (Elapsed < 0.5) return true;
@@ -206,6 +208,8 @@ namespace BackroomsPvP
                     if (at > jumpStep && at < jumps) Require(Run.TryHostJump(To(at)), "the host jumps to " + RoomTestRun.HostJumpNames[(int)To(at)]);
                     jumpStep = at;
                     if (at < jumps) return true;
+                    // P shows the answer, until the round ends: floor-start looks.
+                    Run.SwitchHostAnswer(); Require(Run.HostJumpHelp.Contains("Answer: "), "P shows the answer: " + Run.HostJumpHelp);
                     break;
                 }
                 case "floor-place-station":
@@ -357,6 +361,7 @@ namespace BackroomsPvP
                 case "floor-check-on":
                     if (!Run.PvpRunning || Elapsed < 0.5) return true;
                     Require(Run.Lobby.Layout == FloorLayouts.Base && rooms.ShownLayout == null, "a round on today's Floor 1");
+                    Require(local.AtPipe == PipeMouth.None, "nobody stands at a pipe of the new floor any more: " + local.AtPipe);
                     Require(Run.TestWallShown && Run.HasWallPresentation, "today's floor has its shifting wall");
                     Require(Run.Panel.transform.position.y > 0 && Run.Panel.gameObject.activeInHierarchy, "today's floor has its test panel: " + Run.Panel.transform.position);
                     Require(rooms.CctvCameras.IsValid && Run.CctvFeedName(0) == rooms.CctvCameras.Feeds[0].Name, "today's floor has its own camera names: " + Run.CctvFeedName(0));

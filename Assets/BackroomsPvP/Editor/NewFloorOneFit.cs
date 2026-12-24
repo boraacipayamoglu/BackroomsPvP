@@ -517,6 +517,7 @@ namespace BackroomsPvP.Editor
             CheckGates(floor, map, Check);
             CheckStones(floor, map, Check);
             CheckClues(floor, map, Check);
+            CheckPipes(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
                 "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +

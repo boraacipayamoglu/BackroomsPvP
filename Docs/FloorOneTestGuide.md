@@ -125,9 +125,9 @@ UNITY=/Applications/Unity/Hub/Editor/6000.6.6f1/Unity.app/Contents/MacOS/Unity
 
 Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the puzzle: `FloorOneDraftChecks.Quick` (with `-quit`) runs the puzzle rules, the map and the scene in one start of Unity, and `FloorOneDraftChecks.WalkPuzzle` (without `-quit`) plays only the puzzle. With graphics the walk also writes `TestResults/FloorOneDraft/stone-place.jpg`.
 
-## The new floor in the game (steps 1b to 3, part 1)
+## The new floor in the game (steps 1b to 3)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and parts 1 and 2 of the stone puzzle work there (build **NEW-FLOOR-CLUES-v78**). It has no security card, no card doors, no code terminal and no codes (decision 130). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1) and [part 2](#the-stone-puzzle-in-the-game-part-2) below). The voice through the pipes, the gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and the whole stone puzzle work there (build **NEW-FLOOR-PIPES-v79**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). The gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -150,8 +150,9 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **8** | The next camera: you stand where it looks and face the camera. Press again for the next of the ten |
 | **0** | Your own start |
 | **9** | The stone puzzle, one place further with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall, and again from the start. It leaves out the glasses and the sheet while somebody carries them. Only on a floor with the stone puzzle |
+| **L** | A pipe: you stand at one end and the first free friend at the other, and both look at it. Press again for the next end: the fire, the left pipe of the symbols, the right pipe of the symbols, the stone wall. Only on a floor with the stone puzzle |
 
-**P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys.
+**P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys. After **L** the panel shows only the ends of the pipe and the last knock; a number key brings the list back. A new round starts with the list.
 
 What to look at:
 
@@ -318,29 +319,75 @@ What to look at:
 - Is it right that the monster sees the glasses and the key on a survivor?
 - The glasses lie on the floor and look small. Do you find them with the flashlight?
 
+### The stone puzzle in the game, part 3
+
+Part 3 of the stone puzzle (build **NEW-FLOOR-PIPES-v79**, decision 135). Bora's try is pending.
+
+Now the rooms can talk to each other. A voice goes through a pipe from the fire room to the colour room, and through a second pipe from the colour room to the stone wall. It never goes back. The new floor has no radio.
+
+| Pipe | A voice goes in | It comes out |
+| --- | --- | --- |
+| First | At the fire, right of the hearth | At the symbols, the left pipe |
+| Second | At the symbols, the right pipe | At the stone wall, on its right side, after the search |
+
+- **Talk into a pipe:** stand within 1 m of its opening and hold **V**. You do not have to look at it. A line on the screen says whether the pipe takes your voice, whether your microphone is off, and whether the pipe is blocked. At the symbols it names the left or the right pipe. Friends beside you hear you too.
+- **Listen:** everyone within 8 m of the open end hears the voice, the monster too. It is full up to 4 m and sounds thin, like metal. The pipe's rim trembles a little.
+- **The second pipe is blocked** until somebody has searched the right wall and the pipe is out.
+- **Knock:** look at any pipe's end from up to 1.5 m away and press **E**. Your fist hits the metal, and the pipe rings at both ends for everyone within 8 m. Nothing says who knocked. The monster can knock too. Hands at a gate or at the sheet and a cursed hand cannot.
+- **No radio:** **B** does nothing on this floor. A line says so. Today's Floor 1 and Floor 2 keep the radio.
+- **Nearby voice on every floor:** full loudness up to 2 m, then quieter, silent at 8 m, and it comes from a direction. Until v78 it was equally loud everywhere within 8 m. The camera voice (**T**) on today's floors now fades and has a direction too.
+
+Try it alone with four windows. Use headphones with a wire, or the microphone hears the other windows. Put them in before you click **Enable microphone**.
+
+1. Start a round. The host's role is random. The monster cannot talk: if the host is the monster, end the test and start again.
+2. In the host's window press **L**. You stand at the fire, and the panel says which player stands at the symbols. Press **Esc**, click **Enable microphone**, then click the world.
+3. Hold **V** and talk. You hear your own voice out of the friend's window, thin and a moment later. Let **V** go: it stops. Walk two steps away from the pipe and talk again: the friend's window stays silent.
+4. Press **E** with a look at the pipe. Your fist knocks. All windows on one computer ring together, so the host's panel says who heard the last knock. It says this only after **L**: in a real round the host can be the monster.
+5. Press **L** again: you stand at the left pipe of the symbols, the friend at the fire. Talk: the friend hears nothing. Knock: the friend hears it.
+6. Press **L** again: you stand at the right pipe. Read the line: the right pipe is blocked. Press **L** once more: you stand at the stone wall. Hold **E** for 3 seconds. Press **L** three times: you stand at the right pipe again. Now your voice comes out at the stone wall.
+7. Nearby voice: stand beside a friend, talk, and walk away while you talk. The friend's window gets quieter and goes silent at 8 m. Walk around the friend: the voice moves from ear to ear.
+8. Click the monster's window. Go to a pipe and press **E**.
+
+The microphone goes off when you click another window. Enable it again there. It also goes off when the computer gets another sound device, for example a headset that you plug in, and the voice panel says so. If it goes off again and again with a wireless headset, choose the computer's own microphone with the **Input** button.
+
+What to look at:
+
+- Do you understand a friend through the pipe, and is it loud enough? Does it sound like a pipe?
+- Is 1 m right for talking into a pipe? Is the line on the screen clear, and in the right place?
+- Is the fall of nearby voice from 2 m to 8 m right? Can the monster follow a voice, and is it hard enough to overhear?
+- Is the knock good: its sound, its loudness and the fist? They are first ones.
+- Is it right that nothing says who knocked, and that no line says where a pipe leads?
+- The blocked line tells the colour room whether the stone wall is found. Is that right?
+- Without a radio a capture is silent for the team, and the survivor at the Security seat can tell nobody what the cameras show; only the warning lamp (**R**) is left. Is that good, or does the floor need something there?
+- Left and right are easy to hear, front and back are not. Some wireless headphones play only one channel while their microphone is on.
+
 What is not there:
 
 - No duck-under, crouch or jump, no keys and no breaking yet. No gate sounds: who hears a gate, and how far, is open.
-- No voice through the pipes, no knocking and no rule for the radio in the colour room yet (part 3 of the puzzle step). The pipes' ends show and stay silent.
+- No arm on another player's body when they knock, and no ring for a spectator.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
 - None of the test floor's own items or keys. The six locked gates stay closed.
 
-Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
+Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (28 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On the new floor the host talks into a pipe there, and a monster on another computer knocks on one. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
-A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (108 commands) plays four rounds on the new floor with four local players; the host is the monster. In the first round it checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each jump place, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down.
+A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (131 commands) plays five rounds on the new floor with four local players; the host is the monster. In the first round it checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each jump place, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down.
 
 The same test plays the stone puzzle:
 
 - **First round, part 2:** two survivors take, change and burn papers at once, and one hand gets hot. One finds the glasses, sees the colours and sits at the Security seat with them. A survivor is caught with a paper. An eliminated friend watches the wearer. The wearer leaves and comes back as a spectator. Every computer checks what it shows and which colours it was told. The fire, the glasses and the sheet's strips together give the dealt square.
-- **Third round:** a survivor is caught with the paper map and a paper, and a friend takes both from the floor. The round ends with a burned paper and with the glasses on a face.
-- **Fourth round:** everything has started anew and the burned paper burns again. Then the survivors play all of part 1 and win through the exit.
+- **First round, part 3:** a survivor talks at the fire and only the players within 8 m of the open end hear it, never the other way. Frames that a changed client could forge are refused. When the computer gets another sound device, the microphone stops and says so. Survivors and the monster knock; hands at a gate cannot. Every computer checks which end rang, how often, and what its line says. **L** brings the host and a friend to every end. Eliminated friends hear neither a voice from a pipe nor a knock.
+- **Third round:** a survivor is caught with the paper map and a paper, and a friend takes both from the floor. A prisoner cannot knock. The round ends with a burned paper and with the glasses on a face.
+- **Fourth round:** everything has started anew and the burned paper burns again. The second pipe is silent and does not ring at the stone wall until the search is done; then a voice and a knock come out there. A survivor with the sheet in the hand can knock, a cursed one cannot. The survivors play all of part 1 and win through the exit.
+- **Fifth round:** the second pipe is closed again. The monster catches a survivor in the middle of a sentence at a pipe, and nothing comes out of it any more.
 
 On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`.
 
-The room build runs `[BPVP-NEW-FLOOR-FIT]` (678 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
+The room build runs `[BPVP-NEW-FLOOR-FIT]` (1021 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
 
-Fire room and colour room pictures, without a person: `NewFloorOneAssets.ClueViews` (batch mode, with graphics) saves 17 pictures to `TestResults/NewFloorClues/`: the fire, the white and the coloured symbols, and each thing in the hand and at a body.
+Fire room and colour room pictures, without a person: `NewFloorOneAssets.ClueViews` (batch mode, with graphics) saves 21 pictures to `TestResults/NewFloorClues/`: the fire, the white and the coloured symbols, each thing in the hand and at a body, and the fist at a pipe.
+
+Loudness and direction of voices, without a person and without a sound: `VoiceSoundChecks.Run` (batch mode, with graphics and without `-quit`) plays a tone through the game's own sound sources into memory and measures each ear (40 cases): nearby, camera, group and radio voice, the voice out of a pipe, the knock, and the change to another headset while they play.
 
 Doorway pictures, without a person: `NewFloorOneAssets.DoorwayViews` (batch mode, with graphics) saves each of the three doorways from both sides to `TestResults/NewFloorDoorways/`.
 

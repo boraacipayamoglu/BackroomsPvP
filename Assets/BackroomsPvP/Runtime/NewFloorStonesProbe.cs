@@ -133,7 +133,9 @@ namespace BackroomsPvP
             bool done = false;
             bool first = !acted;
             acted = true;
-            if (first) stoneDone = hold.Done;
+            if (first) { stoneDone = hold.Done; stoneRings = Run.PipeRings(PipeMouth.Stone); stoneKnocks = 0; }
+            Vector3 stonePipe = PipeOpening(set, wall, PipeMouth.Stone);
+            void KnockRaw(int stage) { if (stoneKnocks != stage) return; stoneKnocks++; LookAt(local.PhysicalEye, stonePipe, out float yaw, out float pitch); local.SendTestKnock(PipeMouth.Stone, yaw, pitch); }
             void Take(StoneThing thing, Vector3 at) { LookAt(local.PhysicalEye, at, out float yaw, out float pitch); local.SendTestStoneTake(thing, yaw, pitch); }
             switch (command)
             {
@@ -334,7 +336,8 @@ namespace BackroomsPvP
                         face = roll;
                         if (stoneAt < 0 && t > 1.2f) { stoneAt = t; Take(StoneThing.Sheet, roll); }
                     }
-                    if (t < 2.2f) break;
+                    // With a lost packet the sheet may still be on its way into the hand after two seconds.
+                    if (t < 3.2f) break;
                     Require(board.SheetCarrier == ids[Worker], "another survivor takes the fallen sheet: " + board.SheetCarrier);
                     RequireStoneView(set, board);
                     done = true;
@@ -368,12 +371,14 @@ namespace BackroomsPvP
                     break;
                 case "stone-two-hands":
                     // One pair of hands at the sheet. The first survivor starts a cut and lets go: nothing is cut. The second
-                    // waits, then cuts a wrong square in three seconds of their own.
+                    // waits, then cuts a wrong square in three seconds of their own. Hands at the sheet do not knock on the pipe beside it.
                     if (slot == Searcher)
                     {
                         face = Lying(deal.Column, deal.Row);
                         if (t > 0.4f && t < 2) local.HoldTestStone(StoneAct.Cut, deal.Column, deal.Row);
+                        if (t > 1.5f) KnockRaw(0);
                     }
+                    Require(Run.PipeRings(PipeMouth.Stone) == stoneRings, "hands at the sheet knock on the pipe");
                     if (slot == Worker)
                     {
                         face = Lying(wrong, row);
@@ -414,8 +419,8 @@ namespace BackroomsPvP
                 case "stone-curse":
                 {
                     // A wrong stone: the hand is cursed and the stones are stuck, for 20 seconds. The cursed hand works at
-                    // nothing, rescues nobody, takes no paper map and lifts a gate at half speed, and only the monster's
-                    // computer shows its trail.
+                    // nothing, rescues nobody, takes no paper map, knocks on no pipe and lifts a gate at half speed, and only the
+                    // monster's computer shows its trail.
                     if (board.StuckUntil > now && stoneAt < 0) stoneAt = t;
                     float u = stoneAt < 0 ? -1 : t - (float)stoneAt;
                     Require(t < 4 || stoneAt >= 0, "the wrong stone sticks the stones");
@@ -439,7 +444,7 @@ namespace BackroomsPvP
                                 stoneSeen = local.SendTestInteraction(Run.NetworkObject, aim.y, Mathf.DeltaAngle(0, aim.x));
                             }
                         }
-                        else face = Hanging(wrong, row);
+                        else if (u > 19.1f) face = Hanging(wrong, row);
                         if (u > 0.6f && u < 0.9f)
                             Require(hold.Done == (byte)(stoneDone + 1) && hold.News == StoneNews.WrongStone && local.CurseLeft > HandCurse.Seconds - 2, "the hand that pulled a wrong stone is cursed: " + hold.News + ", " + local.CurseLeft);
                         if (u > 1 && u < 2.4f) Require(hold.Act == StoneAct.None, "a cursed hand works at the sheet");
@@ -481,7 +486,24 @@ namespace BackroomsPvP
                         Require(!Run.HasFloorMap(ids[Worker]) && Run.MapPickup.gameObject.activeSelf, "a cursed hand takes the paper map");
                         if (slot == Worker) Require(stoneSeen && local.StoneMark == -1, "the cursed survivor pressed E on the map and knows no stone wall from it");
                     }
-                    if (slot == 0 && u > 16.5f && stoneStage == 3) { stoneStage = 4; worker.ResetForRunOnServer(left); }
+                    // At the pipe's end with the cursed hand: neither a press of E nor what a changed client sends. Then the friend beside
+                    // them knocks with a good hand, and both hear it.
+                    Vector3 atPipe = Stand(wall, 0.2f, 1);
+                    if (slot == 0 && u > 16.5f && stoneStage == 3) { stoneStage = 4; RequireRoom(atPipe, "the place beside the stone wall's pipe " + atPipe); worker.ResetForRunOnServer(atPipe); }
+                    if (slot == Worker && u > 16.5f && u < 18.9f)
+                    {
+                        face = stonePipe;
+                        if (u > 17.4f && u < 17.5f) { RequireKnockLine(KnockLine + VoicesLine); local.PressTestKnock(); }
+                        if (u > 17.6f) KnockRaw(0);
+                    }
+                    if (slot == Searcher && u > 17.8f && u < 19.2f)
+                    {
+                        face = stonePipe;
+                        if (u > 18.2f) { if (stoneKnocks == 0) { stoneKnocks = 1; local.PressTestKnock(); } }
+                    }
+                    if (u > 14 && u < 18.2f) Require(Run.PipeRings(PipeMouth.Stone) == stoneRings && !set.Fist.gameObject.activeSelf, "a cursed hand knocks on the pipe");
+                    if (u > 18.8f && u < 19) Require(Run.PipeRings(PipeMouth.Stone) == stoneRings + (slot == Worker || slot == Searcher ? 1 : 0), "a good hand knocks on the pipe: " + (Run.PipeRings(PipeMouth.Stone) - stoneRings) + " rings");
+                    if (slot == 0 && u > 19 && stoneStage == 4) { stoneStage = 5; worker.ResetForRunOnServer(left); }
                     if (u < HandCurse.Seconds + 0.8f) break;
                     Require(local.CurseLeft == 0 && board.StuckUntil <= now && Run.TrailMarks == 0 && Run.GateLift(TestGate) == 0 && !Run.GateOpen(TestGate),
                         "after 20 seconds the curse, the stuck stones and the trail are over, and the gate is down");

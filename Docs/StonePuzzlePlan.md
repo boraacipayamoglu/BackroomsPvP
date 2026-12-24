@@ -27,7 +27,7 @@ Today's puzzle needs no talking, and one survivor solves it in one walk. Bora wa
 | 4 | Stone place | Find the hidden pipe. Lay the sheet down, cut the right square, hang the sheet up and pull the stone. |
 | 5 | Exit | The **exit key** lies behind the stone. It opens the exit door. |
 
-The fire room talks through a pipe to the colour room. The colour room talks through a second pipe to the stone place. The pipes work in one direction only.
+The fire room talks through a pipe to the colour room. The colour room talks through a second pipe to the stone place. The pipes work in one direction only. In the game a knock with **E** goes both ways, and there is no radio on this floor (decision 135).
 
 ## Rules
 
@@ -76,7 +76,7 @@ Each wall is 3 m wide with 3 x 3 m of free floor in front. The exact positions m
 - When the pipe comes out, the plaster falls off and a field of 2 x 2 m of rough stones appears, with no visible grid **(proposal for the plaster)**.
 - The paper map lies at Security. After a survivor takes it, the map marks the stone place. The monster never sees the mark.
 - A survivor within 1.5 m who looks at one of the five walls sees the line "Search the wall" **(proposal)**. **E** held for 3 seconds searches it. At four of them nothing is there. At the right one the pipe end comes out of the wall and stays out **(proposal)**. The line is the same at all five, and the monster never sees it. So a team without the map can check the walls it knows or walk along the walls, which is slow. New players need the map.
-- The pipe is silent until it is out **(proposal)**.
+- The pipe is silent until it is out **(proposal)**. In the game a survivor at the colour room's end reads that the pipe is blocked.
 
 ### Sheet, cut and stone
 
@@ -164,7 +164,7 @@ Bora tries the puzzle alone in the Editor on the [test floor](FloorOneTestGuide.
 
 Not designed here. Each point needs its own look when the puzzle moves into the game.
 
-- Voice through the pipes: one way, within 8 m of the open end, and the monster hears it. The card's camera voice is the closest existing code.
+- Voice through the pipes: one way, within 8 m of the open end, and the monster hears it. **Built (decision 135)** after the [pipes build plan](NewFloorPipesBuildPlan.md), with knocking and without a radio on this floor.
 - When the 120-second countdown starts, now that a key opens the exit. Bora chose: when the exit door opens (decision 133).
 - What cameras and spectators see of the symbols, colours and the sheet. They see what stands in the world. For the colours Bora chose: the wearer of the glasses and a friend who watches the wearer see them, and the Security screen always shows white (decision 134).
 - What happens to the glasses, the sheet and the key when a player leaves. Bora chose: they drop on the spot (decision 133).

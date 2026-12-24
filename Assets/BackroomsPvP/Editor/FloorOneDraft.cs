@@ -567,7 +567,7 @@ namespace BackroomsPvP.Editor
                     }
                     case "slow red lamp":
                     {
-                        var lamp = Show(mark, "Lamp", box, Plain("Red lamp", new Color(1f, 0.08f, 0.05f), 2f));
+                        var lamp = Show(mark, "Lamp", box, Plain("Red lamp", new Color(1f, 0.09f, 0.05f), 2f));
                         lamp.transform.localPosition = new Vector3(0, ceiling - 0.1f, 0);
                         lamp.transform.localScale = new Vector3(0.25f, 0.15f, 0.25f);
                         PointLight(mark, new Color(1f, 0.1f, 0.05f), ceiling - 0.3f);
@@ -576,7 +576,7 @@ namespace BackroomsPvP.Editor
                     case "hanging cables":
                     {
                         var random = new System.Random(9);
-                        var cable = Plain("Cable", new Color(0.08f, 0.08f, 0.08f), dark ? 0 : 0.2f);
+                        var cable = Plain("Cable", new Color(0.09f, 0.09f, 0.09f), dark ? 0 : 0.2f);
                         var free = map.BodyPlaces().Select(FloorOneMap.Centre).Where(c => Vector3.Distance(c, at) < 2.2f)
                             .OrderBy(c => Vector3.Distance(c, at)).ToList();
                         for (int i = 0; i < 9 && free.Count > 0; i++)

@@ -973,7 +973,7 @@ Claude reads the decision for the new Floor 1. Today's Floor 1 and Floor 2 still
 
 Bora also asked for jumps for the host, like the test floor's, to check the game without walking. They are test keys and not part of the game.
 
-[New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-3-part-1)
+[New floor plan](NewFloorPlan.md) · [Guide](FloorOneTestGuide.md#the-new-floor-in-the-game-steps-1b-to-3)
 
 ## 131 - Nothing reaches through closed bars, and the monster cannot attack while it lifts a gate (2026-12-22)
 
@@ -1024,3 +1024,22 @@ Claude reads the first rule for every spectator: a friend who left and came back
 The other rules of part 2 are the test floor's (decisions 109 to 127), and a carried thing always drops on the spot (decision 133). With full hands, **E** on another thing changes the two, as the design says; part 1 asked for **G** first.
 
 [Clues build plan, part 2](NewFloorCluesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [New floor plan](NewFloorPlan.md)
+
+## 135 - Part 3 of the stone puzzle: only pipes on the new Floor 1, knocking, and a nearby voice that fades (2026-12-24)
+
+Bora chose part 3 of the stone puzzle as the next step: the voice through the pipes. Bora chose three rules that were still open:
+
+- No radio on the new Floor 1, only pipes. Friends talk there within 8 m and through the two pipes. Today's Floor 1 and Floor 2 keep the radio for now, because they have no pipes.
+- Knocking: look at a pipe's end and press **E**. The fist knocks on the metal, and the pipe rings at both ends. Everyone within 8 m of either end hears it. The monster hears it too, and it can also knock, to fool or frighten the survivors at the other end.
+- Nearby voice (**V**) gets quieter with the distance, on every floor: full loudness up to 2 m, then quieter, silent at 8 m, and it comes from a direction. Until now it was equally loud everywhere within 8 m and had no direction; Claude found that fault while planning the pipes. The monster can now follow a voice, but it hears survivors who are 6 to 8 m away much more faintly than before.
+
+With decisions 110 and 114 the whole rule of the pipes is: a survivor next to the pipe in the fire room holds **V**, and the voice comes out loud in the colour room. A survivor next to the second pipe in the colour room holds **V**, and the voice comes out loud at the stone wall. It goes one way only. Everyone within 8 m of the open end hears it, the monster too.
+
+Claude chose these details as first values, and Bora judges them in the try:
+
+- Next to a pipe means within 1 m of its opening. Nobody has to look at it.
+- The pipe at the stone wall stays silent until somebody has found it and it is out of the wall.
+- The pipe's voice is full up to 4 m and silent at 8 m, and it sounds thin, like metal.
+- One knock takes 0.35 seconds, the time the fist needs. A cursed hand cannot knock.
+
+[Pipes build plan, part 3](NewFloorPipesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [New floor plan](NewFloorPlan.md)

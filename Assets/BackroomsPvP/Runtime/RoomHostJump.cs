@@ -1,4 +1,5 @@
 #if UNITY_EDITOR || DEBUG
+using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -16,13 +17,23 @@ namespace BackroomsPvP
             { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit0, Key.Digit9 };
         private const float HostJumpEye = 1.6f;
         private int hostJumpCamera = -1, hostJumpStone = -1;
-        private StonePuzzleDeal hostJumpDeal;
+        private PipeMouth hostPipe;
+        private bool hostAtPipes;            // L was the last of the jump keys
+        private Vector3 hostPipeBody;
         private string hostJumpNote = "";
         private bool hostStoneAnswer;        // P
 
-        // The answer takes the place of the key list: a low window has no room for both.
-        internal string HostJumpHelp => (HostStoneAnswer ?? "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
-            (StoneSetShown != null ? "\n9 fire, glasses, symbols, sheet, stone wall; P the answer" : "")) + (hostJumpNote.Length > 0 ? "\n" + hostJumpNote : "");
+        // The answer takes the place of the key list, and so do the lines of L: a low window has no room for both.
+        internal string HostJumpHelp
+        {
+            get
+            {
+                string answer = HostStoneAnswer, note = hostJumpNote.Length > 0 && (answer == null || !hostAtPipes) ? "\n" + hostJumpNote : "";
+                return (answer ?? (hostAtPipes ? "Test keys: L the next end of a pipe, the others as before" :
+                    "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
+                    (StoneSetShown != null ? "\n9 stone puzzle, P its answer, L two ends of a pipe" : ""))) + note;
+            }
+        }
 
         // For a try of the puzzle without its clues, and without a search for the two things in the 15 item places.
         private string HostStoneAnswer
@@ -43,26 +54,109 @@ namespace BackroomsPvP
             if (!Debug.isDebugBuild || !IsSpawned || !IsHost || !PvpRunning) return;
             for (int i = 0; i < HostJumpKeyList.Length; i++)
                 if (keyboard[HostJumpKeyList[i]].wasPressedThisFrame) TryHostJump((HostJump)i);
-            if (keyboard.pKey.wasPressedThisFrame) hostStoneAnswer = !hostStoneAnswer;
+            if (keyboard.pKey.wasPressedThisFrame) SwitchHostAnswer();
+            if (keyboard.lKey.wasPressedThisFrame) TryHostPipe();
         }
+
+        public void SwitchHostAnswer() => hostStoneAnswer = !hostStoneAnswer;
 
         public bool TryHostJump(HostJump to)
         {
-            if (!Debug.isDebugBuild || !IsSpawned || !IsHost || !PvpRunning) return false;
-            var body = NetworkManager.LocalClient != null ? NetworkManager.LocalClient.PlayerObject : null;
-            var player = body != null ? body.GetComponent<LanPlayer>() : null;
-            if (player == null || !player.IsSpawned || player.RejoinedSpectator || !player.Life.IsFree || player.UsingCctvStation || player.CodeWindowOpen)
-            { hostJumpNote = "No jump: you are not free to move."; return false; }
+            hostAtPipes = false;
+            if (!HostJumpReady(out var player)) return false;
             if (!HostJumpPlace(to, player, out var feet, out var look, out string name))
             { hostJumpNote = "No free place at " + name + "."; return false; }
-            player.ResetForRunOnServer(feet);
+            player.ResetForRunOnServer(feet); HostJumpFace(player, feet, look);
+            hostJumpNote = "Jumped to " + name + ".";
+            return true;
+        }
+
+        private bool HostJumpReady(out LanPlayer player)
+        {
+            player = null;
+            if (!Debug.isDebugBuild || !IsSpawned || !IsHost || !PvpRunning) return false;
+            var body = NetworkManager.LocalClient != null ? NetworkManager.LocalClient.PlayerObject : null;
+            player = body != null ? body.GetComponent<LanPlayer>() : null;
+            if (player != null && HostJumpFreeToMove(player) && !player.CodeWindowOpen) return true;
+            hostJumpNote = "No jump: you are not free to move."; return false;
+        }
+
+        private static bool HostJumpFreeToMove(LanPlayer player) => player.IsSpawned && !player.RejoinedSpectator && player.Life.IsFree && !player.UsingCctvStation;
+
+        // The player's own computer turns the view to that point.
+        private static void HostJumpFace(LanPlayer player, Vector3 feet, Vector3 look)
+        {
             var flat = look - feet; flat.y = 0;
             if (flat.magnitude > 0.5f)
                 player.FaceForTest(Quaternion.LookRotation(flat).eulerAngles.y,
                     -Mathf.Atan2(look.y - (feet.y + HostJumpEye), flat.magnitude) * Mathf.Rad2Deg);
-            hostJumpNote = "Jumped to " + name + ".";
+        }
+
+        // L, for one person with four windows (decision 135): the host and the first free friend stand at the two ends of a pipe and
+        // look at them. The host goes on to the next end with each press; the others stay where they are.
+        private static readonly string[] HostPipeNames = { "", "the fire", "the symbols, left pipe", "the symbols, right pipe", "the stone wall" };
+
+        public bool TryHostPipe()
+        {
+            if (!HostJumpReady(out var player)) return false;
+            var set = StoneSetShown; var board = stones.Value;
+            if (set == null || stoneDeal == null || !board.Active) { hostJumpNote = "No jump: this floor has no pipes."; return false; }
+            LanPlayer friend = null;
+            foreach (var client in NetworkManager.ConnectedClientsList)
+                if (friend == null && client.PlayerObject != null && client.PlayerObject.TryGetComponent<LanPlayer>(out var other) && other != player &&
+                    HostJumpFreeToMove(other) && AssignedRole(other.OwnerClientId) == VoiceRole.Survivor) friend = other;
+            if (friend == null) { hostJumpNote = "No jump: no other survivor is free to move."; return false; }
+            hostPipe = hostPipe == PipeMouth.Stone ? PipeMouth.Fire : hostPipe + 1; hostAtPipes = true; hostStoneAnswer = false;
+            // The host knows where the second pipe will come out.
+            bool blocked = board.Pipe == 0 && hostPipe >= PipeMouth.Out; board.Pipe = (byte)(stoneDeal.Place + 1);
+            var far = StoneSet.OtherEnd(hostPipe);
+            if (!HostPipePlace(set, board, hostPipe, out var feet, out var mouth) || !HostPipePlace(set, board, far, out var friendFeet, out _))
+            { hostJumpNote = "No free place at the two ends of a pipe."; return false; }
+            player.ResetForRunOnServer(feet); HostJumpFace(player, feet, mouth); friend.ResetForRunOnServer(friendFeet);
+            hostJumpNote = "You: " + HostPipeNames[(int)hostPipe] + ". Player " + friend.OwnerClientId + ": " + HostPipeNames[(int)far] + "." +
+                (blocked ? "\nThis pipe is still in the wall. A survivor must search there first: hold E for " + StoneRules.SearchSeconds + " seconds." : "");
             return true;
         }
+
+        // Near enough to talk into the pipe and to knock on it.
+        private static bool HostPipePlace(StoneSet set, in StoneBoard board, PipeMouth end, out Vector3 feet, out Vector3 mouth)
+        {
+            feet = default;
+            if (!set.MouthAt(board, end, out mouth)) return false;
+            feet = mouth - set.PipeOf(board, end).forward * 0.7f;
+            return HostJumpFree(ref feet);
+        }
+
+        // Every computer, every frame: the own player that L has put before the end of a pipe looks at it. The host cannot turn a
+        // friend's view, and a test key has no message of its own.
+        internal void HostPipeView(LanPlayer own)
+        {
+            Vector3 at = own.transform.position, from = hostPipeBody; hostPipeBody = at;
+            var set = StoneSetShown;
+            float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+            if (!Debug.isDebugBuild || !IsSpawned || !PvpRunning || set == null || Flat(at, from) < 1.5f) return;
+            for (var end = PipeMouth.Fire; end <= PipeMouth.Stone; end++)
+                if (HostPipePlace(set, stones.Value, end, out var feet, out var mouth) && Flat(at, feet) < 0.1f) HostJumpFace(own, at, mouth);
+        }
+
+        // Four windows on one computer ring together, so after L the host's window says who heard the last knock. Never without L:
+        // in a real round the host may be the monster.
+        private void NoteHostKnock(PipeMouth end)
+        {
+            if (!hostAtPipes) return;
+            string Heard(PipeMouth mouth)
+            {
+                string names = "";
+                if (TryGetPipeMouth(mouth, out var at) && NetworkManager.TryGetComponent<LanVoice>(out var voice))
+                    foreach (ulong id in NetworkManager.ConnectedClientsIds)
+                        if (voice.HearsAtPipe(id, at)) names += (names.Length > 0 ? ", " : "") + (id == NetworkManager.LocalClientId ? "you" : "Player " + id);
+                return HostPipeNames[(int)mouth] + ": " + (names.Length > 0 ? names : "nobody");
+            }
+            hostJumpNote = "Last knock heard at " + Heard(end) + "; at " + Heard(StoneSet.OtherEnd(end));
+        }
+
+        // A new round or floor: the keys begin again, and nothing tells of the round before.
+        private void ForgetHostJumps() { hostJumpStone = -1; hostPipe = PipeMouth.None; hostAtPipes = hostStoneAnswer = false; hostJumpNote = ""; }
 
         // The place to stand for a jump and the thing to face there. A place with no thing to face keeps the view's direction.
         private bool HostJumpPlace(HostJump to, LanPlayer player, out Vector3 feet, out Vector3 look, out string name)
@@ -116,7 +210,6 @@ namespace BackroomsPvP
                     // the rolled sheet, the stone wall. A thing that somebody carries or has used is left out.
                     var set = StoneSetShown; var board = stones.Value;
                     if (set == null || stoneDeal == null || !board.Active) { name = "the stone puzzle (this floor has none)"; return false; }
-                    if (hostJumpDeal != stoneDeal) { hostJumpDeal = stoneDeal; hostJumpStone = -1; }
                     hostJumpStone = (hostJumpStone + 1) % 5;
                     if (hostJumpStone == 1 && !board.Lies(StoneThing.Glasses) || hostJumpStone == 3 && !board.Lies(StoneThing.Sheet)) hostJumpStone++;
                     if (hostJumpStone == 1 || hostJumpStone == 3)

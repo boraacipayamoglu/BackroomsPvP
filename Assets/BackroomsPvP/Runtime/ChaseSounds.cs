@@ -10,7 +10,16 @@ namespace BackroomsPvP
         public static bool Silent { get; set; }
 
         private const int Rate = 22050;
-        private static AudioClip growl, footstep, alarm;
+        private static AudioClip growl, footstep, alarm, knock;
+
+        // With another sound device, such as a headset that is put in, Unity forgets every clip that was made in code: the next
+        // growl, step, alarm or knock needs a new one.
+        static ChaseSounds() => AudioSettings.OnAudioConfigurationChanged += _ =>
+        {
+            foreach (var clip in new[] { growl, footstep, alarm, knock })
+                if (clip == null) continue; else if (Application.isPlaying) Object.Destroy(clip); else Object.DestroyImmediate(clip);
+            growl = footstep = alarm = knock = null;
+        };
 
         // 0.35 s of low, rough noise that swells and fades.
         public static AudioClip Growl => growl != null ? growl : growl = Make("Chase growl", 0.35f, 9701, 0.04f, 0.9f, t => Mathf.Sin(Mathf.PI * t));
@@ -40,6 +49,33 @@ namespace BackroomsPvP
                 alarm = AudioClip.Create("Stone alarm", count, 1, Rate, false);
                 alarm.SetData(samples, 0);
                 return alarm;
+            }
+        }
+
+        // 0.7 s of struck metal, for a fist on a pipe (decision 135): five tones, the high ones fade first, after the short click of
+        // the knuckles.
+        public static AudioClip Knock
+        {
+            get
+            {
+                if (knock != null) return knock;
+                const float seconds = 0.7f;
+                float[] tones = { 310, 742, 1190, 1870, 2560 }, loud = { 1, 0.75f, 0.55f, 0.35f, 0.25f }, fade = { 6, 8, 11, 15, 20 };
+                int count = Mathf.RoundToInt(seconds * Rate);
+                var samples = new float[count];
+                var random = new System.Random(2718);
+                float peak = 0;
+                for (int i = 0; i < count; i++)
+                {
+                    float t = i / (float)Rate, sum = ((float)random.NextDouble() * 2 - 1) * Mathf.Exp(-900 * t);
+                    for (int tone = 0; tone < tones.Length; tone++) sum += loud[tone] * Mathf.Exp(-fade[tone] * t) * Mathf.Sin(2 * Mathf.PI * tones[tone] * t);
+                    samples[i] = sum * Mathf.Clamp01((seconds - t) * 20);
+                    peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
+                }
+                for (int i = 0; i < count; i++) samples[i] *= 0.9f / peak;
+                knock = AudioClip.Create("Pipe knock", count, 1, Rate, false);
+                knock.SetData(samples, 0);
+                return knock;
             }
         }
 

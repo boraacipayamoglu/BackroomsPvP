@@ -16,6 +16,8 @@ namespace BackroomsPvP
             run.Session != null && run.Session.Rooms == roomLayout ? run.Lobby.Layout : FloorLayouts.Base;
         private FloorCommunicationDefinition SpatialCommunication => !AutomaticRooms?FloorCommunicationDefinition.ThreeRoomPrototype:
             roomLayout.TryGetCommunication(SpatialLayout, out var definition)?definition:null;
+        // The new Floor 1 has none (decision 135).
+        public bool HasRadio => SpatialCommunication is { RadioLinkCount: > 0 };
         private bool HasCurrentVoiceContext => hasCommunicationContext && communicationContext.IsUsable && communicationContext.Equals(LiveVoiceContext);
         private VoiceContext LiveVoiceContext
         {

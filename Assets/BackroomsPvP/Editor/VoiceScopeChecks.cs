@@ -76,6 +76,10 @@ namespace BackroomsPvP.Editor
                         expected=b?VoiceChannel.Radio:v?VoiceChannel.Proximity:VoiceChannel.Unknown;
                 }
                 Check(VoiceInputPolicy.Channel(scope,enabled,speak,focused,pointer,v,b)==expected,"mic opt-in/focus/PTT/pointer policy");
+                Check(VoiceInputPolicy.Channel(scope,enabled,speak,focused,pointer,v,b,true)==expected,"a floor with a radio");
+                // Where there is no radio B does nothing, and V still talks while B is down.
+                var without=expected==VoiceChannel.Radio?(v?VoiceChannel.Proximity:VoiceChannel.Unknown):expected;
+                Check(VoiceInputPolicy.Channel(scope,enabled,speak,focused,pointer,v,b,false)==without,"a floor without a radio");
             }
             var pcm=Enumerable.Range(0,VoiceAudioBuffer.FrameBytes).Select(i=>(byte)(i%251)).ToArray();
             foreach(var c in new[]{party,new VoiceContext(ulong.MaxValue,VoiceScope.Round,uint.MaxValue-1,ulong.MaxValue),new VoiceContext(17,VoiceScope.Technical,0)})

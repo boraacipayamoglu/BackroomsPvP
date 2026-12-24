@@ -4,7 +4,7 @@ namespace BackroomsPvP
 {
     public enum VoiceRole { Unknown, Survivor, Monster }
     public enum VoiceLifeState { Unknown, Free, Imprisoned, Eliminated }
-    public enum VoiceChannel { Unknown, Proximity, Radio, Party, Camera }
+    public enum VoiceChannel { Unknown, Proximity, Radio, Party, Camera, Pipe }
 
     // Integration must construct these snapshots from server-owned player state.
     // They are not client claims, and this type does not assign gameplay roles.
@@ -50,9 +50,7 @@ namespace BackroomsPvP
             }
             if (channel != VoiceChannel.Proximity) return false;
 
-            bool canHear = IsSpeakingSurvivor(recipient) ||
-                           (recipient.Role == VoiceRole.Monster && recipient.LifeState == VoiceLifeState.Free);
-            if (!canHear || sender.AcousticArea < 0 || sender.AcousticArea != recipient.AcousticArea ||
+            if (!CanHear(recipient) || sender.AcousticArea < 0 || sender.AcousticArea != recipient.AcousticArea ||
                 !Finite(proximityRange) || proximityRange <= 0f ||
                 !Finite(sender.Position) || !Finite(recipient.Position)) return false;
 
@@ -60,6 +58,22 @@ namespace BackroomsPvP
             float rangeSquared = proximityRange * proximityRange;
             return Finite(distanceSquared) && Finite(rangeSquared) && distanceSquared <= rangeSquared;
         }
+
+        // A voice out of a pipe (decision 135). The host has already seen that the speaker, a free survivor, stands at the pipe's
+        // other end.
+        public static bool HearsPipe(VoiceParticipant sender, VoiceParticipant recipient, Vector3 mouth) =>
+            sender.ClientId != recipient.ClientId && IsSpeakingSurvivor(sender) && sender.LifeState == VoiceLifeState.Free && HearsAtPipe(recipient, mouth);
+
+        // What sounds at the opening of a pipe, a voice or a knock, is for everybody alive near it, in whatever sector they stand.
+        public static bool HearsAtPipe(VoiceParticipant listener, Vector3 mouth)
+        {
+            if (!CanHear(listener) || !Finite(mouth) || !Finite(listener.Position)) return false;
+            float x = listener.Position.x - mouth.x, z = listener.Position.z - mouth.z;
+            return x * x + z * z <= StoneRules.PipeHears * StoneRules.PipeHears;
+        }
+
+        private static bool CanHear(VoiceParticipant participant) => IsSpeakingSurvivor(participant) ||
+            participant.Role == VoiceRole.Monster && participant.LifeState == VoiceLifeState.Free;
 
         private static bool IsSpeakingSurvivor(VoiceParticipant participant)
         {

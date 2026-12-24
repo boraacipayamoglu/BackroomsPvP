@@ -60,7 +60,8 @@ namespace BackroomsPvP.Editor
             string path=Path.Combine(LocalPvpClients.ManagedFolder(player),FileName);
             using var module=ModuleDefinition.ReadModule(path);
             if(module.Assembly.Name.Name!=Name || module.AssemblyReferences.Any(a=>!Standard(a.Name)) ||
-                !module.Types.Where(t=>t.Name!="<Module>" && !Generated(t)).Select(t=>t.FullName).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)))
+                // With the types inside other types, which the metadata reader names with a slash.
+                !module.GetTypes().Where(t=>t.Name!="<Module>" && !Generated(t)).Select(t=>t.FullName.Replace('/','+')).OrderBy(x=>x).SequenceEqual(TypeNames.OrderBy(x=>x)))
                 throw new InvalidOperationException("Built rules DLL violates the standard-library-only boundary.");
         }
     }

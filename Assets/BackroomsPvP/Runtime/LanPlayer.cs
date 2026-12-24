@@ -138,6 +138,7 @@ namespace BackroomsPvP
             // The host's test keys jump to the places a round uses. Not while a code is typed: the digits belong to it.
             if (IsHost && Application.isFocused && keyboard != null && !CodeWindowOpen && RoomTestRun.Active != null)
                 RoomTestRun.Active.HostJumpKeys(keyboard);
+            if (RoomTestRun.Active != null) RoomTestRun.Active.HostPipeView(this);
 #endif
             if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
             bool alreadyLocked = Cursor.lockState == CursorLockMode.Locked;

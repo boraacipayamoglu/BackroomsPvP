@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -72,21 +73,33 @@ namespace BackroomsPvP.Editor
             string render=File.ReadAllText(Path.Combine(LocalPvpClients.Root,LocalPvpClients.RenderSettingsPath));
             Check(LocalPvpClients.WithoutRuntimeList(render)!=render,"generated render list is found in the saved settings");
             string[] unstable=UnstableMaterials();
-            Check(unstable.Length==0,"Unity would save these materials again on this computer: "+string.Join(", ",unstable));
+            Check(unstable.Length==0,"Unity would save these materials again, on this computer or on the other one: "+string.Join(", ",unstable));
             Debug.Log("[BPVP-LOCAL-CLIENT-CHECKS] PASS checks=" + checks + "; current binary/source receipt and stale/malformed rejection.");
         }
 
         // URP copies _BaseColor to the hidden _Color in the Editor, for example when a Play session starts to host.
-        // The last digit can differ between Windows and a Mac. Unity then saves the material again when it closes,
-        // and the local clients become stale without an edit.
+        // The last digit can differ between Windows and a Mac. Unity then saves the material again when it closes or builds,
+        // and the local clients become stale without an edit. The new floor keeps its materials in one file with its meshes.
         private static string[] UnstableMaterials() => AssetDatabase.FindAssets("t:Material",new[]{"Assets"})
-            .Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(path=>path.EndsWith(".mat",StringComparison.OrdinalIgnoreCase) && !KeepsSavedColor(path))
-            .OrderBy(path=>path,StringComparer.Ordinal).ToArray();
-        private static bool KeepsSavedColor(string path)
+            .Select(AssetDatabase.GUIDToAssetPath).Distinct().Where(path=>path.EndsWith(".mat",StringComparison.OrdinalIgnoreCase) || path.EndsWith(".asset",StringComparison.OrdinalIgnoreCase))
+            .SelectMany(Unstable).OrderBy(name=>name,StringComparer.Ordinal).ToArray();
+        private static IEnumerable<string> Unstable(string path)
         {
-            var material=AssetDatabase.LoadAssetAtPath<Material>(path);
-            var saved=Regex.Match(File.ReadAllText(Path.Combine(LocalPvpClients.Root,path)),@"- _Color: \{r: (\S+), g: (\S+), b: (\S+), a: (\S+)\}");
-            if(material==null || !saved.Success || !material.HasProperty("_Color") || !material.HasProperty("_BaseColor"))return true;
+            var parts=Regex.Split(File.ReadAllText(Path.Combine(LocalPvpClients.Root,path)),@"(?m)^--- !u!21 &(-?\d+).*$");   // before the first, then number and text
+            var saved=new Dictionary<long,string>();
+            for(int i=1;i+1<parts.Length;i+=2)saved[long.Parse(parts[i],CultureInfo.InvariantCulture)]=Regex.Split(parts[i+1],@"(?m)^--- ")[0];
+            foreach(var material in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>())
+                if(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(material,out string _,out long id) && saved.TryGetValue(id,out string text) && !KeepsSavedColor(material,text))
+                    yield return path+(path.EndsWith(".mat",StringComparison.OrdinalIgnoreCase)?"":" ("+material.name+")");
+        }
+        private static bool KeepsSavedColor(Material material,string text)
+        {
+            var saved=Regex.Match(text,@"- _Color: \{r: (\S+), g: (\S+), b: (\S+), a: (\S+)\}");
+            if(!saved.Success || !material.HasProperty("_Color") || !material.HasProperty("_BaseColor"))return true;
+            float Saved(int channel)=>float.Parse(saved.Groups[channel+1].Value,CultureInfo.InvariantCulture);
+            var based=Regex.Match(text,@"- _BaseColor: \{r: (\S+), g: (\S+), b: (\S+), a: (\S+)\}");
+            for(int c=0;c<3;c++)
+                if(based.Success && !Rounded(float.Parse(based.Groups[c+1].Value,CultureInfo.InvariantCulture)).Equals(Saved(c)))return false;
             var copy=new Material(material);
             try
             {
@@ -98,11 +111,21 @@ namespace BackroomsPvP.Editor
                     var entry=colors.GetArrayElementAtIndex(i);
                     if(entry.FindPropertyRelative("first").stringValue!="_Color")continue;
                     Color value=entry.FindPropertyRelative("second").colorValue;
-                    return Enumerable.Range(0,4).All(c=>float.Parse(saved.Groups[c+1].Value,CultureInfo.InvariantCulture).Equals(value[c]));
+                    return Enumerable.Range(0,4).All(c=>Saved(c).Equals(value[c]));
                 }
                 return false;
             }
             finally{UnityEngine.Object.DestroyImmediate(copy);}
+        }
+        // What URP's copy makes of one channel: to linear light and back, each step rounded as Windows rounds it. All 66 channels
+        // that a Windows PC had saved before commit 7fd24bf come out right. The Mac's own power function is one digit off now and then.
+        private static float Rounded(float value)
+        {
+            float based=(float)((float)(value+0.055f)/1.055f);
+            float linear=value<=0.04045f?(float)(value/12.92f):value<1?(float)Math.Pow(based,2.4f):value;
+            if(linear<=0)return 0;
+            if(linear<=0.0031308f)return (float)(12.92f*linear);
+            return linear<1?(float)((float)(1.055f*(float)Math.Pow(linear,0.4166667f))-0.055f):linear;
         }
 
         // Checks the Mac client's files and receipt from either computer. It does not start the client.

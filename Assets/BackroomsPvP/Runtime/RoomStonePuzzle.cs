@@ -155,6 +155,9 @@ namespace BackroomsPvP
         private void ResetStonesOnServer()
         {
             if (!IsServer) return;
+#if UNITY_EDITOR || DEBUG
+            ForgetHostJumps();
+#endif
             var clients = NetworkManager.ConnectedClientsList;
             for (int i = 0; i < clients.Count; i++)
                 if (clients[i].PlayerObject != null && clients[i].PlayerObject.TryGetComponent<LanPlayer>(out var player)) player.ResetStoneOnServer();
@@ -269,6 +272,7 @@ namespace BackroomsPvP
                 bool survivor = StoneSurvivor(player);
                 player.SetStoneMarkOnServer(survivor && HasFloorMap(player.OwnerClientId) && !player.CursedOnServer ? stoneDeal.Place : -1);
                 player.SetStoneColoursOnServer(StoneColoursFor(board, player));
+                player.SetAtPipeOnServer(survivor ? set.TalksInto(player.transform.position, player.AtPipe) : PipeMouth.None);
                 // A cursed hand leaves a mark every metre. Only the monster's computer gets it.
                 if (player.LeavesMarkOnServer(survivor, now, out var mark) && monster != null) monster.ShowTrailMarkOnServer(mark);
             }
@@ -322,8 +326,8 @@ namespace BackroomsPvP
         private void ShowStoneSet(StoneSet set)
         {
             if (set == stoneViewSet) return;
-            if (stoneView != null) { stoneView.Dispose(); stoneRooms.Dispose(); }
-            stoneView = set != null ? new StoneView(set) : null; stoneRooms = set != null ? new StoneRoomsView(set) : null;
+            if (stoneView != null) { stoneView.Dispose(); stoneRooms.Dispose(); stonePipes.Dispose(); }
+            stoneView = set != null ? new StoneView(set) : null; stoneRooms = set != null ? new StoneRoomsView(set) : null; stonePipes = set != null ? new StonePipesView(set) : null;
             stoneViewSet = set;
         }
 

@@ -16,7 +16,7 @@ namespace BackroomsPvP
         public RoomVoiceBounds FloorTwoVoiceBounds;
         public GameObject FloorTwoSigns;
         public JourneyFloorLayout FloorTwoLayout;
-        // The new Floor 1 (decision 128): its own layout and voice areas; its sectors use today's three-sector voice.
+        // The new Floor 1 (decision 128): its own layout and voice areas. Its three sectors have no radio (decision 135).
         public FloorCommunicationAsset NewFloorCommunication;
         public RoomVoiceBounds NewFloorVoiceBounds;
         public JourneyFloorLayout NewFloorLayout;
@@ -75,7 +75,7 @@ namespace BackroomsPvP
             {
                 definition = null;
                 if (!OwnsBounds(NewFloorVoiceBounds) || !NewFloorVoiceBounds.IsValid || !NewFloorVoiceBounds.HasAuthoredRegions ||
-                    NewFloorCommunication == null || !NewFloorCommunication.TryGetSameSectorDefinition(3, out var sectors) ||
+                    NewFloorCommunication == null || !NewFloorCommunication.TryGetNoRadioDefinition(3, out var sectors) ||
                     !NewFloorVoiceBounds.Matches(sectors)) return false;
                 definition = sectors;
                 return true;

@@ -593,3 +593,115 @@ Not covered by a test: the pictures' look; a monster on a client computer (the h
   wearer at the Security seat; a round on a Windows computer.
 Pending: Bora's try of part 2 in four windows. On Windows: the room build, Test-EditorClients.ps1 and
   Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.
+
+The stone puzzle, part 3 (NEW-FLOOR-PIPES-v79, decision 135), 2026-12-24, on the Mac.
+Bora chose part 3 as the next step and its open rules the same day (decision 135): no radio on the new Floor 1, only the
+  pipes; anyone can knock on a pipe with E, the monster too; nearby voice on every floor gets quieter with the distance.
+Built after Docs/NewFloorPipesBuildPlan.md: the voice through two one-way pipes, the knock at both ends with the own fist
+  and the trembling metal, the lines at the pipes, a floor without a radio, nearby voice that is full to 2 m and silent
+  at 8 m and has a direction, and the host's test key L.
+Seen to fail before the code was there (stubs), then passed:
+  VoiceSoundChecks: 10 of 18 cases wrong on the older playback (a voice had the same loudness at 1 m and at 9 m and no
+    direction); 9 of 28 with a pipe that sounded like a nearby voice; 3 of 33 after a change of the sound device: every
+    voice, and the growl, the footsteps and the alarm, were silent until the round ended. The older game had this fault
+    for its sound effects too. (That log counts 4: the fourth was a loud shout from the side, a case that was taken out
+    again, because a limiter did not make it better.) Now PASS checks=40.
+  CheckLayout and the voice checks: no asset without a radio, B opened the microphone on a floor without a radio.
+  CheckPipes: 30 of 752 fit checks without the places of the pipes, 56 of 891 without the knock and the view.
+  Four hidden windows: talking at the fire, one way only, eight metres, forged frames, a pipe that is not out yet,
+    leaving, the host as speaker, the knock at both ends, the monster's knock, a prisoner's and a carrier's knock.
+Seen to fail, each with one fault put into the code by a script and taken out again (short command lists):
+  The host told the hidden end: pipe-blocked (e504f4c8578141b5a00d835cd6dc13a1).
+  The voice also went back: pipe-one-way (1d74d3fabe5c4df09272fc76f38ee43f).
+  Listeners only in the end's own sector: pipe-range (2eae4261e8f146febdb51bbc4fab537d).
+  The sound stood at the speaker and not at the open end: pipe-fire (59fbbf1068c947309430546261f779d2).
+  No line at the pipe: pipe-fire (81fc8a41ddd84d23b4ba1ac034221088).
+  A ring for everybody on the floor: knock-rings, the end Fire rang once on a computer that must not hear it
+    (f8f3ae4b9f25451f8bb45a11ef6f81c1).
+  A ring from the end that is still hidden: knock-blocked (5145928a2d884197b43bc3c4872095b1).
+  A prisoner who knocks: knock-prisoner (6fd49f3b9b704860bcdd11e27e7b41b6).
+  Hands at a gate that knock: knock-rings (7a815e6d604149a19e2c818c8dbb17e6).
+  A monster without a line at a pipe: knock-client-monster (60af2eb9100547218bc4e37d64a24103).
+  One press that knocks and lifts a gate, or knocks and lays the sheet down: knock-rings
+    (720d6562f317474cbcfa12b94e8cd074) and knock-carrier (2d4e3ae88eb34138942ba6406c6ebc99).
+  Ten knocks in a burst that all ring: knock-cannot, 10 rings instead of 2 (144c09b0d3284ac3b8d4070a54c9a62c).
+  A cursed hand that knocks: stone-curse (1c84176e77234cf6be40287277e6e5d5).
+The game stood still in none of these; two tests had to change:
+  With simulated delay the step stone-take-again looked for the sheet after 2.2 s, and one lost packet made the sheet later
+    (14ab46832c624d0c921f5b0601c0c904). It looks after 3.2 s now.
+  Validate Windows Build Flavors would have failed since v76: RulesAssemblyChecks.CheckBuilt did not count types inside
+    other types. It does now. On the Mac both flavors were compiled for Windows and compared, without a player: 112 checks,
+    the same 33 network fields and 18 RPCs in both, no test code in the release flavor, and again after the review's fixes
+    (114 checks). The real check runs on Windows.
+A fresh review (six readers, then three sceptics who tried to refute the findings): 12 findings, all confirmed, eight
+  different faults, three of them important. All are fixed, the seven in the code each with a test that failed first:
+  A prisoner's line was 426 pixels wide in a box with room for 372, so both ends were cut off, and it said that only friends
+    hear them; the monster within 8 m hears them too. VoicePanelChecks reads the new text and measures every line.
+  After a change of the sound device the microphone was dead while the screen said it works. With another sample rate the
+    game's voice code also stopped with an error in every frame, so nearby voices no longer moved with their speakers. New
+    step pipe-new-device: DivideByZeroException (f2febd61fc644f179d06a2fa3a54678f). The microphone now stops, the voice
+    panel says why, and the player clicks Enable microphone again. The fault is older than part 3.
+  The host's panel told after every knock who stood at both ends, also when the host is the monster. knock-rings
+    (1164fcb9a5864bc4be31562f1cc383d9). It tells it only after the test key L.
+  Between the two pipes at the symbols the line spoke of the other pipe. It names the left or the right one now. pipe-fire
+    (dc71711a58ca45b2b61659bf782c6ce8) and VoicePanelChecks.
+  The notes of L and of the last knock made the host's panel too tall for a window 600 pixels high. pipe-friend
+    (87f0bf83113f416088431f02843abd3f), and for the list of keys floor-start (1b2984de1c4a4732a0da2bb78292d56c). They take the
+    place of the list now. Worked out with the game's own text style: the panel ends above the stamina bar, except with the
+    map and a carried thing, where it is 6 to 35 pixels too tall, as in part 2.
+  The host's notes, and the answer that P shows, stayed in the next round. floor-start (eb2cce70c9cf4c6b84e9572898fad899 and
+    77c4b152f5884588bdbd04b649ddb6c4).
+  Twelve materials of the saved floor held a last colour digit that only the Mac computes, so the first room build on
+    Windows would have made its own clients stale. LocalPvpClientChecks named all twelve once it looked inside .asset files
+    and worked out what Windows saves; its formula gives all 66 channels that Windows had saved before. Four room colours
+    moved by one step of 255 and four parts from 0.08 to 0.09 (mortar 0.081). Older than part 3. Not yet run on Windows.
+  The eighth: three documents still said that the pipes are missing.
+Passed on the final build of 2026-12-24, 23:11 (the big round test ran in the project; the other Editor tests ran at the same
+  time in an exact copy of it):
+  BuildMac BUILD SUCCEEDED, 69 check lines; [BPVP-NEW-FLOOR-FIT] PASS checks=1021; [BPVP-NEW-FLOOR-LAYOUT] PASS placements=43;
+    [BPVP-NEW-FLOOR-SAVED] PASS parts=1845; [BPVP-STONE-PUZZLE] PASS checks=23196; [BPVP-GATE-RULES] PASS checks=470;
+    [BPVP-HANDHELD-MAP-CHECKS] PASS checks=167.
+  NewFloorRoundFixture.Run PASS commands=131, folder b4a33d9a0d1247e9b7aed934dd02a270.
+  LayoutChoiceFixture.Run PASS commands=28, folder d49002b802154dc5b827cec7305861ba.
+  JourneyProgressionFixture.Run PASS commands=69, folder db3306bc82c44b1d9b32ad9f04c90a4c.
+  ChaseFixture.Run PASS commands=28, folder c62826c833d2450f8fad7df33846319e.
+  LocalPvpClientChecks.RunSmoke PASS checks=22 and 4x SMOKE PASS.
+  VoiceSoundChecks.Run PASS checks=40.
+  FloorOneDraftChecks.Quick: MAP PASS checks=176, SCENE PASS checks=252. FloorOneDraftChecks.Walk PASS checks=376.
+    In the copy the walk first failed: Unity's own Search index logged an error while the Editor opened, as it does now and
+    then, and the walk counts every error. Alone in the project it passed, without that error.
+  NewFloorOneAssets.CheckDarkness PASS (0.477, 0.042, 0.229: the same light as the test floor).
+The older voice lists of the Windows script, on the built Mac app (a script started the four windows):
+  ClueBinding PASS commands=43, folder NewFloorRound-Sim/5a625fe67bbe417d81367aa36c3e03c3. It had failed at its first
+    step since part 2, whose steps also begin with "clue-" (5b76337614eb41c5a393a8c1b14e2086); fixed.
+  VoiceContinuity PASS commands=50, folder NewFloorRound-Sim/307c5ec2d89c4206bdd966b8546b8c86.
+  SameSectorRadio PASS commands=53, folder NewFloorRound-Sim/270aa6dd16c649808373631b0dea56e0.
+  PartyVoice PASS commands=51, folder NewFloorRound-Sim/c15a689334d549ae937d67030665b10f.
+  VoiceBounds PASS commands=79, folder NewFloorRound-Sim/8e64c6c9722547fd82df00eb03f55fc8.
+  SecurityAccess PASS commands=32, folder NewFloorRound-Sim/7f045ff33c034ddf90dd97c64fea0047.
+With simulated delay (-lanSim: 100 ms, 20 ms jitter, 1 % loss), four hidden windows:
+  The pipe and knock steps PASS commands=29, folders NewFloorRound-Sim/62d749303c9e417aa9afce04ee5cd82c,
+    dc50aaad73434fb4b73545ed3bc6671d and 68dfb8ff8c034b3eb7f4cb7c534f93e0.
+  The clue steps, the captures and two more rounds PASS commands=49, folder NewFloorRound-Sim/6a629314ead94a3f90567942d7013b30.
+Looked at in the built app (2026-12-24, Claude through computer use, four visible windows, the host at 960 x 600; the build
+  before the review's fixes): as the monster and as a survivor, L goes to all four ends and faces them; "Press E to knock on
+  the pipe"; the fist hits the metal, dark for the monster, with a sleeve for a survivor; the lines for a microphone that is
+  off and for the blocked pipe; the stone wall beside its pipe still offers its search; the voice panel names no radio on the
+  new floor and names it on today's Floor 1. All four logs hold 0 error lines.
+Looked at again on the final build, one visible window at a time (the test drove the round): the prisoner's box shows both
+  lines whole; the host's panel is short after L and a knock ("Last knock heard at the fire: you; at the symbols, left
+  pipe: Player 1"), P shows the answer in its place, and a number key brings the list of keys back; it ends above the
+  lines at the bottom of the window. 0 error lines in the eight logs. (Folders NewFloorRound-Sim/
+  10d2f2dabbc443b2a8efdb42cbbc5631 and f7ec5ac432254d55bf067848c4bb159c.)
+Played by hand once more on the final build (2026-12-24, 23:46, four windows, no test code): the lobby's button starts the
+  round, the host is a survivor, L goes to all four ends and names the friend and the end, the hidden end shows only a
+  bare wall, P shows the answer, 9 goes to the glasses in their cage. 0 error lines in the four logs. The windows ran
+  in the background, so E and the talk line, which need the captured mouse, were not tried again.
+Not covered by a test: how a voice, the pipe and the knock really sound (nobody has listened with a real microphone and
+  headphones); a real headset that is plugged in while the microphone is on; the look of the line while V is held; a round
+  between a Windows and a Mac computer.
+Pending: Bora's try of part 3 in four windows, with a microphone and headphones. On Windows: the room build,
+  Test-EditorClients.ps1, Test-CctvLifecycle.ps1 with -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase,
+  -InputOrdering, -VoiceBounds, -SameSectorRadio, -PartyVoice, -VoiceContinuity, -SecurityAccess and -ClueBinding, Validate
+  Windows Build Flavors, VoiceSoundChecks.Run, and the two suites that play a tone (Test-Prototype.ps1 -Suite Rooms and
+  -Suite Voice).

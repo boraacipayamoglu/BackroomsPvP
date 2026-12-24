@@ -20,6 +20,8 @@ layout-start-new-floor
 layout-check-new-floor
 layout-voice-fenced
 layout-voice
+pipe-host-talks
+knock-client-monster
 end-round
 layout-check-base
 stop-host

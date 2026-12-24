@@ -143,7 +143,7 @@ namespace BackroomsPvP.Editor
                         open.KeyAt = set.KeyInWall(set.Places[i], column, 4);
                         Changed(open, StoneThing.ExitKey, 0, set.Places[i].TransformPoint(StoneSet.SquareMiddle(column, 4).x, 0.1f, -1.1f), "for the key in column " + column + " in " + set.PlaceNames[i]);
                     }
-                check(!set.Glasses.gameObject.activeSelf && !set.Hand.gameObject.activeSelf, "the glasses or a survivor's hand show before a round");
+                check(!set.Glasses.gameObject.activeSelf && !set.Hand.gameObject.activeSelf && set.Fist != null && !set.Fist.gameObject.activeSelf, "the glasses, a survivor's hand or a fist show before a round");
             });
         }
 
@@ -168,7 +168,8 @@ namespace BackroomsPvP.Editor
             var torch = FloorOneDraftViews.Flashlight(camera.transform);
             var player = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/BackroomsPvP/Prefabs/LanPlayer.prefab").transform.Find("Body").gameObject;
             var bodies = new Transform[4];
-            StoneRoomsView view = null; int pictures = 0;
+            StoneRoomsView view = null; StoneView stones = null; StonePipesView pipes = null; int pictures = 0;
+            bool silent = ChaseSounds.Silent; ChaseSounds.Silent = true;
             floor.Preview(true);
             try
             {
@@ -253,10 +254,30 @@ namespace BackroomsPvP.Editor
                     from = side; break;
                 }
                 Shoot("the glasses on the floor", start, from + Vector3.up * 1.65f, lying + Vector3.up * 0.1f, StoneBoard.Nobody, 0, 0, true);
+
+                // A fist that knocks on a pipe: at the fire, at the symbols, and at the stone wall in a dark room with the flashlight.
+                pipes = new StonePipesView(set); stones = new StoneView(set);
+                void Knocking(string name, StoneBoard board, PipeMouth end, float seconds, bool monster = false, bool lit = false)
+                {
+                    stones.Show(board, now, 1, null, default);
+                    var pipe = set.PipeOf(board, end);
+                    Vector3 eye = pipe.TransformPoint(0.15f, 0.2f, -0.9f), rim = pipe.TransformPoint(0, 0, -0.265f);
+                    var eyes = new Pose(eye, Quaternion.LookRotation(rim - eye));
+                    pipes.Show(board, 1, eyes, true, monster); pipes.Knock(end);
+                    for (int i = 0; i < Mathf.RoundToInt(seconds * 100); i++) pipes.Show(board, 0.01f, eyes, true, monster);
+                    Shoot(name, board, eye, rim, StoneBoard.Nobody, 0, 0, lit);
+                }
+                Knocking("a fist on its way to the pipe", start, PipeMouth.Fire, 0.09f);
+                Knocking("a fist on the pipe", start, PipeMouth.Fire, 0.15f);
+                Knocking("the monster's fist on the pipe", start, PipeMouth.In, 0.15f, true);
+                var found = start; found.Pipe = (byte)(deal.Place + 1);
+                Knocking("a fist on the pipe at the stone wall", found, PipeMouth.Stone, 0.15f, false, true);
             }
             finally
             {
                 if (view != null) view.Dispose();
+                if (pipes != null) { pipes.Dispose(); stones.Dispose(); }
+                ChaseSounds.Silent = silent;
                 foreach (var body in bodies) if (body != null) Object.DestroyImmediate(body.gameObject);
                 Object.DestroyImmediate(camera.gameObject); ShaderUtil.allowAsyncCompilation = async; floor.Preview(false);
             }

@@ -33,10 +33,14 @@ Keep the four process ids and a time-limited kill beside them. Stop them by id w
   Take full-screen control and click that part to bring a window to the front. Leave the windows where they open.
 - The host's lobby buttons start a round: **Start new Floor 1 test**. Press **Esc** before clicking a button.
 - **E**, **G** and mouse look work only in the focused window with the mouse captured (click the world; **Esc** lets go).
-  The host's jump keys (**1** to **9**, **0**, **P**) need only focus.
+  The host's jump keys (**1** to **9**, **0**, **P**, **L**) need only focus.
 - On the new Floor 1 each press of **9** goes one place further: the fire, the glasses, the symbols, the rolled sheet, the
   stone wall. The jump already aims at the place, so taking, searching and laying down need no mouse look. Hold **E** with
   `hold_key` (search 3.5 s, lay down 2.6 s, cut 3.6 s, hang up 3.5 s, pull 2 s, exit 1.4 s).
+- **L** puts the host and a friend at the two ends of a voice pipe; each press goes on to the next end. Both look at the
+  metal, so **E** knocks at once, and the round's panel says who heard the knock. The line at the pipe shows only in the
+  focused window with the mouse captured. A real voice needs **Enable microphone** and the answer to the macOS question
+  for the microphone; both are Bora's, so listening stays a check by hand.
 - Mouse look with synthetic moves: after a capture, start a new call with `cursor_position` before `mouse_move`; the first
   move is dropped and both axes are turned around. Step with **S**, **A**, **D** for 0.05 to 0.3 s to bring a floor target
   under the crosshair, because the view does not tilt further down.

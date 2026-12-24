@@ -51,7 +51,6 @@ namespace BackroomsPvP
         {
             stream.Buffer.Clear();
             if (stream.Object != null) { stream.Object.GetComponent<UnityEngine.AudioSource>().Stop(); Destroy(stream.Object); }
-            if (stream.Clip != null) Destroy(stream.Clip);
         }
 
         public void SetSpeakerMuted(ulong id,bool value)

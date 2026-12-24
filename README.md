@@ -23,7 +23,7 @@ The test checks that a current receipt passes and that stale receipts or changed
 2. In Unity Hub, add the repository root, which contains `Assets`, `Packages`, and `ProjectSettings`.
 3. Open it with **Unity 6000.6.6f1** (`d20c9ac777da`) and wait for packages and assets to import.
 4. Choose **BackroomsPvP > Open Room Greybox**, enter Play mode, and click **Host** for a solo technical check or **Host PvP** for a four-player lobby. Separate clients use **Join**. Use **Open LAN Test Scene** to open the original diagnostic scene.
-5. Click the game view to capture the mouse. Move with **WASD** and look with the mouse. Press **E** to interact, **F** to toggle the survivor flashlight, and **Esc** to release the mouse. Enable the microphone before holding **V** for proximity voice during a round or shared voice in the lobby and results, and **B** for same-sector radio during a round. The monster attacks with left-click. A free survivor holds **E** for two seconds to rescue a teammate.
+5. Click the game view to capture the mouse. Move with **WASD** and look with the mouse. Press **E** to interact, **F** to toggle the survivor flashlight, and **Esc** to release the mouse. Enable the microphone before holding **V** for proximity voice during a round or shared voice in the lobby and results, and **B** for same-sector radio during a round. The new Floor 1 has no radio; there **V** also goes through two pipes. The monster attacks with left-click. A free survivor holds **E** for two seconds to rescue a teammate.
 
 The project uses URP **17.6.0**, Input System **1.20.0**, Netcode for GameObjects **2.13.3**, and the resolved Unity Transport **6.6.0**. [Unity version](ProjectSettings/ProjectVersion.txt) · [Package lockfile](Packages/packages-lock.json)
 

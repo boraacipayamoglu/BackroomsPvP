@@ -6,6 +6,8 @@ The two-floor journey selects **Floor 2 voice bounds** and **FloorTwoCommunicati
 
 The **Voice room bounds** object in Room Greybox has three explicit local volumes. Each volume assigns a radio sector and an acoustic area. Several touching or separate volumes can share an area, so an area can follow a bend or branch in a later layout. An explicitly marked area ID of **−1** keeps its radio sector and has no proximity coverage. This is available to layout authors. The saved labyrinth uses areas 1–3 throughout its three sectors.
 
+Nearby voice stays inside one acoustic area and ends at 8 m. Within that it gets quieter with the distance (decision 135). The new Floor 1 has its own bounds and no radio: its communication asset, `Settings/NewFloorCommunication.asset`, says so. The voice through its two pipes counts only the distance to the open end, in any sector.
+
 The host uses players' body positions to assign the areas. Shared faces go to the higher sector ID, then the higher acoustic area ID within a sector. Points outside all volumes are unassigned. The Editor rejects volumes with overlapping interiors, invalid dimensions, or labels that disagree with the communication asset. A rejected set blocks starting a room session and disables spatial voice. Shared lobby, intermission and results voice has its own rules.
 
 1. In Unity, open **Room Greybox** and select **Room Session > Voice room bounds** outside Play mode.

@@ -127,13 +127,15 @@ namespace BackroomsPvP
             return player != null ? player.transform : null;
         }
 
-        // The fire room, the colour room and the carried things, after the local player's camera has its place: whose eyes this
-        // picture is decides what is in the hand before them and who sees a colour.
+        // The fire room, the colour room, the carried things and the pipes, after the local player's camera has its place: whose eyes
+        // this picture is decides what is in the hand before them and who sees a colour.
         internal void ShowStoneRooms(LanPlayer local)
         {
             if (stoneRooms == null) return;
             stoneCarrierShown ??= StoneCarrierShown;
-            stoneRooms.Show(PvpRunning ? stones.Value : default, NetworkManager.ServerTime.Time, Time.deltaTime, local.StoneEyesShown(), stoneCarrierShown);
+            var board = PvpRunning ? stones.Value : default; var eyes = local.StoneEyesShown();
+            stoneRooms.Show(board, NetworkManager.ServerTime.Time, Time.deltaTime, eyes, stoneCarrierShown);
+            stonePipes.Show(board, Time.deltaTime, eyes.View, eyes.Client == local.OwnerClientId && !eyes.Away, local.CanAttack);
         }
 
 #if UNITY_EDITOR || DEBUG

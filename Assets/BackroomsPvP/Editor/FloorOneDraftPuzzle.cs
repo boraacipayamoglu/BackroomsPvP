@@ -35,9 +35,9 @@ namespace BackroomsPvP.Editor
                 set.Places[i] = WallPlace(map, puzzle, "Stone place " + i, map.stones[i], out bool dark);
                 BuildStonePlace(set.Places[i], dark, 31 + i);
             }
-            BuildSheet(puzzle); BuildFire(map, puzzle); BuildColours(map, puzzle); BuildGlasses(puzzle); BuildTrail(puzzle);
+            BuildSheet(puzzle); BuildFire(map, puzzle); BuildColours(map, puzzle); BuildGlasses(puzzle); BuildFist(puzzle); BuildTrail(puzzle);
             set.Sheet = puzzle.Find("Sheet"); set.Trail = puzzle.Find("Trail");
-            set.Fire = puzzle.Find("Fire"); set.Colours = puzzle.Find("Colours"); set.Glasses = puzzle.Find("Glasses"); set.Hand = puzzle.Find("Hand");
+            set.Fire = puzzle.Find("Fire"); set.Colours = puzzle.Find("Colours"); set.Glasses = puzzle.Find("Glasses"); set.Hand = puzzle.Find("Hand"); set.Fist = puzzle.Find("Fist");
             set.WallSymbols = Enumerable.Range(0, StonePuzzleDeal.Symbols).Select(s => SymbolMesh(s, WallSymbolSize, WallSymbolLine)).ToArray();
             set.WallWhite = wallWhite; set.WallRed = wallRed; set.WallBlue = wallBlue;
             set.PaperWaiting = paperWaiting; set.PaperBurning = paperBurning; set.PaperGlowing = paperGlowing;
@@ -67,7 +67,7 @@ namespace BackroomsPvP.Editor
             var random = new System.Random(seed);
             float R(float a, float b) => a + (float)random.NextDouble() * (b - a);
             var stone = new[] { 0.42f, 0.36f, 0.3f }.Select((v, i) => Plain("Stone " + i, new Color(v * 1.04f, v, v * 0.92f), Lit(0.42f))).ToArray();
-            var mortar = Plain("Mortar", new Color(0.09f, 0.085f, 0.08f), Lit(0.2f));
+            var mortar = Plain("Mortar", new Color(0.09f, 0.085f, 0.081f), Lit(0.2f));
             var black = Plain("Hole", Color.black, 0);
             var metal = Plain("Voice pipe", PipeMetal, Lit(0.45f));
             var plaster = Plain("Fallen plaster", new Color(0.6f, 0.58f, 0.53f), Lit(0.4f));
@@ -161,7 +161,7 @@ namespace BackroomsPvP.Editor
         {
             var sheet = new GameObject("Sheet").transform; sheet.SetParent(puzzle, false);
             var paper = Paper("Sheet paper", new Color(0.82f, 0.77f, 0.62f), 0.5f); var ink = Paper("Sheet strip", new Color(0.07f, 0.065f, 0.06f), 0.4f);
-            var line = Paper("Sheet lines", new Color(0.3f, 0.27f, 0.2f), 0.4f); var band = Plain("Sheet band", new Color(0.65f, 0.12f, 0.08f), 0.6f);
+            var line = Paper("Sheet lines", new Color(0.3f, 0.27f, 0.2f), 0.4f); var band = Plain("Sheet band", new Color(0.65f, 0.12f, 0.09f), 0.6f);
             var roll = new GameObject("Roll").transform; roll.SetParent(sheet, false);
             void Upright(string name, float radius, float length, float y, Material material)
             {

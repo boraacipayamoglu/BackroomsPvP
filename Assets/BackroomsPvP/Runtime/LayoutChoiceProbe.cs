@@ -102,7 +102,7 @@ namespace BackroomsPvP
                     Require(rooms.TryGetVoiceProfile(local.transform.position, FloorLayouts.NewFloorOne, out int sector, out _) && sector >= 1 && sector <= 3,
                         "a voice sector at the entry");
                     Require(voice.CommunicationContext.Topology != 0 && rooms.TryGetCommunication(Run.Lobby.Layout, out var sectors) &&
-                        sectors.RoomCount == 3, "round voice uses the new floor's three sectors");
+                        sectors.RoomCount == 3 && sectors.RadioLinkCount == 0 && !voice.HasRadio, "round voice uses the new floor's three sectors without a radio");
                     Require(rooms.CctvCameras.IsValid && Run.CctvReady && rooms.TryGetCctvPose(0, out _, out _), "the cameras are on");
                     Require(Run.TestCameraLed(0) != null && Run.TestCameraLed(0).gameObject.activeInHierarchy, "the cameras show");
                     if (slot == 0) Require(Run.AcceptedContent != null && Run.AcceptedContent.FloorId == "new-floor-one", "the host accepted the new floor's content");

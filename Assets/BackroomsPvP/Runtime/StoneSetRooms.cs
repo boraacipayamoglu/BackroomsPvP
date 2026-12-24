@@ -16,21 +16,23 @@ namespace BackroomsPvP
         public Transform Fire, Colours;                 // the wall with the fire and the papers, the wall with the symbols
         public Transform Glasses;                       // with their case
         public Transform Hand;                          // a survivor's right hand; its origin is the middle of a paper in it
+        public Transform Fist;                          // the left fist that knocks on a pipe; its origin is at the knuckles
         public Mesh[] WallSymbols = new Mesh[0];
         public Material WallWhite, WallRed, WallBlue, PaperWaiting, PaperBurning, PaperGlowing;
 
-        // Every piece that StoneRoomsView moves.
+        // Every piece that StoneRoomsView and StonePipesView move.
         private bool RoomsValid
         {
             get
             {
-                foreach (var part in new[] { Fire, Colours, Glasses, Hand }) if (part == null || !part.IsChildOf(transform)) return false;
+                foreach (var part in new[] { Fire, Colours, Glasses, Hand, Fist }) if (part == null || !part.IsChildOf(transform)) return false;
                 foreach (var look in new[] { WallWhite, WallRed, WallBlue, PaperWaiting, PaperBurning, PaperGlowing }) if (look == null) return false;
                 if (WallSymbols == null || WallSymbols.Length != StonePuzzleDeal.Symbols) return false;
                 foreach (var symbol in WallSymbols) if (symbol == null) return false;
                 var flames = Fire.Find("Flames"); var light = Fire.Find("Light");
                 if (flames == null || flames.childCount == 0 || light == null || light.GetComponent<Light>() == null || Glasses.Find("Case") == null ||
-                    Hand.Find("Skin") == null || Hand.Find("Sleeve") == null) return false;
+                    Hand.Find("Skin") == null || Hand.Find("Sleeve") == null || Fist.Find("Skin") == null || Fist.Find("Sleeve") == null ||
+                    Fire.Find("Pipe") == null || Colours.Find("Pipe in") == null || Colours.Find("Pipe out") == null) return false;
                 for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
                     if (Fire.Find("Paper " + i) == null || Colours.Find("Symbol " + i) == null) return false;
                 return true;

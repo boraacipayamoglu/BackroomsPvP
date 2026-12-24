@@ -7,7 +7,7 @@ namespace BackroomsPvP
     // somebody's hands are at the sheet it unrolls, the knife goes around a square, and the sheet is pulled up the wall and
     // pinned (Bora, 2026-12-20). Only looks: the host changes the board when the hold is complete, and letting go brings the
     // old look back. StoneRoomsView shows the rolled sheet and the exit key, wherever they are.
-    internal sealed class StoneView
+    public sealed class StoneView
     {
         private const float HalfSheet = StoneRules.SheetSize / 2, HalfSquare = StoneRules.SquareSize / 2;
         private const float PullPart = 0.8f, Pulls = 3;                          // the hanging: three pulls, then two pins

@@ -31,11 +31,11 @@ namespace BackroomsPvP
         {
             public readonly VoiceAudioBuffer Buffer = new VoiceAudioBuffer();
             public GameObject Object;
-            public AudioClip Clip;
             public uint Sequence;
             public bool HasSequence;
             public double LastPacket;
             public uint CameraRevision;
+            public PipeMouth End;       // where a voice comes out of a pipe
         }
         private NetworkManager manager;
         private RoomLayout roomLayout;
@@ -60,6 +60,7 @@ namespace BackroomsPvP
         {
             manager = GetComponent<NetworkManager>();
             roomLayout = GetComponent<LanSession>().Rooms;
+            AudioSettings.OnAudioConfigurationChanged += SoundDeviceChanged;
             manager.OnServerStarted += Started;
             manager.OnClientStarted += Started;
             manager.OnClientConnectedCallback += Connected;
@@ -316,26 +317,34 @@ namespace BackroomsPvP
                 messaging.SendNamedMessage(Down, id, writer, NetworkDelivery.Unreliable);
                 ForwardedPackets++; allowed = true;
             }
+            if (channel == VoiceChannel.Proximity && RoutePipe(from, sender, sequence, pcm)) allowed = true;
             if (!allowed) DroppedPackets++;
         }
 
         private void ReceiveDown(ulong from, FastBufferReader reader)
         {
             if (!HasCurrentVoiceContext) return;
-            int bytes = reader.Length - reader.Position;
-            if (from != NetworkManager.ServerClientId || (bytes != DownBytes && bytes != DownBytes + CameraRevisionBytes)) return;
+            int extra = reader.Length - reader.Position - DownBytes;
+            if (from != NetworkManager.ServerClientId || (extra != 0 && extra != CameraRevisionBytes && extra != PipeEndBytes)) return;
             VoiceWire.ReadFrameHeader(reader,out uint packetRevision,out var packetContext,out var channel,out uint sequence);
             reader.ReadValueSafe(out ulong speaker);
-            bool camera = channel == VoiceChannel.Camera;
-            if (camera != (bytes == DownBytes + CameraRevisionBytes)) return;
+            bool camera = channel == VoiceChannel.Camera, pipe = channel == VoiceChannel.Pipe;
+            if (extra != (camera ? CameraRevisionBytes : pipe ? PipeEndBytes : 0)) return;
             uint cameraRevision = 0;
-            Vector3 cameraPosition = default;
+            var end = PipeMouth.None;
+            Vector3 at = default;       // a camera's speaker and a pipe's opening stay where they are
             if (camera)
             {
                 reader.ReadValueSafe(out cameraRevision);
-                if (!TryGetCameraSpeaker(speaker, cameraRevision, out cameraPosition)) return;
+                if (!TryGetCameraSpeaker(speaker, cameraRevision, out at)) return;
             }
-            if (!packetContext.Equals(communicationContext) || !VoiceCommunicationPolicy.AllowsChannel(packetContext,channel) ||
+            if (pipe)
+            {
+                // The voice can come before the board that shows the pipe out of the stone wall. Then it is not heard yet.
+                reader.ReadValueSafe(out byte named); end = (PipeMouth)named;
+                if (!TryGetPipeMouth(end, out at)) return;
+            }
+            if (!packetContext.Equals(communicationContext) || !VoiceCommunicationPolicy.AllowsChannel(packetContext,pipe ? VoiceChannel.Proximity : channel) ||
                 speaker == manager.LocalClientId || !profiles.TryGetValue(speaker,out var senderProfile) ||
                 !profiles.TryGetValue(manager.LocalClientId,out var recipientProfile) ||
                 !VoiceRevisionPolicy.AcceptDown(packetRevision,senderProfile.Since,recipientProfile.Since)) return;
@@ -346,6 +355,7 @@ namespace BackroomsPvP
                 stream.Buffer.Clear();
                 stream.CameraRevision = cameraRevision;
             }
+            if (stream.End != end) { stream.Buffer.Clear(); stream.End = end; }
             if (stream.HasSequence && unchecked((int)(sequence - stream.Sequence)) <= 0) return;
             stream.HasSequence = true; stream.Sequence = sequence;
             ReceivedPackets++;
@@ -353,27 +363,11 @@ namespace BackroomsPvP
             if (muteAll || muted.Contains(speaker)) return;
             var pcm = new byte[VoiceAudioBuffer.FrameBytes];
             reader.ReadBytesSafe(ref pcm, pcm.Length);
-            if (stream.Object == null) CreatePlayback(stream, speaker, channel);
-            if (camera) stream.Object.transform.position = cameraPosition;
+            if (stream.Object == null) stream.Object = VoicePlayback.Create("Voice " + speaker + " " + channel, transform, channel, stream.Buffer).gameObject;
+            if (camera || pipe) stream.Object.transform.position = at;
             stream.Buffer.Push(pcm);
             stream.LastPacket = Time.realtimeSinceStartupAsDouble;
             PlaybackPackets++;
-        }
-
-        private void CreatePlayback(Stream stream, ulong speaker, VoiceChannel channel)
-        {
-            stream.Object = new GameObject("Voice " + speaker + " " + channel);
-            stream.Object.transform.SetParent(transform, false);
-            var source = stream.Object.AddComponent<AudioSource>();
-            source.playOnAwake = false; source.loop = true; source.volume = 0.8f;
-            source.spatialBlend = channel == VoiceChannel.Proximity || channel == VoiceChannel.Camera ? 1 : 0;
-            source.rolloffMode = AudioRolloffMode.Linear; source.minDistance = 2;
-            source.maxDistance = VoiceRoutingPolicy.DefaultProximityRange;
-            stream.Object.AddComponent<VoicePlayback>().Buffer = stream.Buffer;
-            stream.Clip = AudioClip.Create("Voice carrier silence", VoiceAudioBuffer.SampleRate,
-                1, VoiceAudioBuffer.SampleRate, false);
-            source.clip = stream.Clip;
-            source.Play();
         }
 
         private void Update()
@@ -389,6 +383,12 @@ namespace BackroomsPvP
                 if (entry.Key.Item2 == VoiceChannel.Camera)
                 {
                     if (!TryGetCameraSpeaker(entry.Key.Item1, entry.Value.CameraRevision, out _)) entry.Value.Buffer.Clear();
+                    continue;
+                }
+                if (entry.Key.Item2 == VoiceChannel.Pipe)
+                {
+                    // It sounds at the opening, wherever its speaker walks, and the metal there trembles.
+                    if (Time.realtimeSinceStartupAsDouble - entry.Value.LastPacket < 0.1 && RoomTestRun.Active != null) RoomTestRun.Active.ShowPipeVoice(entry.Value.End);
                     continue;
                 }
                 foreach (var player in manager.SpawnManager.SpawnedObjectsList)
@@ -441,6 +441,7 @@ namespace BackroomsPvP
 
         private void OnDestroy()
         {
+            AudioSettings.OnAudioConfigurationChanged -= SoundDeviceChanged;
             Stopped(false);
             if (manager == null) return;
             manager.OnServerStarted -= Started; manager.OnClientStarted -= Started;

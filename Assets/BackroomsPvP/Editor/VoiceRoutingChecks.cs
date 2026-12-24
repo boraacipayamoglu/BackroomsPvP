@@ -69,6 +69,39 @@ namespace BackroomsPvP.Editor
                     speaker, Survivor(2, room), VoiceChannel.Radio), false, ref passed);
             }
 
+            // A voice out of a pipe (decision 135): a free survivor speaks into the other end, and everyone alive near the opening
+            // hears it, in whatever sector they stand.
+            Vector3 mouth = new Vector3(100, 1.45f, 40);
+            string[] pipe = { "11010000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000", "00000000" };
+            for (int source = 0; source < 8; source++)
+            for (int target = 0; target < 8; target++)
+                Pipe("pipe matrix " + source + " -> " + target, Profile(source, 10, 1), Profile(target, 100, 2), Vector3.up, pipe[source][target] == '1', ref passed);
+            VoiceParticipant Near(Vector3 from, int room = 3, int area = 3) => Survivor(2, room, area, new Vector3(mouth.x, 0.1f, mouth.z) + from);
+            var far = Survivor(1, 1, 1, new Vector3(-50, 0.1f, 20));
+            foreach (var way in new[] { Vector3.right, Vector3.back, new Vector3(0.6f, 0, 0.8f) })
+            {
+                Pipe("at 8 m", far, Near(way * 7.999f), mouth, true, ref passed);
+                Pipe("past 8 m", far, Near(way * 8.01f), mouth, false, ref passed);
+            }
+            foreach (var (room, area) in new[] { (1, 1), (2, 2), (3, 3), (0, -1) })
+                Pipe("a listener in sector " + room, far, Near(Vector3.right * 5, room, area), mouth, true, ref passed);
+            Pipe("the speaker's sector does not matter", Survivor(1, 0, -1, new Vector3(-50, 0, 20)), Near(Vector3.zero), mouth, true, ref passed);
+            Pipe("nobody hears themselves out of a pipe", Survivor(2, 1, 1, new Vector3(-50, 0, 20)), Near(Vector3.zero), mouth, false, ref passed);
+            Pipe("a listener at no place", far, Near(new Vector3(float.NaN, 0, 0)), mouth, false, ref passed);
+            Pipe("a listener infinitely far away", far, Near(new Vector3(0, 0, float.PositiveInfinity)), mouth, false, ref passed);
+            Pipe("an opening at no place", far, Near(Vector3.zero), new Vector3(100, 1.45f, float.NaN), false, ref passed);
+
+            // A knock rings for the same people, and for the one who knocked too. A height does not count, as for the voice.
+            const string rings = "11010000";
+            for (int target = 0; target < 8; target++)
+                Check("a ring for profile " + target, VoiceRoutingPolicy.HearsAtPipe(Profile(target, 100, 2), Vector3.up), rings[target] == '1', ref passed);
+            foreach (var way in new[] { Vector3.zero, Vector3.right * 7.999f, Vector3.back * 7.999f, new Vector3(5, 6, 5) })
+                Check("a ring heard at " + way, VoiceRoutingPolicy.HearsAtPipe(Near(way), mouth), true, ref passed);
+            foreach (var way in new[] { Vector3.right * 8.01f, new Vector3(6, 0, 6), new Vector3(float.NaN, 0, 0), new Vector3(0, 0, float.NegativeInfinity) })
+                Check("a ring not heard at " + way, VoiceRoutingPolicy.HearsAtPipe(Near(way), mouth), false, ref passed);
+            Check("a ring at no place", VoiceRoutingPolicy.HearsAtPipe(Near(Vector3.zero), new Vector3(float.NaN, 1.45f, 40)), false, ref passed);
+            Check("a pipe is not a channel of the direct voice", VoiceRoutingPolicy.CanReceive(speaker, Survivor(2, 2), VoiceChannel.Pipe), false, ref passed);
+
             Debug.Log("[BPVP-VOICE-POLICY] PASS checks=" + passed +
                       ". Policy only; microphone, packet routing and audio playback are not tested.");
         }
@@ -92,6 +125,11 @@ namespace BackroomsPvP.Editor
             bool expected, ref int passed)
         {
             Check(name, VoiceRoutingPolicy.CanReceive(sender, receiver, VoiceChannel.Proximity), expected, ref passed);
+        }
+
+        private static void Pipe(string name, VoiceParticipant sender, VoiceParticipant receiver, Vector3 mouth, bool expected, ref int passed)
+        {
+            Check(name, VoiceRoutingPolicy.HearsPipe(sender, receiver, mouth), expected, ref passed);
         }
 
         private static void Check(string name, bool actual, bool expected, ref int passed)

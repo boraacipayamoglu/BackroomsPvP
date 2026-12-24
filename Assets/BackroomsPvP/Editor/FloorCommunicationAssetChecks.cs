@@ -108,6 +108,29 @@ namespace BackroomsPvP.Editor
                 }
                 Check(!rooms.HasValidCommunication && !rooms.TryGetVoiceProfile(new Vector3(12, 0, 0), out room, out area) &&
                     room == 0 && area == -1, "four-sector candidate remains gated from the current room protocol");
+                // The new Floor 1 has no radio (decision 135): three sectors with an area each and no link at all. Each floor
+                // accepts only its own shape.
+                var threeRegions=new[]{regions[0],regions[1],regions[2]};
+                var newFloorChild=new GameObject("New floor's spatial frame");newFloorChild.transform.SetParent(root.transform,false);
+                var newFloorBounds=newFloorChild.AddComponent<RoomVoiceBounds>();newFloorBounds.ConfigureRegions(threeRegions);
+                bounds.ConfigureRegions(threeRegions);
+                rooms.NewFloorCommunication=asset;rooms.NewFloorVoiceBounds=newFloorBounds;
+                const string areas="{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3}],\"radioLinks\":[";
+                foreach(var (json,radio,silent,label) in new[]{
+                    (FloorCommunicationAssets.DefaultJson,true,false,"three sectors with a radio each"),
+                    (areas+"]}",false,true,"three sectors without a radio"),
+                    (areas+"{\"first\":1,\"second\":1}]}",false,false,"a radio in one sector only"),
+                    (areas+"{\"first\":1,\"second\":2}]}",false,false,"a radio between two sectors"),
+                    ("{\"roomIds\":[1,2,3],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2}],\"radioLinks\":[]}",false,false,"a sector without an area"),
+                    ("{\"roomIds\":[1,2,3,4],\"acousticRegions\":[{\"room\":1,\"area\":1},{\"room\":2,\"area\":2},{\"room\":3,\"area\":3},{\"room\":4,\"area\":4}],\"radioLinks\":[]}",false,false,"four sectors without a radio")})
+                {
+                    JsonUtility.FromJsonOverwrite(json,asset);asset.OnAfterDeserialize();
+                    Check(asset.TryGetDefinition(out _,out _),label+": valid authored data");
+                    Check(asset.TryGetPrototypeDefinition(out var withRadio)==radio && withRadio!=null==radio,label+": today's three sectors");
+                    Check(asset.TryGetNoRadioDefinition(3,out var withoutRadio)==silent && withoutRadio!=null==silent,label+": the shape without a radio");
+                    Check(rooms.TryGetCommunication(FloorLayouts.Base,out _)==radio,label+": today's Floor 1");
+                    Check(rooms.TryGetCommunication(FloorLayouts.NewFloorOne,out var newFloor)==silent && newFloor!=null==silent,label+": the new Floor 1");
+                }
                 JsonUtility.FromJsonOverwrite(FloorCommunicationAssets.DefaultJson,asset);asset.OnAfterDeserialize();
                 UnityEngine.Object.DestroyImmediate(asset);asset=null;
                 Check(!rooms.HasValidCommunication && !rooms.TryGetVoiceProfile(Vector3.zero,out room,out area) && room==0 && area==-1,"destroyed reference denied");

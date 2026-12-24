@@ -91,9 +91,15 @@ namespace BackroomsPvP
             RequireClueView(set, board, deal);
         }
 
+        // A place on the floor before a wall of the puzzle: x to the right, and so many metres away from it.
+        private static Vector3 Stand(Transform wall, float x, float away) { var p = wall.TransformPoint(x, 0, -away); p.y = 0.1f; return p; }
+
+        // Host: this player stands there.
+        private void Put(int player, Vector3 feet, string what) { RequireRoom(feet, what); Player(player).ResetForRunOnServer(feet); }
+
         private bool StepNewFloorClues()
         {
-            if (!command.StartsWith("clue-", StringComparison.Ordinal)) return false;
+            if (!command.StartsWith("clue-", StringComparison.Ordinal) || ClueBindingStep) return false;
             if (command == "clue-left-behind" && slot == 3 && !manager.IsListening) { Ack(); return true; }     // away
             var local = Local;
             if (Run == null || local == null) return true;
@@ -115,9 +121,7 @@ namespace BackroomsPvP
             for (int i = 0, b = 0, l = 0; i < StonePuzzleDeal.Symbols; i++) if (deal.Survives(i)) lives[l++] = i; else burns[b++] = i;
             Vector3 flames = set.Fire.TransformPoint(StoneSet.FireX, 0.5f, 0);
             Vector3 Home(int paper) => set.Fire.TransformPoint(StoneSet.PaperHome(paper));
-            Vector3 Stand(Transform wall, float x, float away) { var p = wall.TransformPoint(x, 0, -away); p.y = 0.1f; return p; }
             Vector3 left = Stand(set.Fire, -0.9f, 1), right = Stand(set.Fire, 0.5f, 1);
-            void Put(int player, Vector3 feet, string what) { RequireRoom(feet, what); Player(player).ResetForRunOnServer(feet); }
             void PutBeside(int player, Vector3 thing, string what) { Require(Beside(thing, out var feet), "a free place beside " + what + " at " + thing); Player(player).ResetForRunOnServer(feet); }
             void Take(StoneThing thing, Vector3 at, int paper = 0) { LookAt(local.PhysicalEye, at, out float yaw, out float pitch); local.SendTestStoneTake(thing, yaw, pitch, paper); }
             void Next() { clueStage++; clueStageAt = t; }

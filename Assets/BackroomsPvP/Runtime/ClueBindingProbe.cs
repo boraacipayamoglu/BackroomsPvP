@@ -10,9 +10,12 @@ namespace BackroomsPvP
     {
 #if UNITY_EDITOR || DEBUG
         private bool cluesRenamed;
+        // The other clue steps are the stone puzzle's (NewFloorCluesProbe.cs).
+        private bool ClueBindingStep => command is "clue-default" or "clue-rename" or "clue-retained" ||
+            command.StartsWith("clue-camera",StringComparison.Ordinal) || command.StartsWith("clue-spectate",StringComparison.Ordinal);
         private bool StepClueBinding()
         {
-            if(!command.StartsWith("clue-",StringComparison.Ordinal))return false;
+            if(!ClueBindingStep)return false;
             if(Local==null || Run==null || !Run.IsSpawned)return true;
             Local.SubmitTestInput(Vector2.zero,Run.CctvStationFacingYaw);
             if(!acted)
