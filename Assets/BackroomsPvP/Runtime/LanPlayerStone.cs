@@ -178,19 +178,21 @@ namespace BackroomsPvP
             if (curseUntil.Value != 0) curseUntil.Value = 0;
             if (stoneMark.Value != -1) stoneMark.Value = -1;
             if (!stoneHold.Value.Equals(default)) stoneHold.Value = default;
+            ResetCluesOnServer();
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void TakeStoneRpc(byte thing, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
+        private void TakeStoneRpc(byte thing, byte paper, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) || serverGate >= 0 ||
-                !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 || thing < (byte)StoneThing.Sheet || thing > (byte)StoneThing.ExitKey) return;
+                !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 || thing < (byte)StoneThing.Sheet || thing > (byte)StoneThing.Paper ||
+                paper >= StonePuzzleDeal.Symbols) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
             nextInteraction = now + InteractionInterval;
             var view = new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
             // The press that takes a thing starts nothing else until E has been let go.
-            if (RoomTestRun.Active != null && RoomTestRun.Active.TakeStoneThingOnServer(this, (StoneThing)thing, view)) stoneFinished = true;
+            if (RoomTestRun.Active != null && RoomTestRun.Active.TakeStoneThingOnServer(this, (StoneThing)thing, paper, view)) stoneFinished = true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
@@ -215,10 +217,10 @@ namespace BackroomsPvP
             if (lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
                 lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
             Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
-            stoneAim = set.Aim(run.Stones, carrying, stoneHold.Value.Act, new Ray(eye, look), transform.position, run.ExitLeaf, NetworkManager.ServerTime.Time);
+            stoneAim = set.Aim(run.Stones, carrying, stoneHold.Value.Act, new Ray(eye, look), transform.position, run.ExitLeaf, NetworkManager.ServerTime.Time, HotLeft);
             if (keys && keyboard.eKey.wasPressedThisFrame && stoneAim.Thing != StoneThing.None && !Cursed)
             {
-                TakeStoneRpc((byte)stoneAim.Thing, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
+                TakeStoneRpc((byte)stoneAim.Thing, (byte)stoneAim.Paper, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
                 stoneSpent = true;
             }
         }
@@ -275,13 +277,15 @@ namespace BackroomsPvP
             GUI.Box(new Rect(Screen.width * 0.5f - 190, Screen.height * 0.5f + 28, 380, 50), text);
         }
 
-        // Owner: what the survivor carries and how long the hand is cursed, among the round's lines.
+        // Owner: what the survivor carries and how long the hand is cursed or hot, among the round's lines.
         internal void DrawStoneState()
         {
             if (!IsOwner || !StoneAllowed) return;
             var carrying = RoomTestRun.Active.Carried(OwnerClientId);
-            if (carrying != StoneThing.None) GUILayout.Label("Carrying " + StoneSet.NameOf(carrying) + ". G puts it down.");
+            if (carrying == StoneThing.Glasses) GUILayout.Label("Wearing the glasses. G puts them down.");
+            else if (carrying != StoneThing.None) GUILayout.Label("Carrying " + StoneSet.NameOf(carrying) + ". G puts it down.");
             if (Cursed) GUILayout.Label("Your hand is cursed: " + Mathf.CeilToInt((float)CurseLeft) + " s");
+            if (HotLeft > 0) GUILayout.Label("Your hand is hot: " + Mathf.CeilToInt((float)HotLeft) + " s");
         }
 
 #if UNITY_EDITOR || DEBUG
@@ -296,9 +300,9 @@ namespace BackroomsPvP
         }
 
         // Test driver: a press of E on a thing, or of G.
-        public void SendTestStoneTake(StoneThing thing, float yaw, float pitch)
+        public void SendTestStoneTake(StoneThing thing, float yaw, float pitch, int paper = 0)
         {
-            if (Debug.isDebugBuild && IsOwner && IsSpawned) TakeStoneRpc((byte)thing, yaw, pitch, inputStamp, inputLifeEpoch);
+            if (Debug.isDebugBuild && IsOwner && IsSpawned) TakeStoneRpc((byte)thing, (byte)paper, yaw, pitch, inputStamp, inputLifeEpoch);
         }
 
         public void SendTestStonePut()

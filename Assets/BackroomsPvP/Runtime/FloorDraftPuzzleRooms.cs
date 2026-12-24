@@ -8,12 +8,12 @@ namespace BackroomsPvP
     // and the symbols hang on the east side of the block in Station 1; both have the directions of a wall place.
     public sealed partial class FloorDraftPuzzle
     {
-        public const float PutSeconds = 0.7f, TakeSeconds = 0.25f;
+        public const float PutSeconds = StoneRules.PaperSeconds, TakeSeconds = 0.25f;
         public double HotLeft => heat.HotLeft(Now);
         public int HeldPaper { get; private set; } = -1;
-        public const float FireX = -0.2f, FireY = 0.42f, FireZ = -0.2f, PaperSize = 0.3f, PaperStep = 0.4f;
+        public const float FireX = StoneSet.FireX, FireY = StoneSet.FireY, PaperSize = StoneSet.PaperSize, PaperStep = StoneSet.PaperStep;   // the game's places
         public const int TrailSize = StoneRules.TrailSize;
-        private const float TrailMetres = StoneRules.TrailMetres, TrailSeconds = StoneRules.TrailSeconds, TrailFade = StoneRules.TrailFade, BackSeconds = 0.6f, CrumbleSeconds = 0.8f, FireHalf = 1.25f, OnFloor = 0.012f;
+        private const float TrailMetres = StoneRules.TrailMetres, TrailSeconds = StoneRules.TrailSeconds, TrailFade = StoneRules.TrailFade, BackSeconds = 0.6f, CrumbleSeconds = 0.8f, FireHalf = StoneSet.FireHalf, OnFloor = StoneSet.PaperLift;
         // What is in the hand stands here in the view, drawn at half its size and distance: it looks the same and never goes into a wall.
         private static readonly Vector3 InView = new Vector3(0.27f, -0.2f, 0.62f); private const float InViewSize = 0.5f;
 
@@ -31,8 +31,7 @@ namespace BackroomsPvP
         private bool[] lying;                                                   // put down somewhere, not on its wall
         private HandHeat heat; private float reach, taken = 1; private Vector3 takenAt; private Quaternion takenTurn;
 
-        // Eight papers in two rows of four, in the order of the symbols: the order says nothing.
-        public static Vector3 PaperHome(int symbol) => new Vector3(FireX + (symbol % 4 - 1.5f) * PaperStep, symbol < 4 ? 1.72f : 1.3f, -0.015f);
+        public static Vector3 PaperHome(int symbol) => StoneSet.PaperHome(symbol);
 
         // The colour of a symbol on the wall of the colour room, as it is drawn now.
         public SymbolColour Seen(int symbol) => Carrying == Carried.Glasses && !Walker.Monster ? Deal.Colour(symbol) : SymbolColour.White;
@@ -77,9 +76,8 @@ namespace BackroomsPvP
             }
         }
 
-        // Where a paper lies in the fire: beside the others, as several can burn at once.
-        private static Vector3 InFire(int i) => new Vector3(FireX + (i % 4 - 1.5f) * 0.12f, FireY, FireZ - i * 0.004f);
-        private static Quaternion FireTurn(int i) => Quaternion.Euler(0, 0, i % 2 == 0 ? 12 : -9);
+        private static Vector3 InFire(int i) => StoneSet.InFire(i);
+        private static Quaternion FireTurn(int i) => StoneSet.FireTurn(i);
 
         // A paper in the fire burns, and then crumbles or comes back to its wall, glowing. Until then nothing tells which.
         private void AnimateFire(float dt)
@@ -115,7 +113,7 @@ namespace BackroomsPvP
             }
             if (fireLight != null) fireLight.intensity = FireLight * (0.85f + 0.3f * Mathf.PerlinNoise(now * 4, 0.5f));
         }
-        public const float FireLight = 5;
+        public const float FireLight = StoneSet.FireLight;
 
         private void Tint(Renderer look, Color colour, Color glowing)
         {
@@ -167,7 +165,7 @@ namespace BackroomsPvP
         private Target AtFire(Ray ray, Vector3 body)
         {
             if (!AtWall(fire, FireHalf, WallTop, ray, body) || !Hit(fire, ray, out var on)) return default;
-            if (on.y < 0.95f && Mathf.Abs(on.x - FireX) < 0.65f)
+            if (on.y < StoneSet.FlamesTop && Mathf.Abs(on.x - FireX) < StoneSet.FlamesHalf)
             {
                 if (HotLeft > 0) return new Target { Line = $"Your hand is hot. It cools down in {Math.Ceiling(HotLeft):0} s." };
                 if (Carrying == Carried.Paper) return new Target { Act = Act.PutPaper, A = HeldPaper, Seconds = PutSeconds, Line = "Hold E to put the paper into the fire" };

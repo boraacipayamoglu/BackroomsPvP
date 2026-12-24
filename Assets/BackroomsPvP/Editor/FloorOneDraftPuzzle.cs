@@ -11,7 +11,7 @@ namespace BackroomsPvP.Editor
     {
         internal static readonly Color SymbolRed = new Color(1f, 0.35f, 0.2f), SymbolBlue = new Color(0.35f, 0.65f, 1f);
         private const float Square = FloorDraftPuzzle.SquareSize, Strip = FloorDraftPuzzle.StripSize, HalfSheet = FloorDraftPuzzle.SheetSize / 2;
-        private const float SymbolSize = 0.17f, SymbolLine = 0.02f;
+        private const float SymbolSize = 0.17f, SymbolLine = 0.02f, WallSymbolSize = 0.33f, WallSymbolLine = 0.036f;
 
         private static void BuildPuzzle(FloorOneMap map, Transform puzzle)
         {
@@ -24,8 +24,8 @@ namespace BackroomsPvP.Editor
             BuildSheet(puzzle); BuildFire(map, puzzle); BuildColours(map, puzzle); BuildGlasses(puzzle); BuildTrail(puzzle);
         }
 
-        // The game's saved floor: the pieces of part 1 of the stone puzzle in the game (the five walls, the sheet and the marks
-        // of the trail) and the list of them. RoomStonePuzzle and StoneView show, hide and move them.
+        // The game's saved floor: the pieces of the stone puzzle in the game and the list of them. StoneView and StoneRoomsView
+        // show, hide and move them.
         private static void BuildGamePuzzle(FloorOneMap map, Transform puzzle)
         {
             var set = puzzle.gameObject.AddComponent<StoneSet>();
@@ -35,10 +35,15 @@ namespace BackroomsPvP.Editor
                 set.Places[i] = WallPlace(map, puzzle, "Stone place " + i, map.stones[i], out bool dark);
                 BuildStonePlace(set.Places[i], dark, 31 + i);
             }
-            BuildSheet(puzzle); BuildTrail(puzzle);
+            BuildSheet(puzzle); BuildFire(map, puzzle); BuildColours(map, puzzle); BuildGlasses(puzzle); BuildTrail(puzzle);
             set.Sheet = puzzle.Find("Sheet"); set.Trail = puzzle.Find("Trail");
+            set.Fire = puzzle.Find("Fire"); set.Colours = puzzle.Find("Colours"); set.Glasses = puzzle.Find("Glasses"); set.Hand = puzzle.Find("Hand");
+            set.WallSymbols = Enumerable.Range(0, StonePuzzleDeal.Symbols).Select(s => SymbolMesh(s, WallSymbolSize, WallSymbolLine)).ToArray();
+            set.WallWhite = wallWhite; set.WallRed = wallRed; set.WallBlue = wallBlue;
+            set.PaperWaiting = paperWaiting; set.PaperBurning = paperBurning; set.PaperGlowing = paperGlowing;
             set.PlaceNames = map.stones.Select(s => s.n).ToArray();
             set.Spots = map.OpenItems().Select(i => new Vector3(i.at[0], 0, i.at[1])).ToArray();
+            set.SpotNames = set.Spots.Select(at => map.RoomAt(FloorOneMap.CellAt(at)).n).ToArray();
             set.Symbols = Enumerable.Range(0, StonePuzzleDeal.Symbols).Select(s => SymbolMesh(s, SymbolSize, SymbolLine)).ToArray();
             set.Red = Paper("Symbol red", SymbolRed, 0.9f); set.Blue = Paper("Symbol blue", SymbolBlue, 0.9f);
             set.DarkRooms = map.rooms.Where(r => r.light == "dark").Select(r => Rect.MinMaxRect(r.r[0], r.r[1], r.r[2], r.r[3])).ToArray();

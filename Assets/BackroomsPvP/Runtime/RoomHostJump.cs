@@ -15,23 +15,26 @@ namespace BackroomsPvP
         private static readonly Key[] HostJumpKeyList =
             { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit0, Key.Digit9 };
         private const float HostJumpEye = 1.6f;
-        private int hostJumpCamera = -1;
+        private int hostJumpCamera = -1, hostJumpStone = -1;
+        private StonePuzzleDeal hostJumpDeal;
         private string hostJumpNote = "";
         private bool hostStoneAnswer;        // P
 
-        internal string HostJumpHelp => "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
-            (StoneSetShown != null ? "\n9 the sheet, then the stone wall, P the answer" : "") +
-            (hostJumpNote.Length > 0 ? "\n" + hostJumpNote : "") + HostStoneAnswer;
+        // The answer takes the place of the key list: a low window has no room for both.
+        internal string HostJumpHelp => (HostStoneAnswer ?? "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
+            (StoneSetShown != null ? "\n9 fire, glasses, symbols, sheet, stone wall; P the answer" : "")) + (hostJumpNote.Length > 0 ? "\n" + hostJumpNote : "");
 
-        // Everything the missing clues would tell, for a try of the puzzle before the fire room and the colour room are in the game.
+        // For a try of the puzzle without its clues, and without a search for the two things in the 15 item places.
         private string HostStoneAnswer
         {
             get
             {
-                var set = StoneSetShown;
-                if (!hostStoneAnswer || set == null || stoneDeal == null || !stones.Value.Active) return "";
-                return "\nAnswer: the stones are in " + set.PlaceNames[stoneDeal.Place] + ";\ncut column " + (stoneDeal.Column + 1) + " from the left, row " +
-                    (stoneDeal.Row + 1) + " from the top";
+                var set = StoneSetShown; var board = stones.Value;
+                if (!hostStoneAnswer || set == null || stoneDeal == null || !board.Active) return null;
+                string Lies(string what, StoneThing thing, Vector3 at, int spot) => board.Lies(thing) && (at - set.Spot(spot)).sqrMagnitude < 0.01f ? what + set.SpotNames[spot] + ". " : "";
+                string things = Lies("Glasses: ", StoneThing.Glasses, board.GlassesAt, stoneDeal.GlassesSpot) + Lies("Rolled sheet: ", StoneThing.Sheet, board.SheetAt, stoneDeal.SheetSpot);
+                return "Answer: " + set.PlaceNames[stoneDeal.Place] + ", column " + (stoneDeal.Column + 1) + ", row " + (stoneDeal.Row + 1) + " (from the top left)" +
+                    (things.Length > 0 ? "\n" + things : "") + "\n9 the next place, P the test keys again";
             }
         }
 
@@ -109,21 +112,28 @@ namespace BackroomsPvP
                 }
                 case HostJump.Stones:
                 {
-                    // To the rolled sheet while it lies somewhere, and to the stone wall after that.
+                    // Each press goes to the puzzle's next place, in the order of the work: the fire, the glasses, the symbols,
+                    // the rolled sheet, the stone wall. A thing that somebody carries or has used is left out.
                     var set = StoneSetShown; var board = stones.Value;
                     if (set == null || stoneDeal == null || !board.Active) { name = "the stone puzzle (this floor has none)"; return false; }
-                    if (board.Lies(StoneThing.Sheet))
+                    if (hostJumpDeal != stoneDeal) { hostJumpDeal = stoneDeal; hostJumpStone = -1; }
+                    hostJumpStone = (hostJumpStone + 1) % 5;
+                    if (hostJumpStone == 1 && !board.Lies(StoneThing.Glasses) || hostJumpStone == 3 && !board.Lies(StoneThing.Sheet)) hostJumpStone++;
+                    if (hostJumpStone == 1 || hostJumpStone == 3)
                     {
                         // Beside it, on the first of eight sides with room for a body.
-                        name = "the rolled sheet"; look = board.SheetAt + Vector3.up * 0.4f;
+                        var thing = hostJumpStone == 1 ? StoneThing.Glasses : StoneThing.Sheet; var at = hostJumpStone == 1 ? board.GlassesAt : board.SheetAt;
+                        name = StoneSet.NameOf(thing); look = at + Vector3.up * (hostJumpStone == 1 ? 0.2f : 0.4f);
                         for (int turn = 0; turn < 8; turn++)
                         {
-                            feet = board.SheetAt + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f;
+                            feet = at + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f;
                             if (HostJumpFree(ref feet)) return true;
                         }
                         return false;
                     }
-                    else { var wall = set.Places[stoneDeal.Place]; name = "the stone wall"; feet = wall.TransformPoint(0, 0.1f, -1.2f); look = wall.TransformPoint(0, 1.2f, 0); }
+                    var wall = hostJumpStone == 0 ? set.Fire : hostJumpStone == 2 ? set.Colours : set.Places[stoneDeal.Place];
+                    name = hostJumpStone == 0 ? "the fire" : hostJumpStone == 2 ? "the symbols" : "the stone wall";
+                    feet = wall.TransformPoint(0, 0.1f, -1.2f); look = wall.TransformPoint(0, hostJumpStone == 2 ? 1.5f : 1.2f, 0);
                     break;
                 }
                 default:

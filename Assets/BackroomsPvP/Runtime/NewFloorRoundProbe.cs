@@ -170,8 +170,11 @@ namespace BackroomsPvP
                     break;
                 case "floor-host-jumps":
                 {
-                    // The host's test keys: each jump lands the host at its place, facing the thing, and moves nobody else.
+                    // The host's test keys: each jump lands the host at its place, facing the thing, and moves nobody else. The last
+                    // one, 9, goes on with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall.
                     const float each = 0.7f;
+                    int jumps = RoomTestRun.HostJumpNames.Length + 4;
+                    RoomTestRun.HostJump To(int step) => (RoomTestRun.HostJump)Mathf.Min(step, (int)RoomTestRun.HostJump.Stones);
                     if (slot != 0)
                     {
                         if (!acted) { acted = true; Require(!Run.TryHostJump(RoomTestRun.HostJump.Seat), "only the host jumps"); }
@@ -183,14 +186,15 @@ namespace BackroomsPvP
                         acted = true; jumpStep = -1;
                         for (int i = 1; i < 4; i++) jumpOthers[i] = Player(i).transform.position;
                     }
-                    int at = Mathf.Min((int)(Elapsed / each), RoomTestRun.HostJumpNames.Length);
+                    int at = Mathf.Min((int)(Elapsed / each), jumps);
                     if (jumpStep >= 0 && at > jumpStep)
                     {
-                        string name = RoomTestRun.HostJumpNames[jumpStep];
-                        var (feet, look) = JumpPlace(floor, (RoomTestRun.HostJump)jumpStep);
+                        string name = RoomTestRun.HostJumpNames[(int)To(jumpStep)] + " (press " + (jumpStep + 1) + ")";
+                        var (feet, look) = JumpPlace(floor, To(jumpStep), jumpStep - (int)RoomTestRun.HostJump.Stones);
                         var body = Player(0).transform.position;
-                        // The host lands 0.9 m beside the rolled sheet, on a side with room: at most 1.3 m from the place north of it.
-                        Require(Vector2.Distance(new Vector2(body.x, body.z), new Vector2(feet.x, feet.z)) < ((RoomTestRun.HostJump)jumpStep == RoomTestRun.HostJump.Stones ? 1.85f : 0.3f) && body.y < 0.5f,
+                        // The host lands 0.9 m beside the glasses and the rolled sheet, on a side with room: at most 1.8 m from the place north of them.
+                        bool beside = jumpStep == (int)RoomTestRun.HostJump.Stones + 1 || jumpStep == (int)RoomTestRun.HostJump.Stones + 3;
+                        Require(Vector2.Distance(new Vector2(body.x, body.z), new Vector2(feet.x, feet.z)) < (beside ? 1.85f : 0.3f) && body.y < 0.5f,
                             "the host stands at " + name + ": " + body + ", not " + feet);
                         var flat = look - body; flat.y = 0;
                         if (flat.magnitude > 0.5f)
@@ -199,10 +203,9 @@ namespace BackroomsPvP
                         for (int i = 1; i < 4; i++)
                             Require(Vector3.Distance(Player(i).transform.position, jumpOthers[i]) < 0.05f, "player " + i + " stays where they are at " + name);
                     }
-                    if (at > jumpStep && at < RoomTestRun.HostJumpNames.Length)
-                        Require(Run.TryHostJump((RoomTestRun.HostJump)at), "the host jumps to " + RoomTestRun.HostJumpNames[at]);
+                    if (at > jumpStep && at < jumps) Require(Run.TryHostJump(To(at)), "the host jumps to " + RoomTestRun.HostJumpNames[(int)To(at)]);
                     jumpStep = at;
-                    if (at < RoomTestRun.HostJumpNames.Length) return true;
+                    if (at < jumps) return true;
                     break;
                 }
                 case "floor-place-station":
@@ -369,7 +372,7 @@ namespace BackroomsPvP
 
         // A room has a ceiling (the rock between the rooms has none), floor under the feet and room for a body.
         // Where each of the host's test keys must land and what the host must face there, worked out from the round's things.
-        private (Vector3 feet, Vector3 look) JumpPlace(JourneyFloorLayout floor, RoomTestRun.HostJump to)
+        private (Vector3 feet, Vector3 look) JumpPlace(JourneyFloorLayout floor, RoomTestRun.HostJump to, int again)
         {
             var devices = Run.Devices;
             switch (to)
@@ -398,8 +401,13 @@ namespace BackroomsPvP
                     return (eye.position + eye.forward * ((eye.position.y - 1) / -eye.forward.y), eye.position);
                 }
                 case RoomTestRun.HostJump.Stones:
-                    Require(Run.Stones.Lies(StoneThing.Sheet), "the rolled sheet lies somewhere at the start");
-                    return (Run.Stones.SheetAt + Vector3.forward * 0.9f, Run.Stones.SheetAt);
+                {
+                    var set = floor.Stones; var board = Run.Stones;
+                    Require(board.Lies(StoneThing.Glasses) && board.Lies(StoneThing.Sheet), "the glasses and the rolled sheet lie somewhere at the start");
+                    if (again == 1 || again == 3) { var thing = again == 1 ? board.GlassesAt : board.SheetAt; return (thing + Vector3.forward * 0.9f, thing); }
+                    var wall = again == 0 ? set.Fire : again == 2 ? set.Colours : set.Places[Run.TestStoneDeal.Place];
+                    return (wall.TransformPoint(0, 0, -1.2f), wall.position);
+                }
                 default:
                     Require(floor.TryGetEntry(Run.Lobby, ids[0], out var start), "the host's entry");
                     return (start, start);

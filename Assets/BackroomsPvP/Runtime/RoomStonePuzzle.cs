@@ -18,21 +18,34 @@ namespace BackroomsPvP
         public uint Columns, Rows;           // the symbols along the top and the left side, three bits each
         public ulong Holes;                  // the squares cut out: bit row * 8 + column
         public double StuckUntil;            // the host's clock
-        public ulong SheetCarrier, KeyCarrier;
-        public Vector3 SheetAt, KeyAt;       // where the rolled sheet and the key lie
+        public ulong SheetCarrier, KeyCarrier, GlassesCarrier;
+        public Vector3 SheetAt, KeyAt, GlassesAt;   // where the rolled sheet, the key and the glasses lie
+        public uint Wall;                    // the white symbols of the colour room in their order, three bits each. No colour: LanPlayerClues.cs
+        public StonePapers Papers;           // the fire room's
         // The hands at the sheet, for every computer's picture.
         public StoneAct Act; public byte A, B; public ulong Doer; public double Began;
 
-        public int ColumnSymbol(int column) => (int)(Columns >> column * 3 & 7);
-        public int RowSymbol(int row) => (int)(Rows >> row * 3 & 7);
+        public readonly int ColumnSymbol(int column) => (int)(Columns >> column * 3 & 7);
+        public readonly int RowSymbol(int row) => (int)(Rows >> row * 3 & 7);
+        public readonly int WallSymbol(int slot) => (int)(Wall >> slot * 3 & 7);
         private static bool OnSheet(int column, int row) => column >= 0 && column < StonePuzzleDeal.Symbols && row >= 0 && row < StonePuzzleDeal.Symbols;
-        public bool IsCut(int column, int row) => OnSheet(column, row) && (Holes & 1ul << row * 8 + column) != 0;
-        public bool CanCut(int column, int row) => Sheet == SheetState.OnFloor && !CutThisTime && OnSheet(column, row) && !IsCut(column, row);
-        public StoneThing Carried(ulong client) => !Active || client == Nobody ? StoneThing.None :
-            SheetCarrier == client ? StoneThing.Sheet : KeyCarrier == client ? StoneThing.ExitKey : StoneThing.None;
-        // The thing lies somewhere and nobody carries it.
-        public bool Lies(StoneThing thing) => Active && (thing == StoneThing.Sheet ? Sheet == SheetState.Away && SheetCarrier == Nobody :
-            thing == StoneThing.ExitKey && KeyOut && KeyCarrier == Nobody);
+        public readonly bool IsCut(int column, int row) => OnSheet(column, row) && (Holes & 1ul << row * 8 + column) != 0;
+        public readonly bool CanCut(int column, int row) => Sheet == SheetState.OnFloor && !CutThisTime && OnSheet(column, row) && !IsCut(column, row);
+        public readonly StoneThing Carried(ulong client) => !Active || client == Nobody ? StoneThing.None :
+            SheetCarrier == client ? StoneThing.Sheet : KeyCarrier == client ? StoneThing.ExitKey : GlassesCarrier == client ? StoneThing.Glasses :
+            CarriedPaper(client) >= 0 ? StoneThing.Paper : StoneThing.None;
+        // The paper in this survivor's hand, or -1.
+        public readonly int CarriedPaper(ulong client)
+        {
+            if (Active && client != Nobody)
+                for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
+                    if (Papers[i].Place == PaperPlace.Hand && Papers[i].Carrier == client) return i;
+            return -1;
+        }
+        // The thing lies somewhere and nobody carries it. A paper on its wall does not lie there.
+        public readonly bool Lies(StoneThing thing, int paper = 0) => Active && (thing == StoneThing.Sheet ? Sheet == SheetState.Away && SheetCarrier == Nobody :
+            thing == StoneThing.ExitKey ? KeyOut && KeyCarrier == Nobody : thing == StoneThing.Glasses ? GlassesCarrier == Nobody :
+            thing == StoneThing.Paper && Papers[paper].Place == PaperPlace.Floor);
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
@@ -44,20 +57,23 @@ namespace BackroomsPvP
             serializer.SerializeValue(ref SheetCarrier); serializer.SerializeValue(ref KeyCarrier); serializer.SerializeValue(ref SheetAt);
             serializer.SerializeValue(ref KeyAt); serializer.SerializeValue(ref Act); serializer.SerializeValue(ref A);
             serializer.SerializeValue(ref B); serializer.SerializeValue(ref Doer); serializer.SerializeValue(ref Began);
+            serializer.SerializeValue(ref GlassesCarrier); serializer.SerializeValue(ref GlassesAt); serializer.SerializeValue(ref Wall);
+            Papers.NetworkSerialize(serializer);
         }
 
-        public bool Equals(StoneBoard o) => Active == o.Active && RedIsColumns == o.RedIsColumns && CutThisTime == o.CutThisTime && Solved == o.Solved &&
+        public readonly bool Equals(StoneBoard o) => Active == o.Active && RedIsColumns == o.RedIsColumns && CutThisTime == o.CutThisTime && Solved == o.Solved &&
             ExitOpen == o.ExitOpen && KeyInWall == o.KeyInWall && KeyOut == o.KeyOut && Pipe == o.Pipe && Sheet == o.Sheet && Column == o.Column &&
             Row == o.Row && Columns == o.Columns && Rows == o.Rows && Holes == o.Holes && StuckUntil == o.StuckUntil && SheetCarrier == o.SheetCarrier &&
             KeyCarrier == o.KeyCarrier && SheetAt.Equals(o.SheetAt) && KeyAt.Equals(o.KeyAt) && Act == o.Act && A == o.A && B == o.B && Doer == o.Doer &&
-            Began == o.Began;
+            Began == o.Began && GlassesCarrier == o.GlassesCarrier && GlassesAt.Equals(o.GlassesAt) && Wall == o.Wall && Papers.Equals(o.Papers);
     }
 
     // What the host tells a survivor's own computer when a held E is done.
     public enum StoneNews : byte { None, NothingHere, PipeOut, WrongStone, RightStone }
 
     // The stone puzzle of the shown floor in a round (Docs/StonePuzzlePlan.md, decision 133). The host deals, checks every
-    // held E in its physics step and publishes one board; each computer draws the pieces from that board (StoneView.cs).
+    // held E in its physics step and publishes one board; each computer draws the pieces from that board (StoneView.cs and
+    // StoneRoomsView.cs). RoomStoneClues.cs holds the fire, the glasses and the carried things.
     public sealed partial class RoomTestRun
     {
         private readonly NetworkVariable<StoneBoard> stones = new NetworkVariable<StoneBoard>(default,
@@ -111,8 +127,7 @@ namespace BackroomsPvP
         private void DestroyStones()
         {
             stones.OnValueChanged -= StonesChanged;
-            if (stoneView != null) stoneView.Dispose();
-            stoneView = null; stoneViewSet = null;
+            ShowStoneSet(null);
         }
 
         // The right stone came out: everyone hears the alarm, the monster too. It does not say where (decision 133).
@@ -146,7 +161,7 @@ namespace BackroomsPvP
             var set = StoneSetShown;
             if (set == null)
             {
-                stoneDeal = null; stoneWall = null;
+                stoneDeal = null; stoneWall = null; stoneFire = null;
                 if (stones.Value.Active) stones.Value = default;
                 return;
             }
@@ -160,15 +175,17 @@ namespace BackroomsPvP
 #endif
             stoneDeal = StonePuzzleDeal.Create(seed, StoneRules.Spots);
             stoneWall = new StoneWallRules(stoneDeal);
+            stoneFire = new FireRules(stoneDeal);
             var board = new StoneBoard
             {
                 Active = true, RedIsColumns = stoneDeal.RedIsColumns, SheetCarrier = StoneBoard.Nobody, KeyCarrier = StoneBoard.Nobody,
-                Doer = StoneBoard.Nobody, SheetAt = set.Spot(stoneDeal.SheetSpot),
+                Doer = StoneBoard.Nobody, SheetAt = set.Spot(stoneDeal.SheetSpot), GlassesCarrier = StoneBoard.Nobody, GlassesAt = set.Spot(stoneDeal.GlassesSpot),
             };
             for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
             {
                 board.Columns |= (uint)stoneDeal.ColumnSymbol(i) << i * 3;
                 board.Rows |= (uint)stoneDeal.RowSymbol(i) << i * 3;
+                board.Wall |= (uint)stoneDeal.WallSymbol(i) << i * 3;
             }
             stones.Value = board;
         }
@@ -177,8 +194,9 @@ namespace BackroomsPvP
             AssignedRole(player.OwnerClientId) == VoiceRole.Survivor;
 
         // What the rules allow this survivor now; reach and aim come after.
-        private bool StoneAllowedOnServer(in StoneBoard board, ulong client, StoneAct act, int a, int b, double now)
+        private bool StoneAllowedOnServer(in StoneBoard board, LanPlayer player, StoneAct act, int a, int b, double now)
         {
+            ulong client = player.OwnerClientId;
             switch (act)
             {
                 case StoneAct.Search: return board.Pipe == 0;
@@ -188,17 +206,20 @@ namespace BackroomsPvP
                 case StoneAct.TakeDown: return board.Sheet == SheetState.Hanging && !board.Solved;
                 case StoneAct.Pull: return board.Sheet == SheetState.Hanging && !board.Solved && stoneWall.IsCut(a, b) && stoneWall.StuckLeft(now) <= 1e-9;
                 case StoneAct.OpenExit: return board.KeyCarrier == client && !board.ExitOpen && ExitLeaf != null;
+                case StoneAct.PutPaper: return board.CarriedPaper(client) >= 0 && !player.HotOnServer(now);
                 default: return false;
             }
         }
 
-        // The host, every physics step: each survivor's held E at the puzzle, the trail of a cursed hand and the map's mark.
+        // The host, every physics step: each survivor's held E at the puzzle, the papers in the fire, the trail of a cursed
+        // hand, the map's mark and who is told the colours.
         private void StepStonesOnServer(float dt)
         {
             var set = StoneSetShown;
             if (set == null || stoneWall == null || !stones.Value.Active || !PvpRunning || !GameplayOpen || NetworkManager.ShutdownInProgress) return;
             double now = NetworkManager.ServerTime.Time;
             var board = stones.Value;
+            StepFireOnServer(ref board, now);
             stonePlayers.Clear(); stoneWishes.Clear();
             LanPlayer monster = null;
             var clients = NetworkManager.ConnectedClientsList;
@@ -210,7 +231,7 @@ namespace BackroomsPvP
                 ushort wish = StoneSurvivor(player) ? player.StoneWishOnServer() : (ushort)0;
                 StoneRules.Unpack(wish, out var act, out int a, out int b);
                 bool reaches = act != StoneAct.None && set.Reaches(board, act, a, b, player.ServerView, player.transform.position, ExitLeaf);
-                if (act != StoneAct.None && !(StoneAllowedOnServer(board, player.OwnerClientId, act, a, b, now) && reaches)) wish = 0;
+                if (act != StoneAct.None && !(StoneAllowedOnServer(board, player, act, a, b, now) && reaches)) wish = 0;
                 stonePlayers.Add(player); stoneWishes.Add(wish);
             }
             // One pair of hands at the sheet: whoever has them there keeps them; otherwise the first who asks.
@@ -232,7 +253,7 @@ namespace BackroomsPvP
                 if (held >= StoneRules.Seconds(act) - 0.0001f)
                 {
                     // Another survivor's act in this same step may have changed what the rules allow: then this one does nothing.
-                    player.EndStoneHoldOnServer(StoneAllowedOnServer(board, player.OwnerClientId, act, a, b, now) ?
+                    player.EndStoneHoldOnServer(StoneAllowedOnServer(board, player, act, a, b, now) ?
                         DoStoneOnServer(set, ref board, player, act, a, b, now) : StoneNews.None);
                     continue;
                 }
@@ -247,6 +268,7 @@ namespace BackroomsPvP
                 var player = stonePlayers[p];
                 bool survivor = StoneSurvivor(player);
                 player.SetStoneMarkOnServer(survivor && HasFloorMap(player.OwnerClientId) && !player.CursedOnServer ? stoneDeal.Place : -1);
+                player.SetStoneColoursOnServer(StoneColoursFor(board, player));
                 // A cursed hand leaves a mark every metre. Only the monster's computer gets it.
                 if (player.LeavesMarkOnServer(survivor, now, out var mark) && monster != null) monster.ShowTrailMarkOnServer(mark);
             }
@@ -290,74 +312,36 @@ namespace BackroomsPvP
                     // The key stays in the lock. The open exit starts the 120 seconds (decision 133).
                     board.ExitOpen = true; board.KeyCarrier = StoneBoard.Nobody; board.KeyOut = false;
                     break;
+                case StoneAct.PutPaper:
+                    PutPaperOnServer(ref board, player, now);
+                    break;
             }
             return StoneNews.None;
         }
 
-        // A press of E on a thing that lies there. One thing at a time; a cursed hand takes nothing.
-        internal bool TakeStoneThingOnServer(LanPlayer player, StoneThing thing, Ray view)
+        private void ShowStoneSet(StoneSet set)
         {
-            var set = StoneSetShown;
-            var board = stones.Value;
-            if (!IsServer || set == null || stoneWall == null || !PvpRunning || !GameplayOpen || !StoneSurvivor(player) || player.CursedOnServer ||
-                board.Carried(player.OwnerClientId) != StoneThing.None || set.Sees(board, thing, view, player.transform.position, StoneSet.Slack / 2) < 0) return false;
-            if (thing == StoneThing.Sheet) board.SheetCarrier = player.OwnerClientId;
-            else { board.KeyCarrier = player.OwnerClientId; board.KeyInWall = false; }
-            stones.Value = board;
-            return true;
-        }
-
-        // G: the carried thing goes to the floor under the feet.
-        internal bool PutStoneThingDownOnServer(LanPlayer player) =>
-            IsServer && PvpRunning && GameplayOpen && StoneSurvivor(player) && DropStoneThingOnServer(player.OwnerClientId, player.transform.position);
-
-        // Wherever its carrier is caught, is eliminated or leaves, the thing lies on the spot (decision 133).
-        private bool DropStoneThingOnServer(ulong owner, Vector3 feet)
-        {
-            var board = stones.Value;
-            var thing = board.Carried(owner);
-            if (!IsServer || thing == StoneThing.None) return false;
-            var floor = Physics.Raycast(feet + Vector3.up * 0.5f, Vector3.down, out var hit, 4, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? hit.point : feet;
-            if (thing == StoneThing.Sheet) { board.SheetCarrier = StoneBoard.Nobody; board.SheetAt = floor; }
-            else { board.KeyCarrier = StoneBoard.Nobody; board.KeyAt = floor + Vector3.up * 0.03f; }
-            stones.Value = board;
-            return true;
+            if (set == stoneViewSet) return;
+            if (stoneView != null) { stoneView.Dispose(); stoneRooms.Dispose(); }
+            stoneView = set != null ? new StoneView(set) : null; stoneRooms = set != null ? new StoneRoomsView(set) : null;
+            stoneViewSet = set;
         }
 
         // Every computer, every frame: the pieces stand as the board says.
         private void UpdateStoneView()
         {
-            var set = StoneSetShown;
-            if (set != stoneViewSet)
-            {
-                if (stoneView != null) stoneView.Dispose();
-                stoneView = set != null ? new StoneView(set) : null; stoneViewSet = set;
-            }
+            ShowStoneSet(StoneSetShown);
             if (stoneView == null) return;
             var board = PvpRunning ? stones.Value : default;
-            LanPlayer doer = null, local = null;
+            LanPlayer doer = board.Active ? PlayerShown(board.Doer) : null, local = null;
             var manager = NetworkManager;
             if (manager != null && manager.SpawnManager != null)
             {
-                if (board.Active && board.Doer != StoneBoard.Nobody) doer = StoneDoerShown(manager, board.Doer);
                 var own = manager.SpawnManager.GetLocalPlayerObject();
                 if (own != null) local = own.GetComponent<LanPlayer>();
             }
             stoneView.Show(board, manager.ServerTime.Time, Time.deltaTime, doer != null ? doer.transform.position : (Vector3?)null,
                 local != null ? local.StoneAimShown : default);
-        }
-
-        // The player whose hands are at the sheet, on this computer. Only the host may ask Netcode for another
-        // client's player object, so every computer looks among the objects it knows, and only when the hands change.
-        private LanPlayer stoneDoerShown; private ulong stoneDoerId = StoneBoard.Nobody; private double stoneDoerSearched;
-        private LanPlayer StoneDoerShown(NetworkManager manager, ulong client)
-        {
-            if (stoneDoerShown != null && stoneDoerShown.IsSpawned && stoneDoerId == client) return stoneDoerShown;
-            if (stoneDoerId == client && Time.unscaledTimeAsDouble < stoneDoerSearched + 0.2) return null;
-            stoneDoerShown = null; stoneDoerId = client; stoneDoerSearched = Time.unscaledTimeAsDouble;
-            foreach (var body in manager.SpawnManager.SpawnedObjects.Values)
-                if (body.OwnerClientId == client && body.TryGetComponent<LanPlayer>(out var player)) { stoneDoerShown = player; break; }
-            return stoneDoerShown;
         }
 
         internal void ShowTrailMark(Vector3 at)

@@ -21,17 +21,19 @@ namespace BackroomsPvP.Editor
             Fire(Check);
             Drawings(Check);
             Wishes(Check);
+            FirePlaces(Check);
             Debug.Log("[BPVP-STONE-PUZZLE] PASS checks=" + checks);
         }
 
         // What a player's computer sends while E is held at the puzzle (StoneRules.Pack).
         private static void Wishes(Action<bool, string> Check)
         {
-            var seconds = new[] { 0f, 3, 1, 3, 3, 1.5f, 1.5f, 1 };
-            for (int act = 0; act <= (int)StoneAct.OpenExit; act++)
+            var seconds = new[] { 0f, 3, 1, 3, 3, 1.5f, 1.5f, 1, 0.7f };
+            for (int act = 0; act <= (int)StoneAct.PutPaper; act++)
                 Check(StoneRules.Seconds((StoneAct)act) == seconds[act], "E is held " + seconds[act] + " s for " + (StoneAct)act);
             Check(StoneRules.AtSheet(StoneAct.LayDown) && StoneRules.AtSheet(StoneAct.Cut) && StoneRules.AtSheet(StoneAct.HangUp) && StoneRules.AtSheet(StoneAct.TakeDown) &&
-                StoneRules.AtSheet(StoneAct.Pull) && !StoneRules.AtSheet(StoneAct.Search) && !StoneRules.AtSheet(StoneAct.OpenExit) && !StoneRules.AtSheet(StoneAct.None),
+                StoneRules.AtSheet(StoneAct.Pull) && !StoneRules.AtSheet(StoneAct.Search) && !StoneRules.AtSheet(StoneAct.OpenExit) && !StoneRules.AtSheet(StoneAct.PutPaper) &&
+                !StoneRules.AtSheet(StoneAct.None),
                 "five acts have the hands on the sheet");
             int wishes = 0;
             for (int wish = 0; wish <= ushort.MaxValue; wish++)
@@ -41,13 +43,29 @@ namespace BackroomsPvP.Editor
                 wishes++;
                 if (StoneRules.Pack(act, a, b) != wish) Check(false, "wish " + wish + " does not pack to itself");
             }
-            // Five walls, 64 squares to cut and 64 to pull, and one each of the four others.
-            Check(wishes == 5 + 64 + 64 + 4, "137 wishes exist: " + wishes);
+            // Five walls, 64 squares to cut and 64 to pull, and one each of the five others.
+            Check(wishes == 5 + 64 + 64 + 5, "138 wishes exist: " + wishes);
             Check(StoneRules.Pack(StoneAct.None, 0, 0) == 0 && StoneRules.Pack(StoneAct.Search, 5, 0) == 0 && StoneRules.Pack(StoneAct.Search, 0, 1) == 0 &&
                 StoneRules.Pack(StoneAct.Cut, 8, 0) == 0 && StoneRules.Pack(StoneAct.Pull, 0, 8) == 0 && StoneRules.Pack(StoneAct.Cut, -1, 0) == 0 &&
-                StoneRules.Pack(StoneAct.LayDown, 1, 0) == 0 && StoneRules.Pack((StoneAct)8, 0, 0) == 0, "a wish out of range is nothing");
+                StoneRules.Pack(StoneAct.LayDown, 1, 0) == 0 && StoneRules.Pack(StoneAct.PutPaper, 1, 0) == 0 && StoneRules.Pack((StoneAct)9, 0, 0) == 0,
+                "a wish out of range is nothing");
             StoneRules.Unpack(StoneRules.Pack(StoneAct.Pull, 7, 5), out var pull, out int column, out int row);
             Check(pull == StoneAct.Pull && column == 7 && row == 5, "a pull keeps its column and row");
+        }
+
+        // The places at the fire that the test floor and the game share: eight papers over the hearth that do not touch, and
+        // eight places in the flames.
+        private static void FirePlaces(Action<bool, string> Check)
+        {
+            float half = StoneSet.PaperSize / 2;
+            for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
+            {
+                Vector3 home = StoneSet.PaperHome(i), inside = StoneSet.InFire(i);
+                Check(home.y - half > StoneSet.FlamesTop && home.y + half < StoneSet.WallTop && Mathf.Abs(home.x) + half < StoneSet.FireHalf, "paper " + i + " hangs over the hearth: " + home);
+                Check(Mathf.Abs(inside.x - StoneSet.FireX) + half < StoneSet.FlamesHalf && inside.y + half < StoneSet.FlamesTop && inside.y - half > 0, "paper " + i + " burns in the flames: " + inside);
+                for (int k = 0; k < i; k++)
+                    Check(Mathf.Max(Mathf.Abs(home.x - StoneSet.PaperHome(k).x), Mathf.Abs(home.y - StoneSet.PaperHome(k).y)) > StoneSet.PaperSize, "papers " + k + " and " + i + " do not touch");
+            }
         }
 
         private static string Text(StonePuzzleDeal d)

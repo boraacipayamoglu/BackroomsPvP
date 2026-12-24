@@ -114,6 +114,7 @@ namespace BackroomsPvP
                 DrawCodeWindow();
                 return;
             }
+            DrawGlassesTint();
             DrawLifeStatus();
             DrawStamina();
             if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;

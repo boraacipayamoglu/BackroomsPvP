@@ -7,6 +7,7 @@ namespace BackroomsPvP
     {
         public StoneAct Act; public int A, B;
         public StoneThing Thing;         // a thing that a press of E takes
+        public int Paper;                // which paper, when Thing is one
         public string Line;
         public ushort Wish => StoneRules.Pack(Act, A, B);
     }
@@ -14,7 +15,7 @@ namespace BackroomsPvP
     // The pieces of the stone puzzle on a saved floor (Docs/StonePuzzlePlan.md), as FloorOneDraft built them, and where a
     // survivor's look meets them. At a wall place x goes to the right and y up for somebody who looks at the wall, and z
     // goes into the wall. Nothing here has a collider and nothing here knows the deal: the host does (RoomStonePuzzle.cs).
-    public sealed class StoneSet : MonoBehaviour
+    public sealed partial class StoneSet : MonoBehaviour
     {
         public const float WallHalf = 1.5f, WallTop = 2.4f, SheetMiddle = 1.2f, HangingZ = -0.075f, HoleZ = -0.066f, KeyZ = -0.1f;
         public const float LyingY = 0.012f, LyingGap = 0.2f, PipeX = 1.25f, ExitLook = 2.5f, Slack = 0.3f;
@@ -25,7 +26,8 @@ namespace BackroomsPvP
         public string[] PlaceNames = new string[0];     // their rooms, for the host's test key
         public Transform Sheet;                         // Roll, Flat and Scraps
         public Transform Trail;                         // the marks of a cursed hand
-        public Vector3[] Spots = new Vector3[0];        // where the sheet can lie, in this object's coordinates
+        public Vector3[] Spots = new Vector3[0];        // where the glasses and the sheet can lie, in this object's coordinates
+        public string[] SpotNames = new string[0];      // their rooms, for the host's test key
         public Mesh[] Symbols = new Mesh[0];
         public Material Red, Blue;
         public Rect[] DarkRooms = new Rect[0];          // x and z in this object's coordinates
@@ -35,7 +37,7 @@ namespace BackroomsPvP
             get
             {
                 if (Places == null || Places.Length != StonePuzzleDeal.Places || Sheet == null || Trail == null || Spots == null ||
-                    Spots.Length != StoneRules.Spots || PlaceNames == null || PlaceNames.Length != Places.Length || Symbols == null || Symbols.Length != StonePuzzleDeal.Symbols || Red == null || Blue == null ||
+                    Spots.Length != StoneRules.Spots || SpotNames == null || SpotNames.Length != Spots.Length || PlaceNames == null || PlaceNames.Length != Places.Length || Symbols == null || Symbols.Length != StonePuzzleDeal.Symbols || Red == null || Blue == null ||
                     DarkRooms == null || Trail.childCount != StoneRules.TrailSize) return false;
                 foreach (var place in Places)
                 {
@@ -54,7 +56,7 @@ namespace BackroomsPvP
                     for (int r = 0; r < StonePuzzleDeal.Symbols; r++) if (flat.Find("Square " + i + " " + r) == null) return false;
                 }
                 for (int i = 0; i < Scraps; i++) if (Sheet.Find("Scraps/Scrap " + i) == null) return false;
-                return true;
+                return RoomsValid;
             }
         }
 
@@ -151,24 +153,30 @@ namespace BackroomsPvP
             Physics.Raycast(view, out var hit, ExitLook, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
             hit.collider.transform.IsChildOf(exit) && Flat(hit.point - feet) <= StoneRules.Reach + slack;
 
-        private static Bounds BoundsOf(in StoneBoard board, StoneThing thing) => thing == StoneThing.Sheet ?
-            new Bounds(board.SheetAt + Vector3.up * 0.4f, new Vector3(0.4f, 0.9f, 0.4f)) : new Bounds(board.KeyAt, Vector3.one * 0.32f);
+        private static Bounds BoundsOf(in StoneBoard board, StoneThing thing, int paper) =>
+            thing == StoneThing.Sheet ? new Bounds(board.SheetAt + Vector3.up * 0.4f, new Vector3(0.4f, 0.9f, 0.4f)) :
+            thing == StoneThing.Glasses ? new Bounds(board.GlassesAt + Vector3.up * 0.17f, new Vector3(0.42f, 0.4f, 0.42f)) :
+            thing == StoneThing.Paper ? new Bounds(board.Papers[paper].At, new Vector3(0.36f, 0.2f, 0.36f)) : new Bounds(board.KeyAt, Vector3.one * 0.32f);
 
-        public static string NameOf(StoneThing thing) => thing == StoneThing.Sheet ? "the rolled sheet" : thing == StoneThing.ExitKey ? "the exit key" : "nothing";
+        public static string NameOf(StoneThing thing) => thing == StoneThing.Sheet ? "the rolled sheet" : thing == StoneThing.ExitKey ? "the exit key" :
+            thing == StoneThing.Glasses ? "the glasses" : thing == StoneThing.Paper ? "the paper" : "nothing";
 
-        // A thing that lies there, under the view line and within reach; the distance along the line, or -1.
-        public float Sees(in StoneBoard board, StoneThing thing, Ray view, Vector3 feet, float slack)
+        // A thing that a press of E can take, under the view line and within reach; the distance along the line, or -1. It lies
+        // somewhere, or it is a paper on the wall over the fire.
+        public float Sees(in StoneBoard board, StoneThing thing, Ray view, Vector3 feet, float slack, int paper = 0)
         {
-            if (!board.Lies(thing)) return -1;
-            var bounds = BoundsOf(board, thing);
+            if (thing == StoneThing.Paper && board.Active && board.Papers[paper].Place == PaperPlace.Wall)
+                return AtFire(view, feet, slack, out var on) && OnPaper(paper, on, slack) ? Vector3.Distance(view.origin, Fire.TransformPoint(on)) : -1;
+            if (!board.Lies(thing, paper)) return -1;
+            var bounds = BoundsOf(board, thing, paper);
             var wide = bounds; wide.Expand(slack * 2);
             return wide.IntersectRay(view, out float distance) && Flat(bounds.center - feet) <= StoneRules.Reach + slack && Clear(view.origin, bounds.center) ?
                 Mathf.Max(0, distance) : -1;
         }
 
         // What E would do for a survivor who looks along this line. holding: the act the survivor's hands are in. exit: the
-        // exit door's leaf. now: the host's clock, for the stones that are stuck.
-        public StoneAim Aim(in StoneBoard board, StoneThing carrying, StoneAct holding, Ray view, Vector3 feet, Transform exit, double now)
+        // exit door's leaf. now: the host's clock, for the stones that are stuck. hot: the seconds the survivor's hand is hot.
+        public StoneAim Aim(in StoneBoard board, StoneThing carrying, StoneAct holding, Ray view, Vector3 feet, Transform exit, double now, double hot = 0)
         {
             if (!board.Active) return default;
             var place = board.Pipe > 0 ? Places[board.Pipe - 1] : null;
@@ -176,14 +184,14 @@ namespace BackroomsPvP
                 return new StoneAim { Act = holding, Line = LineOf(holding) };
             // Things that lie around come first: they are small, and what is behind them is not.
             var best = default(StoneAim); float nearest = float.MaxValue;
-            for (var thing = StoneThing.Sheet; thing <= StoneThing.ExitKey; thing++)
-            {
-                float distance = Sees(board, thing, view, feet, 0);
-                if (distance < 0 || distance >= nearest) continue;
-                nearest = distance;
-                best = carrying == StoneThing.None ? new StoneAim { Thing = thing, Line = "Press E to take " + NameOf(thing) } :
-                    new StoneAim { Line = "Your hands are full. G puts " + NameOf(carrying) + " down." };
-            }
+            for (var thing = StoneThing.Sheet; thing <= StoneThing.Paper; thing++)
+                for (int paper = 0; paper < (thing == StoneThing.Paper ? StonePuzzleDeal.Symbols : 1); paper++)
+                {
+                    float distance = board.Lies(thing, paper) ? Sees(board, thing, view, feet, 0, paper) : -1;
+                    if (distance < 0 || distance >= nearest) continue;
+                    nearest = distance;
+                    best = TakeAim(thing, paper, carrying);
+                }
             if (best.Line != null) return best;
             if (board.Sheet != SheetState.Away)
             {
@@ -195,6 +203,8 @@ namespace BackroomsPvP
             if (place == null)
                 for (int i = 0; i < Places.Length; i++)
                     if (AtWall(Places[i], WallHalf, WallTop, view, feet, 0)) return new StoneAim { Act = StoneAct.Search, A = i, Line = LineOf(StoneAct.Search) };
+            var fire = FireAim(board, carrying, view, feet, hot);
+            if (fire.Line != null) return fire;
             if (!board.ExitOpen && AtExit(exit, view, feet, 0))
                 return carrying == StoneThing.ExitKey ? new StoneAim { Act = StoneAct.OpenExit, Line = LineOf(StoneAct.OpenExit) } :
                     new StoneAim { Line = "The exit door. It needs the exit key." };
@@ -205,7 +215,7 @@ namespace BackroomsPvP
             act == StoneAct.Search ? "Hold E to search the wall" : act == StoneAct.LayDown ? "Hold E to lay the sheet down" :
             act == StoneAct.Cut ? "Hold E to cut out this square" : act == StoneAct.HangUp ? "Hold E to hang the sheet up" :
             act == StoneAct.TakeDown ? "Hold E to take the sheet down" : act == StoneAct.Pull ? "Hold E to pull the stone" :
-            act == StoneAct.OpenExit ? "Hold E to open the exit" : "";
+            act == StoneAct.OpenExit ? "Hold E to open the exit" : act == StoneAct.PutPaper ? "Hold E to put the paper into the fire" : "";
 
         private static StoneAim SheetAim(in StoneBoard board, Vector3 on, double now)
         {
@@ -247,6 +257,7 @@ namespace BackroomsPvP
                     var middle = SquareMiddle(a, b);
                     return Mathf.Abs(on.x - middle.x) <= StoneRules.SquareSize && Mathf.Abs(on.y - middle.y) <= StoneRules.SquareSize;
                 case StoneAct.OpenExit: return AtExit(exit, view, feet, Slack);
+                case StoneAct.PutPaper: return AtFire(view, feet, Slack, out var fire) && InFlames(fire, Slack);
                 default: return false;
             }
         }

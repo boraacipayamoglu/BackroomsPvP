@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BackroomsPvP
 {
     // Part 1 of the stone puzzle in the game, inside the new floor's round test (Scripts/NewFloorRoundFixtureCommands.txt,
-    // Docs/NewFloorStonesBuildPlan.md). Every computer deals from the same seed, so each window knows what the host dealt.
+    // Docs/NewFloorStonesBuildPlan.md); part 2 is in NewFloorCluesProbe.cs. Every computer deals from the same seed, so each window knows what the host dealt.
     // The host is the monster. Client 1 searches, client 3 carries the sheet and is caught, client 2 works on the sheet,
     // pulls a wrong stone and the right one, and opens the exit.
     public sealed partial class CctvLifecycleProbe
@@ -58,8 +58,8 @@ namespace BackroomsPvP
         // This computer shows the pieces as the board says.
         private void RequireStoneView(StoneSet set, StoneBoard board)
         {
-            var view = Run.TestStoneView;
-            Require(view != null, "this computer draws the stone puzzle");
+            var view = Run.TestStoneView; var things = Run.TestStoneRooms;
+            Require(view != null && things != null, "this computer draws the stone puzzle");
             for (int i = 0; i < set.Places.Length; i++)
             {
                 bool here = board.Pipe == i + 1; string wall = "stone wall " + i + " (" + set.PlaceNames[i] + ")";
@@ -67,10 +67,14 @@ namespace BackroomsPvP
                     wall + (here ? " does not show its pipe and stones" : " shows a pipe or stones"));
                 Require(view.Shows(i, "Stone") == (here && board.Solved) && view.Shows(i, "Hole") == (here && board.Solved),
                     wall + (here && board.Solved ? " does not show the stone that came out" : " shows a pulled stone"));
-                Require(view.KeyShown(i) == (here && board.Lies(StoneThing.ExitKey)), wall + " shows the key wrongly: " + view.KeyShown(i));
+                Require(view.KeyShown(i) == (here && board.KeyOut), wall + " shows the key wrongly: " + view.KeyShown(i));
             }
-            Require(view.RollShown == board.Lies(StoneThing.Sheet), "the rolled sheet shows wrongly: " + view.RollShown);
-            if (view.RollShown) Require(Vector3.Distance(view.RollAt, board.SheetAt) < 0.01f, "the rolled sheet shows at " + view.RollAt + ", not " + board.SheetAt);
+            // The rolled sheet and the key show where they lie, and in their carrier's hands (decision 134).
+            Require(view.RollShown == (board.Sheet == SheetState.Away), "the rolled sheet shows wrongly: " + view.RollShown);
+            if (board.Lies(StoneThing.Sheet)) Require(Vector3.Distance(view.RollAt, board.SheetAt) < 0.01f, "the rolled sheet shows at " + view.RollAt + ", not " + board.SheetAt);
+            else if (view.RollShown) RequireInHands("the rolled sheet", board.SheetCarrier, true, view.RollAt);
+            if (board.Lies(StoneThing.ExitKey)) Require(Vector3.Distance(things.KeyAt, board.KeyAt) < 0.01f, "the exit key shows at " + things.KeyAt + ", not " + board.KeyAt);
+            else if (board.KeyOut) RequireInHands("the exit key", board.KeyCarrier, things.KeyShown, things.KeyAt);
             Require(view.FlatShown == (board.Sheet != SheetState.Away), "the flat sheet shows wrongly: " + view.FlatShown);
         }
 
@@ -143,6 +147,7 @@ namespace BackroomsPvP
                     for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
                         Require(board.ColumnSymbol(i) == deal.ColumnSymbol(i) && board.RowSymbol(i) == deal.RowSymbol(i), "strip place " + i + " shows its dealt symbols");
                     RequireStoneView(set, board);
+                    RequireClueStart(set, board, deal);
                     Require(!Run.Exit.IsOpen && !Run.FloorExitReady && !Run.Finale.Started, "the exit is shut and no clock runs");
                     Require(Run.TrailMarks == 0 && local.CurseLeft == 0 && local.StoneMark == -1, "no trail, no curse and no mark on the map at the start");
                     for (int i = 0; i < 4; i++) Require(Run.Carried(ids[i]) == StoneThing.None, "player " + i + " carries nothing");

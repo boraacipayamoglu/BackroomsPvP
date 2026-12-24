@@ -28,13 +28,15 @@ Keep the four process ids and a time-limited kill beside them. Stop them by id w
 
 ## Drive it (computer use, bundle `com.Unity-Technologies.com.unity.template.urp-blank`)
 
-- The four windows open on top of each other, and the background tools reach only one. Take full-screen control and drag
-  the windows apart by their title bars. A drag must end inside the window it moves.
+- The four windows open on top of each other, and the background tools reach only one. Start them in different sizes, for
+  example 700x900 for the host and 1400x700, 1900x560 and 1000x780 for the clients, so that a part of each one sticks out.
+  Take full-screen control and click that part to bring a window to the front. Leave the windows where they open.
 - The host's lobby buttons start a round: **Start new Floor 1 test**. Press **Esc** before clicking a button.
 - **E**, **G** and mouse look work only in the focused window with the mouse captured (click the world; **Esc** lets go).
   The host's jump keys (**1** to **9**, **0**, **P**) need only focus.
-- The jump keys already aim at the rolled sheet and at the stone wall, so the sheet, the search and laying down need no
-  mouse look. Hold **E** with `hold_key` (search 3.5 s, lay down 2.6 s, cut 3.6 s, hang up 3.5 s, pull 2 s, exit 1.4 s).
+- On the new Floor 1 each press of **9** goes one place further: the fire, the glasses, the symbols, the rolled sheet, the
+  stone wall. The jump already aims at the place, so taking, searching and laying down need no mouse look. Hold **E** with
+  `hold_key` (search 3.5 s, lay down 2.6 s, cut 3.6 s, hang up 3.5 s, pull 2 s, exit 1.4 s).
 - Mouse look with synthetic moves: after a capture, start a new call with `cursor_position` before `mouse_move`; the first
   move is dropped and both axes are turned around. Step with **S**, **A**, **D** for 0.05 to 0.3 s to bring a floor target
   under the crosshair, because the view does not tilt further down.

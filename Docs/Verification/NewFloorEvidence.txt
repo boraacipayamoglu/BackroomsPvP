@@ -516,3 +516,80 @@ A round played by hand in the built app (2026-12-23, Claude through computer use
     1.5 m shows no line.
 Pending: Bora's try of part 1 in four windows. On Windows: the room build, Test-EditorClients.ps1 and
   Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.
+
+The stone puzzle, part 2 (NEW-FLOOR-CLUES-v78, decision 134), 2026-12-24, on the Mac.
+Bora chose part 2 as the next step and its two open rules the same day (decision 134): the wearer of the glasses sees the
+  colours and so does a friend who watches the wearer, and everyone sees what a survivor carries, the monster too.
+Built after Docs/NewFloorCluesBuildPlan.md: the fire room with its eight papers and the hot hand, the glasses, the colour
+  room with its eight symbols, changing one thing for another, and the carried things in the hand and at the body. The
+  voice through the pipes, knocking and the radio rule for the colour room are part 3 and are not in the game.
+First full run: BuildMac BUILD SUCCEEDED, 69 check lines, [BPVP-NEW-FLOOR-FIT] PASS checks=678 (566 before).
+  NewFloorRoundFixture.Run PASS commands=100, folder f973621673614d8688b7b92aacf30a6a.
+Seen to fail, each with one fault put into the host's code by a script and taken out again (short command lists):
+  Colours told to everyone: FAIL step=10 slot=0 clue-glasses: this computer was told the colours: 21129
+    (folder 99e48515a1234bb1b8cb028645b6d6e3).
+  A paper's fate on the board at once: FAIL step=7 clue-burn: the board tells after 0.067 s that paper 1 has Burned, on
+    all four computers (folder af63652465464a0ba00f2aee830a2ff4).
+  A paper's fate on the board 0.3 s early: FAIL step=7 slot=0 clue-burn: the board tells after
+    1.233 s that paper 1 has Burned, on the host (folder f4fa442568744db8a4fd9e120f36f6f4).
+  Nothing dropped at a capture: FAIL step=19 clue-capture-drops: client 1 is caught and carries nothing, on the three
+    computers that look (folder 766c4a985d624e4b9e342a5d1647c6c3).
+  A fire that a new round does not reset: FAIL step=11 clue-burn-again: a paper that burned in the last round burns
+    again: Hand, on all four computers (folder b55a88c0f0364589b846d6385a3dcde4).
+  Glasses that stay on over a new round: FAIL step=10 slot=3 stone-check-start: the glasses lie at their dealt place
+    (folder f1243c18e8a94569981d53b9812c7647).
+A fresh reviewer read the change: ready, no serious fault. Three smaller findings are fixed:
+  The paper map covered a paper or the exit key that fell with it, so nobody could see or take it before the map was
+    taken. New steps clue-map-and-paper and clue-both-lie. Fail first: FAIL step=6 slot=2 clue-both-lie: the map covers
+    the paper that fell with it: no line (folder c19e7a75707944b6bfbb8a84c0a6c555). The map now lies half a metre
+    beside the thing, on free floor.
+  A thing jumped to double size when it left the own hand. New check in every clue step. Fail first: FAIL step=4 slot=1
+    clue-take: paper 1 jumps from size 0.5 to 1 (folder e5326907313b41959b939ae817e7ca7e).
+  The round's panel was too low for its lines, so "End test / return to lobby" fell out of it. Found by hand too. The
+    panel is now as tall as its lines, and while P shows the answer it takes the place of the list of test keys. The
+    hidden test windows draw no panels, so this is checked by eye (below).
+Passed on the final build:
+  BuildMac BUILD SUCCEEDED, 69 check lines; [BPVP-NEW-FLOOR-FIT] PASS checks=678; [BPVP-NEW-FLOOR-SAVED] PASS parts=1842;
+    [BPVP-STONE-PUZZLE] PASS checks=23196; [BPVP-GATE-RULES] PASS checks=470; [BPVP-HANDHELD-MAP-CHECKS] PASS checks=167.
+  NewFloorRoundFixture.Run PASS commands=108, folder e5da06fe958a4a28958b1a5c512d0969.
+  LayoutChoiceFixture.Run PASS commands=26, folder 5b5e451326bf4147abbb550152e87553.
+  JourneyProgressionFixture.Run PASS commands=69, folder fd43c80d093b4640a270ccefab9812e6.
+  ChaseFixture.Run PASS commands=28, folder d83ce87f2724427287ba12b0645b73a6.
+  LocalPvpClientChecks.RunSmoke PASS checks=22 and 4x SMOKE PASS.
+  FloorOneDraftChecks.Quick: MAP PASS checks=176, SCENE PASS checks=252. FloorOneDraftChecks.Walk PASS checks=376.
+  NewFloorOneAssets.CheckDarkness PASS (0.477, 0.042, 0.229: the same light as the test floor).
+Played by hand in the built app (2026-12-24, Claude through computer use; no test code drove it):
+  Four windows of Builds/RoomsMac/BackroomsPvP.app, two rounds with the host as a survivor and one as the monster,
+  started with the host's lobby button. Seen on the host's screen as a survivor: a paper taken (E) and read in the hand;
+  E held at the flames puts it in; a good paper comes back to its place and glows, a bad one burns; two papers in a row
+  turn the hand red ("Your hand is hot. It cools down in 4 s."); the glasses taken, three symbols red, three blue and
+  two white, the view tinted; "Press E to change the glasses for the rolled sheet", and one press changes them; the
+  sheet in the hand; the stone wall searched and the sheet laid down; G puts the glasses down and the tint is gone.
+  From a friend's window: the rolled sheet at the host's side, the glasses on the host's face, and the case on the floor
+  after G. As the monster: the fire, the glasses, the symbols and the sheet look right and offer nothing. All four logs
+  of all three rounds hold 0 error lines.
+  Not played by hand: a client's own acts at the fire (only the host has jump keys), a caught carrier, watching as an
+  eliminated friend; the round test does all three.
+The panel, looked at in the built app (2026-12-24; the test drove the round, one window showed, 960 x 600):
+  A client with the map and a paper: five lines, the panel ends above the stamina bar
+    (folder 5e7e6e4814f040c7a5056ecfa0114bc5).
+  The host as a survivor with the answer (P) and a jump, before the last change: one line lay under the stamina bar and
+    the End button on the life box (folder c780770c332a47978cb8ed097e1af716). After it: every line and the button are
+    readable above the stamina bar (folder 3201c55368c64179b5b86b1897e164b6).
+  Not seen, only worked out: with the map, a thing and the answer at once the panel is about 36 pixels too tall there.
+With simulated delay (-lanSim: 100 ms, 20 ms jitter, 1 % loss), four hidden windows and a short list with the clue steps,
+  the captures, the leaving friend and two more rounds (the Mac test has no switch for this; a script started the windows):
+  PASS commands=49, folder NewFloorRound-Sim/e7d3114049174d5a9fdde8b7469c0d84
+  PASS commands=49, folder NewFloorRound-Sim/6ba14bbdb5cd49f5ac78a75163afcaaa
+  PASS commands=49, folder NewFloorRound-Sim/49280c1d1627418f8144ea2ef893162b
+  Before that the test itself had to change; the game did not. Two waits were shorter than a round trip or the paper's
+    flight (the look at a changed paper, the look at half a hold), and so was the margin for the hot hand. The time of a
+    paper's fate was measured with a client's clock, which Netcode lets run up to about 0.4 s behind the host's (stopped
+    in d98cfb02edc34651883b63c7d16d9839 and 1d5ed3ae117f4bbba54c02f67628fa44). Now the host checks the 1.5 seconds
+    exactly, and a client checks that no fate comes in the first half of them.
+Not covered by a test: the pictures' look; a monster on a client computer (the host is the monster in the test); the
+  glasses on a survivor who is caught; a thing on a survivor who is eliminated; a paper whose carrier leaves (these three
+  use the same drop as the tested ones); a cursed hand at a paper, the glasses or the sheet; a friend who watches the
+  wearer at the Security seat; a round on a Windows computer.
+Pending: Bora's try of part 2 in four windows. On Windows: the room build, Test-EditorClients.ps1 and
+  Test-CctvLifecycle.ps1 -NewFloorRound, -LayoutChoice, -JourneyProgression, -Chase, -InputOrdering.

@@ -1011,3 +1011,16 @@ The other rules of part 1 are the test floor's (decisions 109 to 127). What came
 Part 1 is built in build **NEW-FLOOR-STONES-v77** and automatically verified on the Mac. Bora's try is pending.
 
 [Stone puzzle build plan, part 1](NewFloorStonesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [Guide](FloorOneTestGuide.md#the-stone-puzzle-in-the-game-part-1) · [Verification](Verification/NewFloorEvidence.txt)
+
+## 134 - Part 2 of the stone puzzle: who sees the glasses' colours, and everyone sees what a survivor carries (2026-12-24)
+
+Bora chose part 2 of the stone puzzle as the next step: the fire room, the colour room and the glasses in a four-player round on the new Floor 1. Bora chose two rules that the design had left open:
+
+- The wearer of the glasses sees the colours, and so does an eliminated friend who watches the wearer. The friend has no voice in the game and cannot tell anyone there. The Security screen always shows eight white symbols, also when the survivor at the seat wears the glasses.
+- Everyone sees what a survivor carries, the monster too: the paper, the sheet or the exit key in the hand, and the glasses on the face. You see a friend put a paper into the fire. The monster can see who has the key and chase that one.
+
+Claude reads the first rule for every spectator: a friend who left and came back as a spectator sees the colours in the same way.
+
+The other rules of part 2 are the test floor's (decisions 109 to 127), and a carried thing always drops on the spot (decision 133). With full hands, **E** on another thing changes the two, as the design says; part 1 asked for **G** first.
+
+[Clues build plan, part 2](NewFloorCluesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [New floor plan](NewFloorPlan.md)

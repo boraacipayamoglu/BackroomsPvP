@@ -134,7 +134,8 @@ namespace BackroomsPvP.Editor
                     !Physics.CheckCapsule(feet + Vector3.up * 0.4f, feet + Vector3.up * 1.5f, BodyRadius, bodies, QueryTriggerInteraction.Ignore);
                 check(set.GetComponentsInChildren<Collider>(true).Length == 0, "a piece of the stone puzzle has a collider");
                 check(set.Places.Length == map.stones.Length, "the saved floor has " + set.Places.Length + " stone walls for " + map.stones.Length + " drawn ones");
-                var nothing = new StoneBoard { Active = true, SheetCarrier = StoneBoard.Nobody, KeyCarrier = StoneBoard.Nobody, Doer = StoneBoard.Nobody, SheetAt = Vector3.down * 100 };
+                var nothing = new StoneBoard { Active = true, SheetCarrier = StoneBoard.Nobody, KeyCarrier = StoneBoard.Nobody, GlassesCarrier = StoneBoard.Nobody, Doer = StoneBoard.Nobody,
+                    SheetAt = Vector3.down * 100, GlassesAt = Vector3.down * 100 };
                 for (int i = 0; i < set.Places.Length && i < map.stones.Length; i++)
                 {
                     var place = set.Places[i]; string name = "the stone wall in " + map.stones[i].n;
@@ -515,6 +516,7 @@ namespace BackroomsPvP.Editor
             });
             CheckGates(floor, map, Check);
             CheckStones(floor, map, Check);
+            CheckClues(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
                 "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +

@@ -165,9 +165,9 @@ Bora tries the puzzle alone in the Editor on the [test floor](FloorOneTestGuide.
 Not designed here. Each point needs its own look when the puzzle moves into the game.
 
 - Voice through the pipes: one way, within 8 m of the open end, and the monster hears it. The card's camera voice is the closest existing code.
-- When the 120-second countdown starts, now that a key opens the exit.
-- What cameras and spectators see of the symbols, colours and the sheet.
-- What happens to the glasses, the sheet and the key when a player leaves.
+- When the 120-second countdown starts, now that a key opens the exit. Bora chose: when the exit door opens (decision 133).
+- What cameras and spectators see of the symbols, colours and the sheet. They see what stands in the world. For the colours Bora chose: the wearer of the glasses and a friend who watches the wearer see them, and the Security screen always shows white (decision 134).
+- What happens to the glasses, the sheet and the key when a player leaves. Bora chose: they drop on the spot (decision 133).
 - Much better animations for cutting and hanging (Bora, decision 127).
 - What Station 2 is for. It stays an ordinary room with its gates for now.
 

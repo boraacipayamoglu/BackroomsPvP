@@ -36,9 +36,10 @@ namespace BackroomsPvP.Editor
                 foreach (var renderer in root.GetComponentsInChildren<Renderer>(true))
                     foreach (var material in renderer.sharedMaterials)
                         if (material != null && !AssetDatabase.Contains(material) && !made.Contains(material)) made.Add(material);
-                // The stone puzzle's symbols and their two colours are on no piece until a round deals them.
+                // The stone puzzle's symbols and their colours, and the looks of a paper in the fire, are on no piece until a
+                // round needs them.
                 foreach (var stones in root.GetComponentsInChildren<StoneSet>(true))
-                    foreach (var part in stones.Symbols.Cast<Object>().Concat(new Object[] { stones.Red, stones.Blue }))
+                    foreach (var part in stones.Symbols.Concat(stones.WallSymbols).Cast<Object>().Concat(StoneLooks(stones)))
                         if (part != null && !AssetDatabase.Contains(part) && !made.Contains(part)) made.Add(part);
                 if (made.Count == 0 || !(made[0] is Mesh)) throw new InvalidOperationException("The new Floor 1 shell made no mesh.");
                 // A player build finishes every material it loads the way its shader's inspector does (URP copies the base
@@ -208,6 +209,10 @@ namespace BackroomsPvP.Editor
             return true;
         }
 
+        private static Material[] StoneLooks(StoneSet s) =>
+            new[] { s.Red, s.Blue, s.WallWhite, s.WallRed, s.WallBlue, s.PaperWaiting, s.PaperBurning, s.PaperGlowing };
+        private static Transform[] StoneParts(StoneSet s) => new[] { s.Sheet, s.Trail, s.Fire, s.Colours, s.Glasses, s.Hand };
+
         // The stone puzzle's pieces, as the floor's stone set lists them.
         private static bool SameStones(Transform built, Transform a, Transform saved, Transform b, out string difference)
         {
@@ -215,18 +220,19 @@ namespace BackroomsPvP.Editor
             var sa = a.GetComponent<StoneSet>(); var sb = b.GetComponent<StoneSet>();
             if (sa == null && sb == null) return true;
             if (sa == null || sb == null || !sa.IsValid || !sb.IsValid) { difference = "its stone set is missing or not valid"; return false; }
-            if (Path(built, sa.Sheet) != Path(saved, sb.Sheet) || Path(built, sa.Trail) != Path(saved, sb.Trail) || sa.DarkRooms.Length != sb.DarkRooms.Length ||
-                !SameMaterial(sa.Red, sb.Red, out _) || !SameMaterial(sa.Blue, sb.Blue, out _))
-            { difference = "its stone set lists the sheet, the trail, the dark rooms or the two colours differently"; return false; }
+            if (!StoneParts(sa).Select(t => Path(built, t)).SequenceEqual(StoneParts(sb).Select(t => Path(saved, t))) || sa.DarkRooms.Length != sb.DarkRooms.Length ||
+                !StoneLooks(sa).Zip(StoneLooks(sb), (x, y) => SameMaterial(x, y, out _)).All(same => same))
+            { difference = "its stone set lists the sheet, the trail, the fire, the colours, the glasses, the hand, the dark rooms or a look differently"; return false; }
             for (int i = 0; i < sa.Places.Length; i++)
                 if (Path(built, sa.Places[i]) != Path(saved, sb.Places[i]) || sa.PlaceNames[i] != sb.PlaceNames[i])
                 { difference = "stone place " + i + " is listed differently"; return false; }
             for (int i = 0; i < sa.Spots.Length; i++)
-                if (!Near(sa.Spots[i], sb.Spots[i])) { difference = "sheet place " + i + " lies elsewhere"; return false; }
+                if (!Near(sa.Spots[i], sb.Spots[i]) || sa.SpotNames[i] != sb.SpotNames[i]) { difference = "item place " + i + " lies elsewhere"; return false; }
             for (int i = 0; i < sa.DarkRooms.Length; i++)
                 if (sa.DarkRooms[i] != sb.DarkRooms[i]) { difference = "dark room " + i + " differs"; return false; }
             for (int i = 0; i < sa.Symbols.Length; i++)
-                if (!SameMesh(sa.Symbols[i], sb.Symbols[i], out _)) { difference = "symbol " + i + " is drawn differently"; return false; }
+                if (!SameMesh(sa.Symbols[i], sb.Symbols[i], out _) || !SameMesh(sa.WallSymbols[i], sb.WallSymbols[i], out _))
+                { difference = "symbol " + i + " is drawn differently"; return false; }
             return true;
         }
 

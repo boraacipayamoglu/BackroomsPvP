@@ -127,7 +127,7 @@ Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the pu
 
 ## The new floor in the game (steps 1b to 3, part 1)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and part 1 of the stone puzzle work there (build **NEW-FLOOR-STONES-v77**). It has no security card, no card doors, no code terminal and no codes (decision 130). The exit opens with the stone puzzle's key ([part 1 below](#the-stone-puzzle-in-the-game-part-1)). The fire room, the colour room, the voice pipes, the gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and parts 1 and 2 of the stone puzzle work there (build **NEW-FLOOR-CLUES-v78**). It has no security card, no card doors, no code terminal and no codes (decision 130). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1) and [part 2](#the-stone-puzzle-in-the-game-part-2) below). The voice through the pipes, the gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -149,9 +149,9 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **7** | The exit door |
 | **8** | The next camera: you stand where it looks and face the camera. Press again for the next of the ten |
 | **0** | Your own start |
-| **9** | The stone puzzle: the rolled sheet while it lies somewhere, then the stone wall. Only on a floor with the stone puzzle |
+| **9** | The stone puzzle, one place further with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall, and again from the start. It leaves out the glasses and the sheet while somebody carries them. Only on a floor with the stone puzzle |
 
-**P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, and the column and row to cut.
+**P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys.
 
 What to look at:
 
@@ -240,7 +240,7 @@ What to look at:
 
 Part 1 of the stone puzzle (build **NEW-FLOOR-STONES-v77**, decision 133). Bora's try is pending.
 
-In the game are: the rolled sheet, the five stone walls, cutting, hanging and pulling, the curse with its trail, the exit key and the exit door. Not in the game yet: the fire room, the colour room, the glasses and the voice pipes (parts 2 and 3). They would tell which wall, which column and which row. Until then the host presses **P** and reads the answer to the survivors.
+Part 1 is the work at the stone wall: the rolled sheet, the five stone walls, cutting, hanging and pulling, the curse with its trail, the exit key and the exit door. The clues that say which square to cut are [part 2](#the-stone-puzzle-in-the-game-part-2). To try the stone wall alone, the host presses **P** and reads the answer to the survivors.
 
 Every round deals a new puzzle: one of the five walls, a new place for the sheet (one of 15), new symbols and a new right square.
 
@@ -261,10 +261,10 @@ Every round deals a new puzzle: one of the five walls, a new place for the sheet
 - **The monster** cannot search, take, cut or pull. It sees the sheet, the stones and the key like everyone else.
 - The numbers are the test floor's, in `Rules/StoneRules.cs`.
 
-1. As the host, press **P** and read the answer. Press **9** to jump to the rolled sheet.
+1. As the host, press **P** and read the answer. Press **9** until you stand at the rolled sheet.
 2. As a survivor, take the sheet. Put it down with **G** and take it again.
 3. Let the monster catch the survivor with the sheet. The sheet lies where they stood.
-4. Search a wrong wall, then the right one (key **9** jumps to it once the sheet is in a hand).
+4. Search a wrong wall, then the right one (press **9** until the panel names the stone wall).
 5. Lay the sheet down. Cut a wrong square, hang the sheet up and pull that stone. Walk away as the cursed survivor and look at the floor in the monster's window.
 6. Wait 20 seconds. Take the sheet down, cut the right square, hang it up and pull the stone. Listen for the alarm in every window.
 7. Take the key, carry it to the exit door (key **7**) and open it. Stand on the landing with every free survivor.
@@ -274,21 +274,73 @@ What to look at:
 - Do the sheet, the knife, the pins and the stones look right in the other windows, and in a dark room with the flashlight?
 - Is the alarm good: its sound, its length (4 seconds) and its line of text? It is a first sound.
 - Is the trail readable for the monster, and is it right that cameras and spectators do not see it?
-- You do not see a carried sheet or key in a player's hands, like the paper map today. Should you?
 - Is 1.5 m a good reach for taking the sheet from the floor, and can you take the key from every hole?
 - Does the blue dot on the paper map help, and is it right that only the map's carrier sees it?
+
+### The stone puzzle in the game, part 2
+
+Part 2 of the stone puzzle (build **NEW-FLOOR-CLUES-v78**, decision 134). Bora's try is pending.
+
+In the game now are the fire room with its eight papers, the hot hand, the glasses, and the colour room with its eight symbols. With the paper map and the sheet they give the whole answer, so survivors can win without the host's **P**. The rules and numbers are the test floor's.
+
+| What | Where |
+| --- | --- |
+| Fire and eight papers | **Station 3**, in the Dark Ward |
+| Eight symbols on the wall | **Station 1**, in the Shelves |
+| Glasses, on a small wooden case | In one of 15 item places, another one each round. **P** names the room |
+
+- **Take a paper:** look at it and press **E**. You hold it in your hand. **G** puts it on the floor.
+- **Change:** with a thing in your hand, **E** on another thing takes that one. A paper goes back to its place on the wall when you take another paper there. Everything else goes to where the other thing lay. If that was a paper on the wall, your thing lies on the floor beside the fire. If it was the key in its hole, your thing lies beside the stone.
+- **Burn it:** look at the flames and hold **E** for 0.7 seconds. The paper burns for 1.5 seconds. Then it falls to ash, or it comes back to its place and glows. Four burn and four come back, and those four are the ones to remember. Nobody can take a glowing paper.
+- **A hot hand:** two papers within 4 seconds make your hand hot. It is red and puts nothing into the fire for 4 seconds. It can still take the next paper. Each survivor has their own hand, and several survivors burn papers at once.
+- **The glasses:** press **E** to take them. You wear them while you carry them, and your view gets a light violet tint. In the colour room three symbols are red, three blue and two white. The two of your four that are white are false.
+- **Who sees the colours (decision 134):** the wearer, and a friend who watches the wearer after being eliminated or after coming back. Everyone else sees eight white symbols. The Security screen always shows them white, also when you sit there with the glasses on.
+- **Who sees what you carry (decision 134):** everyone, the monster too: the paper, the sheet and the exit key in your hand, and the glasses on your face.
+- **A carrier who is caught, eliminated or leaves** drops the thing on the spot. If that survivor also had the paper map, the map lies half a metre beside the thing, so that it does not cover it.
+- **A cursed hand** takes nothing and puts nothing into the fire.
+- **The monster** takes nothing and burns nothing. It sees the papers, the symbols and what you carry.
+
+1. As the host, press **9**: you stand at the fire. Take a paper and hold **E** at the flames. Do it again at once and look at your hand.
+2. Put all eight in and remember the four that glow.
+3. Press **9**: you stand at the glasses. Take them and press **9** again: you stand in front of the symbols. Of your four, one is red and one is blue.
+4. Look at another window: the same symbols are white there. Look at the host from another window: the glasses are on the host's face.
+5. Press **9** until you stand at the sheet. Take it with **E**: the glasses lie where the sheet was.
+6. Lay the sheet down at the stone wall. Your red symbol stands on its red edge and your blue symbol on its blue edge. Cut the square where they meet, hang the sheet up and pull the stone. **P** says whether you are right.
+7. Let the monster catch a survivor who carries a paper or the glasses. The thing lies where they stood.
+8. Let the monster eliminate a survivor. As that survivor, watch a friend who wears the glasses in the colour room.
+
+What to look at:
+
+- Is a paper in your hand easy to read, and does it cover too much of the fire?
+- Is it clear that the hand is hot, and when it is cool again?
+- Do red, blue and white differ clearly through the glasses?
+- From another window: do you see what a survivor carries, near and from 10 m away? The papers and the key are small.
+- Is it right that the monster sees the glasses and the key on a survivor?
+- The glasses lie on the floor and look small. Do you find them with the flashlight?
 
 What is not there:
 
 - No duck-under, crouch or jump, no keys and no breaking yet. No gate sounds: who hears a gate, and how far, is open.
-- No fire room, colour room, glasses or voice pipes yet (parts 2 and 3 of the puzzle step). A carried thing cannot be swapped for one on the floor yet: the sheet and the key are never out at the same time.
+- No voice through the pipes, no knocking and no rule for the radio in the colour room yet (part 3 of the puzzle step). The pipes' ends show and stay silent.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
-- None of the test floor's own things: no stone puzzle, items or keys. The six locked gates stay closed.
+- None of the test floor's own items or keys. The six locked gates stay closed.
 
 Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (26 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
-A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (59 commands) plays a round on the new floor with four local players. It checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each of the nine jump places, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`. The room build runs `[BPVP-NEW-FLOOR-FIT]` (345 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall.
+A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (108 commands) plays four rounds on the new floor with four local players; the host is the monster. In the first round it checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each jump place, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down.
+
+The same test plays the stone puzzle:
+
+- **First round, part 2:** two survivors take, change and burn papers at once, and one hand gets hot. One finds the glasses, sees the colours and sits at the Security seat with them. A survivor is caught with a paper. An eliminated friend watches the wearer. The wearer leaves and comes back as a spectator. Every computer checks what it shows and which colours it was told. The fire, the glasses and the sheet's strips together give the dealt square.
+- **Third round:** a survivor is caught with the paper map and a paper, and a friend takes both from the floor. The round ends with a burned paper and with the glasses on a face.
+- **Fourth round:** everything has started anew and the burned paper burns again. Then the survivors play all of part 1 and win through the exit.
+
+On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`.
+
+The room build runs `[BPVP-NEW-FLOOR-FIT]` (678 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
+
+Fire room and colour room pictures, without a person: `NewFloorOneAssets.ClueViews` (batch mode, with graphics) saves 17 pictures to `TestResults/NewFloorClues/`: the fire, the white and the coloured symbols, and each thing in the hand and at a body.
 
 Doorway pictures, without a person: `NewFloorOneAssets.DoorwayViews` (batch mode, with graphics) saves each of the three doorways from both sides to `TestResults/NewFloorDoorways/`.
 

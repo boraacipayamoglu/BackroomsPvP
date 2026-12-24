@@ -90,6 +90,7 @@ namespace BackroomsPvP
             if (StepJourneyProgression()) return;
             if (StepLayoutChoice()) return;
             if (StepNewFloorGates()) return;
+            if (StepNewFloorClues()) return;
             if (StepNewFloorStones()) return;
             if (StepNewFloorRound()) return;
             if (StepSpectatorRejoin()) return;

@@ -4,7 +4,8 @@ using UnityEngine.Rendering;
 
 namespace BackroomsPvP.Editor
 {
-    // The fire room, the colour room, the glasses and the marks of the trail on the test floor. FloorDraftPuzzleRooms moves them.
+    // The fire room, the colour room, the glasses and the marks of the trail, on the test floor and on the game's saved floor.
+    // FloorDraftPuzzleRooms moves them there and StoneRoomsView here.
     internal static partial class FloorOneDraft
     {
         private static FloorOneMap.Block StationBlock(FloorOneMap map, string station)
@@ -40,10 +41,11 @@ namespace BackroomsPvP.Editor
             return pipe.gameObject;
         }
 
-        private static Mesh Panel(string name, float width, float height)
+        private static Mesh Panel(string name, float width, float height, bool backToo = false)
         {
             var parts = new MeshParts(1); float w = width / 2, h = height / 2;
             parts.Quad(0, new Vector3(-w, -h, 0), new Vector3(w, -h, 0), new Vector3(w, h, 0), new Vector3(-w, h, 0), Vector3.back, v => Vector2.zero);
+            if (backToo) parts.Quad(0, new Vector3(w, -h, 0), new Vector3(-w, -h, 0), new Vector3(-w, h, 0), new Vector3(w, h, 0), Vector3.forward, v => Vector2.zero);
             return parts.ToMesh(name);
         }
 
@@ -81,7 +83,7 @@ namespace BackroomsPvP.Editor
             paperWaiting = Paper("Fire paper", new Color(0.8f, 0.66f, 0.45f), 0.55f); paperBurning = Paper("Fire paper burning", new Color(0.8f, 0.66f, 0.45f), 0.55f);
             paperGlowing = Paper("Fire paper glowing", new Color(1, 0.83f, 0.4f), 1.15f);
             var ink = Paper("Fire ink", new Color(0.03f, 0.02f, 0.02f), 0.2f);
-            var sheet = Panel("Fire paper", FloorDraftPuzzle.PaperSize, FloorDraftPuzzle.PaperSize);
+            var sheet = Panel("Fire paper", FloorDraftPuzzle.PaperSize, FloorDraftPuzzle.PaperSize, true);     // in a hand, others see its back
             for (int i = 0; i < StonePuzzleDeal.Symbols; i++)
             {
                 var paper = Show(fire, "Paper " + i, sheet, paperWaiting); paper.transform.localPosition = FloorDraftPuzzle.PaperHome(i);
@@ -113,7 +115,7 @@ namespace BackroomsPvP.Editor
             Show(wall, "Board", Panel("Board", 1.6f, 0.95f), Paper("Colour board", new Color(0.07f, 0.07f, 0.075f), 0.4f)).transform.localPosition = new Vector3(0, 1.5f, -0.008f);
             wallWhite = Paper("Wall symbol white", new Color(0.92f, 0.92f, 0.88f), 0.95f); wallRed = Paper("Wall symbol red", SymbolRed, 1); wallBlue = Paper("Wall symbol blue", SymbolBlue, 1);
             for (int slot = 0; slot < StonePuzzleDeal.Symbols; slot++)
-                Show(wall, "Symbol " + slot, SymbolMesh(slot, 0.33f, 0.036f), wallWhite).transform.localPosition = new Vector3((slot % 4 - 1.5f) * 0.385f, slot < 4 ? 1.72f : 1.28f, -0.014f);
+                Show(wall, "Symbol " + slot, SymbolMesh(slot, WallSymbolSize, WallSymbolLine), wallWhite).transform.localPosition = new Vector3((slot % 4 - 1.5f) * 0.385f, slot < 4 ? 1.72f : 1.28f, -0.014f);
             foreach (var renderer in wall.GetComponentsInChildren<Renderer>()) renderer.shadowCastingMode = ShadowCastingMode.Off;
             var metal = Plain("Voice pipe colours", PipeMetal, 0.45f); var black = Plain("Pipe opening", Color.black, 0);
             PipeEnd(wall, "Pipe in", -0.89f, metal, black); PipeEnd(wall, "Pipe out", 0.89f, metal, black);

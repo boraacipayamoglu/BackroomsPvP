@@ -245,7 +245,7 @@ namespace BackroomsPvP
                 LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset) + Vector3.up * StepGateDip(),
                     Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
-            if (IsOwner) UpdateHeldMap();
+            if (IsOwner) { UpdateHeldMap(); ShowStoneRooms(); }
             WarmFlashlightShaders();
             UpdateFlashlightPose();
             UpdateInteraction();

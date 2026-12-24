@@ -3,9 +3,10 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // The stone puzzle's pieces on one computer, shown as the board says (RoomStonePuzzle.cs). While somebody's hands are
-    // at the sheet it unrolls, the knife goes around a square, and the sheet is pulled up the wall and pinned (Bora,
-    // 2026-12-20). Only looks: the host changes the board when the hold is complete, and letting go brings the old look back.
+    // The stone walls, the flat sheet and the trail on one computer, shown as the board says (RoomStonePuzzle.cs). While
+    // somebody's hands are at the sheet it unrolls, the knife goes around a square, and the sheet is pulled up the wall and
+    // pinned (Bora, 2026-12-20). Only looks: the host changes the board when the hold is complete, and letting go brings the
+    // old look back. StoneRoomsView shows the rolled sheet and the exit key, wherever they are.
     internal sealed class StoneView
     {
         private const float HalfSheet = StoneRules.SheetSize / 2, HalfSquare = StoneRules.SquareSize / 2;
@@ -145,9 +146,9 @@ namespace BackroomsPvP
             // The wall: before the pipe is out all five look like their room's walls.
             for (int i = 0; i < set.Places.Length; i++)
             {
-                var wall = set.Places[i]; bool here = board.Pipe == i + 1;
+                bool here = board.Pipe == i + 1;
                 Put(wallPieces[i, 0], here); Put(wallPieces[i, 1], here); Put(wallPieces[i, 2], here);
-                Transform stone = wallPieces[i, 3], hole = wallPieces[i, 4], key = wallPieces[i, 5];
+                Transform stone = wallPieces[i, 3], hole = wallPieces[i, 4];
                 bool pulled = here && board.Solved;
                 Put(stone, pulled); Put(hole, pulled);
                 if (pulled)
@@ -156,9 +157,6 @@ namespace BackroomsPvP
                     stone.localPosition = new Vector3(Mathf.Clamp(middle.x, -0.8f, 0.8f), 0.09f, -0.45f); stone.localRotation = Quaternion.Euler(0, 25, 0);
                     hole.localPosition = new Vector3(middle.x, middle.y, StoneSet.HoleZ);
                 }
-                bool lies = here && board.Lies(StoneThing.ExitKey);
-                Put(key, lies);
-                if (lies) key.SetPositionAndRotation(board.KeyAt, board.KeyInWall ? wall.rotation * Quaternion.Euler(0, 0, -20) : Quaternion.Euler(90, 0, 0));
             }
             if (!stripsKnown || shownColumns != board.Columns || shownRows != board.Rows || shownRed != board.RedIsColumns)
             {
@@ -172,9 +170,7 @@ namespace BackroomsPvP
             var place = board.Pipe > 0 ? set.Places[board.Pipe - 1] : null;
             var act = place != null ? board.Act : StoneAct.None;
             float p = act == StoneAct.None ? 0 : Mathf.Clamp01((float)(now - board.Began) / StoneRules.Seconds(act));
-            bool rolled = board.Lies(StoneThing.Sheet) && act != StoneAct.LayDown;
-            Put(roll, rolled);
-            if (rolled) { roll.SetPositionAndRotation(board.SheetAt, Quaternion.identity); Light(board.SheetAt); }
+            if (roll.gameObject.activeSelf) Light(roll.position);
             // A square that has just been cut out lands beside the sheet.
             if (holesKnown && place != null)
                 for (int bit = 0; bit < 64; bit++)

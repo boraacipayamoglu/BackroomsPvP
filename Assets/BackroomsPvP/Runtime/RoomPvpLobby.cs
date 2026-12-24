@@ -160,6 +160,9 @@ namespace BackroomsPvP
             return EndPvpRound(PvpStopReason.HostEnded, ulong.MaxValue);
         }
 
+        // As tall as its lines, which Unity measures while it draws them. In a low window the panel goes up, so that it ends above
+        // the boxes at the bottom.
+        private static float roleLines;
         private static Rect RolePanel
         {
             get
@@ -167,19 +170,10 @@ namespace BackroomsPvP
                 var manager = Active != null ? Active.NetworkManager : null;
                 var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                     ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
+                float lines = Mathf.Max(110, roleLines);
                 return player != null && player.CctvAllowed ? new Rect(10, 250, 340, Mathf.Min(330,Screen.height-260)) :
-                    player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) : new Rect(10, 395, 340, 110 + TestKeyLines);
-            }
-        }
-        // Room in the panel for the host's test keys and their note.
-        private static float TestKeyLines
-        {
-            get
-            {
-#if UNITY_EDITOR || DEBUG
-                if (Debug.isDebugBuild && Active != null && Active.IsSpawned && Active.IsHost) return 66;
-#endif
-                return 0;
+                    player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) :
+                    new Rect(10, Mathf.Clamp(Screen.height - 195 - lines, 250, 395), 340, lines);
             }
         }
         public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
@@ -212,6 +206,7 @@ namespace BackroomsPvP
 #endif
                 if (IsHost && GUILayout.Button("End test / return to lobby")) TryEndPvpRound();
                 if (!IsHost) GUILayout.Label("Host can end this test.");
+                if (Event.current.type == EventType.Repaint) roleLines = GUILayoutUtility.GetLastRect().yMax + 8;
                 GUILayout.EndArea();
                 return;
             }
