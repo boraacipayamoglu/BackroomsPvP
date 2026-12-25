@@ -45,7 +45,7 @@ namespace BackroomsPvP
             // Nor one with a gate in the hand (decision 131).
             if (now < nextServerAttack || MonsterStopped || lunge.Busy || HoldingGate >= 0) return;
             nextServerAttack = now + AttackCooldown; // A missed swing also consumes the cooldown.
-            Vector3 eye = transform.TransformPoint(cameraOffset);
+            Vector3 eye = PhysicalEye;
             Vector3 aim = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
             var result = StrikeOnServer(eye, aim, true, out var target);
             StopAfterSeenInjury(result, target);
@@ -53,44 +53,63 @@ namespace BackroomsPvP
             if (target != null) target.AttackFeedbackRpc(result, OwnerClientId, true, stamp);
         }
 
-        // One strike from the eye along aim, within AttackReach. Shared by the attack and each step of a lunge's dash;
-        // the lunge cannot break the defense fuse.
-        private AttackTestResult StrikeOnServer(Vector3 eye, Vector3 aim, bool allowFuse, out LanPlayer target)
+        // One strike from this point along aim. Shared by the attack and each step of a lunge's dash; the lunge cannot break
+        // the defense fuse. crouchedOnly: it finds only a crouched survivor.
+        private AttackTestResult StrikeOnServer(Vector3 from, Vector3 aim, bool allowFuse, out LanPlayer target, bool crouchedOnly = false)
         {
             var result = AttackTestResult.Miss;
             target = null;
-            if (Physics.Raycast(eye, aim, out var hit, AttackReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-            {
-                var fuse = hit.collider.GetComponent<DefenseTarget>();
-                if (allowFuse && fuse != null && fuse.Kind == DefenseTargetKind.Fuse && fuse.Run == RoomTestRun.Active &&
-                    AttackGeometry.InReach(fuse.transform.position - eye, AttackReach) && fuse.Run.BreakDefenseOnServer())
-                    result = AttackTestResult.FuseDisabled;
-                var candidate = hit.collider.GetComponentInParent<LanPlayer>();
-                if (candidate != null && candidate != this && candidate.IsSpawned && candidate.Life.IsFree &&
-                    RoomTestRun.Active.AssignedRole(candidate.OwnerClientId) == VoiceRole.Survivor)
-                {
-                    Vector3 targetEye = candidate.transform.TransformPoint(candidate.cameraOffset);
-                    if (AttackGeometry.InReach(targetEye - eye, AttackReach))
-                    {
-                        // Use the latest accepted survivor look, including pitch, not cosmetic camera FOV.
-                        Vector3 view = Quaternion.Euler(candidate.flashlightPitch.Value, candidate.serverYaw, 0) * Vector3.forward;
-                        bool seen = AttackGeometry.InsideView(eye - targetEye, view, SurvivorViewAngle) && SeenFromOnServer(targetEye, eye);
-                        if(candidate.IsProtected){target=candidate;result=AttackTestResult.Protected;}
-                        else if(candidate.ReceiveHitOnServer(seen))
-                        { target=candidate;result=seen?AttackTestResult.HitSeen:AttackTestResult.HitUnseen; }
-                    }
-                }
-            }
+            if (!Physics.Raycast(from, aim, out var hit, AttackReach * LongStrike, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return result;
+            var fuse = hit.distance <= AttackReach ? hit.collider.GetComponent<DefenseTarget>() : null;
+            if (allowFuse && fuse != null && fuse.Kind == DefenseTargetKind.Fuse && fuse.Run == RoomTestRun.Active &&
+                AttackGeometry.InReach(fuse.transform.position - from, AttackReach) && fuse.Run.BreakDefenseOnServer())
+                result = AttackTestResult.FuseDisabled;
+            var candidate = StruckOnServer(hit, from, crouchedOnly);
+            if (candidate == null) return result;
+            bool seen = SeenOnServer(candidate, from);
+            if(candidate.IsProtected){target=candidate;result=AttackTestResult.Protected;}
+            else if(candidate.ReceiveHitOnServer(seen))
+            { target=candidate;result=seen?AttackTestResult.HitSeen:AttackTestResult.HitUnseen; }
             return result;
         }
 
-        // Whether a survivor's eye has this player's eye in sight. Players see through the bars of a gate (decision 131):
-        // the box that stops a hit between the bars does not stop sight, so a hit under a half-lifted gate is a seen one.
-        private bool SeenFromOnServer(Vector3 from, Vector3 eye)
+        // The survivor that the strike line meets first, when this player reaches them, or null. On the monster's own level its
+        // eye must come within reach of theirs. A crouched survivor's eye is lower, so there the distance across the floor
+        // counts: a place that is in reach of a standing body is in reach of a crouched one too (decision 136).
+        private LanPlayer StruckOnServer(RaycastHit hit, Vector3 from, bool crouchedOnly)
+        {
+            var candidate = hit.collider.GetComponentInParent<LanPlayer>();
+            if (candidate == null || candidate == this || !candidate.IsSpawned || !candidate.Life.IsFree || crouchedOnly && !candidate.Crouched ||
+                RoomTestRun.Active.AssignedRole(candidate.OwnerClientId) != VoiceRole.Survivor) return null;
+            return (candidate.OffLevel ? AttackGeometry.InReachFlat(candidate.transform.position - transform.position, AttackReach) :
+                hit.distance <= AttackReach && AttackGeometry.InReach(candidate.PhysicalEye - from, AttackReach)) ? candidate : null;
+        }
+
+        // Whether the survivor sees this player, who strikes from this point. Use the latest accepted survivor look, including pitch, not
+        // cosmetic camera FOV. One on the monster's level sees it when its eye is in view. Somebody who is lower looks past a
+        // monster's eye at arm's length, so for them any part of its body counts.
+        private bool SeenOnServer(LanPlayer survivor, Vector3 from)
+        {
+            Vector3 eye = survivor.PhysicalEye, view = Quaternion.Euler(survivor.flashlightPitch.Value, survivor.serverYaw, 0) * Vector3.forward;
+            if (!survivor.OffLevel) return AttackGeometry.InsideView(from - eye, view, SurvivorViewAngle) && SeenFromOnServer(eye, from, AttackReach);
+            for (int part = 0; part <= BodyParts; part++)
+            {
+                Vector3 at = transform.position + Vector3.up * Mathf.Lerp(0.2f, cameraOffset.y, part / (float)BodyParts);
+                if (AttackGeometry.InsideView(at - eye, view, SurvivorViewAngle) && SeenFromOnServer(eye, at, AttackReach * LongStrike)) return true;
+            }
+            return false;
+        }
+        private const float LongStrike = 1.5f;           // of AttackReach: as far as a strike line to somebody lower can be
+        private const int BodyParts = 4;
+        // Host: this survivor's eye is not on the level of a monster that stands on the same floor.
+        private bool OffLevel => Crouched;
+
+        // Whether a survivor's eye has this point of this player's body in sight. Players see through the bars of a gate (decision
+        // 131): the box that stops a hit between the bars does not stop sight, so a hit under a half-lifted gate is a seen one.
+        private bool SeenFromOnServer(Vector3 from, Vector3 at, float left)
         {
             var set = RoomTestRun.Active != null ? RoomTestRun.Active.GateSet : null;
-            Vector3 direction = (eye - from).normalized;
-            float left = AttackReach;
+            Vector3 direction = (at - from).normalized;
             for (int i = 0; i < 4 && left > 0; i++)
             {
                 if (!Physics.Raycast(from, direction, out var sight, left, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
@@ -123,7 +142,8 @@ namespace BackroomsPvP
         {
             if (RoomTestRun.Active == null || !RoomTestRun.Active.PvpRunning) return;
             string text = CanAttack ? "LMB: attack | " + AttackReach.ToString("0.#") + " m | cooldown " +
-                AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : "Seen hit: injury. Unseen hit: capture.";
+                AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : "Seen hit: injury. Unseen hit: capture." +
+                (CrouchAllowed ? "\nShift: sprint | Ctrl or C: crouch" : "");
             if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
             {
                 string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.FuseDisabled ? "Defense fuse disabled" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :
@@ -140,6 +160,16 @@ namespace BackroomsPvP
         { if (Debug.isDebugBuild && IsSpawned && IsOwner) AttackRpc(yaw, pitch, stamp, Life.Epoch); }
         public void SendTestAttackFeedback(uint stamp)
         { if (Debug.isDebugBuild && IsSpawned && IsServer) AttackFeedbackRpc(AttackTestResult.HitSeen, 12345, true, stamp); }
+        // Host: whom this player would strike with this aim, and whether they would see it. Nobody is hurt. low: the lunge's second line.
+        internal LanPlayer TestStruck(float yaw, float pitch, out bool seen, bool low = false)
+        {
+            seen = false;
+            Vector3 from = low ? transform.position + Vector3.up * LowStrike : PhysicalEye, aim = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
+            if (!Debug.isDebugBuild || !IsServer || !Physics.Raycast(from, aim, out var hit, AttackReach * LongStrike, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return null;
+            var struck = StruckOnServer(hit, from, low);
+            seen = struck != null && SeenOnServer(struck, from);
+            return struck;
+        }
 #endif
     }
 }

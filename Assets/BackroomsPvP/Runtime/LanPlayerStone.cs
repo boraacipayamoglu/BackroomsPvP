@@ -75,7 +75,7 @@ namespace BackroomsPvP
         // Owner: the square that the frame on the sheet shows; not over the knife.
         internal StoneAim StoneAimShown => IsOwner && !Cursed && stoneHold.Value.Act != StoneAct.Cut ? stoneAim : default;
         // Host: the eye and the view as the host has them.
-        internal Ray ServerView => new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(flashlightPitch.Value, serverYaw, 0) * Vector3.forward);
+        internal Ray ServerView => new Ray(PhysicalEye, Quaternion.Euler(flashlightPitch.Value, serverYaw, 0) * Vector3.forward);
 
         private void SetStoneInput(ushort wish)
         {
@@ -191,7 +191,7 @@ namespace BackroomsPvP
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return false;
             nextInteraction = now + InteractionInterval;
-            view = new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
+            view = new Ray(PhysicalEye, Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
             return true;
         }
 
@@ -230,7 +230,7 @@ namespace BackroomsPvP
             // Hands at a gate take nothing and stay there.
             if (GateAtHand >= 0 || lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
                 lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
-            Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
+            Vector3 eye = PhysicalEye, look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
             stoneAim = survivor ? set.Aim(run.Stones, carrying, stoneHold.Value.Act, new Ray(eye, look), transform.position, run.ExitLeaf, NetworkManager.ServerTime.Time, HotLeft) :
                 set.PipeAim(run.Stones, new Ray(eye, look), transform.position, false);
             // Hands that work at the puzzle take no key.
@@ -253,7 +253,7 @@ namespace BackroomsPvP
                 Keyboard.current != null && Keyboard.current.eKey.isPressed;
             ushort wish = held && rescue == ulong.MaxValue && !Cursed ? stoneAim.Wish : (ushort)0;
 #if UNITY_EDITOR || DEBUG
-            if (Time.realtimeSinceStartupAsDouble < testStoneExpires) { held = true; wish = testStone; }
+            if (testStoneKey.Down) { held = true; wish = testStone; }
 #endif
             // One press of E is one act: a finished cut must not start the hanging.
             // A press that began after the hands went to the act is a new press: it is not spent when the news of
@@ -311,13 +311,13 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         private ushort testStone;
-        private double testStoneExpires;
+        private TestKey testStoneKey;
 
         // Test driver calls this each frame, like a held E on that act; the host still checks the rules, reach and aim.
         public void HoldTestStone(StoneAct act, int a = 0, int b = 0)
         {
             if (!Debug.isDebugBuild || !IsOwner || !IsSpawned) return;
-            testStone = StoneRules.Pack(act, a, b); testStoneExpires = Time.realtimeSinceStartupAsDouble + 0.15;
+            testStone = StoneRules.Pack(act, a, b); testStoneKey.Hold();
         }
 
         // Test driver: a press of E on a thing, or of G.

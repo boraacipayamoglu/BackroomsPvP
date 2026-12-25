@@ -10,7 +10,7 @@ namespace BackroomsPvP
         {
             var run = RoomTestRun.Active;
             if (run == null || !run.PvpRunning || !AttackGeometry.ValidAim(yaw, pitch)) return false;
-            Vector3 origin = transform.TransformPoint(cameraOffset);
+            Vector3 origin = PhysicalEye;
             if (!Physics.Raycast(origin, Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward, out var hit,
                 InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
             var target = hit.collider.GetComponent<DefenseTarget>();

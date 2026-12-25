@@ -98,7 +98,7 @@ namespace BackroomsPvP
             if (!IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 ||
                 !target.TryGet(out networkObject, NetworkManager) || !networkObject.IsSpawned) return false;
             // Origin comes only from the server's player, never a camera position supplied by the client.
-            Vector3 origin = transform.TransformPoint(cameraOffset);
+            Vector3 origin = PhysicalEye;
             Vector3 direction = Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward;
             if (!Physics.Raycast(origin, direction, out var hit, InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
                 hit.collider.GetComponentInParent<NetworkObject>() != networkObject) return false;
@@ -126,6 +126,7 @@ namespace BackroomsPvP
             DrawCctvStationPrompt();
             DrawGatePrompt();
             DrawStonePrompt();
+            DrawBodyPrompt();
             if (PuzzleInteractionAllowed && securityPrompt != null)
                 GUI.Box(new Rect(Screen.width * 0.5f - 170, Screen.height * 0.5f + 28, 340, 40), securityPrompt);
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;

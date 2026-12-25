@@ -141,7 +141,7 @@ namespace BackroomsPvP
             float yaw = spectatedPlayer.transform.eulerAngles.y, pitch = spectatedPlayer.flashlightPitch.Value;
             Quaternion rotation = SpectatorSmoothing ? spectatorLook.Sample(yaw, pitch, IsServer, Time.unscaledDeltaTime, snap) : Quaternion.Euler(pitch, yaw, 0);
             LocalCamera.fieldOfView = savedCctvFov; LocalCamera.nearClipPlane = savedCctvNear; LocalCamera.farClipPlane = savedCctvFar;
-            LocalCamera.transform.SetPositionAndRotation(position + spectatedPlayer.transform.TransformVector(spectatedPlayer.cameraOffset), rotation);
+            LocalCamera.transform.SetPositionAndRotation(position + spectatedPlayer.transform.TransformVector(spectatedPlayer.ShownEyeOffset), rotation);
         }
         internal void DrawSpectatorControls()
         {

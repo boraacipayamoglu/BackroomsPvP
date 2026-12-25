@@ -233,9 +233,17 @@ namespace BackroomsPvP
             for (int p = 0; p < gatePlayers.Count; p++)
             {
                 int g = gateWishes[p];
-                if (g < 0 || gateAction[g] != GateAction.None) continue;
+                if (g < 0) continue;
                 ulong client = gatePlayers[p].OwnerClientId; var feet = gatePlayers[p].transform.position; bool monster = IsMonster(gatePlayers[p]);
-                var action = gateMotion[g].Begin(monster, !monster && gateKeys.Value.Find(client, 0) >= 0 && set.LockInReach(g, feet), out float holdTime);
+                // The monster's hand takes over a gate that a crouched survivor holds low (decision 136): one who sits behind such a
+                // gate would otherwise be out of its reach for good.
+                if (monster && gateAction[g] == GateAction.Low)
+                {
+                    gatePlayers[GatePlayer(gateHolder[g])].EndGateHoldOnServer();
+                    gateAction[g] = GateAction.None; gateHolder[g] = NoHolder;
+                }
+                if (gateAction[g] != GateAction.None) continue;
+                var action = gateMotion[g].Begin(monster, !monster && gateKeys.Value.Find(client, 0) >= 0 && set.LockInReach(g, feet), out float holdTime, gatePlayers[p].Crouched);
                 if (action == GateAction.None) continue;
                 FreeGateDropperOnServer(g, p);
                 gateAction[g] = action; gateHolder[g] = client; gateHoldTime[g] = holdTime; gatesUsed = true;
@@ -251,9 +259,10 @@ namespace BackroomsPvP
                 {
                     var holder = gatePlayers[GatePlayer(gateHolder[g])];
                     var action = gateAction[g]; bool monster = IsMonster(holder); int punches = gateMotion[g].Punches;
-                    // A cursed hand lifts and turns a key at half speed (Docs/StonePuzzlePlan.md, the curse).
-                    bool slow = (action == GateAction.Lift || action == GateAction.Unlock) && holder.CursedOnServer;
-                    bool done = gateMotion[g].Hold(action, monster, ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt);
+                    // A cursed hand lifts and turns a key at half speed (Docs/StonePuzzlePlan.md, the curse). It holds a gate low like any
+                    // other, and it is a slow hand all the time, so that the pull goes on slowly from there.
+                    bool slow = (action == GateAction.Lift || action == GateAction.Low || action == GateAction.Unlock) && holder.CursedOnServer;
+                    bool done = gateMotion[g].Hold(ref gateAction[g], monster, ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt, holder.Crouched);
                     if (gateMotion[g].Punches > punches)
                     {
                         // The bars bow away from the first punch; the next ones bend them on.

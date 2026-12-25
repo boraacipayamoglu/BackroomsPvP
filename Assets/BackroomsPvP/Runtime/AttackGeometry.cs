@@ -14,6 +14,9 @@ namespace BackroomsPvP
         public static bool InReach(Vector3 delta, float reach) => Finite(delta) && Finite(reach) && reach > 0 &&
             delta.sqrMagnitude > 0.000001f && delta.sqrMagnitude <= reach * reach;
 
+        // The same reach across the floor, for a survivor whose eye is lower or higher than the monster's.
+        public static bool InReachFlat(Vector3 delta, float reach) => Finite(delta) && InReach(new Vector3(delta.x, 0, delta.z), reach);
+
         public static bool InsideView(Vector3 toMonster, Vector3 viewForward, float fullAngle)
         {
             if (!Finite(toMonster) || !Finite(viewForward) || !Finite(fullAngle) || fullAngle <= 0 || fullAngle > 180 ||

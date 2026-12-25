@@ -89,7 +89,7 @@ namespace BackroomsPvP
                 Quaternion.Euler(displayedPitch, transform.eulerAngles.y, 0);
             // Keep the local beam attached to the rendered eye when host movement is interpolated.
             Vector3 eye = directView && LocalCamera != null && LocalCamera.enabled
-                ? LocalCamera.transform.position : transform.TransformPoint(cameraOffset);
+                ? LocalCamera.transform.position : transform.TransformPoint(ShownEyeOffset);
             // Keep the light in front of the capsule to avoid its own body blocking the beam.
             flashlight.transform.SetPositionAndRotation(eye + aim * new Vector3(0.18f, -0.12f, 0.5f), aim);
         }

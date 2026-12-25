@@ -24,7 +24,7 @@ namespace BackroomsPvP
                 Keyboard.current != null && Keyboard.current.eKey.isPressed;
             if (held) prisoner = lookedAtPrisoner;
 #if UNITY_EDITOR || DEBUG
-            if (Time.realtimeSinceStartupAsDouble < testRescueExpires) prisoner = testRescueTarget;
+            if (testRescueKey.Down) prisoner = testRescueTarget;
 #endif
             bool repair = held && lookedAtDefense != null && lookedAtDefense.Kind == DefenseTargetKind.Fuse;
 #if UNITY_EDITOR || DEBUG
@@ -56,7 +56,7 @@ namespace BackroomsPvP
             if (!PuzzleInteractionAllowed || CursedOnServer || run == null || !run.PvpRunning || target == null || target == this ||
                 !target.IsSpawned || target.Life.Condition != SurvivorCondition.Imprisoned ||
                 target.Life.Epoch != rescueTargetEpoch || run.AssignedRole(target.OwnerClientId) != VoiceRole.Survivor) return false;
-            Vector3 eye = transform.TransformPoint(cameraOffset), other = target.transform.TransformPoint(target.cameraOffset);
+            Vector3 eye = PhysicalEye, other = target.PhysicalEye;
             return AttackGeometry.InReach(other - eye, InteractionReach) &&
                 CanReachInteraction(new NetworkObjectReference(target.NetworkObject), serverYaw, flashlightPitch.Value, out _, out _);
         }
@@ -89,11 +89,11 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         private LanPlayer testRescueTarget;
-        private double testRescueExpires;
+        private TestKey testRescueKey;
         public void HoldTestRescue(LanPlayer target)
         {
             if (!Debug.isDebugBuild || !IsOwner || !IsSpawned) return;
-            testRescueTarget = target; testRescueExpires = Time.realtimeSinceStartupAsDouble + 0.15;
+            testRescueTarget = target; testRescueKey.Hold();
         }
         public void SendTestLifeInput(uint stamp, uint epoch, Vector2 axes, float yaw, LanPlayer target, uint targetEpoch)
         {

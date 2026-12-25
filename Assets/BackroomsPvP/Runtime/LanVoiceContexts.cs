@@ -65,6 +65,9 @@ namespace BackroomsPvP
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) ? stream : null;
         public bool TestPlaybackExists(ulong id,VoiceChannel channel) =>
             UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) && stream.Object != null;
+        // Where this computer plays that voice, or null.
+        internal UnityEngine.Vector3? TestPlaybackAt(ulong id,VoiceChannel channel) =>
+            UnityEngine.Debug.isDebugBuild && streams.TryGetValue((id,channel),out var stream) && stream.Object != null ? stream.Object.transform.position : (UnityEngine.Vector3?)null;
         public void SendTestOldCameraFrame(uint feedRevision, byte[] pcm)
         {
             if (!UnityEngine.Debug.isDebugBuild || !manager.IsConnectedClient || manager.IsServer || pcm.Length != VoiceAudioBuffer.FrameBytes) return;

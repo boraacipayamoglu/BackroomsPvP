@@ -6,7 +6,6 @@ namespace BackroomsPvP
     public sealed partial class LanPlayer
     {
         private CctvStationTarget lookedAtStation;
-        internal Vector3 PhysicalEye => transform.TransformPoint(cameraOffset);
         public bool UsingCctvStation
         {
             get
@@ -20,7 +19,7 @@ namespace BackroomsPvP
         {
             var run = RoomTestRun.Active;
             return run != null && AttackGeometry.ValidAim(yaw, pitch) &&
-                Physics.Raycast(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward,
+                Physics.Raycast(PhysicalEye, Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward,
                     out var hit, InteractionReach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
                 hit.collider.TryGetComponent<CctvStationTarget>(out var target) && target.Run == run;
         }

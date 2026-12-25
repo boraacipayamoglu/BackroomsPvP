@@ -392,8 +392,8 @@ namespace BackroomsPvP
                     continue;
                 }
                 foreach (var player in manager.SpawnManager.SpawnedObjectsList)
-                    if (player.IsPlayerObject && player.OwnerClientId == entry.Key.Item1)
-                        entry.Value.Object.transform.position = player.transform.position + Vector3.up * 1.5f;
+                    if (player.IsPlayerObject && player.OwnerClientId == entry.Key.Item1 && player.TryGetComponent<LanPlayer>(out var speaker))
+                        entry.Value.Object.transform.position = speaker.MouthShown;
             }
         }
 

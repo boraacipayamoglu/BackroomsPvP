@@ -100,7 +100,7 @@ namespace BackroomsPvP
                 var anchor = new GameObject("Station operator hearing"); anchor.transform.SetParent(transform, false);
                 stationListener = anchor.AddComponent<AudioListener>(); stationListener.enabled = false;
             }
-            stationListener.transform.SetPositionAndRotation(transform.TransformPoint(cameraOffset), Quaternion.Euler(lookPitch, lookYaw, 0));
+            stationListener.transform.SetPositionAndRotation(PhysicalEye, Quaternion.Euler(lookPitch, lookYaw, 0));
             stationListener.enabled = true;
         }
         private void RestoreCctvView()

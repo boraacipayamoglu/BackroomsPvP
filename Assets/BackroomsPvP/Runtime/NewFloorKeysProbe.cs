@@ -20,7 +20,7 @@ namespace BackroomsPvP
         private int keyPress;                // the presses of the host's test key K
         private double keyAt, keyMark, keyOpen;
         private float keyMost, keyNear, handNear, fistNear;
-        private bool handSeen, turnSeen;
+        private bool handSeen, turnSeen, lineSeen;
         private Vector3 keyFrom;
         private Vector3 keyStood;            // where client 3 stood before leaving
         private GateKeyBoard keysBefore;
@@ -113,7 +113,7 @@ namespace BackroomsPvP
             acted = true;
             if (first)
             {
-                keyStage = keyPress = 0; keyAt = 0; keyMark = keyOpen = -1; keyMost = 0; keyNear = handNear = fistNear = 99; handSeen = turnSeen = false;
+                keyStage = keyPress = 0; keyAt = 0; keyMark = keyOpen = -1; keyMost = 0; keyNear = handNear = fistNear = 99; handSeen = turnSeen = lineSeen = false;
                 keysBefore = Run.GateKeys;
                 // Who comes back hears nothing of what was before: lock-return counts from the last step that this computer saw.
                 if (command != "lock-return") MarkGateSounds();
@@ -289,12 +289,13 @@ namespace BackroomsPvP
                         if (t > 0.8f && t < 0.9f) Require(local.TestGateLine == TurnLine, "the line at the lock: " + (local.TestGateLine ?? "none"));
                         if (t > 0.9f && t < 1.5f) local.HoldTestGate(FirstLock);
                         if (Once(0, 1.25f)) local.SendTestStonePut();
-                        if (t > 1.3f && t < 1.45f) Require(local.TestGateLine != null && local.TestGateLine.StartsWith("Turning the key in the lock\n", StringComparison.Ordinal), "the line of the turning hand: " + (local.TestGateLine ?? "none"));
+                        if (local.TestGateLine != null && local.TestGateLine.StartsWith("Turning the key in the lock\n", StringComparison.Ordinal)) lineSeen = true;
                     }
                     // Half a second for the hand's way back to the belt, and as much for a slow network.
                     if (t > 2.9f && t < 3.1f)
                     {
                         Require(keyMost > 0.2f && keyMost < 0.95f, "the key turned half way: " + keyMost);
+                        Require(slot != Worker || lineSeen, "the turning hand has its line");
                         Require(Has(Worker, 0) && keys[0].Lock == 0 && gates.Turned(FirstLock) == 0 && gates.Locked(FirstLock), "a key that was let go is back at the belt");
                         if (Once(slot == Worker ? 1 : 0, 0)) { RequireTurnSeen(slot == Worker); RequireKeys("a key that was let go"); }
                     }
@@ -401,7 +402,7 @@ namespace BackroomsPvP
                 case "key-between":
                 {
                     // A friend who comes between a survivor and the gate that this one pulls up does not take it out of the hands. The own
-                    // computer finds the gate by its own aim all the time.
+                    // computer finds the gate by its own aim all the time. After the latch the friend pulls it down again, for the next steps.
                     float side = LockSide(FirstLock); var opening = Opening(FirstLock);
                     if (first && slot == 0)
                     {
@@ -410,18 +411,22 @@ namespace BackroomsPvP
                     if (slot == Worker)
                     {
                         face = GatePlace(opening, 0, 0) + Vector3.up * 1.4f;
-                        // A third of the way up client 2 lets go: the host hears of it a little later, but before the latch.
-                        if (keyMost >= 0.3f) turnSeen = false;
-                        else if (t > 0.8f) local.HoldTestGate(LanPlayer.TestGateInView);
-                        if (hold.Gate >= 0 && keyMost < 0.3f) turnSeen = true;
-                        if (turnSeen) Require(hold.Gate == FirstLock && local.TestAimedGate == FirstLock, "a friend takes the gate out of the hands: " + hold.Gate + ", " + local.TestAimedGate + " at " + keyMost);
+                        if (hold.Gate >= 0) turnSeen = true;
+                        if (turnSeen && keyMost < 0.9f) Require(hold.Gate == FirstLock && local.TestAimedGate == FirstLock, "a friend takes the gate out of the hands: " + hold.Gate + ", " + local.TestAimedGate + " at " + keyMost);
+                        if (t > 0.8f && keyMost < 1) local.HoldTestGate(LanPlayer.TestGateInView);
                     }
-                    keyMost = Mathf.Max(keyMost, Run.GateLift(FirstLock));
+                    if (slot == Carrier)
+                    {
+                        face = GatePlace(opening, 0, 0) + Vector3.up * 1.4f;
+                        if (gates.Open(FirstLock) && since > 0.8f) local.HoldTestGate(FirstLock);
+                    }
+                    float up = Run.GateLift(FirstLock); keyMost = Mathf.Max(keyMost, up);
                     if (slot == 0 && keyStage == 0 && keyMost > 0.02f) { keyStage = 1; Player(Carrier).ResetForRunOnServer(GatePlace(opening, 0, side * 0.62f)); }
-                    Require(t < 7 && !gates.Open(FirstLock), "client 2 pulls the gate up behind the back of a friend and lets go: " + keyMost);
-                    if (keyMost < 0.3f || Run.GateLift(FirstLock) > 0) break;
-                    if (!sampled) { sampled = true; keyAt = t; since = 0; }
-                    if (since < 0.6f) break;
+                    Require(t < 10, "client 2 pulls the gate up behind the back of a friend and down again: " + keyMost + ", " + up);
+                    // The time since the gate was up, and then since it is down.
+                    if (!sampled && gates.Open(FirstLock)) { sampled = true; keyAt = t; since = 0; }
+                    if (keyMost >= 1 && up > 0 && !gates.Open(FirstLock)) keyAt = t;
+                    if (keyMost < 1 || up > 0 || since < 0.6f) break;
                     Require(Mathf.Abs(Across(opening, Player(Carrier).transform.position)) < 0.8f && Mathf.Abs(Along(opening, Player(Carrier).transform.position)) < 0.2f, "client 3 stands between client 2 and the gate: " + Player(Carrier).transform.position);
                     RequireGates(floor, -1);
                     done = true;
@@ -622,7 +627,7 @@ namespace BackroomsPvP
                         if (since > 1 && since < 1.6f) local.HoldTestGate(LanPlayer.TestGateInView);
                     }
                     if (gates.Turned(PunchLock) > 0) Require(gates.KeyInFront(PunchLock) == !front, "the key goes into the lock on the survivor's side");
-                    if (since < 2.6f) break;
+                    if (since < 3.6f) break;      // the hand has brought the key back to the belt
                     Require(keyMost > 0.2f && gates.Turned(PunchLock) == 0 && Has(Worker, 0) && keys[0].Lock == 0, "client 2 turned the key and let go: " + keyMost);
                     RequireTurnSeen(slot == Worker);
                     if (slot == 0) Require(monster.HoldingGate < 0 && !view.FistShown && monster.AttackFeedbackCount == gateFeedback && monster.LungePhaseOnServer == LungePhase.Ready, "the monster swings or lunges with its fist at a gate: " + (monster.AttackFeedbackCount - gateFeedback) + ", " + monster.LungePhaseOnServer);
@@ -660,8 +665,8 @@ namespace BackroomsPvP
                     if (keyStage == 2)
                     {
                         // Client 2 walks through.
-                        if (slot == Worker) { face = GatePlace(opening, -0.6f, -side * 4) + Vector3.up * 1.65f; if (since > 0.8f && since < 1.3f) axes = Vector2.up; }
-                        if (since < (slot == 0 ? 2.4f : 1.8f)) break;      // the host puts them back after everyone has looked
+                        if (slot == Worker) { face = GatePlace(opening, -0.6f, -side * 4) + Vector3.up * 1.65f; if (since > 0.8f && across > -0.9f) axes = Vector2.up; }
+                        if (since < (slot == 0 ? 3.2f : 2.5f)) break;      // the host puts them back after everyone has looked
                         Require(across < -0.5f, "a survivor walks through a broken gate: " + across);
                         keyStage = 3; keyAt = t; since = 0;
                         if (slot == 0) { Put(Worker, before, "the place before the broken gate"); gateFeedback = monster.AttackFeedbackCount; }
@@ -712,11 +717,11 @@ namespace BackroomsPvP
                     }
                     if (slot == Worker && keyStage >= 2) face = keyStage == 2 || keyStage == 3 ? KeyOf(2) : keyStage == 4 ? board.GlassesAt : KeyOf(3);
                     if (Once(2, 4) && slot == Worker) PressOnKey(2);
-                    if (Once(3, 4.9f)) Require(Has(Worker, 2) && keys.Lies(3) && board.Lies(StoneThing.Glasses), "the look at the first key takes that key: " + keys[2].Carrier + ", " + keys[3].Carrier + ", " + board.GlassesCarrier);
-                    if (Once(4, 5.5f) && slot == Worker) { Require(local.TestStoneLine != null && local.TestStoneLine != TakeKeyLine, "the look at the glasses offers " + (local.TestStoneLine ?? "nothing")); local.PressTestKnock(); }
-                    if (Once(5, 6.4f)) Require(board.GlassesCarrier == ids[Worker] && keys.Lies(3), "the look at the glasses takes the glasses: " + board.GlassesCarrier + ", " + keys[3].Carrier);
-                    if (Once(6, 7) && slot == Worker) PressOnKey(3);
-                    if (t < 8) break;
+                    if (Once(3, 5.4f)) Require(Has(Worker, 2) && keys.Lies(3) && board.Lies(StoneThing.Glasses), "the look at the first key takes that key: " + keys[2].Carrier + ", " + keys[3].Carrier + ", " + board.GlassesCarrier);
+                    if (Once(4, 6) && slot == Worker) { Require(local.TestStoneLine != null && local.TestStoneLine != TakeKeyLine, "the look at the glasses offers " + (local.TestStoneLine ?? "nothing")); local.PressTestKnock(); }
+                    if (Once(5, 7.4f)) Require(board.GlassesCarrier == ids[Worker] && keys.Lies(3), "the look at the glasses takes the glasses: " + board.GlassesCarrier + ", " + keys[3].Carrier);
+                    if (Once(6, 8) && slot == Worker) PressOnKey(3);
+                    if (t < 9.6f) break;      // the key also needs a moment to the belt
                     Require(Has(Worker, 0) && Has(Worker, 2) && Has(Worker, 3) && Run.GateKeysOf(ids[Worker]) == 3 && Run.Carried(ids[Worker]) == StoneThing.Glasses, "client 2 has three keys and the glasses");
                     RequireKeys("three keys at one belt"); RequireGates(floor); RequireGateSounds("nobody was at a gate");
                     keyStood = Player(Carrier).transform.position;

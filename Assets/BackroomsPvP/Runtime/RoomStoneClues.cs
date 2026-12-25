@@ -124,7 +124,7 @@ namespace BackroomsPvP
         private Transform StoneCarrierShown(ulong client)
         {
             var player = client != NetworkManager.LocalClientId ? PlayerShown(client) : null;
-            return player != null ? player.transform : null;
+            return player != null ? player.BodyFrame : null;
         }
 
         // The fire room, the colour room, the carried things, the pipes and the gates' locks and keys, after the local player's

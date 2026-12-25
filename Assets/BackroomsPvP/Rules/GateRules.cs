@@ -30,6 +30,8 @@ namespace BackroomsPvP
         public const float LiftMoveSpeed = 1.5f;         // the most a player moves while going down and pulling; no sprint
         // A gate never comes lower over a body in its opening than the body's head, its step, its skin and this margin.
         public const float Headroom = 0.07f;
+        // A crouched survivor holds a gate low: its lower edge this high, clear of a crouched body, and ducks under it.
+        public const float DuckHeight = BodyRules.CrouchHeight + BodyRules.StepOffset + BodyRules.Skin + Headroom, DuckLift = DuckHeight / Height;
         public const int MaxGates = 32;                  // as many as the game's gate board holds
         // A locked gate. A survivor's hand turns a gate key in the lock box; then the box falls off and the key is used up.
         public const int Keys = 4;                       // in a round, for the six locked gates
@@ -108,8 +110,9 @@ namespace BackroomsPvP
     }
 
     // Fall: the monster's hand is still on a gate that it let go before the latch, until the gate is down (decision 132).
-    // Unlock: a survivor turns a gate key in the lock. Break: the monster punches a locked gate.
-    public enum GateAction : byte { None, Lift, Tug, Fall, Unlock, Break }
+    // Unlock: a survivor turns a gate key in the lock. Break: the monster punches a locked gate. Low: a crouched survivor holds
+    // a gate low.
+    public enum GateAction : byte { None, Lift, Tug, Fall, Unlock, Break, Low }
 
     // One gate's motion in the game. Lift: 0 down, 1 fully up in the wall piece (a little more in the latch). Open: latched.
     // Locked: nobody lifts it. Punches: how far its bars are bent. Broken: it stands bent open for good. Banged: in the last
@@ -122,8 +125,9 @@ namespace BackroomsPvP
 
         // What holding E starts at this gate. None: the monster at an open gate (it cannot pull a gate down), a survivor
         // without a key at a locked one, and everyone at a broken one. A gate that is not down is caught where it is, and a
-        // break goes on from the last punch.
-        public GateAction Begin(bool monster, bool hasKey, out float holdTime)
+        // break goes on from the last punch. crouched: a survivor whose body is down; one who catches a gate that is high
+        // enough to duck under holds it there.
+        public GateAction Begin(bool monster, bool hasKey, out float holdTime, bool crouched = false)
         {
             holdTime = 0;
             if (Broken) return GateAction.None;
@@ -135,20 +139,32 @@ namespace BackroomsPvP
             }
             if (Open) return monster ? GateAction.None : GateAction.Tug;
             Falling = false; Speed = 0;
+            if (crouched && !monster && Lift >= GateRules.DuckLift - 0.0001f) return GateAction.Low;
             if (Lift > 0) holdTime = GateRules.TimeAt(GateRules.For(monster), Lift);
             return GateAction.Lift;
         }
 
         // One step of a held gate. True when the action is finished: the gate is latched, its latch is free and it falls, its
-        // lock is open, or it is broken.
-        public bool Hold(GateAction action, bool monster, ref float holdTime, float dt)
+        // lock is open, or it is broken. A crouched survivor's pull ends at the height to duck under, and the hands hold the
+        // gate there (Low). When the body stands up, the pull goes on.
+        public bool Hold(ref GateAction action, bool monster, ref float holdTime, float dt, bool crouched = false)
         {
             Banged = false;
+            if (action == GateAction.Low)
+            {
+                if (crouched) return false;
+                action = GateAction.Lift; holdTime = GateRules.TimeAt(GateRules.For(monster), Lift);
+            }
             if (action == GateAction.Lift)
             {
-                var shape = GateRules.For(monster);
+                var shape = GateRules.For(monster); float before = Lift;
                 holdTime += dt;
                 Lift = GateRules.ClampLift(GateRules.LiftAt(shape, holdTime));
+                if (crouched && !monster && Lift >= GateRules.DuckLift)
+                {
+                    Lift = Math.Max(before, GateRules.DuckLift); action = GateAction.Low; holdTime = 0;
+                    return false;
+                }
                 if (holdTime < shape.Latch - 0.0001f) return false;
                 Lift = 1; Open = true; Falling = false; Speed = 0;
                 return true;
@@ -183,7 +199,7 @@ namespace BackroomsPvP
         // the latch and a key that has not opened the lock are undone. Bent bars stay bent.
         public void LetGo(GateAction action)
         {
-            if (action == GateAction.Lift && !Open) { Falling = Lift > 0; Speed = 0; }
+            if ((action == GateAction.Lift || action == GateAction.Low) && !Open) { Falling = Lift > 0; Speed = 0; }
             if (action == GateAction.Tug && Open) Lift = 1;
         }
 

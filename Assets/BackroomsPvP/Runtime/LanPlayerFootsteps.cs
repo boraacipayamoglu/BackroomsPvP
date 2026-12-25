@@ -4,7 +4,8 @@ namespace BackroomsPvP
 {
     // Footsteps (decision 097). Every client follows every player's replicated position and plays one step for each
     // stride of travel by a free survivor or the monster (ChaseRules.FootstepStride: walking sounds the same for both). Only this client's own player is the listener:
-    // it hears steps within FootstepRange, or SprintFootstepRange while the walker sprints, through walls.
+    // it hears steps within FootstepRange, or SprintFootstepRange while the walker sprints, through walls. A crouched
+    // survivor's steps are heard only close by (decision 136).
     // Eliminated players and returning spectators hear none. A player's own steps play at half volume.
     public sealed partial class LanPlayer
     {
@@ -45,7 +46,7 @@ namespace BackroomsPvP
             var playerObject = NetworkManager.LocalClient?.PlayerObject;
             var listener = playerObject != null ? playerObject.GetComponent<LanPlayer>() : null;
             if (listener == null) return;
-            float range = Sprinting ? tuning.SprintFootstepRange : tuning.FootstepRange;
+            float range = Crouched ? BodyRules.CrouchStepsHeard : Sprinting ? tuning.SprintFootstepRange : tuning.FootstepRange;
             if (listener == this) { if (!ChaseSounds.Silent) FootstepSource(range).PlayOneShot(ChaseSounds.Footstep, 0.5f); return; }
             if (listener.Life.Condition == SurvivorCondition.Eliminated || listener.RejoinedSpectator) return;
             if (Vector3.Distance(listener.transform.position, transform.position) > range) return;

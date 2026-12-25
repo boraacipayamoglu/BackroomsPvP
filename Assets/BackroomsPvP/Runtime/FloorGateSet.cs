@@ -194,7 +194,7 @@ namespace BackroomsPvP
                 // A body that walked up to closed bars stands a whole skin width off them, so half a skin width tells the two apart.
                 if (Vector3.Distance(flat, new Vector3(p.x, 0, p.z)) >= body.radius + body.skinWidth / 2 ||
                     head <= opening.min.y || bottom >= opening.max.y) continue;
-                top = Mathf.Max(top, head + body.stepOffset + body.skinWidth + GateRules.Headroom);
+                top = Mathf.Max(top, head + BodyRules.StepOffset + BodyRules.Skin + GateRules.Headroom);
             }
             return top / GateRules.Height;
         }

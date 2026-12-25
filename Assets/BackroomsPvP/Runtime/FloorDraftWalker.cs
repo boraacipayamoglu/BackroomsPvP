@@ -18,10 +18,11 @@ namespace BackroomsPvP
         // the curves of its gates live in GateRules; the others are here.
         public const float GateReach = GateRules.Reach;             // hold E within this many metres of a gate, looking at it
         public const float GateHeight = GateRules.Height;            // the bars; the wall piece above closes the opening up to the ceiling
-        public const float JumpApex = 1.0f;              // the feet rise this high: onto 0.9 m things, not onto 1.1 m ones
-        public const float Gravity = 20f;
-        public const float StandHeight = 2.0f, StandEye = GateRules.StandEye, CrouchHeight = 1.1f, CrouchEye = GateRules.CrouchEye, CrouchSpeed = 2.0f, StepOffset = 0.3f;
-        public const float BodySkin = 0.08f;             // the body's skin width (FloorOneDraft builds it so)
+        public const float JumpApex = BodyRules.JumpApex;              // the feet rise this high: onto 0.9 m things, not onto 1.1 m ones
+        public const float Gravity = BodyRules.Gravity;
+        public const float StandHeight = BodyRules.StandHeight, StandEye = BodyRules.StandEye, CrouchHeight = BodyRules.CrouchHeight, CrouchEye = BodyRules.CrouchEye,
+            CrouchSpeed = BodyRules.CrouchSpeed, StepOffset = BodyRules.StepOffset;
+        public const float BodySkin = BodyRules.Skin;             // the body's skin width (FloorOneDraft builds it so)
         // A survivor's lift is done by the body, seen as the eye height: down to the crouch to grab the lower bar, then the pull
         // comes up with the eye, slow at first and faster as the legs straighten, then on over the head into the latch.
         public const float GrabSeconds = GateRules.SurvivorGrabSeconds;          // going down to the crouch; nothing lifts yet
@@ -38,8 +39,8 @@ namespace BackroomsPvP
         // body, the controller's step (it sweeps up to 0.3 m higher when it moves), its skin and a margin. A gate never falls lower
         // than this over a body in its opening.
         public const float Headroom = GateRules.Headroom;
-        public const float DuckHeight = CrouchHeight + StepOffset + BodySkin + Headroom;   // 1.55 m
-        public const float DuckLift = DuckHeight / GateHeight;
+        public const float DuckHeight = GateRules.DuckHeight;   // 1.55 m
+        public const float DuckLift = GateRules.DuckLift;
         public const float FallGravity = GateRules.FallGravity;          // let go before the latch, the gate falls by its weight
         public const float TugSeconds = GateRules.TugSeconds;            // a survivor's short tug on an open gate frees the latch; then it falls by its weight
         // The monster lifts an unlocked gate with one hand (Bora 2026-12-19, replacing the punch): the survivor's motion, a bit
@@ -346,7 +347,7 @@ namespace BackroomsPvP
 
         // Where the eye goes: crouched with the key, else where a lift takes it, else standing.
         private float EyeTarget => Crouching ? CrouchEye : liftEye >= 0 ? liftEye : StandEye;
-        public static float BodyHeight(float eye) => Mathf.Lerp(CrouchHeight, StandHeight, Mathf.InverseLerp(CrouchEye, StandEye, eye));
+        public static float BodyHeight(float eye) => BodyRules.HeightAt(eye);
 
         // One step of the body's height during and after a lift: the eye moves toward its target at most GlideSpeed, and the
         // controller grows with it only where there is room above (it never pops through the bars or anything else).

@@ -36,8 +36,16 @@ namespace BackroomsPvP
 
 #if UNITY_EDITOR || DEBUG
         private Vector2 testAxes;
-        private bool testSprint;
-        private double testInputExpiresAt;
+        private bool testSprint, testCrouch;
+        private TestKey testInput;
+        // Keys that a test holds down: for 0.15 seconds after its latest word, and at least until the next frame, however long that takes.
+        private struct TestKey
+        {
+            private double until; private int frame;
+            public bool Down => Time.realtimeSinceStartupAsDouble < until || Time.frameCount <= frame;
+            public void Hold() { until = Time.realtimeSinceStartupAsDouble + 0.15; frame = Time.frameCount + 1; }
+            public void Release() { until = 0; frame = 0; }
+        }
 #endif
 
         private void Awake()
@@ -54,6 +62,7 @@ namespace BackroomsPvP
             SetLocalView(false);
             CreateFlashlight();
             CreateLifePresentation();
+            CreateBodyFrame();
         }
 
         public override void OnNetworkSpawn()
@@ -129,7 +138,7 @@ namespace BackroomsPvP
             }
             if (!GameplayAllowed || Life.Condition == SurvivorCondition.Eliminated) { SetCursorLocked(false); return; }
             Vector2 axes = Vector2.zero;
-            bool sprint = false;
+            bool sprint = false, crouch = false;
             Keyboard keyboard = Keyboard.current;
             Mouse mouse = Mouse.current;
 #if UNITY_EDITOR || DEBUG
@@ -156,6 +165,7 @@ namespace BackroomsPvP
                     axes.x = (keyboard.dKey.isPressed ? 1f : 0f) - (keyboard.aKey.isPressed ? 1f : 0f);
                     axes.y = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
                     sprint = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+                    crouch = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed || keyboard.cKey.isPressed;
                     if (keyboard.fKey.wasPressedThisFrame) TryToggleFlashlight();
                 }
                 if (mouse != null)
@@ -169,8 +179,9 @@ namespace BackroomsPvP
                 }
             }
 #if UNITY_EDITOR || DEBUG
-            if (Time.realtimeSinceStartupAsDouble < testInputExpiresAt) { axes = testAxes; sprint = testSprint; }
+            if (testInput.Down) { axes = testAxes; sprint = testSprint; crouch = testCrouch; }
 #endif
+            crouchWish = crouch;
 #if UNITY_EDITOR || DEBUG
             if (SuspendTestInputSending) return;
 #endif
@@ -179,19 +190,19 @@ namespace BackroomsPvP
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
                 ushort stone = ReadStoneInput(rescue);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone, crouch ? CrouchKey : (byte)0);
             }
         }
 
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0, byte body = 0)
         {
-            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone);
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone, body);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
         private void SubmitInputRpc(Vector2 axes, bool sprint, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, ushort stone = 0, RpcParams rpcParams = default)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, ushort stone = 0, byte body = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
@@ -200,6 +211,7 @@ namespace BackroomsPvP
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
             serverSprint = sprint && Life.IsFree;
+            serverCrouch = (body & CrouchKey) != 0;
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
@@ -211,6 +223,7 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
+            StepBodyOnServer();
             StepStaminaOnServer(GameplayAllowed && !UsingCctvStation && Life.IsFree &&
                 Time.realtimeSinceStartupAsDouble - lastServerInput <= InputTimeout);
             AdvanceLungeOnServer();
@@ -234,6 +247,7 @@ namespace BackroomsPvP
         private void LateUpdate()
         {
             if (!IsSpawned) return;
+            UpdateBodyShown();
             UpdateFootsteps();
             if (IsOwner && LocalCamera != null && !UpdateCctvView())
             {
@@ -243,8 +257,10 @@ namespace BackroomsPvP
                 if (IsServer && HostViewSmoothing)
                     position = hostView.Sample(position,
                         (float)((Time.timeAsDouble - Time.fixedTimeAsDouble) / Time.fixedDeltaTime));
-                LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(cameraOffset) + Vector3.up * StepGateDip(),
-                    Quaternion.Euler(lookPitch, lookYaw, 0f));
+                // Down with a crouch, or down at the lower bar of a gate: the lower of the two.
+                Vector3 eye = ShownEyeOffset;
+                eye.y = Mathf.Min(eye.y, cameraOffset.y + StepGateDip());
+                LocalCamera.transform.SetPositionAndRotation(position + transform.TransformVector(eye), Quaternion.Euler(lookPitch, lookYaw, 0f));
             }
             if (IsOwner) { UpdateHeldMap(); ShowStoneRooms(); }
             WarmFlashlightShaders();
@@ -301,14 +317,14 @@ namespace BackroomsPvP
 #endif
 
         // Test driver calls this each frame; ownership and server validation still apply.
-        public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0, bool sprint = false)
+        public void SubmitTestInput(Vector2 axes, float yaw, float pitch = 0, bool sprint = false, bool crouch = false)
         {
             if (!Debug.isDebugBuild) return;
             if (!IsSpawned || !IsOwner || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
-            testAxes = axes; testSprint = sprint;
+            testAxes = axes; testSprint = sprint; testCrouch = crouch;
             lookYaw = yaw % 360f;
             lookPitch = Mathf.Clamp(pitch, -85f, 85f);
-            testInputExpiresAt = Time.realtimeSinceStartupAsDouble + 0.15;
+            testInput.Hold();
         }
 #endif
     }

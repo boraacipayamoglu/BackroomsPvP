@@ -44,7 +44,7 @@ namespace BackroomsPvP
             if (knocksUntil - now > StoneRules.KnockSeconds + 0.01) return;
             knocksUntil = Math.Max(now, knocksUntil) + StoneRules.KnockSeconds;
             if (RoomTestRun.Active != null)
-                RoomTestRun.Active.KnockOnServer(this, (PipeMouth)end, new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw, 0) * Vector3.forward));
+                RoomTestRun.Active.KnockOnServer(this, (PipeMouth)end, new Ray(PhysicalEye, Quaternion.Euler(pitch, yaw, 0) * Vector3.forward));
         }
 
         // Host: this player hears this end ring.

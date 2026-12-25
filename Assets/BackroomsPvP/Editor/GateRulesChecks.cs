@@ -7,8 +7,8 @@ using UnityEngine;
 namespace BackroomsPvP.Editor
 {
     // Rule checks for the iron-bar gates (decisions 102 to 108, 131 and 136): the lift curves, the latch, letting go, the tug,
-    // the fall and its bang, the key in a lock and the monster's punches. The four-player tests on the new Floor 1 check the
-    // same rules with real players.
+    // the fall and its bang, the key in a lock, the monster's punches and a gate held low by a crouched survivor. The
+    // four-player tests on the new Floor 1 check the same rules with real players.
     public static class GateRulesChecks
     {
         private const float Step = 0.02f; // The game's 50 Hz physics step.
@@ -52,7 +52,7 @@ namespace BackroomsPvP.Editor
                 var action = gate.Begin(asMonster, false, out float hold);
                 Check(action == GateAction.Lift && hold == 0, "a closed gate is lifted from the start");
                 int steps = 1;
-                while (!gate.Hold(action, asMonster, ref hold, Step) && steps < 1000) steps++;
+                while (!gate.Hold(ref action, asMonster, ref hold, Step) && steps < 1000) steps++;
                 return steps;
             }
             int survivorSteps = Latch(false, out var open);
@@ -66,7 +66,7 @@ namespace BackroomsPvP.Editor
             // Let go before the latch: it falls by its weight.
             var early = new GateMotion();
             var pull = early.Begin(false, false, out float held);
-            for (int i = 0; i < 45; i++) Check(!early.Hold(pull, false, ref held, Step), "0.9 s do not latch a gate");
+            for (int i = 0; i < 45; i++) Check(!early.Hold(ref pull, false, ref held, Step), "0.9 s do not latch a gate");
             float reached = early.Lift;
             Check(reached > 0.2f && reached < 1, "a survivor has the gate part way up after 0.9 s: " + reached);
             early.LetGo(pull);
@@ -79,11 +79,11 @@ namespace BackroomsPvP.Editor
             var caught = new GateMotion { Lift = 0.6f, Falling = true, Speed = 1 };
             var again = caught.Begin(false, false, out float from);
             Check(again == GateAction.Lift && !caught.Falling && caught.Speed == 0 && from > survivor.Grab, "a falling gate is caught");
-            caught.Hold(again, false, ref from, Step);
+            caught.Hold(ref again, false, ref from, Step);
             Check(caught.Lift >= 0.6f - 0.001f && caught.Lift < 0.7f, "the pull goes on from where the gate is: " + caught.Lift);
             var grabbed = new GateMotion();
             var grab = grabbed.Begin(false, false, out float grabTime);
-            for (int i = 0; i < 10; i++) grabbed.Hold(grab, false, ref grabTime, Step);
+            for (int i = 0; i < 10; i++) grabbed.Hold(ref grab, false, ref grabTime, Step);
             grabbed.LetGo(grab);
             Check(grabbed.Lift == 0 && !grabbed.Falling, "a gate let go while grabbing stays down");
 
@@ -92,11 +92,11 @@ namespace BackroomsPvP.Editor
             var tug = tugged.Begin(false, false, out float tugTime);
             Check(tug == GateAction.Tug && tugTime == 0, "a survivor tugs an open gate");
             int tugSteps = 1;
-            while (!tugged.Hold(tug, false, ref tugTime, Step) && tugSteps < 1000) { Check(tugged.Open && tugged.Lift > 0.97f && tugged.Lift <= 1, "the tug pulls a little against the latch"); tugSteps++; }
+            while (!tugged.Hold(ref tug, false, ref tugTime, Step) && tugSteps < 1000) { Check(tugged.Open && tugged.Lift > 0.97f && tugged.Lift <= 1, "the tug pulls a little against the latch"); tugSteps++; }
             Check(tugSteps == 15 && !tugged.Open && tugged.Falling && tugged.Lift == 1, "the latch is free after 0.3 s: " + tugSteps + " steps");
             var half = open;
             var halfTug = half.Begin(false, false, out float halfTime);
-            for (int i = 0; i < 7; i++) half.Hold(halfTug, false, ref halfTime, Step);
+            for (int i = 0; i < 7; i++) half.Hold(ref halfTug, false, ref halfTime, Step);
             half.LetGo(halfTug);
             Check(half.Open && half.Lift == 1 && !half.Falling, "a tug let go early leaves the gate latched");
             var guarded = open;
@@ -125,11 +125,11 @@ namespace BackroomsPvP.Editor
             var turned = locked;
             var turn = turned.Begin(false, true, out float turnTime);
             Check(turn == GateAction.Unlock && turnTime == 0, "a survivor with a key turns it in the lock");
-            for (int i = 0; i < 49; i++) Check(!turned.Hold(turn, false, ref turnTime, Step) && turned.Locked && turned.Lift == 0, "0.98 s do not open a lock");
+            for (int i = 0; i < 49; i++) Check(!turned.Hold(ref turn, false, ref turnTime, Step) && turned.Locked && turned.Lift == 0, "0.98 s do not open a lock");
             var stopped = turned;
             stopped.LetGo(turn);
             Check(stopped.Locked && !stopped.Falling && stopped.Begin(false, true, out float anew) == GateAction.Unlock && anew == 0, "a key let go before the end starts again");
-            Check(turned.Hold(turn, false, ref turnTime, Step) && !turned.Locked && !turned.Open && !turned.Broken && turned.Lift == 0, "the lock is open after 1 s");
+            Check(turned.Hold(ref turn, false, ref turnTime, Step) && !turned.Locked && !turned.Open && !turned.Broken && turned.Lift == 0, "the lock is open after 1 s");
             Check(turned.Begin(false, false, out float liftTime) == GateAction.Lift && liftTime == 0, "an unlocked gate is lifted like any other");
 
             // The monster punches a locked gate three times and it gives. A key does not help the monster.
@@ -142,7 +142,7 @@ namespace BackroomsPvP.Editor
             for (int i = 1; i <= 300 && gave == 0; i++)
             {
                 int before = punched.Punches;
-                if (punched.Hold(punch, true, ref punchTime, Step)) gave = i;
+                if (punched.Hold(ref punch, true, ref punchTime, Step)) gave = i;
                 if (punched.Punches != before) landed.Add(i);
                 Check(punched.Punches <= GateRules.Punches && punched.Lift == 0 && (gave > 0 || punched.Locked && !punched.Broken), "a gate under the punches stays closed at step " + i);
                 if (i == 120) after = punched;
@@ -155,8 +155,57 @@ namespace BackroomsPvP.Editor
             Check(after.Locked && after.Punches == 2 && !after.Falling, "a gate that is left after two punches stays bent and locked");
             Check(after.Begin(true, false, out float goesOn) == GateAction.Break && Near(goesOn, 2.2f), "the monster goes on from its last punch: " + goesOn);
             Check(after.Begin(false, true, out _) == GateAction.Unlock, "a key still turns in the lock of a bent gate");
-            while (!after.Hold(GateAction.Unlock, false, ref goesOn, Step)) Check(goesOn < 10, "a key turns in a bent gate");
+            var turnAgain = GateAction.Unlock;
+            while (!after.Hold(ref turnAgain, false, ref goesOn, Step)) Check(goesOn < 10, "a key turns in a bent gate");
             Check(!after.Locked && after.Punches == 2 && !after.Broken, "its bars stay bent when it is unlocked");
+
+            // A crouched survivor's pull ends where a crouched body fits under, and the hands hold the gate there for as long as the
+            // body stays down. When it stands up, the pull goes on to the latch.
+            Check(Near(GateRules.DuckHeight, 1.55f) && Near(GateRules.DuckLift, 1.55f / 2.4f), "a gate is held low at " + GateRules.DuckHeight + " m");
+            Check(GateRules.DuckHeight > BodyRules.CrouchHeight + BodyRules.Skin && GateRules.DuckHeight < BodyRules.StandHeight, "a crouched body fits under a gate held low and a standing one does not");
+            var low = new GateMotion();
+            var hands = low.Begin(false, false, out float lowTime, true);
+            Check(hands == GateAction.Lift && lowTime == 0, "a crouched survivor grabs a closed gate first");
+            int lowSteps = 0;
+            while (hands == GateAction.Lift && lowSteps < 1000)
+            {
+                Check(!low.Hold(ref hands, false, ref lowTime, Step, true) && low.Lift <= GateRules.DuckLift + 0.00001f, "a crouched pull goes higher than a crouched body needs");
+                lowSteps++;
+            }
+            Check(hands == GateAction.Low && Near(low.Lift, GateRules.DuckLift, 0.00001f) && !low.Open && Near(lowSteps * Step, GateRules.TimeAt(survivor, GateRules.DuckLift), Step),
+                "a crouched survivor has the gate low after " + lowSteps * Step + " s");
+            for (int i = 0; i < 500; i++) Check(!low.Hold(ref hands, false, ref lowTime, Step, true) && hands == GateAction.Low && Near(low.Lift, GateRules.DuckLift, 0.00001f), "the hands hold it there");
+            var dropped = low; dropped.LetGo(hands);
+            Check(dropped.Falling && !dropped.Open, "a gate held low falls when the hands let go");
+            var raised = low; var pulls = hands; float pullTime = lowTime; int pullSteps = 1; float was = raised.Lift;
+            while (!raised.Hold(ref pulls, false, ref pullTime, Step) && pullSteps < 1000) { Check(pulls == GateAction.Lift && raised.Lift >= was - 0.031f, "the pull goes on when the body stands up"); was = Mathf.Max(was, raised.Lift); pullSteps++; }
+            Check(raised.Open && raised.Lift == 1 && Near(pullSteps * Step, survivor.Latch - GateRules.TimeAt(survivor, GateRules.DuckLift), 1.5f * Step), "it latches " + pullSteps * Step + " s after the body stands up");
+            // Down again on the way up: the hands hold the gate where it is. A pull that is nearly done stops there too.
+            var stopped2 = low; var stops = hands; float stopTime = lowTime;
+            for (int i = 0; i < 3; i++) stopped2.Hold(ref stops, false, ref stopTime, Step);
+            float reach = stopped2.Lift;
+            Check(stops == GateAction.Lift && reach > GateRules.DuckLift && !stopped2.Hold(ref stops, false, ref stopTime, Step, true) && stops == GateAction.Low && Near(stopped2.Lift, reach), "a body that goes down again holds the gate where it is");
+            // A gate that is not down is caught where it is: held there when a crouched body fits under it, pulled on when not.
+            foreach (float at in new[] { 0.2f, 0.6f, GateRules.DuckLift, 0.8f, 1f })
+            {
+                var falling = new GateMotion { Lift = at, Falling = true, Speed = 1 };
+                var takes = falling.Begin(false, false, out float takeTime, true);
+                Check(takes == (at < GateRules.DuckLift - 0.001f ? GateAction.Lift : GateAction.Low) && !falling.Falling && falling.Speed == 0 && Near(falling.Lift, at), "a crouched survivor catches a gate at " + at);
+                for (int i = 0; i < 100; i++) falling.Hold(ref takes, false, ref takeTime, Step, true);
+                Check(takes == GateAction.Low && Near(falling.Lift, Mathf.Max(at, GateRules.DuckLift), 0.00001f), "and holds it at " + falling.Lift);
+            }
+            // The monster never holds one low, and it takes over one that a survivor holds low: a third of a second to the latch.
+            var over2 = low;
+            var takesOver = over2.Begin(true, false, out float overTime, true);
+            Check(takesOver == GateAction.Lift && Near(overTime, GateRules.TimeAt(monster, GateRules.DuckLift)), "the monster lifts a gate that is held low");
+            int overSteps = 1;
+            while (!over2.Hold(ref takesOver, true, ref overTime, Step, true) && overSteps < 1000) overSteps++;
+            Check(over2.Open && overSteps * Step > 0.2f && overSteps * Step < 0.45f, "the monster has it in the latch after " + overSteps * Step + " s");
+            // A crouched survivor tugs an open gate and turns a key like a standing one.
+            var openLow = open;
+            Check(openLow.Begin(false, false, out _, true) == GateAction.Tug, "a crouched survivor tugs an open gate");
+            var lockedLow = locked;
+            Check(lockedLow.Begin(false, true, out _, true) == GateAction.Unlock, "a crouched survivor turns a key");
 
             // A gate that falls shut bangs once, when it reaches the floor. A lower fall and one that stops over a body do not.
             int Bangs(float from, float rest, int steps)

@@ -19,6 +19,7 @@ namespace BackroomsPvP
         private bool dashAimed;
         private uint lungeStamp;
         private double nextLocalLunge;
+        private const float LowStrike = 0.67f;           // over the monster's feet
         private readonly NetworkVariable<double> lungeReadyAt = new NetworkVariable<double>(0,
             NetworkVariableReadPermission.Owner, NetworkVariableWritePermission.Server);
 
@@ -70,8 +71,8 @@ namespace BackroomsPvP
             var tuning = ChaseTuningOrNull();
             if (tuning == null || !run.PvpRunning) { sprintingNow = false; return; }
             bool survivor = run.AssignedRole(OwnerClientId) == VoiceRole.Survivor;
-            // Nobody sprints with the hands at a gate.
-            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !WorkingAtGateOnServer;
+            // Nobody sprints with the hands at a gate or crouched.
+            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !WorkingAtGateOnServer && !Crouched;
             sprintingNow = stamina.Step(tuning, wants, Time.fixedDeltaTime);
             float fraction = stamina.Fraction(tuning);
             bool edge = (fraction <= 0 || fraction >= 1) && fraction != staminaFraction.Value;
@@ -87,7 +88,7 @@ namespace BackroomsPvP
             if (run == null || !run.PvpRunning || !run.HasChaseSettings) return WalkSpeed;
             if (MonsterStopped || lunge.Stopped(FixedNow)) return 0;
             bool monster = run.AssignedRole(OwnerClientId) == VoiceRole.Monster;
-            float speed = ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
+            float speed = Crouched ? BodyRules.CrouchedSpeed(axes.y, run.Chase.Tuning.BackwardFactor) : ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
             return WorkingAtGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : speed;
         }
 
@@ -167,6 +168,8 @@ namespace BackroomsPvP
             Vector3 moved = transform.position - start; moved.y = 0;
             LastDashDistanceOnServer += moved.magnitude;
             var result = StrikeOnServer(PhysicalEye, dashDirection, false, out var target);
+            // The level strike passes over a crouched survivor. A second one, as high as a crouched body's chest, finds only such a one.
+            if (result == AttackTestResult.Miss) result = StrikeOnServer(transform.position + Vector3.up * LowStrike, dashDirection, false, out target, true);
             if (result == AttackTestResult.HitSeen || result == AttackTestResult.HitUnseen)
             {
                 lunge.EndWithHit(tuning, FixedNow);
