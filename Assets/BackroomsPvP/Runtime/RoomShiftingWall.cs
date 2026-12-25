@@ -67,6 +67,7 @@ namespace BackroomsPvP
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer) return;
+            StepHandsOnServer(Time.fixedDeltaTime);
             StepGatesOnServer(Time.fixedDeltaTime);
             StepStonesOnServer(Time.fixedDeltaTime);
             StepFindsOnServer(Time.fixedDeltaTime);

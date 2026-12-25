@@ -53,6 +53,12 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 4. The stun gun. **Built in build NEW-FLOOR-STUN-v86 (2026-12-25).**
 5. The monster's speed, 4.8 or 5.0 m/s, which the host chooses in the lobby. **Built in build NEW-FLOOR-SPEED-v87 (2026-12-25).**
 
+**The bar and the thing in the hand, in three parts,** after the [build plan](InventoryBuildPlan.md). Bora asked for it and chose its open rules on 2026-12-25 (decision 138). Bora's try is pending.
+
+1. The bar with what a survivor carries. **Built in build NEW-FLOOR-BAR-v88 (2026-12-25).**
+2. The mouse wheel and the thing in the hand. **Built in build NEW-FLOOR-HAND-v89 (2026-12-25).**
+3. A second find. **Built in build NEW-FLOOR-LOOPS-v90 (2026-12-25).**
+
 Friends play the puzzle only when all three parts of it work. The fire room and the colour room are in different sectors, so without pipes nobody can talk between them. Without the trail the monster gets no signs.
 
 ## Evenings with friends

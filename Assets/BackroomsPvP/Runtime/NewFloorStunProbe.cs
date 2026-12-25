@@ -379,7 +379,7 @@ namespace BackroomsPvP
                     {
                         findPress++;
                         if (run == 0) { Put(Searcher, InRow(39), "client 1's place"); PutHomeNow(Carrier); }
-                        Patient(Worker, new Vector3(27, 0.1f, 73.1f), false, Gun); Put(0, new Vector3(13, 0.1f, 74.9f), "the monster's start");
+                        Patient(Worker, new Vector3(27, 0.1f, 73.1f), false, Gun); Put(0, new Vector3(15, 0.1f, 74.9f), "the monster's start");
                     }
                     if (slot == 0 && at > 1 && at < 3.6f) findAxes.y = 1;        // to the east
                     if (slot == Worker && run < 3)

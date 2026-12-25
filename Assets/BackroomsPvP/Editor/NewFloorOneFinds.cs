@@ -197,7 +197,7 @@ namespace BackroomsPvP.Editor
                 void Use(string name, FindKind kind, float seconds, float whole, ulong who = own, float turn = 180, ulong? patient = null)
                 {
                     int find = First(kind); Vector3 eye = stand + Vector3.up * 1.65f;
-                    var eyes = new StoneEyes { Client = own, View = new Pose(eye, Quaternion.LookRotation(Vector3.right)) };
+                    var eyes = EyesOf(own, eye, Vector3.right, who == own ? HandRules.Of(find) : HandRules.Empty);
                     friend.SetPositionAndRotation(stand + Vector3.right * 1.5f, Quaternion.LookRotation(Vector3.right) * Quaternion.Euler(0, turn, 0));
                     view.Show(default, 1, default, _ => default, _ => null);
                     var belt = With(find, new Find { State = FindState.Belt, Carrier = who });
@@ -205,7 +205,7 @@ namespace BackroomsPvP.Editor
                     for (int i = 0; i * 0.01f <= seconds; i++)
                     {
                         float t = i * 0.01f; bool over = t >= whole;
-                        view.Show(over ? With(find, default) : belt, 0.01f, eyes, c => c == who && !over ? new FindInHands { Kind = kind, Seconds = t, For = patient ?? who } : default, c => c == mate ? friend : null);
+                        view.Show(over ? With(find, default) : belt, 0.01f, eyes, c => c == who && !over ? new FindInHands { Kind = kind, Find = find, Seconds = t, For = patient ?? who } : default, c => c == mate ? friend : null);
                     }
                     Shoot(name, eye, eye + (who == own ? Vector3.right : new Vector3(1, -0.12f, 0)));
                 }
@@ -223,6 +223,15 @@ namespace BackroomsPvP.Editor
                     Use("a friend winds at the own arm" + after, FindKind.Bandage, t, FindRules.FriendBandageSeconds, mate, 180, own);
                 }
                 foreach (var (turn, side) in new[] { (180f, "the front"), (270f, "the left"), (90f, "the right") }) Use("a friend winds a bandage, from " + side, FindKind.Bandage, 2.6f, FindRules.BandageSeconds, mate, turn);
+                // Two finds at a friend's belt.
+                foreach (var (one, two) in new[] { (First(FindKind.Drink), First(FindKind.Drink) + 1), (First(FindKind.Bandage), First(FindKind.StunGun)), (First(FindKind.Wedge), First(FindKind.Drink)) })
+                    foreach (var (turn, side) in new[] { (180f, "the front"), (0f, "behind"), (90f, "the right") })
+                    {
+                        friend.SetPositionAndRotation(stand + Vector3.right * 1.5f, Quaternion.LookRotation(Vector3.right) * Quaternion.Euler(0, turn, 0));
+                        var pair = With(one, new Find { State = FindState.Belt, Carrier = mate }); pair[two] = new Find { State = FindState.Belt, Carrier = mate, Loop = 1 };
+                        view.Show(pair, 1, EyesOf(own, stand + Vector3.up * 1.65f, Vector3.right, HandRules.Empty), _ => default, c => c == mate ? friend : null);
+                        Shoot("finds " + one + " and " + two + " at a friend's belt, from " + side, stand + Vector3.up * 1.65f, stand + Vector3.up * 1.65f + new Vector3(1, -0.4f, 0));
+                    }
                 // A wedge at a gate: the own hand that brings it, knocks it in and pulls it out, a friend's wedge that goes in, the monster's punches in it, and
                 // its splinters on the floor.
                 {
@@ -232,13 +241,13 @@ namespace BackroomsPvP.Editor
                     void Gate(string name, GateAction action, float seconds, float side, bool front, byte hits = 0)
                     {
                         Vector3 eye = Feet(side, 0.8f) + Vector3.up * 1.65f, at = gates.WedgeAt(gate);
-                        var eyes = new StoneEyes { Client = own, View = new Pose(eye, Quaternion.LookRotation(at - eye)) }; bool goesIn = action == GateAction.WedgeIn;
+                        var eyes = EyesOf(own, eye, at - eye, action == GateAction.WedgeIn ? HandRules.Of(find) : HandRules.Empty); bool goesIn = action == GateAction.WedgeIn;
                         var board = With(find, goesIn ? new Find { State = FindState.Belt, Carrier = own } : new Find { State = FindState.Gate, Gate = gate, Front = front, Hits = hits });
                         view.Show(default, 1, default, _ => default, _ => null); view.Show(board, 1, eyes, _ => default, _ => null);
                         for (int i = 0; i * 0.01f <= seconds; i++)
                         {
                             float t = i * 0.01f;
-                            view.Show(board, 0.01f, eyes, c => goesIn && c == own ? new FindInHands { Kind = FindKind.Wedge, Seconds = t, For = gate } : default, _ => null, action == GateAction.None ? default : (gate, action, t));
+                            view.Show(board, 0.01f, eyes, c => goesIn && c == own ? new FindInHands { Kind = FindKind.Wedge, Find = find, Seconds = t, For = gate } : default, _ => null, action == GateAction.None ? default : (gate, action, t));
                         }
                         Shoot(name, eye, at, true);
                     }
@@ -250,7 +259,7 @@ namespace BackroomsPvP.Editor
                     friend.SetPositionAndRotation(Feet(1, 0.8f), Quaternion.LookRotation(-root.forward));
                     var mates = With(find, new Find { State = FindState.Belt, Carrier = mate });
                     view.Show(default, 1, default, _ => default, _ => null);
-                    for (int i = 0; i <= 60; i++) { float t = i * 0.01f; view.Show(mates, 0.01f, new StoneEyes { Client = own }, _ => new FindInHands { Kind = FindKind.Wedge, Seconds = t, For = gate }, _ => friend); }
+                    for (int i = 0; i <= 60; i++) { float t = i * 0.01f; view.Show(mates, 0.01f, new StoneEyes { Client = own }, _ => new FindInHands { Kind = FindKind.Wedge, Find = find, Seconds = t, For = gate }, _ => friend); }
                     Shoot("a friend knocks a wedge in", Feet(1, 0.45f, 1.5f) + Vector3.up * 1.65f, gates.WedgeAt(gate), true);
                     // Broken: it falls and lies there.
                     friend.position = stand;
@@ -267,10 +276,10 @@ namespace BackroomsPvP.Editor
                     foreach (bool lit in new[] { true, false })
                     {
                         Vector3 eye = (lit ? stand : dark + Vector3.back * 3.2f) + Vector3.up * 1.65f, way = lit ? Vector3.right : Vector3.forward; string where = lit ? ", in the light" : ", in the dark";
-                        var eyes = new StoneEyes { Client = own, View = new Pose(eye, Quaternion.LookRotation(way)) }; var board = With(find, new Find { State = FindState.Belt, Carrier = own });
+                        var eyes = EyesOf(own, eye, way, HandRules.Of(find)); var board = With(find, new Find { State = FindState.Belt, Carrier = own });
                         friend.SetPositionAndRotation(eye + way * 3.2f + Vector3.down * 1.65f, Quaternion.LookRotation(-way));
                         view.Show(default, 1, default, _ => default, _ => null);
-                        for (int i = 0; i < 40; i++) view.Show(board, 0.01f, eyes, _ => new FindInHands { Kind = FindKind.StunGun, Seconds = i * 0.01f, For = own }, _ => null);
+                        for (int i = 0; i < 40; i++) view.Show(board, 0.01f, eyes, _ => new FindInHands { Kind = FindKind.StunGun, Find = find, Seconds = i * 0.01f, For = own }, _ => null);
                         stun.Shoot(view.Muzzle(find), friend, Vector3.up * 1.3f - way * 0.35f); stun.Show(0.03f, friend, 3);
                         Shoot("the bolt" + where, eye, eye + way);
                         view.Show(default, 1, default, _ => default, _ => null); stun.Show(1, null, 0);

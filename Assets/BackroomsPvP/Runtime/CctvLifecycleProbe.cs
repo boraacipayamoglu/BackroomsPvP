@@ -53,6 +53,7 @@ namespace BackroomsPvP
         private void Update()
         {
             if (done) return;
+            slowest = Mathf.Max(slowest, Time.unscaledDeltaTime);
             try
             {
                 if (Time.realtimeSinceStartupAsDouble >= nextRead)
@@ -66,7 +67,7 @@ namespace BackroomsPvP
                         {
                             if (sequence >= 0 && !acknowledged) throw new InvalidOperationException("advanced before acknowledgment");
                             sequence = next; command = parts[1]; began = Time.realtimeSinceStartupAsDouble;
-                            acted = acknowledged = selected = sampled = false;
+                            acted = acknowledged = selected = sampled = false; slowest = 0;
                         }
                     }
                 }
@@ -332,9 +333,10 @@ namespace BackroomsPvP
             File.WriteAllText(Path.Combine(folder, sequence + "-" + slot + ".ok"), command);
             acknowledged = true; completed++;
         }
+        private float slowest;       // the longest frame of this step: a window that hung fails steps that count tenths of a second
         private void Fail(string reason)
         {
-            done = true; Debug.LogError("[BPVP-CCTV-LIFECYCLE] FAIL step=" + sequence + " slot=" + slot + " " + command + ": " + reason);
+            done = true; Debug.LogError("[BPVP-CCTV-LIFECYCLE] FAIL step=" + sequence + " slot=" + slot + " " + command + ": " + reason + " (slowest frame " + (slowest * 1000).ToString("0") + " ms)");
             Application.Quit(2);
         }
         private void OnDestroy() { DetachContinuity(); DetachPartyVoice(); DetachVoiceBounds(); DetachSectorRadio();DetachPipes();DetachContentTrace();RestoreContent(); if (folder != null) AudioListener.volume = originalVolume; }

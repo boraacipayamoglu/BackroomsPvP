@@ -67,14 +67,15 @@ namespace BackroomsPvP
                     wall + (here ? " does not show its pipe and stones" : " shows a pipe or stones"));
                 Require(view.Shows(i, "Stone") == (here && board.Solved) && view.Shows(i, "Hole") == (here && board.Solved),
                     wall + (here && board.Solved ? " does not show the stone that came out" : " shows a pulled stone"));
-                Require(view.KeyShown(i) == (here && board.KeyOut), wall + " shows the key wrongly: " + view.KeyShown(i));
+                Require(view.KeyShown(i) == (here && board.KeyOut) || here && board.KeyCarrier == EyesHere, wall + " shows the key wrongly: " + view.KeyShown(i));
             }
             // The rolled sheet and the key show where they lie, and in their carrier's hands (decision 134).
-            Require(view.RollShown == (board.Sheet == SheetState.Away), "the rolled sheet shows wrongly: " + view.RollShown);
+            bool carried = board.Sheet == SheetState.Away && !board.Lies(StoneThing.Sheet);
+            Require(carried || view.RollShown == (board.Sheet == SheetState.Away), "the rolled sheet shows wrongly: " + view.RollShown);
             if (board.Lies(StoneThing.Sheet)) Require(Vector3.Distance(view.RollAt, board.SheetAt) < 0.01f, "the rolled sheet shows at " + view.RollAt + ", not " + board.SheetAt);
-            else if (view.RollShown) RequireInHands("the rolled sheet", board.SheetCarrier, true, view.RollAt);
+            else if (carried) RequireInHands("the rolled sheet", board.SheetCarrier, view.RollShown, view.RollAt, 0.5f, HandRules.Puzzle);
             if (board.Lies(StoneThing.ExitKey)) Require(Vector3.Distance(things.KeyAt, board.KeyAt) < 0.01f, "the exit key shows at " + things.KeyAt + ", not " + board.KeyAt);
-            else if (board.KeyOut) RequireInHands("the exit key", board.KeyCarrier, things.KeyShown, things.KeyAt);
+            else if (board.KeyOut) RequireInHands("the exit key", board.KeyCarrier, things.KeyShown, things.KeyAt, 0.5f, HandRules.Puzzle);
             Require(view.FlatShown == (board.Sheet != SheetState.Away), "the flat sheet shows wrongly: " + view.FlatShown);
         }
 

@@ -18,7 +18,7 @@ namespace BackroomsPvP
         private const float RaiseSlack = 0.15f;          // host: the news of a raised gun may come later than the shot by so much
 
         // Owner.
-        private GunPress gun; private bool gunByMouse, gunDown;
+        private GunPress gun; private bool gunStarts;       // the press for it begins in this frame (StepHand)
         private double gunShotUntil; private int gunLowered = -1;      // the frame in which E lowered it: that press does nothing else
         private double gunOld; private bool gunKnown; private uint gunLife;      // the host's raise before this one, whether it knows of this one, and the life in which it began
 
@@ -35,36 +35,31 @@ namespace BackroomsPvP
         internal bool Stunned => StunLeft > 0;
 
         // Owner: the gun is in the hand before the eyes.
-        private bool GunShown => gun.Up || Time.timeAsDouble < gunShotUntil && RoomTestRun.Active != null && RoomTestRun.Active.FindOf(OwnerClientId) == FindKind.StunGun;
+        private bool GunShown => gun.Up || Time.timeAsDouble < gunShotUntil && RoomTestRun.Active != null && RoomTestRun.Active.HasFind(OwnerClientId, FindKind.StunGun);
         // Owner: the hands are at a find, so that E, G and the paper map wait.
         private bool HandsAtFind => findUse.Value.Kind != FindKind.None || GunShown || gunLowered == Time.frameCount;
 
         // Owner, every frame, before the view turns: what was in the picture is what the shot goes for.
         private void StepGun()
         {
-            var run = RoomTestRun.Active; bool holds = StoneAllowed && run.FindOf(OwnerClientId) == FindKind.StunGun;
-            bool captured = Application.isFocused && Cursor.lockState == CursorLockMode.Locked, test = false, lower = false;
+            var run = RoomTestRun.Active; bool holds = StoneAllowed && press.Runs && FindRules.KindOf(HandRules.FindIn(press.Thing)) == FindKind.StunGun;
+            bool captured = Application.isFocused && Cursor.lockState == CursorLockMode.Locked, lower = false;
             var keyboard = Keyboard.current;
 #if UNITY_EDITOR || DEBUG
-            test = testUseKey.Down; lower = testLower; testLower = false;
+            lower = testLower; testLower = false;
 #endif
-            bool down = usePressed || test, began = down && !gunDown;
-            gunDown = down;
-            if (began) gunByMouse = usePressed;
             // Esc and a click into another window free the mouse. The button is not down any more then, but nobody has let go of it.
-            lower |= gunByMouse && (!captured || keyboard != null && keyboard.escapeKey.wasPressedThisFrame) || captured && keyboard != null && keyboard.eKey.wasPressedThisFrame;
-            if (began && holds && Cursed) { findNote = "Your hand is cursed."; findNoteUntil = Time.timeAsDouble + FindNoteSeconds; }
+            lower |= useByMouse && (!captured || keyboard != null && keyboard.escapeKey.wasPressedThisFrame) || captured && keyboard != null && keyboard.eKey.wasPressedThisFrame;
             // A hit takes the gun down, and so does the host when it hears nothing for a moment or refuses the gun. Then it is down in this picture too: letting go
             // of the button fires nothing, and the next press raises it again.
             bool raised = findUse.Value.Kind == FindKind.StunGun && findUse.Value.Began != gunOld;
             if (gun.Up && (gunLife != Life.Epoch || !raised && (gunKnown || gun.Seconds(Time.timeAsDouble) > 1)) || Time.timeAsDouble < gunShotUntil && gunLife != Life.Epoch)
             {
                 gun.Clear(); gunShotUntil = 0;
-                findNote = "The stun gun is down again.\nLet go of the button and press it once more"; findNoteUntil = Time.timeAsDouble + FindNoteSeconds;
+                Note("The stun gun is down again.\nLet go of the button and press it once more");
             }
             gunKnown = gun.Up && raised;
-            bool busy = !gun.Up && (gateHold.Value.Gate != 0 || stoneHold.Value.Act != StoneAct.None || rescueBegan.Value >= 0 || GunShown), up = gun.Up;
-            bool fires = gun.Step(Time.timeAsDouble, began, down, holds && !Cursed && !busy && !CodeWindowOpen && !CctvAllowed, lower);
+            bool up = gun.Up, fires = gun.Step(Time.timeAsDouble, gunStarts, useHeld, holds && !Cursed && !CodeWindowOpen && !CctvAllowed, lower);
             if (up && !gun.Up && lower) { gunLowered = Time.frameCount; gateSpent = stoneSpent = true; }
             if (!up && gun.Up)
             {
@@ -72,6 +67,8 @@ namespace BackroomsPvP
                 gunOld = findUse.Value.Kind == FindKind.StunGun ? findUse.Value.Began : 0; gunLife = Life.Epoch;
             }
             if (fires) Shoot(run);
+            // The press lasts until the host has answered the shot, or the gun is down.
+            if (holds && !GunShown) press.End();
         }
 
         private void Shoot(RoomTestRun run)
@@ -89,7 +86,7 @@ namespace BackroomsPvP
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) ||
                 !AttackGeometry.ValidAim(yaw, pitch) || !AttackGeometry.Finite(eye.x + eye.y + eye.z) || who == null || where == null || who.Length != where.Length || who.Length > LanSession.PlayerLimit ||
                 serverUse != FindKind.StunGun || serverUseHeld < FindRules.RaiseSeconds - RaiseSlack || serverUseEpoch != Life.Epoch || CursedOnServer) return;
-            var run = RoomTestRun.Active; int find = run.Finds.Of(OwnerClientId);
+            var run = RoomTestRun.Active; int find = serverUseFind;
             var end = run.BoltOnServer(this, new Ray(StoodOnServer(eye, true).Eye, Quaternion.Euler(pitch, yaw % 360, 0) * Vector3.forward), who, where, out var taken, out var at);
             if (end == BoltEnd.Monster) taken.StunOnServer(FindRules.StunSeconds);
             run.SoundFindOnServer(FindSound.Shot, PhysicalEye);
@@ -98,7 +95,7 @@ namespace BackroomsPvP
 #endif
             ShotRpc((byte)find, end, taken != null ? taken.OwnerClientId : StoneBoard.Nobody, at, stamp);
             // The gun is empty, whatever the bolt met.
-            run.UseUpFindOnServer(OwnerClientId);
+            run.UseUpFindOnServer(OwnerClientId, find);
             PublishFindUse(FindKind.None); useFinished = true;
         }
 
@@ -111,9 +108,8 @@ namespace BackroomsPvP
             run.ShowShot(find, end, taken, at);
             if (!IsOwner) return;
             gunShotUntil = 0;
-            findNote = end == BoltEnd.Monster ? "Hit. The monster stands still for " + FindRules.StunSeconds + " seconds" :
-                (end == BoltEnd.Friend ? "The bolt hit Player " + taken + "." : "The bolt missed.") + "\nThe stun gun is empty";
-            findNoteUntil = Time.timeAsDouble + FindNoteSeconds;
+            Note(end == BoltEnd.Monster ? "Hit. The monster stands still for " + FindRules.StunSeconds + " seconds" :
+                (end == BoltEnd.Friend ? "The bolt hit Player " + taken + "." : "The bolt missed.") + "\nThe stun gun is empty");
         }
 
         // Host, at the beginning of every physics step.

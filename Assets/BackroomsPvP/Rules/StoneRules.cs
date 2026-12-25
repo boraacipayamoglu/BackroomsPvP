@@ -24,6 +24,9 @@ namespace BackroomsPvP
         public const float PipeTalk = 1, PipeTalkStay = 1.25f, PipeHears = 8, KnockSeconds = 0.35f;
         public const int Spots = 15;             // the item places a survivor reaches without a key, where the glasses and the sheet can lie
 
+        // The hand fetches the puzzle's thing for this act, whatever it held before (decision 138).
+        public static bool Brings(StoneAct act) => act == StoneAct.LayDown || act == StoneAct.OpenExit || act == StoneAct.PutPaper;
+
         public static float Seconds(StoneAct act) =>
             act == StoneAct.Search ? SearchSeconds : act == StoneAct.LayDown ? LayDownSeconds : act == StoneAct.Cut ? CutSeconds :
             act == StoneAct.HangUp ? HangUpSeconds : act == StoneAct.TakeDown ? TakeDownSeconds : act == StoneAct.Pull ? PullSeconds :

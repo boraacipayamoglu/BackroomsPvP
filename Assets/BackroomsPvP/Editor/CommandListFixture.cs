@@ -59,4 +59,11 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Run New Floor Finds Test")]
         public static void Run() => CommandListFixture.Run("NewFloorFinds", "NEW-FLOOR-FINDS", 7995, "-lanTrace");
     }
+
+    // The survivor's bar and the thing in the hand (Docs/InventoryBuildPlan.md; Test-CctvLifecycle.ps1 -NewFloorHand).
+    public static class NewFloorHandFixture
+    {
+        [MenuItem("BackroomsPvP/Local PvP/Run New Floor Hand Test")]
+        public static void Run() => CommandListFixture.Run("NewFloorHand", "NEW-FLOOR-HAND", 7996, "-lanTrace");
+    }
 }

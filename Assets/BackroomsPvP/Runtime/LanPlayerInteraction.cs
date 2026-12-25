@@ -118,6 +118,7 @@ namespace BackroomsPvP
             DrawStunned();
             DrawLifeStatus();
             DrawStamina();
+            DrawBar();
             if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
             GUI.Label(new Rect(Screen.width * 0.5f - 5, Screen.height * 0.5f - 10, 20, 20), "+");
             DrawAttackFeedback();

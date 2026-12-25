@@ -31,6 +31,7 @@ Keep the four process ids and a time-limited kill beside them. Stop them by id w
 - The four windows open on top of each other, and the background tools reach only one. Start them in different sizes, for
   example 700x900 for the host and 1400x700, 1900x560 and 1000x780 for the clients, so that a part of each one sticks out.
   Take full-screen control and click that part to bring a window to the front. Leave the windows where they open.
+- The Mac's display has to be on when the windows open. A window that opens on a dark display stays on the Unity splash.
 - The game takes no click while its window is in the background, not even on a lobby button. If a click "would land on the desktop
   shell" and the windows look small and spread out, the Mac shows its window overview: **Esc** closes it.
 - The host's lobby buttons start a round: **Start new Floor 1 test**. Press **Esc** before clicking a button.
@@ -48,11 +49,13 @@ Keep the four process ids and a time-limited kill beside them. Stop them by id w
   under the crosshair, because the view does not tilt further down.
 - **K** goes to the next gate key, and with a key at the belt (or as the monster) to the next locked gate. The jump aims at it:
   **E** takes the key; hold **E** for 3 s to turn it and lift the gate, or 4.5 s as the monster to break it.
-- **J** goes to the next thing to find, and the jump looks at it: **E** takes it. With a wedge at the belt **K** goes to a gate that
-  takes it, and with the stun gun **J** goes 3 m in front of the monster. The left mouse button uses the thing: hold it with
+- **J** goes to the next thing to find, and the jump looks at it: **E** takes it. With a wedge in the hand **K** goes to a gate that
+  takes it, and with the stun gun in the hand **J** goes 3 m in front of the monster. The left mouse button uses the thing: hold it with
   `left_mouse_down` and `left_mouse_up` (drink 1.5 s, bandage 5 s, wedge 1.5 s; the gun comes up while it is held and fires when it
   goes up). The first click into the world only captures the mouse. A find deals anew each round: end the round and start again when
   the wanted one is far down the list.
+- A survivor carries two finds and one thing of the puzzle. The scroll wheel (one notch a call) or **Q** brings the next one into the
+  hand, the bar at the bottom shows it with a bright frame, and **G** lays down only what is in the hand.
 - `left_mouse_down` is refused after the game has captured the pointer. Take a `cursor_position` and a `screenshot` first.
 - To see a bandage at work a survivor has to be hurt, and the hit has to be seen: take the stun gun, let the monster's window walk back
   with **S** from its wall, press **J** as the host (it lands in front of the monster and looks at it), step up with **W** and **A** to

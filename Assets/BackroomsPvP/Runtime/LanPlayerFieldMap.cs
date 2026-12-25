@@ -42,10 +42,11 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             pressed |= Debug.isDebugBuild && TestReadMap;
 #endif
-            pressed &= !HandsAtFind;        // both hands use a find
+            // Hands that use a find or work hold no map, and a press of the left mouse button puts it down first.
+            pressed &= !HandsAtFind && !(HandsAtWork && RoomTestRun.Active.FindSetShown != null) && stoneHold.Value.Act == StoneAct.None && press.Thing == HandRules.Empty;
             if (pressed && heldMap == null) CreateHeldMap(run);
             if (heldMap == null) return;
-            mapLift = Mathf.MoveTowards(mapLift, pressed ? 1 : 0, Time.unscaledDeltaTime * 4.5f);
+            mapLift = Mathf.MoveTowards(mapLift, pressed ? 1 : 0, Time.unscaledDeltaTime * (press.Waits ? 9 : 4.5f));
             heldMap.SetActive(mapLift > 0);
             if (mapLift <= 0) return;
             float t = Mathf.SmoothStep(0, 1, mapLift);

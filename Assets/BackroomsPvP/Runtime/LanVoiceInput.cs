@@ -22,8 +22,23 @@ namespace BackroomsPvP
         private LanPlayer LocalVoicePlayer => manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
             ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
         public bool CctvUiRestricted => LocalVoicePlayer != null && (LocalVoicePlayer.CctvAllowed || LocalVoicePlayer.SpectatingAllowed);
-        private static Rect Panel => new Rect(Mathf.Max(365, Screen.width - 445), 10, 435, Mathf.Min(650, Screen.height - 20));
-        public static bool IsOverPanel(Vector2 position)
+        private const float SmallPanel = 100;
+        // The survivor's bar stands at the bottom, and the thing in the hand shows to the right of the middle (decision 138). Where the
+        // window is so small that the panel would cover them, it ends above the bar, and with a captured mouse it keeps a few lines only.
+        public static Rect PanelFor(int width, int height, bool bar, bool captured, int loops = HandRules.Loops)
+        {
+            var panel = new Rect(Mathf.Max(365, width - 445), 10, 435, Mathf.Min(650, height - 20));
+            if (!bar) return panel;
+            if (captured && panel.Overlaps(ItemBar.HandArea(width, height))) panel.height = SmallPanel;
+            var items = ItemBar.Lay(width, height, loops).All;
+            if (panel.Overlaps(items)) panel.yMax = items.yMin - 6;
+            return panel;
+        }
+        // A spectator has a free mouse all the time and needs only two lines.
+        private Rect Panel => PanelFor(Screen.width, Screen.height, BarShown, Cursor.lockState == CursorLockMode.Locked || Spectates);
+        private bool Spectates => LocalVoicePlayer != null && LocalVoicePlayer.SpectatingAllowed;
+        private bool BarShown => LocalVoicePlayer != null && LocalVoicePlayer.HasBar;
+        public bool IsOverPanel(Vector2 position)
         { return Panel.Contains(new Vector2(position.x, Screen.height - position.y)); }
 
         private bool CanSpeak()
@@ -196,10 +211,34 @@ namespace BackroomsPvP
         { if (Debug.isDebugBuild) ProcessCaptureFrame(samples, 1, samples.Length, channel); }
 #endif
 
+        private string TalkStatus() => previousChannel == VoiceChannel.Unknown ? VoicePanelText.Idle(CctvUiRestricted,HasRadio) :
+            "Push-to-talk: " + (previousChannel == VoiceChannel.Camera ? "Camera speaker" : previousChannel == VoiceChannel.Radio ? "Radio" :
+                LocalVoicePlayer != null && TalksAt(LocalVoicePlayer, out bool open) != PipeMouth.None && open ? "Nearby and into the pipe" : "Nearby");
+
+        private static void SpectatorLines()
+        {
+            GUILayout.Label("Spectating: normal microphone, radio and game audio are unavailable.");
+            GUILayout.Label("Left/right: switch players. Puzzle displays and location diagnostics stay hidden.");
+        }
+
         private void OnGUI()
         {
             if (LocalVoicePlayer != null && LocalVoicePlayer.CodeWindowOpen) return;
-            GUILayout.BeginArea(Panel, GUI.skin.box);
+            var panel = Panel;
+            GUILayout.BeginArea(panel, GUI.skin.box);
+            if (panel.height == SmallPanel && Spectates)
+            {
+                SpectatorLines(); GUILayout.EndArea();
+                return;
+            }
+            if (panel.height == SmallPanel)
+            {
+                GUILayout.Label(VoicePanelText.Title(PartyVoice,HasRadio));
+                GUILayout.Label(microphone == null ? "Microphone off. Press Esc and click Enable microphone." : TalkStatus());
+                if (microphone != null) GUILayout.Label("Local input level: " + level.ToString("0.00"));
+                GUILayout.EndArea(); DrawSymbolHistory(); DrawTalkLine();
+                return;
+            }
             scroll = GUILayout.BeginScrollView(scroll);
             lookSettingsPanel.Draw();
             GUILayout.Label(VoicePanelText.Title(PartyVoice,HasRadio));
@@ -211,8 +250,7 @@ namespace BackroomsPvP
                 bool assigned=RoomTestRun.Active!=null && RoomTestRun.Active.PvpEnabled;
                 if (LocalVoicePlayer != null && LocalVoicePlayer.SpectatingAllowed)
                 {
-                    GUILayout.Label("Spectating: normal microphone, radio and game audio are unavailable.");
-                    GUILayout.Label("Left/right: switch players. Puzzle displays and location diagnostics stay hidden.");
+                    SpectatorLines();
                     GUILayout.EndScrollView(); GUILayout.EndArea(); return;
                 }
                 GUILayout.Label("Local player " + manager.LocalClientId + (PartyVoice?" | group voice":" | default range 8 units"));
@@ -239,10 +277,7 @@ namespace BackroomsPvP
                 else if (run != null && run.PvpEnabled && !run.PvpRunning)
                     GUILayout.Label("Lobby voice connecting...");
                 else if (!CanCapture()) GUILayout.Label("Listening only: this role/life state cannot use the microphone.");
-                else GUILayout.Label(previousChannel == VoiceChannel.Unknown ?
-                    VoicePanelText.Idle(CctvUiRestricted,HasRadio) :
-                    "Push-to-talk: " + (previousChannel == VoiceChannel.Camera ? "Camera speaker" : previousChannel == VoiceChannel.Radio ? "Radio" :
-                        LocalVoicePlayer != null && TalksAt(LocalVoicePlayer, out bool open) != PipeMouth.None && open ? "Nearby and into the pipe" : "Nearby"));
+                else GUILayout.Label(TalkStatus());
                 GUILayout.Label("Local input level: " + level.ToString("0.00") +
                     " | Sent " + SentPackets + " | Received " + ReceivedPackets);
                 bool listeningMuted = GUILayout.Toggle(muteAll, AutomaticRooms ? "Mute received voice and symbols" : "Mute all received voice");

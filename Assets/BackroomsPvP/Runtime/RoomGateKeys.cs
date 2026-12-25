@@ -145,13 +145,14 @@ namespace BackroomsPvP
             return true;
         }
 
-        private static readonly float[] KeySides = { 180, 240, 120, 300, 60 };
+        private static readonly float[] KeySides = { 180, 240, 120, 300, 60, 0 };
         private Vector3 KeyBeside(Vector3 feet, ref int side)
         {
             FloorUnder(feet, out var middle);
-            while (side < KeySides.Length)
+            // Six sides for four keys and two finds, and beside a wall the same sides farther out.
+            while (side < KeySides.Length * 2)
             {
-                var way = Quaternion.Euler(0, KeySides[side++], 0) * Vector3.forward * 0.3f;
+                var way = Quaternion.Euler(0, KeySides[side % KeySides.Length], 0) * Vector3.forward * (side < KeySides.Length ? 0.3f : 0.55f); side++;
                 // Free to the wall on that side, and the same floor.
                 if (!Blocked(middle + Vector3.up * 0.2f, way * 1.4f) && FloorUnder(middle + way, out var at) && Mathf.Abs(at.y - middle.y) < 0.1f && !SmallThingAt(at)) return at;
             }

@@ -195,8 +195,9 @@ namespace BackroomsPvP.Editor
                 {
                     camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(at - eye)); torch.enabled = lit;
                     view.Show(default, now, 1, default, _ => null);         // nothing glides from the last picture
-                    view.Show(board, now, 1, new StoneEyes { Client = eyes, View = new Pose(eye, camera.transform.rotation), Colours = (ushort)told, Reach = reach, Hot = hot },
-                        who => who < (ulong)bodies.Length && bodies[who].gameObject.activeSelf ? bodies[who] : null);
+                    var seen = EyesOf(eyes, eye, at - eye, board.Carried(eyes) == StoneThing.None || board.Carried(eyes) == StoneThing.Glasses ? HandRules.Empty : HandRules.Puzzle);
+                    seen.Colours = (ushort)told; seen.Reach = reach; seen.Hot = hot;
+                    view.Show(board, now, 1, seen, who => who < (ulong)bodies.Length && bodies[who].gameObject.activeSelf ? bodies[who] : null, _ => HandRules.Puzzle);
                     FloorOneDraftViews.Save(FloorOneDraftViews.Render(camera, width, height), System.IO.Path.Combine(folder, (++pictures).ToString("00") + " " + name + ".jpg"));
                 }
                 Object.DestroyImmediate(FloorOneDraftViews.Render(camera, 64, 64));

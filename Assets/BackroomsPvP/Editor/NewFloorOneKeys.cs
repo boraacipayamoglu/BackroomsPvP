@@ -238,7 +238,7 @@ namespace BackroomsPvP.Editor
                 void Work(string name, GateAction action, float seconds, Vector3 from, Vector3 to, ulong who = own, bool lit = false)
                 {
                     Vector3 eye = bars.TransformPoint(from), at = bars.TransformPoint(to);
-                    var eyes = new StoneEyes { Client = own, View = new Pose(eye, Quaternion.LookRotation(at - eye)) };
+                    var eyes = EyesOf(own, eye, at - eye);
                     bool front = from.z > 0, turns = action == GateAction.Unlock;
                     view.Show(default, default, 1, eyes, false, (-1, GateAction.None, 0), _ => null);
                     int steps = Mathf.RoundToInt(seconds * 100);

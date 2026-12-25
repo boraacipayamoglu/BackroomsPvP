@@ -124,6 +124,7 @@ namespace BackroomsPvP
             SyncRunStamp();
             SyncLifeInput();
             StepUsePress();
+            StepHand();
             StepGun();
             if (CodeWindowOpen)
             {
@@ -157,7 +158,7 @@ namespace BackroomsPvP
             {
                 Vector2 position = mouse.position.ReadValue();
                 bool overSessionPanel = (position.x < 360f && position.y > Screen.height - 240f) ||
-                                        LanVoice.IsOverPanel(position) || RoomTestRun.IsOverPvpPanel(position);
+                                        OverVoicePanel(position) || RoomTestRun.IsOverPvpPanel(position);
                 if (!overSessionPanel) SetCursorLocked(true);
             }
             if (Cursor.lockState == CursorLockMode.Locked && Application.isFocused)
@@ -202,12 +203,12 @@ namespace BackroomsPvP
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
             ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0, bool crouch = false)
         {
-            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone, BodyByte(crouch));
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone, BodyByte(crouch), HandByte);
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
         private void SubmitInputRpc(Vector2 axes, bool sprint, float yaw, float pitch, uint stamp, uint epoch, uint sequence,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, ushort stone = 0, byte body = 0, RpcParams rpcParams = default)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, byte gate = 0, ushort stone = 0, byte body = 0, byte hand = 0, RpcParams rpcParams = default)
         {
             if (!IsServer || rpcParams.Receive.SenderClientId != OwnerClientId || !AcceptPlayerInput(stamp, epoch) ||
                 UsingCctvStation || !IsFinite(axes.x) || !IsFinite(axes.y) || !IsFinite(yaw) || !IsFinite(pitch)) return;
@@ -217,6 +218,7 @@ namespace BackroomsPvP
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
             serverSprint = sprint && Life.IsFree;
             SetBodyInput(body);
+            serverHandInput = hand;
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;

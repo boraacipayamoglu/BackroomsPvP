@@ -41,6 +41,7 @@ namespace BackroomsPvP
         private ulong shownHoles; private bool holesKnown;
         private uint shownColumns, shownRows; private bool shownRed, stripsKnown;
         private int lit = -1;                    // 0 dark, 1 lit
+        private bool rollInHand; private readonly MaterialPropertyBlock glows = new MaterialPropertyBlock();
 
         public StoneView(StoneSet set)
         {
@@ -97,7 +98,8 @@ namespace BackroomsPvP
         {
             Hide();
             for (int i = 0; i < sheetRenderers.Length; i++) if (sheetRenderers[i] != null) sheetRenderers[i].sharedMaterials = savedLooks[i];
-            foreach (var copy in copies) if (copy != null) Object.Destroy(copy);
+            RollInHand(false);
+            foreach (var copy in copies) if (copy != null) { if (Application.isPlaying) Object.Destroy(copy); else Object.DestroyImmediate(copy); }
             copies.Clear();
         }
 
@@ -226,6 +228,23 @@ namespace BackroomsPvP
             lit = now;
             for (int i = 0; i < copies.Count; i++)
                 if (copies[i].HasProperty("_EmissionColor")) copies[i].SetColor("_EmissionColor", now == 0 ? Color.black : glow[i]);
+        }
+
+        // The roll in the hand before the eyes: that survivor sees it in a dark room too.
+        public void RollInHand(bool before)
+        {
+            if (before == rollInHand) return;
+            rollInHand = before;
+            foreach (var look in roll.GetComponentsInChildren<Renderer>(true))
+            {
+                var looks = look.sharedMaterials;
+                for (int m = 0; m < looks.Length; m++)
+                {
+                    int copy = before ? copies.IndexOf(looks[m]) : -1;
+                    if (copy >= 0) glows.SetVector("_EmissionColor", glow[copy]);        // as it is: a material keeps its glow in linear numbers
+                    look.SetPropertyBlock(copy >= 0 ? glows : null, m);
+                }
+            }
         }
 
         // Where the sheet is at this distance above the bend at the wall's foot (below 0: on the floor, away from the wall).

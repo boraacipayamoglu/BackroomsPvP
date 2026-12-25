@@ -53,7 +53,7 @@ namespace BackroomsPvP
                         if (Once(0, 0.9f)) Require(local.TestGateLine == "A heavy gate. Hold E: pull it up.\nHold the left mouse button: wedge it", "the look at the gate with a wedge reads: " + local.TestGateLine);
                         if (Down(1, 3.8f)) local.HoldTestUse();
                         if (Down(2, 4.4f)) local.HoldTestGate(TestGate);        // E goes down while the wedge goes in: it does not pull it out again
-                        if (findPress == 0 && UseOf(Worker).Kind == FindKind.Wedge && UseOf(Worker).Seconds > 0.4f) { findPress = 1; local.SendTestStonePut(); local.SendTestFindPut(); }
+                        if (findPress == 0 && UseOf(Worker).Kind == FindKind.Wedge && UseOf(Worker).Seconds > 0.4f) { findPress = 1; local.SendTestStonePut(); local.SendTestFindPut(Wood); }
                         if (findPress == 1 && t > 4.2f) { findPress = 2; local.SendTestStonePut(); }
                         if (UseOf(Worker).Kind == FindKind.Wedge && UseOf(Worker).Seconds > 0.6f)
                         { findLineSeen = true; Require(local.TestFindLine != null && local.TestFindLine.StartsWith("Knocking it in: blow ", StringComparison.Ordinal) && local.TestGateLine == null, "who wedges reads: " + local.TestFindLine + ", " + local.TestGateLine); }
@@ -67,7 +67,7 @@ namespace BackroomsPvP
                     if (t > 1 && t < 3.6f) Require(Run.Carried(ids[Worker]) == StoneThing.Glasses, "G lays the glasses down while the wedge goes in, at " + t);
                     if (t < 5) return false;
                     Require(Run.Carried(ids[Worker]) == StoneThing.None, "free hands lay the glasses down");
-                    Require(WedgeIsIn(TestGate, Wood) && board[Wood].Front == set.InFront(TestGate, feet) && board[Wood].Hits == 0 && Run.FindOf(ids[Worker]) == FindKind.None, "the wedge is in the gate: " + board[Wood].State + " " + board[Wood].Gate + " " + board[Wood].Front);
+                    Require(WedgeIsIn(TestGate, Wood) && board[Wood].Front == set.InFront(TestGate, feet) && board[Wood].Hits == 0 && AtBelt(Worker) == FindKind.None, "the wedge is in the gate: " + board[Wood].State + " " + board[Wood].Gate + " " + board[Wood].Front);
                     Require(findSeen, "this computer saw the wedge go in");
                     if (slot == 0) Require(Mathf.Abs(findMost - GateRules.WedgeSeconds) < 0.1f, "it took " + findMost + " s");
                     if (slot == Worker) Require(findLineSeen, "client 2 reads that it knocks the wedge in");
@@ -104,7 +104,7 @@ namespace BackroomsPvP
                 }
                 case "wedge-out":
                 {
-                    // Client 1 pulls it out from the other side, in a second: it hangs at the belt. Then one with a can at the belt pulls it out: it lies
+                    // Client 1 pulls it out from the other side, in a second: it hangs at the belt. Then one with two cans at the belt pulls it out: it lies
                     // at the feet. Then a cursed hand: two seconds, and it lies there too.
                     if (first && slot == 0) { Patient(Searcher, AtWedge(TestGate, -side), false); PutHomeNow(0); PutHomeNow(Worker); }
                     if (Once(0, 2.9f))
@@ -112,14 +112,14 @@ namespace BackroomsPvP
                         Require(Has(Searcher, Wood) && gates.Lift(TestGate) == 0, "client 1 has the wedge at the belt: " + board[Wood].State); RequireFinds("a wedge that was pulled out");
                         if (slot == 0) { Require(Mathf.Abs(findMost - GateRules.WedgeOutSeconds) < 0.1f, "it took " + findMost + " s"); wedgeHeld = false; }
                     }
-                    if (Once(1, 3.4f) && slot == 0) { Run.GiveTestFind(ids[Searcher], 0); Run.SetTestWedge(TestGate, Wood, true); }
+                    if (Once(1, 3.4f) && slot == 0) { Belt(Searcher, 2, 0); Run.SetTestWedge(TestGate, Wood, true); }
                     if (Once(2, 5.8f))
                     {
                         Require(Has(Searcher, 0) && board.Lies(Wood) && Flat(board[Wood].At, Player(Searcher).transform.position, 0.8f), "with a full belt it lies at the feet: " + board[Wood].State + " " + board[Wood].At);
                         RequireFinds("a wedge at the feet");
                         if (slot == 0) { Require(Mathf.Abs(findMost - GateRules.WedgeOutSeconds) < 0.1f, "it took " + findMost + " s"); wedgeHeld = false; }
                     }
-                    if (Once(3, 6.3f) && slot == 0) { Run.GiveTestFind(ids[Searcher], 1); Run.GiveTestFind(ids[Searcher], Wood); Run.SetTestWedge(TestGate, Wood, true); Player(Searcher).CurseOnServer(Run.NetworkManager.ServerTime.Time + 3.7f); }
+                    if (Once(3, 6.3f) && slot == 0) { Run.EmptyTestBelt(ids[Searcher]); Run.SetTestWedge(TestGate, Wood, true); Player(Searcher).CurseOnServer(Run.NetworkManager.ServerTime.Time + 3.7f); }
                     if (slot == 0) { float held = HostHeld(Searcher, TestGate); if (held >= 0) findMost = held; }
                     if (slot == Searcher)
                     {
@@ -128,7 +128,7 @@ namespace BackroomsPvP
                         if (Down(1.4f, 1.8f)) { findLineSeen |= local.TestGateLine != null && local.TestGateLine.StartsWith("Pulling the wedge out\n", StringComparison.Ordinal); if (!findSeen && local.TestGateHold.Action == GateAction.WedgeOut && local.TestGateHold.Seconds > 0.35f) { findSeen = true; RequireFinds("a wedge that is pulled out"); } }
                     }
                     if (t < 10) return false;
-                    Require(board.Lies(Wood) && Run.FindOf(ids[Searcher]) == FindKind.None && gates.Lift(TestGate) == 0, "a cursed hand lets it fall: " + board[Wood].State);
+                    Require(board.Lies(Wood) && AtBelt(Searcher) == FindKind.None && gates.Lift(TestGate) == 0, "a cursed hand lets it fall: " + board[Wood].State);
                     if (slot == 0) Require(Mathf.Abs(findMost - 2 * GateRules.WedgeOutSeconds) < 0.1f, "a cursed hand took " + findMost + " s");
                     if (slot == Searcher) Require(findSeen && findLineSeen, "client 1 sees and reads that it pulls the wedge out");
                     RequireGateSounds("a wedge comes out without a sound");
@@ -266,7 +266,7 @@ namespace BackroomsPvP
                     if (Once(1, 8.6f) && slot == 0) Run.GiveTestFind(ids[Worker], fresh);       // out of the rail in one piece, so that no splinters fall
                     if (t < 9.4f) return false;
                     Require(findSeen && board[fresh].Hits < 2 && (slot != Searcher || findLineSeen && findHandSeen), "one punch into a whole wedge: " + board[fresh].Hits + ", " + findLineSeen + ", " + findHandSeen);
-                    if (slot == 0) { Require(Mathf.Abs(findMost - GateRules.PunchAt(1)) < 0.1f, "the first punch came after " + findMost + " s"); Run.UseUpFindOnServer(ids[Worker]); }
+                    if (slot == 0) { Require(Mathf.Abs(findMost - GateRules.PunchAt(1)) < 0.1f, "the first punch came after " + findMost + " s"); Run.UseUpFindOnServer(ids[Worker], fresh); }
                     return true;
                 }
                 case "wedge-break":
@@ -346,7 +346,7 @@ namespace BackroomsPvP
                     }
                     findFace = set.WedgeAt(TurnGate);
                     if (slot == Searcher) findFace = null;
-                    if (slot == Worker && Down(1, 1.8f) || slot == Carrier && Down(1.4f, 7) || slot == 0 && t > 1.2f && WedgeIsIn(TurnGate, Wood) && board[Wood].Hits == 0) local.HoldTestGate(TurnGate);
+                    if (slot == Worker && Down(1, 1.5f) || slot == Carrier && Down(1.3f, 7) || slot == 0 && t > 1.2f && WedgeIsIn(TurnGate, Wood) && board[Wood].Hits == 0) local.HoldTestGate(TurnGate);
                     if (slot == 0)
                     {
                         if (Player(Worker).HoldingGate == TurnGate) { findSeen = true; wedgeAt = Time.fixedTimeAsDouble; }
@@ -354,7 +354,7 @@ namespace BackroomsPvP
                     }
                     if (t < 6.5f) return false;
                     // The monster has let go after its punch, and then client 3 pulls the wedge out.
-                    Require(Has(Carrier, Wood) && board[Wood].Hits == 1, "client 3 has the punched wedge in the end: " + board[Wood].State + ", " + board[Wood].Hits);
+                    Require(Has(Carrier, Wood) && board[Wood].Hits == 1, "client 3 has the punched wedge in the end: " + board[Wood].State + " of player " + board[Wood].Carrier + ", " + board[Wood].Hits);
                     if (slot == 0) Require(findSeen && findMost < 1.3f, "the first punch lands " + findMost + " s after client 2 let go");
                     return true;
                 }

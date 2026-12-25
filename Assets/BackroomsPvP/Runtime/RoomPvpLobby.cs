@@ -171,11 +171,14 @@ namespace BackroomsPvP
                 var player = manager != null && manager.IsConnectedClient && manager.LocalClient.PlayerObject != null
                     ? manager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 float lines = Mathf.Max(110, roleLines);
-                return player != null && player.CctvAllowed ? new Rect(10, 250, 340, Mathf.Min(330,Screen.height-260)) :
+                return player != null && player.CctvAllowed ? SeatPanel(Screen.height) :
                     player != null && player.SpectatingAllowed ? new Rect(10, 250, 340, 240) :
                     new Rect(10, Mathf.Clamp(Screen.height - 195 - lines, 250, 395), 340, lines);
             }
         }
+        // At the Security seat it has the most rows, and they end this far under its top.
+        public const int SeatRows = 300;
+        public static Rect SeatPanel(int height) => new Rect(10, 250, 340, Mathf.Min(330, height - 260));
         public static bool IsOverPvpPanel(Vector2 position) => Active != null && Active.PvpRunning &&
             RolePanel.Contains(new Vector2(position.x, Screen.height - position.y));
 
@@ -188,7 +191,7 @@ namespace BackroomsPvP
                 var local = NetworkManager.LocalClient.PlayerObject != null ? NetworkManager.LocalClient.PlayerObject.GetComponent<LanPlayer>() : null;
                 string role = local != null && local.RejoinedSpectator ? "Spectator" : AssignedRole(NetworkManager.LocalClientId).ToString();
                 GUILayout.Label("You: " + role);
-                if (local != null && HasFloorMap(local.OwnerClientId)) GUILayout.Label("Hold M to read your map");
+                if (local != null && FindSetShown == null && HasFloorMap(local.OwnerClientId)) GUILayout.Label("Hold M to read your map");
                 if (local != null && HasSecurityCard(local.OwnerClientId)) GUILayout.Label("Carrying the security card");
                 if (local != null && local.CctvAllowed) local.DrawCctvControls();
                 else if (local != null && local.SpectatingAllowed) local.DrawSpectatorControls();

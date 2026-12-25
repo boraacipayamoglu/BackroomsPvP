@@ -142,20 +142,25 @@ namespace BackroomsPvP
             AttackFeedbackCount++; attackFeedbackUntil = Time.realtimeSinceStartupAsDouble + 3;
         }
 
+        // The box with the keys at the bottom left, between the life box and the frame rate (LanSession.TimingBox).
+        public static Rect KeyRow(int height) => new Rect(10, height - 89, 340, 57);
+        public static string SurvivorKeys(bool body, bool bar) => "Seen hit: injury. Unseen hit: capture." +
+            (body ? "\nShift: sprint | Ctrl or C: crouch | Space: jump" : "") + (bar ? "\nWheel or Q: next thing | LMB: use it | G: lay down" : "");
+
         private void DrawAttackFeedback()
         {
             if (RoomTestRun.Active == null || !RoomTestRun.Active.PvpRunning) return;
+            bool news = Time.realtimeSinceStartupAsDouble < attackFeedbackUntil;
             string text = CanAttack ? "LMB: attack | " + AttackReach.ToString("0.#") + " m | cooldown " +
-                AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : "Seen hit: injury. Unseen hit: capture." +
-                (BodyAllowed ? "\nShift: sprint | Ctrl or C: crouch | Space: jump" : "");
-            if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
+                AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : SurvivorKeys(BodyAllowed, !news && StoneAllowed && HasBar);
+            if (news)
             {
                 string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.FuseDisabled ? "Defense fuse disabled" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :
                     (receivedAttack ? "Player " + attackOther + " hit you" : "Hit Player " + attackOther) +
                     (LastAttackResult == AttackTestResult.HitSeen ? " | SEEN" : " | UNSEEN");
                 text += "\n" + detail;
             }
-            GUI.Box(new Rect(10, Screen.height - 85, 340, 72), text);
+            GUI.Box(KeyRow(Screen.height), text);
         }
 
 #if UNITY_EDITOR || DEBUG

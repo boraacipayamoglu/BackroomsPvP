@@ -96,10 +96,6 @@ namespace BackroomsPvP.Editor
             press.Step(true, false, false); press.Step(true, true, true); press.Clear();
             Check(!press.Step(true, false, true), "a press goes on after it was cleared");
 
-            // The belt's line fits one row of the round's panel, which is 340 wide.
-            foreach (FindKind kind in Enum.GetValues(typeof(FindKind)))
-                for (int i = 0; i < 4 && kind != FindKind.None; i++)
-                { string line = LanPlayer.BeltLine(kind, i % 2 == 1, i > 1); Check(line.Length <= 48 && !line.Contains("the "), "the line of the belt is too long: " + line); }
             // The stun gun's hand (GunPress): up with the button, and it fires when the button is let go, but not before it is up.
             const double frame = 1 / 60.0;
             double Fires(GunPress gun, double held, Func<double, bool> may, Func<double, bool> lower, out double shown)

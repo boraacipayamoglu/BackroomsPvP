@@ -31,17 +31,17 @@ namespace BackroomsPvP
             switch (command)
             {
                 case "bandage-swap":
-                    // With a can at the belt client 2 takes a bandage: the two change places. Then back.
-                    if (first && slot == 0) { Run.GiveTestFind(ids[Worker], 0); PutAt(Worker, board[Roll].At, "the bandage"); findFrom = board[Roll].At; }
+                    // With a full belt and the can in the hand client 2 takes a bandage: the two change places. Then back.
+                    if (first && slot == 0) { Belt(Worker, Wood + 2, 0); PutAt(Worker, board[Roll].At, "the bandage"); findFrom = board[Roll].At; }
                     if (first) findFrom = findsBefore[Roll].At;
                     if (slot == Worker) findFace = findFrom + Vector3.up * FindSet.Lift;
                     if (Once(0, 1) && slot == Worker) PressOn(Roll, "Press E to take the bandage.\nThe energy drink stays here");
                     if (Once(1, 2.4f)) { Require(Has(Worker, Roll) && board.Lies(0) && Vector3.Distance(board[0].At, findFrom) < 0.01f, "the can and the bandage change places: " + board[0].State + " " + board[0].At + ", " + board[Roll].State); RequireFinds("a bandage for a can"); }
                     if (Once(2, 3) && slot == Worker) PressOn(0, "Press E to take the energy drink.\nThe bandage stays here");
-                    if (t < 4.4f) return false;
+                    if (!Once(3, 4.4f)) { if (Once(4, 5.2f) && slot == 0) { Run.LayTestFind(Wood + 2, findsBefore[Wood + 2].At); Belt(Worker, 0); } return t > 5.8f; }
                     Require(Has(Worker, 0) && board.Lies(Roll) && Vector3.Distance(board[Roll].At, findFrom) < 0.01f, "and back: " + board[0].State + ", " + board[Roll].State + " " + board[Roll].At);
                     RequireFinds("a can for a bandage"); RequireFindSounds("nothing was used");
-                    return true;
+                    return false;
                 case "bandage-own":
                 {
                     // Five seconds around the own arm, at 1.5 m/s with Shift held. The bandage is gone, the captures stay, and the next hit injures again and

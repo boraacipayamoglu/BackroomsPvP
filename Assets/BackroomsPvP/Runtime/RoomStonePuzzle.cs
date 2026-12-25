@@ -325,6 +325,7 @@ namespace BackroomsPvP
             if (set == stoneViewSet) return;
             if (stoneView != null) { stoneView.Dispose(); stoneRooms.Dispose(); stonePipes.Dispose(); }
             stoneView = set != null ? new StoneView(set) : null; stoneRooms = set != null ? new StoneRoomsView(set) : null; stonePipes = set != null ? new StonePipesView(set) : null;
+            handPicture = set != null ? new HandPicture(stoneRooms) : null;
             stoneViewSet = set;
         }
 

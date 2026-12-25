@@ -21,10 +21,17 @@ namespace BackroomsPvP
         // Whose eyes this computer's picture shows: nobody's at the Security seat.
         private ulong EyesHere => Local.CctvAllowed ? StoneBoard.Nobody : Local.SpectatingAllowed ? Local.SpectatorTargetId : Local.OwnerClientId;
 
-        // A carried thing shows before the eyes of its carrier, and at the carrier's body for everyone else.
-        private void RequireInHands(string what, ulong carrier, bool shown, Vector3 at, float low = 0.5f)
+        // A carried thing shows before the eyes of its carrier when it is in the hand, and at the carrier's body for everyone else: out in the right hand,
+        // or at the belt and on the back (decision 138). thing: its number in HandRules; Empty: it is in use, or on the face.
+        private void RequireInHands(string what, ulong carrier, bool shown, Vector3 at, float low = 0.5f, byte thing = HandRules.Empty)
         {
             if (carrier == Local.OwnerClientId && EyesHere != carrier) { Require(!shown, what + " shows on the Security screen of its own carrier"); return; }
+            var hand = Run.TestPictureHand;
+            if (carrier == EyesHere && thing != HandRules.Empty && !(hand.Thing == thing && hand.Way > 0))
+            {
+                Require(!shown || Local.LocalCamera.WorldToViewportPoint(at).y < 0, what + " shows before the eyes of its own carrier, and the hand holds " + hand.Thing);
+                return;
+            }
             Require(shown, what + " does not show in its carrier's hands");
             if (carrier == EyesHere)
             {
@@ -37,6 +44,9 @@ namespace BackroomsPvP
                 {
                     var from = at - body.transform.position;
                     Require(new Vector2(from.x, from.z).magnitude < 0.9f && from.y > low && from.y < 2, what + " is not at its carrier's body: " + from);
+                    // The hand holds it out farther than it hangs at the belt or on the back. A distance stays right also when the body turns in this frame.
+                    float away = new Vector2(from.x, from.z).magnitude;
+                    Require(thing == HandRules.Empty || away > 0.64f == (Run.HandOf(carrier) == thing), what + " is " + away + " m beside its carrier, whose hand holds " + Run.HandOf(carrier));
                     return;
                 }
             Require(false, what + " is carried by nobody in the round: " + carrier);
@@ -52,7 +62,7 @@ namespace BackroomsPvP
             {
                 var paper = board.Papers[i]; string name = "paper " + i + " (" + paper.Place + ")";
                 bool shown = view.PaperShown(i); var at = view.PaperAt(i);
-                if (paper.Place == PaperPlace.Hand) { RequireInHands(name, paper.Carrier, shown, at); continue; }
+                if (paper.Place == PaperPlace.Hand) { RequireInHands(name, paper.Carrier, shown, at, 0.5f, HandRules.Puzzle); continue; }
                 if (paper.Place == PaperPlace.Burned) { Require(!shown, name + " still shows"); continue; }
                 var there = paper.Place == PaperPlace.Floor ? paper.At : set.Fire.TransformPoint(paper.Place == PaperPlace.Fire ? StoneSet.InFire(i) : StoneSet.PaperHome(i));
                 Require(shown && Vector3.Distance(at, there) < 0.05f, name + " does not show at its place: " + shown + ", " + at + " against " + there);

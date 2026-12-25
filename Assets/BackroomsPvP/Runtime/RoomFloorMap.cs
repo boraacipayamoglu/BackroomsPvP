@@ -104,19 +104,19 @@ namespace BackroomsPvP
             if (!IsServer || NetworkManager.ShutdownInProgress) return;
             DropSecurityCardOnServer(owner, feet);
             int side = 0;
-            bool fell = DropStoneThingOnServer(owner, feet) | DropGateKeysOnServer(owner, feet, ref side) | DropFindOnServer(owner, feet, ref side);
+            bool fell = DropStoneThingOnServer(owner, feet) | DropGateKeysOnServer(owner, feet, ref side) | DropFindsOnServer(owner, feet, ref side);
             if (floorMap.Value.Carrier == owner && owner != ulong.MaxValue)
                 floorMap.Value = new MapLocation(ulong.MaxValue, (fell ? MapBeside(feet) : feet) + Vector3.up * 0.04f);
         }
 
-        // Half a metre from there, on the first of eight sides with free floor: the map must not cover a paper, a key or a
+        // Half a metre from there or a little farther, on the first of eight sides with free floor: the map must not cover a paper, a key or a
         // find that fell with it.
         private Vector3 MapBeside(Vector3 feet)
         {
             var keys = gateKeys.Value; var things = finds.Value;
-            for (int turn = 0; turn < 8; turn++)
+            for (int turn = 0; turn < 8 * 3; turn++)
             {
-                var at = feet + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.5f; var over = at + Vector3.up * 0.3f;
+                var at = feet + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * (0.5f + 0.2f * (turn / 8)); var over = at + Vector3.up * 0.3f;
                 bool covers = false;
                 bool Under(Vector3 thing) => Mathf.Abs(thing.x - at.x) < 0.44f && Mathf.Abs(thing.z - at.z) < 0.345f;
                 for (int key = 0; key < GateRules.Keys; key++) covers |= keys.Lies(key) && Under(keys[key].At);

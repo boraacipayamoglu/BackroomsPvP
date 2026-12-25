@@ -15,7 +15,7 @@ namespace BackroomsPvP
         public Camera OverviewCamera;
         public RoomLayout Rooms;
         public const int PlayerLimit = 4;
-        public const string RoomProtocol = "BackroomsPvP-LAN-NEW-FLOOR-SPEED-v87";
+        public const string RoomProtocol = "BackroomsPvP-LAN-NEW-FLOOR-LOOPS-v90";
         public const string ArenaProtocol = "BackroomsPvP-LAN-LIGHT-v14";
         private string Protocol => Rooms != null ? RoomProtocol : ArenaProtocol;
         public bool UsePvpLobby { get; private set; }
@@ -344,7 +344,12 @@ namespace BackroomsPvP
             if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawShiftingWallControls();
             if (Rooms != null && RoomTestRun.Active != null) RoomTestRun.Active.DrawEscapeCountdown();
             GUILayout.EndArea();
-            GUILayout.BeginArea(new Rect(10, Screen.height - 82, 340, 72), GUI.skin.box);
+            if (RoomTestRun.Active != null && RoomTestRun.Active.PvpRunning)
+            {
+                if (TimingShows(Screen.height, localPlayer != null && localPlayer.CctvAllowed)) GUI.Box(TimingBox(Screen.height, true), SmallTiming(FrameTimingText, LocalFrameLimit.On, LanNetworkConditions.Enabled));
+                return;
+            }
+            GUILayout.BeginArea(TimingBox(Screen.height, false), GUI.skin.box);
             GUILayout.Label(FrameTimingText);
             GUILayout.Label(LanNetworkConditions.Enabled ? LanNetworkConditions.Description :
                 (Application.isFocused ? "Focused window" : "Background window") + (LocalFrameLimit.On ? " | limited to 120 FPS" : " | 0.5-second sample"));
@@ -353,6 +358,12 @@ namespace BackroomsPvP
                 : "Client movement uses network smoothing | VIEW-v1");
             GUILayout.EndArea();
         }
+
+        // The frame rate at the bottom left. In a round it is one row, below the box with the keys (LanPlayer.KeyRow).
+        public static Rect TimingBox(int height, bool small) => small ? new Rect(10, height - 29, 340, 24) : new Rect(10, height - 82, 340, 72);
+        // In a low window the rows of the Security seat stand there.
+        public static bool TimingShows(int height, bool seated) => !seated || TimingBox(height, true).yMin >= RoomTestRun.SeatPanel(height).yMin + RoomTestRun.SeatRows;
+        public static string SmallTiming(string timing, bool limited, bool simulated) => timing + (limited ? " | limit" : "") + (simulated ? " | sim" : "");
 
         private void OnDestroy()
         {

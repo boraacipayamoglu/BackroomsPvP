@@ -11,6 +11,7 @@ namespace BackroomsPvP
         public PipeMouth Knock;          // the end of a pipe that a press of E knocks on
         public int Key;                  // the gate key that a press of E takes, plus one (LanPlayerKeys.cs)
         public int Find;                 // the find that a press of E takes, plus one (LanPlayerFinds.cs)
+        public int Put;                  // with a full belt: the find that stays here for it
         public float Distance;           // along the look to a thing that lies there or to the end of a pipe
         public string Line;
         public ushort Wish => StoneRules.Pack(Act, A, B);

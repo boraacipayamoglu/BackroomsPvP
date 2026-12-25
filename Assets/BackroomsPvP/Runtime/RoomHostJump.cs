@@ -123,7 +123,7 @@ namespace BackroomsPvP
         }
 
         // K (decision 136): a survivor without a gate key goes to the next one that lies somewhere. With a key, or as the monster, the
-        // host goes to the next locked gate: first to one side of it, then to the other. With a wedge at the belt (decision 137) it goes to
+        // host goes to the next locked gate: first to one side of it, then to the other. With a wedge in the hand (decision 137) it goes to
         // the next gate that takes the wedge, and as the monster also to a wedged one.
         public bool TryHostKey()
         {
@@ -131,7 +131,7 @@ namespace BackroomsPvP
             if (!HostJumpReady(out var player)) return false;
             var set = GateSet; var keys = gateKeys.Value; Vector3 feet;
             if (set == null || !keys.Active) { hostJumpNote = "No jump: this floor has no gate keys."; return false; }
-            bool monster = IsMonster(player), wedges = !monster && FindOf(player.OwnerClientId) == FindKind.Wedge;
+            bool monster = IsMonster(player), wedges = !monster && FindRules.KindOf(HandRules.FindIn(player.ThingInHand)) == FindKind.Wedge;
             for (int next = 1; !monster && !wedges && keys.Of(player.OwnerClientId) == 0 && next <= GateRules.Keys; next++)
             {
                 int key = (hostKey + next + GateRules.Keys) % GateRules.Keys;
@@ -158,13 +158,13 @@ namespace BackroomsPvP
             return false;
         }
 
-        // J (decision 137): the next find that lies somewhere, looked at, so that E takes it. With the stun gun at the belt: 3 m before the monster.
+        // J (decision 137): the next find that lies somewhere, looked at, so that E takes it. With the stun gun in the hand: 3 m before the monster.
         public bool TryHostFind()
         {
             hostAtPipes = false;
             if (!HostJumpReady(out var player)) return false;
             var board = finds.Value;
-            if (FindOf(player.OwnerClientId) == FindKind.StunGun && PlayerShown(Lobby.Monster) is LanPlayer monster && HostJumpFreeToMove(monster) &&
+            if (FindRules.KindOf(HandRules.FindIn(player.ThingInHand)) == FindKind.StunGun && PlayerShown(Lobby.Monster) is LanPlayer monster && HostJumpFreeToMove(monster) &&
                 HostJumpBeside(player, monster.transform.position, "the monster", 3, 1.3f)) return true;
             for (int next = 1; next <= FindRules.Total; next++)
             {

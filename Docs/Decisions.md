@@ -1066,3 +1066,17 @@ Bora chose the open rules of the things to find on the new Floor 1, step 5 of th
 Claude chose the details that nobody had decided. The [build plan](NewFloorFindsBuildPlan.md) lists them under "Claude's rulings", and Bora judges them in the try.
 
 [Build plan](NewFloorFindsBuildPlan.md) · [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md)
+
+## 138 - A bar with what the survivor carries, the mouse wheel, and the thing in the hand (2026-12-25)
+
+Bora asked for an inventory for the survivor. A bar stays on the main screen and shows what the survivor carries. The mouse wheel chooses a thing, and the survivor then sees that thing in their hand. Bora chose the open rules:
+
+- **Two finds.** A survivor carries up to two of the four finds (energy drink, bandage, wedge, stun gun). This replaces "one find at the belt" in decision 137.
+- **A place of its own for the puzzle.** The rolled sheet, the exit key, the glasses or a paper never takes the place of a find. It is still one puzzle thing at a time (decision 119).
+- **The same find twice is allowed,** for example two wedges.
+
+The left mouse button now uses the find in the hand, and **G** lays down what is in the hand.
+
+Claude chose the details that nobody had decided. The [build plan](InventoryBuildPlan.md) lists them under "Claude's rulings", and Bora judges them in the try.
+
+[Build plan](InventoryBuildPlan.md) · [Things to find](NewFloorFindsBuildPlan.md) · [New floor plan](NewFloorPlan.md)

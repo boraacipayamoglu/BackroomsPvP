@@ -127,7 +127,7 @@ Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the pu
 
 ## The new floor in the game (steps 1b to 3)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, all 26 gates with their keys, crouch, jump, the things to find and the whole stone puzzle work there (build **NEW-FLOOR-SPEED-v87**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). Locked gates, crouch and jump are [further down](#locked-gates-crouch-and-jump-in-the-game). The [things to find](#things-to-find-in-the-game) are there too. The host can still end a round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, all 26 gates with their keys, crouch, jump, the things to find, the bar with what a survivor carries and the whole stone puzzle work there (build **NEW-FLOOR-LOOPS-v90**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). Locked gates, crouch and jump are [further down](#locked-gates-crouch-and-jump-in-the-game). The [things to find](#things-to-find-in-the-game) and [the bar and the mouse wheel](#the-bar-and-the-thing-in-your-hand) are there too. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -151,8 +151,8 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **0** | Your own start |
 | **9** | The stone puzzle, one place further with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall, and again from the start. It leaves out the glasses and the sheet while somebody carries them. Only on a floor with the stone puzzle |
 | **L** | A pipe: you stand at one end and the first free friend at the other, and both look at it. Press again for the next end: the fire, the left pipe of the symbols, the right pipe of the symbols, the stone wall. Only on a floor with the stone puzzle |
-| **K** | The next gate key. With a key at the belt, or as the monster: the next locked gate, one side after the other. With a wedge at the belt: the next closed gate that takes it |
-| **J** | The next thing to find. With the stun gun at the belt: 3 m in front of the monster, looking at it. The host's panel names the thing. Only on the new Floor 1 |
+| **K** | The next gate key. With a key at the belt, or as the monster: the next locked gate, one side after the other. With a wedge in the hand: the next closed gate that takes it |
+| **J** | The next thing to find. With the stun gun in the hand: 3 m in front of the monster, looking at it. The host's panel names the thing. Only on the new Floor 1 |
 
 **P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys. After **L** the panel shows only the ends of the pipe and the last knock; a number key brings the list back. A new round starts with the list.
 
@@ -247,7 +247,7 @@ Part 1 is the work at the stone wall: the rolled sheet, the five stone walls, cu
 
 Every round deals a new puzzle: one of the five walls, a new place for the sheet (one of 15), new symbols and a new right square.
 
-- **The rolled sheet** lies on the floor somewhere on the map. Look at it and press **E** to take it. **G** puts it down at your feet. You carry one thing at a time.
+- **The rolled sheet** lies on the floor somewhere on the map. Look at it and press **E** to take it. **G** puts it down at your feet when it is the thing in your hand. You carry one thing of the puzzle at a time.
 - **Search a wall:** at one of the five stone places, hold **E** for 3 seconds. At a wrong wall you read "Nothing here." At the right wall the plaster falls off, a pipe comes out and the stones show. Every player sees it.
 - **Lay the sheet down:** carry the sheet to the stones, look at the wall and hold **E** for 1 second. It rolls out on the floor.
 - **Cut a square:** look at a square of the lying sheet and hold **E** for 3 seconds. One square each time the sheet lies. Holes stay for the whole round.
@@ -411,9 +411,9 @@ Step 5 of the new floor (builds **NEW-FLOOR-DRINK-v83** to **NEW-FLOOR-SPEED-v87
 
 Twelve things lie on the floor each round, in new places: four energy drinks, four bandages, three wedges and one stun gun. The three nooks behind locked gates always hold one, and never a drink. Only survivors take them.
 
-- **Take:** look at a thing from up to 1.5 m and press **E**. It hangs at your belt, and everyone sees it, the monster too. You carry one at a time, besides the thing in your hands and the gate keys. With one at the belt already, the two change places.
-- **Lay down:** **G** lays down what your hands carry. With empty hands it lays down the thing from the belt. When you are caught, eliminated or leave, it falls on the spot.
-- **Use:** hold the **left mouse button**. A line says what the thing does. A cursed hand uses nothing. One press is one use: after a stop, let the button go first.
+- **Take:** look at a thing from up to 1.5 m and press **E**. It comes into your hand, and everyone sees it, the monster too. You carry up to two (decision 138), besides one thing of the puzzle and the gate keys. With two already, the third one changes places with the one in your hand; the line names it before you press.
+- **Choose, lay down, use:** the mouse wheel, **G** and the **left mouse button**. The next section, [the bar and the thing in your hand](#the-bar-and-the-thing-in-your-hand), says how.
+- When you are caught, eliminated or leave, both fall on the spot. A cursed hand takes and uses nothing. One press is one use: after a stop, let the button go first.
 
 | Thing | What the hands do | What happens |
 | --- | --- | --- |
@@ -426,11 +426,11 @@ Twelve things lie on the floor each round, in new places: four energy drinks, fo
 
 Try it in four windows:
 
-1. Start a round. In the host's window press **J**: you stand before the next thing and look at it. Press **E**. Press **J** again and **E**: the two change places. If the host is the monster, **J** only shows the places. End the round and start again until the host is a survivor.
+1. Start a round. In the host's window press **J**: you stand before the next thing and look at it. Press **E**. Press **J** again and **E**: you have two. With the third one, one of them stays there. If the host is the monster, **J** only shows the places. End the round and start again until the host is a survivor.
 2. **Drink:** hold **Shift** and run until the bar is low, then hold the left mouse button.
 3. **Bandage:** let the monster hit you from the front. Hold the button. Then the same with a friend: one is hurt, the other one stands before them with the bandage.
-4. **Wedge:** with a wedge at the belt press **K**: you stand at a gate that takes it. Hold the left mouse button. Then hold **E** as the monster.
-5. **Stun gun:** with the gun at the belt press **J**: you stand 3 m before the monster and look at it. Hold the button and let it go. Look at the monster's window too.
+4. **Wedge:** with a wedge in the hand press **K**: you stand at a gate that takes it. Hold the left mouse button. Then hold **E** as the monster.
+5. **Stun gun:** with the gun in the hand press **J**: you stand 3 m before the monster and look at it. Hold the button and let it go. Look at the monster's window too.
 6. Play one round with each speed.
 
 What to look at:
@@ -441,6 +441,46 @@ What to look at:
 - Does the wedge help, or does it only cost time? Is it clear that a gate has one? The wedge itself is small from 3 m away; the gate's line names it.
 - Is a shot of 4 m hard enough? Are 3 seconds enough to get away, and are they fair for the monster? Is the flicker on its screen bearable?
 - Which speed is better, 4.8 or 5.0 m/s?
+
+### The bar and the thing in your hand
+
+Builds **NEW-FLOOR-BAR-v88** to **NEW-FLOOR-LOOPS-v90** (decision 138). Bora's try is pending.
+
+A survivor on the new Floor 1 has a bar at the bottom of the screen: two places for finds, a gap, and one place for the thing of the puzzle (rolled sheet, exit key, glasses or a paper). The place with the bright frame is in your hand. Beside the bar stand the number of your gate keys and an **M** for the paper map, when you have them.
+
+| Key | What it does |
+| --- | --- |
+| **Mouse wheel** or **Q** | The next thing that you carry comes into your hand, in 0.3 seconds. Wheel up goes the other way. Empty places are passed over |
+| **E** | Takes a thing. It comes into your hand |
+| **Left mouse button** | Uses the find in your hand. With another thing or nothing in it a line says what the wheel would bring |
+| **G** | Lays down what is in your hand. The hand is empty then |
+
+- For a moment a line above the bar says what the chosen thing does.
+- Hands that lift a gate, search, pull, free a friend or hold the paper map have nothing else in them. The thing comes back when they are free.
+- The fire, the found pipe and the exit door need no wheel: **E** brings the paper, the sheet or the key by itself.
+- The glasses are on your face, also with something else in the hand. Choose their place and press **G** to take them off.
+- A cursed hand is empty. The bar is violet and counts the seconds. **G** still lays the chosen thing down for a friend.
+- Everyone sees what you hold, the monster too. The other find hangs at your hip.
+- A spectator sees the bar and the hand of the survivor whom they watch.
+- The monster has no bar, and neither do today's Floor 1 and Floor 2.
+
+Try it in four windows, as the host and a survivor:
+
+1. Start a round and look at the empty bar. Press **J** and **E** twice: two finds, the second one in your hand.
+2. Turn the wheel one notch, then quickly, then the other way. On the trackpad swipe with two fingers. Press **Q**.
+3. Use each thing with the left mouse button. Turn the wheel and press the button in one movement.
+4. Take a third find with two at the belt. Read the line first.
+5. Press **9** and take a paper, the glasses or the sheet: it has its own place. Press **G** with each place chosen.
+6. Lift a gate, open the map with **M**, sit at the Security seat: the hand is empty meanwhile, and the thing comes back.
+7. Look at a friend and at yourself from the monster's window.
+
+What to look at:
+
+- Are two places right, or do you want one more?
+- Is one notch of your wheel one step? Is one swipe on the trackpad one step? The log has lines `[BPVP-WHEEL]` with what the wheel sent.
+- Is the thing in the hand big enough, and is it ever in the way?
+- Is 0.3 seconds for a change right in a chase?
+- Is the bar in a good place? In a small window the voice panel gets smaller so that it does not cover the hand; **Esc** shows all of it.
 
 What is not there:
 
@@ -463,6 +503,8 @@ The same test plays the stone puzzle:
 On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`.
 
 The things to find, without a person: **BackroomsPvP > Local PvP > Run New Floor Finds Test** (95 commands) plays nine rounds. It deals the twelve things anew each round, takes, swaps, lays down and drops them, and uses each one: the drink, the bandage for the own arm and for a friend, the wedge with its knocks and the monster's punches, and the stun gun against a body, a wall and closed bars. It stops each use in every way that a round can stop it, sends the packets that a changed client could forge, and plays one round with each monster speed. Every computer checks what it shows, hears and says. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorFinds`.
+
+The bar, the wheel and the hand, without a person: **BackroomsPvP > Local PvP > Run New Floor Hand Test** (39 commands). A survivor takes, chooses, uses and lays down things, with one find and with two, while the wheel turns in every use. It lets the hands work at a gate, a wall, a prisoner, the map, the seat and the fire, curses the hand, catches a survivor who carries everything, and sends the packets that a changed client could forge. Every computer checks what it shows in the hand and at the belt. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorHand`. The room build runs `[BPVP-HAND]` (16555 checks): where the bar stands in every window size, that no box at the bottom covers another one and that every line fits, one step for one notch and for one swipe, every order of wheel and button, and the time of a change. It also runs `[BPVP-HAND-FRAMES]`, which plays the hand frame by frame: a thing never jumps or vanishes in the air, also when the wheel turns right after a take, and there is never a second right hand. `NewFloorOneAssets.HandViews` and `.BarViews` (batch mode, with graphics) save pictures of each thing in the hand and on the bar to `TestResults/NewFloorHand/` and `TestResults/NewFloorBar/`.
 
 The room build runs `[BPVP-NEW-FLOOR-FIT]` (1689 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall. The six locked ones do the same, their lock boxes are in reach on both sides, and nothing stops at a broken one. A body reaches every place of a gate key with all locked gates closed. Nobody can dodge the monster for ever on or around a block, its hit reaches every top, and the host's own jump steps climb what is up to 1.0 m high and nothing higher. Every thing to find lies in reach with the locked gates closed, and with wedges in any three gates the monster breaks at most one of them on its way to any place. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (3965 checks) on the lift curves, the latch, the tug, the fall, the locks and the wedge, `[BPVP-FINDS]` (121373 checks) on the deal, the hands and every sound, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
 

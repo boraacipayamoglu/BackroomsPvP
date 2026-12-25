@@ -129,23 +129,39 @@ namespace BackroomsPvP
             return player != null ? player.BodyFrame : null;
         }
 
+        // Every computer: the thing in this player's right hand. What the player's own byte names counts only when the boards say that
+        // they carry it. The glasses are on the face, and the hand is empty.
+        internal byte HandOf(ulong client)
+        {
+            var player = PvpRunning ? PlayerShown(client) : null;
+            if (player == null) return HandRules.Empty;
+            byte thing = player.ThingInHand; int find = HandRules.FindIn(thing); var carried = Carried(client);
+            return find >= 0 ? finds.Value.Hangs(find, client) ? thing : HandRules.Empty :
+                thing == HandRules.Puzzle && carried != StoneThing.None && carried != StoneThing.Glasses ? thing : HandRules.Empty;
+        }
+
+        private HandPicture handPicture; private Func<ulong, byte> handShown;
+
         // The fire room, the colour room, the carried things, the pipes and the gates' locks and keys, after the local player's
         // camera has its place: whose eyes this picture is decides what is in the hand before them and who sees a colour.
         internal void ShowStoneRooms(LanPlayer local)
         {
             if (stoneRooms == null) return;
-            stoneCarrierShown ??= StoneCarrierShown;
+            stoneCarrierShown ??= StoneCarrierShown; handShown ??= HandOf;
             var board = PvpRunning ? stones.Value : default; var eyes = local.StoneEyesShown();
-            stoneRooms.Show(board, NetworkManager.ServerTime.Time, Time.deltaTime, eyes, stoneCarrierShown);
-            bool own = eyes.Client == local.OwnerClientId && !eyes.Away;
+            bool own = eyes.Client == local.OwnerClientId && !eyes.Away; var hands = own ? local.GateHands : (-1, GateAction.None, 0);
+            var boards = new HandPicture.Boards { Stones = board, Gates = gates.Value, Keys = PvpRunning ? gateKeys.Value : default, Finds = PvpRunning ? finds.Value : default };
+            handPicture.Show(gateView, findView, boards, NetworkManager.ServerTime.Time, Time.deltaTime, eyes, own, HandOf(eyes.Client), hands, findUseShown ??= FindUseShown, stoneCarrierShown, handShown);
+            stoneView.RollInHand(stoneRooms.HoldsRoll);
             stonePipes.Show(board, Time.deltaTime, eyes.View, own, local.CanAttack);
-            if (gateView != null) gateView.Show(gates.Value, PvpRunning ? gateKeys.Value : default, Time.deltaTime, eyes, own, local.GateHands, stoneCarrierShown, finds.Value);
-            if (findView != null) findView.Show(PvpRunning ? finds.Value : default, Time.deltaTime, eyes, findUseShown ??= FindUseShown, stoneCarrierShown, own ? local.GateHands : (-1, GateAction.None, 0));
             ShowStun(Time.deltaTime, eyes.Client);
         }
 
 #if UNITY_EDITOR || DEBUG
         internal StoneRoomsView TestStoneRooms => stoneRooms;
+        // The right hand before the eyes, and how many right hands the picture has.
+        internal HandMotion TestPictureHand => handPicture != null ? handPicture.Hand : default;
+        internal int TestHandsShown => (stoneRooms != null && stoneRooms.HandShown ? 1 : 0) + (findView != null && findView.HandShown ? 1 : 0) + (gateView != null && gateView.HandShown ? 1 : 0);
 #endif
     }
 }

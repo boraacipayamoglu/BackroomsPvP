@@ -89,9 +89,9 @@ namespace BackroomsPvP
                 spectatedPlayer.BodyRenderer.forceRenderingOff = savedTargetRenderingOff;
             spectatedPlayer = null; spectatorPoseReady = false; spectatorCaption = "Waiting for a target";
         }
-        private static bool SpectatorClickOverUi(Vector2 position) =>
+        private bool SpectatorClickOverUi(Vector2 position) =>
             position.x < 360 && (position.y > Screen.height - 240 || position.y < 85) ||
-            LanVoice.IsOverPanel(position) || RoomTestRun.IsOverPvpPanel(position);
+            OverVoicePanel(position) || RoomTestRun.IsOverPvpPanel(position);
         private void UpdateSpectatorView()
         {
 #if UNITY_EDITOR || DEBUG

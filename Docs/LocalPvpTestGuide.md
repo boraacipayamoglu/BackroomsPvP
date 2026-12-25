@@ -27,7 +27,7 @@ Build the client on the Mac itself. Git does not carry builds between the comput
 Every game window draws as many frames as it can. Four windows together take most of the computer's power. With four windows open, Bora's MacBook drew 81 W without the limit and 22 W with it. The button **Limit to 120 FPS** at the top of the top-left panel turns the limit on.
 
 1. Click **Limit to 120 FPS: OFF** in any game window. In a round, press **Esc** first to release the mouse.
-2. The button reads **ON**. Within a second, every game window on this computer stays near 120 FPS, the Editor's Game view included. The bottom-left panel says **limited to 120 FPS**.
+2. The button reads **ON**. Within a second, every game window on this computer stays near 120 FPS, the Editor's Game view included. The bottom-left panel says **limited to 120 FPS**. In a round that panel is one short row, so that the row of keys above it can be read, and says **limit**.
 3. Click the button again to turn the limit off.
 
 The computer remembers the choice, so the next windows start with it. It counts for this computer only: each player on the LAN has their own. The new Floor 1's test floor shows no button, but it follows the choice too. Automated tests ignore it.

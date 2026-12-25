@@ -346,7 +346,7 @@ namespace BackroomsPvP
                         }
                         if (bodyStage > 0) Require(Horizontal(searcher.transform.position, bodyFrom) < 0.05f, "the friend is pushed away");
                     }
-                    if (Down(2.9f, 3.4f) || Down(5.4f, 6)) Require(!worker.InAir && worker.transform.position.y < 0.15f && Horizontal(worker.transform.position, searcher.transform.position) > 0.6f, "client 2 is beside the friend, on the floor: " + worker.transform.position);
+                    if (Down(3.1f, 3.4f) || Down(5.8f, 6.2f)) Require(!worker.InAir && worker.transform.position.y < 0.15f && Horizontal(worker.transform.position, searcher.transform.position) > 0.6f, "client 2 is beside the friend, on the floor: " + worker.transform.position);
                     done = t > 7;
                     break;
                 case "jump-seen":

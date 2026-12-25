@@ -5,26 +5,31 @@ using UnityEngine.InputSystem;
 
 namespace BackroomsPvP
 {
-    // What a survivor's hands do with the find from the belt. Everyone sees it.
+    // What a survivor does with the find in the hand. Everyone sees it.
     public struct FindUse : INetworkSerializable, IEquatable<FindUse>
     {
         public FindKind Kind;    // None: nothing
         public double Began;     // the host's clock
         public ulong For;        // whose arm the bandage goes around, or which gate gets the wedge
+        public byte Find;        // which find it is
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
-            serializer.SerializeValue(ref Kind); serializer.SerializeValue(ref Began); serializer.SerializeValue(ref For);
+            serializer.SerializeValue(ref Kind); serializer.SerializeValue(ref Began); serializer.SerializeValue(ref For); serializer.SerializeValue(ref Find);
         }
 
-        public bool Equals(FindUse o) => Kind == o.Kind && Began == o.Began && For == o.For;
+        public bool Equals(FindUse o) => Kind == o.Kind && Began == o.Began && For == o.For && Find == o.Find;
     }
 
-    public struct FindInHands { public FindKind Kind; public float Seconds; public ulong For; }
+    public struct FindInHands
+    {
+        public FindKind Kind; public float Seconds; public ulong For; public int Find;
+        public readonly bool Is(int find) => Kind != FindKind.None && Find == find;
+    }
 
-    // A survivor's find (decision 137). A press of E takes one that lies there, and it hangs at the belt beside the gate keys and the
-    // one thing in the hands. The left mouse button uses it: the survivor's computer says only that the button is held, and the
-    // host checks the rules every physics step and counts the seconds. G lays it down when the hands are empty.
+    // A survivor's finds (decisions 137 and 138). A press of E takes one that lies there, and it hangs at the belt. The left mouse button
+    // uses the one in the hand (LanPlayerHand.cs): the survivor's computer says only that the button is held, and the host checks
+    // the rules every physics step and counts the seconds.
     public sealed partial class LanPlayer
     {
         private const byte UseKey = 0x40;    // in the gate's byte of the input: the find is used, a wedge at the gate of that number (GateRules.MaxGates is below it)
@@ -32,14 +37,15 @@ namespace BackroomsPvP
 
         // Owner.
         private UsePress usePress; private bool usePressed;     // the left button is down, and it went down with the mouse captured
-        private bool useAsked, useTaken, useLetGo, useSpent;    // one press of the button is one use, also when it was refused
+        private bool useHeld, useStarts, useByMouse;            // the same with the test's button; it went down in this frame; the mouse did it
+        private bool useTaken, useLetGo;                        // the host has the hands at a use; the press for it is over
         private string findNote; private double findNoteUntil;
-        private int useGate = -1; private double useBegan;                // the gate that this press wedges
+        private int useGate = -1; private double useSince;                // the gate that this press wedges
         private LanPlayer hurtFriend, useFriend; private uint useFriendEpoch;    // the friend in view who needs the bandage, and the one that this press is for
 
         // Host.
         private bool serverUseInput, useFinished;
-        private FindKind serverUse; private float serverUseHeld; private uint serverUseEpoch;
+        private FindKind serverUse; private int serverUseFind; private float serverUseHeld; private uint serverUseEpoch;
         private ulong serverFriend = ulong.MaxValue; private uint serverFriendEpoch;      // whom the owner's computer names
         private LanPlayer serverPatient; private uint serverPatientEpoch; private Vector3 serverUseAt, serverPatientAt;
 
@@ -49,9 +55,9 @@ namespace BackroomsPvP
         // Every computer: what the hands use, and for how long, by the host's clock.
         // The own hand with the stun gun is as quick as the button: this computer does not wait for the host's answer.
         internal FindInHands FindInUse => IsOwner && (GunShown || IsSpawned && findUse.Value.Kind == FindKind.StunGun) ?
-            GunShown ? new FindInHands { Kind = FindKind.StunGun, For = OwnerClientId, Seconds = gun.Up ? gun.Seconds(Time.timeAsDouble) : FindRules.RaiseSeconds } : default :
+            GunShown ? new FindInHands { Kind = FindKind.StunGun, For = OwnerClientId, Find = HandRules.FindIn(press.Thing), Seconds = gun.Up ? gun.Seconds(Time.timeAsDouble) : FindRules.RaiseSeconds } : default :
             !IsSpawned || findUse.Value.Kind == FindKind.None ? default :
-            new FindInHands { Kind = findUse.Value.Kind, For = findUse.Value.For, Seconds = Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - findUse.Value.Began)) };
+            new FindInHands { Kind = findUse.Value.Kind, For = findUse.Value.For, Find = findUse.Value.Find, Seconds = Mathf.Max(0, (float)(NetworkManager.ServerTime.Time - findUse.Value.Began)) };
         // Host: the hands are at the find, and at nothing else.
         private bool UsingFindOnServer => serverUse != FindKind.None;
         // Host: the same, and the hands that knock a wedge in, which the gate counts.
@@ -102,20 +108,23 @@ namespace BackroomsPvP
         internal void StepFindOnServer(RoomTestRun run, float dt)
         {
             if (!serverUseInput || useFinished) { PublishFindUse(FindKind.None); return; }
-            var kind = run.FindOf(OwnerClientId);
+            // While the thing is on its way up the use waits.
+            int find = HandFindOnServer(run);
+            if (find < 0 && !UsingFindOnServer && HandComesOnServer(run)) return;
+            var kind = FindRules.KindOf(find);
             bool may = MayUseFindOnServer(kind);
             LanPlayer patient = null;
             if (may && !UsingFindOnServer && kind == FindKind.Bandage) may = (patient = PatientOnServer()) != null;
             // The person whom the bandage is for stays the same until the end. A step of either of the two ends it.
             if (may && UsingFindOnServer)
-                may = kind == serverUse && Life.Epoch == serverUseEpoch && (kind != FindKind.Bandage || serverPatient.Life.Epoch == serverPatientEpoch &&
+                may = find == serverUseFind && Life.Epoch == serverUseEpoch && (kind != FindKind.Bandage || serverPatient.Life.Epoch == serverPatientEpoch &&
                     (serverPatient == this || !Stepped(serverUseAt, transform.position) && !Stepped(serverPatientAt, serverPatient.transform.position)));
             if (!may)
             {
                 PublishFindUse(FindKind.None); useFinished = true;
                 return;
             }
-            PublishFindUse(kind, patient);
+            PublishFindUse(kind, patient, find);
             float before = serverUseHeld;
             serverUseHeld += dt;
             if (kind == FindKind.StunGun) return;        // it is up for as long as the button is held; the shot has a message of its own
@@ -132,19 +141,19 @@ namespace BackroomsPvP
                 if (serverUseHeld < FindRules.DrinkSeconds - 0.0001f) return;
                 RefillStaminaOnServer();
             }
-            run.UseUpFindOnServer(OwnerClientId);
+            run.UseUpFindOnServer(OwnerClientId, find);
             PublishFindUse(FindKind.None);
             useFinished = true;
         }
         private Vector3 MouthOnServer => PhysicalEye + Vector3.down * 0.15f;
 
-        private void PublishFindUse(FindKind kind, LanPlayer patient = null)
+        private void PublishFindUse(FindKind kind, LanPlayer patient = null, int find = -1)
         {
             if (kind == serverUse) return;
-            serverUse = kind; serverUseHeld = 0; serverUseEpoch = Life.Epoch;
+            serverUse = kind; serverUseFind = find; serverUseHeld = 0; serverUseEpoch = Life.Epoch;
             serverPatient = patient; serverUseAt = transform.position;
             if (patient != null) { serverPatientEpoch = patient.Life.Epoch; serverPatientAt = patient.transform.position; }
-            findUse.Value = kind == FindKind.None ? default : new FindUse { Kind = kind, Began = NetworkManager.ServerTime.Time, For = patient != null ? patient.OwnerClientId : OwnerClientId };
+            findUse.Value = kind == FindKind.None ? default : new FindUse { Kind = kind, Began = NetworkManager.ServerTime.Time, For = patient != null ? patient.OwnerClientId : OwnerClientId, Find = (byte)find };
         }
 
         // Host: a new round, a new floor or a new place. A button that is still down uses nothing there.
@@ -155,18 +164,18 @@ namespace BackroomsPvP
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void TakeFindRpc(byte find, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
+        private void TakeFindRpc(byte find, byte put, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
             if (find >= FindRules.MaxFinds || !MayTakeOnServer(yaw, pitch, stamp, epoch, rpcParams, out var view)) return;
             // The press that takes a find starts nothing else until E has been let go.
-            if (RoomTestRun.Active != null && RoomTestRun.Active.TakeFindOnServer(this, find, view)) stoneFinished = true;
+            if (RoomTestRun.Active != null && RoomTestRun.Active.TakeFindOnServer(this, find, put, view)) stoneFinished = true;
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        private void PutFindDownRpc(uint stamp, uint epoch, RpcParams rpcParams = default)
+        private void PutFindDownRpc(byte find, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || HandsAtFindOnServer || !AcceptPlayerInput(stamp, epoch)) return;
-            if (RoomTestRun.Active != null) RoomTestRun.Active.PutFindDownOnServer(this);
+            if (RoomTestRun.Active != null) RoomTestRun.Active.PutFindDownOnServer(this, find);
         }
 
         // Host: this player hears a find.
@@ -195,20 +204,26 @@ namespace BackroomsPvP
                 if (off < nearest) { nearest = off; found = find; }
             }
             if (found < 0) return;
-            var kind = FindRules.KindOf(found); var held = run.FindOf(OwnerClientId);
-            stoneAim = new StoneAim
-            {
-                Find = found + 1,
-                Line = kind == held ? "You have one like this at your belt." : "Press E to take " + FindSet.NameOf(kind) +
-                    (held == FindKind.None ? "" : ".\n" + char.ToUpperInvariant(FindSet.NameOf(held)[0]) + FindSet.NameOf(held).Substring(1) + " stays here"),
-            };
+            // With both loops full the find in the hand stays here, or the one that was in the hand last.
+            int put = board.FreeLoop(OwnerClientId) >= 0 ? -1 : PutForFind(board), other = -1;
+            for (int loop = 0; put >= 0 && loop < HandRules.Loops; loop++) if (loop != board[put].Loop) other = board.At(OwnerClientId, loop);
+            stoneAim = new StoneAim { Find = found + 1, Put = put, Line = TakeLine(board, found, put, other) };
         }
+        // put: with a full belt the find that stays here for it. other: the second one there.
+        public static string TakeLine(in FindBoard board, int found, int put, int other)
+        {
+            string stays = put < 0 ? null : Named(board, put);
+            return put < 0 || !board.Alike(put, found) ? "Press E to take " + Named(board, found) + (put < 0 ? "" : ".\n" + char.ToUpperInvariant(stays[0]) + stays.Substring(1) + " stays here") :
+                other < 0 || board.Alike(other, found) ? "You have two like this at your belt." : "You have one like this already.\nTo lay down " + (FindRules.KindOf(other) == FindRules.KindOf(found) ? "the other one" : FindSet.NameOf(FindRules.KindOf(other))) + ", choose it first (wheel or Q)";
+        }
+        private int PutForFind(in FindBoard board) => board.Hangs(findLast, OwnerClientId) ? findLast : board.At(OwnerClientId, 0);
+        private static string Named(in FindBoard board, int find) => FindSet.NameOf(FindRules.KindOf(find)) + (board[find].Hits == 0 ? "" : " with " + board[find].Hits + (board[find].Hits == 1 ? " punch in it" : " punches in it"));
 
-        // Owner, every frame: with a bandage at the belt, the injured friend who is nearest to the middle of the view.
+        // Owner, every frame: with a bandage, the injured friend who is nearest to the middle of the view.
         private void AimAtHurt(RoomTestRun run)
         {
             hurtFriend = null;
-            if (!StoneAllowed || run.FindOf(OwnerClientId) != FindKind.Bandage) return;
+            if (!StoneAllowed || !run.HasFind(OwnerClientId, FindKind.Bandage)) return;
             float nearest = float.MaxValue;
             foreach (var friend in run.PlayersShown)
             {
@@ -225,54 +240,54 @@ namespace BackroomsPvP
             var mouse = Mouse.current;
             usePressed = usePress.Step(Application.isFocused && Cursor.lockState == CursorLockMode.Locked && !CodeWindowOpen && !CctvAllowed,
                 mouse != null && mouse.leftButton.wasPressedThisFrame, mouse != null && mouse.leftButton.isPressed);
-        }
-
-        // Owner: with the button held the hands use the find, when they do nothing else at the start. While they do, E does nothing.
-        private void ReadUseInput(ref ulong rescue, ref uint rescueEpoch, ref byte gate, ref ushort stone)
-        {
-            bool held = usePressed, uses = findUse.Value.Kind != FindKind.None;
+            bool held = usePressed;
 #if UNITY_EDITOR || DEBUG
             held |= testUseKey.Down;
 #endif
-            bool begins = held && !useAsked;
-            useAsked = held;
-            if (!held) { useSpent = false; useLetGo = true; }
-            if (uses) { if (!useTaken) { useTaken = true; useLetGo = !held; } }
-            else if (useTaken) { useTaken = false; useSpent = held && !useLetGo; }
-            var kind = StoneAllowed ? RoomTestRun.Active.FindOf(OwnerClientId) : FindKind.None;
-            if (begins && !uses && kind != FindKind.StunGun)
-            {
-                bool busy = rescue != ulong.MaxValue || gate != 0 || stone != 0 || gateHold.Value.Gate != 0 || stoneHold.Value.Act != StoneAct.None;
-                bool full = kind == FindKind.Drink && StaminaFraction >= 1;
-                useFriend = kind == FindKind.Bandage ? hurtFriend : null; useFriendEpoch = useFriend != null ? useFriend.Life.Epoch : 0;
-                bool heldArm = kind == FindKind.Bandage && RoomTestRun.Active.WinderOf(OwnerClientId) != null, whole = kind == FindKind.Bandage && useFriend == null && Life.Condition != SurvivorCondition.Injured;
-                string noGate = kind == FindKind.Wedge ? WedgeRefused(out useGate) : null; useBegan = Time.timeAsDouble;
-                useSpent = kind == FindKind.None || Cursed || busy || full || heldArm || whole || noGate != null;
-                findNote = kind == FindKind.None ? null : Cursed ? "Your hand is cursed." : busy ? null : full ? "You are not out of breath.\nThe can stays shut" :
-                    heldArm ? "A friend winds a bandage around your arm" : whole ? "You are not hurt, and no hurt friend is in front of you.\nThe bandage stays rolled up" : noGate;
-                findNoteUntil = Time.timeAsDouble + FindNoteSeconds;
-            }
+            useStarts = held && !useHeld; useHeld = held;
+            if (useStarts) useByMouse = usePressed;
+        }
+
+        private void Note(string line) { findNote = line; findNoteUntil = Time.timeAsDouble + FindNoteSeconds; }
+
+        // Owner: the find is up in the hand, and this press begins to use it. What stands against that is said once, and the press is over.
+        private void BeginUse(FindKind kind)
+        {
+            var winder = kind == FindKind.Bandage ? RoomTestRun.Active.WinderOf(OwnerClientId) : null;
+            useFriend = kind == FindKind.Bandage ? hurtFriend : null; useFriendEpoch = useFriend != null ? useFriend.Life.Epoch : 0; useSince = Time.timeAsDouble;
+            string refused = kind == FindKind.Drink && StaminaFraction >= 1 ? "You are not out of breath.\nThe can stays shut" :
+                winder != null && winder != this ? "A friend winds a bandage around your arm" :
+                kind == FindKind.Bandage && useFriend == null && Life.Condition != SurvivorCondition.Injured ? "You are not hurt, and no hurt friend is in front of you.\nThe bandage stays rolled up" :
+                kind == FindKind.Wedge ? WedgeRefused(out useGate) : null;
+            findNote = null;
+            if (refused != null) { Note(refused); press.End(); }
+        }
+
+        // Owner: while a press uses the find, the packets say so, and E does nothing.
+        private void ReadUseInput(ref ulong rescue, ref uint rescueEpoch, ref byte gate, ref ushort stone)
+        {
+            wishesE = rescue != ulong.MaxValue || gate != 0 || stone != 0;
 #if UNITY_EDITOR || DEBUG
             if (testRawKey.Down)      // a changed client asks for everything
             {
-                useSpent = true;
+                press.End();
                 rescue = testRawFriend != null ? testRawFriend.NetworkObjectId : ulong.MaxValue; rescueEpoch = testRawFriend != null ? testRawFriend.Life.Epoch : 0; stone = 0; gate = (byte)(UseKey | testRawGate + 1);
                 return;
             }
 #endif
+            if (!press.Runs) return;
+            var kind = FindRules.KindOf(HandRules.FindIn(press.Thing));
             if (kind == FindKind.StunGun)
             {
-                // StepGun has the button. The packets say that the gun is up, and after a shot they go on until the host has answered.
-                useSpent = held;
-                if (GunShown) { rescue = ulong.MaxValue; rescueEpoch = 0; stone = 0; gate = UseKey; }
+                // The packets say that the gun is up (StepGun), and after a shot they go on until the host has answered.
+                rescue = ulong.MaxValue; rescueEpoch = 0; stone = 0; gate = UseKey;
                 return;
             }
-            if (!held || useSpent || kind == FindKind.None) return;
             if (kind == FindKind.Wedge)
             {
                 // The hands wait while somebody else has the gate in theirs. When it takes no wedge any more, or is out of reach, this press is over.
-                string over = uses || Time.timeAsDouble < useBegan + 0.5 || RoomTestRun.Active.GateLift(useGate) > 0 && !RoomTestRun.Active.GateOpen(useGate) ? null : WedgeRefused(useGate);
-                if (over != null) { useSpent = true; findNote = over; findNoteUntil = Time.timeAsDouble + FindNoteSeconds; return; }
+                string over = findUse.Value.Kind != FindKind.None || Time.timeAsDouble < useSince + 0.5 || RoomTestRun.Active.GateLift(useGate) > 0 && !RoomTestRun.Active.GateOpen(useGate) ? null : WedgeRefused(useGate);
+                if (over != null) { Note(over); press.End(); return; }
                 rescue = ulong.MaxValue; rescueEpoch = 0; stone = 0; gate = (byte)(UseKey | useGate + 1);
                 return;
             }
@@ -304,7 +319,7 @@ namespace BackroomsPvP
                 return (use.Seconds < GateRules.BlowAt(1) - 0.2f ? "Pushing the wedge into the rail" : "Knocking it in: blow " + blow + " of " + GateRules.Blows) +
                     " | Keep holding\nEveryone within " + GateRules.HeardMetres + " m hears it";
             }
-            if (useAsked && !useSpent && useGate >= 0 && RoomTestRun.Active.FindOf(OwnerClientId) == FindKind.Wedge && Time.timeAsDouble > useBegan + 0.5) return "Somebody has their hands on this gate.\nThe wedge has to wait";
+            if (press.Runs && FindRules.KindOf(HandRules.FindIn(press.Thing)) == FindKind.Wedge && Time.timeAsDouble > useSince + 0.5) return "Somebody has their hands on this gate.\nThe wedge has to wait";
             if (use.Kind == FindKind.StunGun) return gun.Up ? "Let go of the button: one shot, " + FindRules.ShotMetres + " m far\nE lowers the stun gun" : null;
             if (use.Kind == FindKind.Bandage && use.For != OwnerClientId)
                 return "Winding the bandage around the arm of Player " + use.For + "\n" + Percent(use) + " | Stand still, both of you";
@@ -312,7 +327,7 @@ namespace BackroomsPvP
             return null;
         }
 
-        // Owner: news about the find for a moment, or with a bandage at the belt the hurt friend in view. It has a row of its own under the line for
+        // Owner: news about the find for a moment, or with a bandage the hurt friend in view. It has a row of its own under the line for
         // E, so that neither hides the other.
         private string NoteLine() => FindNews ?? HurtLine();
         private string FindNews => findNote != null && Time.timeAsDouble < findNoteUntil && StoneAllowed ? findNote : null;
@@ -331,9 +346,10 @@ namespace BackroomsPvP
                 Mathf.RoundToInt(Mathf.Clamp01(winder.FindInUse.Seconds / FindRules.FriendBandageSeconds) * 100) + "%";
         }
 
-        // Owner: with a bandage at the belt the look at an injured friend says so, when the hands are free.
+        // Owner: with a bandage the look at an injured friend says so, when the hands are free.
         private string HurtLine() => hurtFriend == null || !hurtFriend.IsSpawned || Cursed || gateHold.Value.Gate != 0 || stoneHold.Value.Act != StoneAct.None || rescueBegan.Value >= 0 || HandsAtFind ? null :
-            "Player " + hurtFriend.OwnerClientId + " is hurt.\nHold the left mouse button: wind the bandage around their arm";
+            "Player " + hurtFriend.OwnerClientId + " is hurt.\n" + (ChosenKind == FindKind.Bandage ? "Hold the left mouse button: wind the bandage around their arm" : "Wheel or Q: take the bandage into your hand");
+        private FindKind ChosenKind => FindRules.KindOf(HandRules.FindIn(pick.Thing));
 
         private bool DrawFindPrompt()
         {
@@ -343,32 +359,21 @@ namespace BackroomsPvP
         }
         private void DrawFindNote() { string line = NoteLine(); if (line != null) GUI.Box(NoteRow(NoRoomToStand), line); }
 
-        // Owner: what hangs at the belt, among the round's lines.
-        private void DrawFindState()
-        {
-            var kind = RoomTestRun.Active.FindOf(OwnerClientId);
-            if (kind == FindKind.None) return;
-            GUILayout.Label(BeltLine(kind, Life.Condition == SurvivorCondition.Injured, RoomTestRun.Active.Carried(OwnerClientId) == StoneThing.None));
-        }
-        // One row of the panel, which has little room in a small window.
-        public static string BeltLine(FindKind kind, bool hurt, bool handsFree) => "Belt: " + FindSet.NameOf(kind).Substring(4) + " | " + (kind == FindKind.Drink ? "Left mouse: drink" :
-            kind == FindKind.Wedge ? "Left mouse: jam a gate" : kind == FindKind.StunGun ? "Left mouse: aim, fire" : hurt ? "Left mouse: your arm" : "Heals an injury") + (handsFree ? " | G: drop" : "");
-
 #if UNITY_EDITOR || DEBUG
         private TestKey testUseKey;
         // Test driver calls this each frame, like a held left mouse button.
         internal void HoldTestUse() { if (Debug.isDebugBuild && IsOwner && IsSpawned) testUseKey.Hold(); }
         internal void ReleaseTestUse() => testUseKey.Release();
         // Test driver: the held button of a changed client, whose own computer refuses nothing; for this friend, for the own arm, or with a wedge
-        // at this gate.
-        internal void HoldTestRawUse(LanPlayer friend = null, int gate = -1) { if (Debug.isDebugBuild && IsOwner && IsSpawned) { testRawFriend = friend; testRawGate = gate; testRawKey.Hold(); } }
-        private TestKey testRawKey; private LanPlayer testRawFriend; private int testRawGate = -1;
-        // Test driver: a press of E on a find that a changed client sends, and a press of G.
-        internal void SendTestFindTake(int find, float yaw, float pitch)
+        // at this gate. hand: the thing that the packets name, else the chosen one.
+        internal void HoldTestRawUse(LanPlayer friend = null, int gate = -1, int hand = -1) { if (Debug.isDebugBuild && IsOwner && IsSpawned) { testRawFriend = friend; testRawGate = gate; testRawHand = hand; testRawKey.Hold(); } }
+        private TestKey testRawKey; private LanPlayer testRawFriend; private int testRawGate = -1, testRawHand = -1;
+        // Test driver: a press of E on a find, and a find that is laid down, as a changed client sends them.
+        internal void SendTestFindTake(int find, float yaw, float pitch, int put = byte.MaxValue)
         {
-            if (Debug.isDebugBuild && IsOwner && IsSpawned) TakeFindRpc((byte)find, yaw, pitch, inputStamp, inputLifeEpoch);
+            if (Debug.isDebugBuild && IsOwner && IsSpawned) TakeFindRpc((byte)find, (byte)put, yaw, pitch, inputStamp, inputLifeEpoch);
         }
-        internal void SendTestFindPut() { if (Debug.isDebugBuild && IsOwner && IsSpawned) PutFindDownRpc(inputStamp, inputLifeEpoch); }
+        internal void SendTestFindPut(int find) { if (Debug.isDebugBuild && IsOwner && IsSpawned) PutFindDownRpc((byte)find, inputStamp, inputLifeEpoch); }
         internal string TestFindLine => FindLine() ?? FindNews;
         internal string TestHurtLine => HurtLine();
         internal string TestTreatedLine => TreatedLine();

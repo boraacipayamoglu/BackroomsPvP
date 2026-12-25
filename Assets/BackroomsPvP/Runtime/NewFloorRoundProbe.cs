@@ -74,6 +74,7 @@ namespace BackroomsPvP
                             id => id == ids[monsterSlot]);
                         Require(Run.StartTestPvpRound(index, FloorLayouts.NewFloorOne), "the new floor round was refused");
                     }
+                    Require(!Run.PvpRunning || Run.TestHandsShown == 0, "a hand of the last round shows");
                     if (!Run.PvpRunning || Elapsed < 0.5 || voice.CommunicationContext.Scope != VoiceScope.Round ||
                         voice.CommunicationContext.Stamp != Run.Stamp || !voice.CommunicationContext.IsUsable) return true;
                     Require(Run.Lobby.Monster == ids[monsterSlot], "the host is the monster");

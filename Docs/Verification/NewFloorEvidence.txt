@@ -878,3 +878,86 @@ Known and not changed: the first time that a computer plays one of these sounds 
 Not checked: Bora's own try of step 5, the feel and the numbers of the four things and of both speeds, the sounds by ear, two
   computers, and every Windows check of v83 to v87 (Test-CctvLifecycle.ps1 has the new switch -NewFloorFinds).
 Pending: Bora's try (Docs/FloorOneTestGuide.md, "Things to find in the game").
+
+
+The survivor's bar and the thing in the hand (NEW-FLOOR-BAR-v88, NEW-FLOOR-HAND-v89, NEW-FLOOR-LOOPS-v90, decision 138),
+  2026-12-25, on the Mac.
+Bora asked for it and chose the open rules the same day (decision 138): a bar that stays on the screen, two places for finds, a
+  place of its own for the thing of the puzzle, the same find twice is allowed, the mouse wheel chooses the thing in the hand,
+  and the survivor sees it there.
+Built after Docs/InventoryBuildPlan.md. It lists what Claude chose where nothing was decided.
+
+Seen to fail before the code was there: the rule checks (HandChecks), and the steps of the hand list in the part that they belong
+  to; the ten loops steps with one place for finds.
+Found by the new steps, each fixed with its step: the stun gun ended a press that still waited for the gun to come up.
+26 faults put into the code by a script, one at a time: 23 are caught. One line was not needed and is gone. For one the host
+  refuses the same thing again. The last one (the hand at the fire) has a check in the frame check now.
+A first review by five readers, each finding checked by a sceptic: 14 real findings. A second one of the fixes by two readers: 6
+  real small ones. All are worked in, each with a check that failed first. The ones that a player would notice:
+  A thing that was taken from the floor vanished in one frame, or jumped. Two right hands showed for a moment after a drink and
+    after a key. The rolled sheet hung out of the picture. The hand came back from the fire without its paper.
+  The rolled sheet could not be read in a dark room. A paper, the exit key and the glasses at a friend's body glowed there.
+  The row with the keys lay under the box with the frame rate. In a round the frame rate is one short row now.
+  A press with an empty hand or with the map up said nothing, or named the wrong key.
+  A taken thing vanished in the air when the wheel turned right after E. A wedge that was let go half pulled out jumped back.
+  A gate told a cursed survivor to use the wedge (seen failing in 11fdccd2b56a4a2bb3651c149b1891c4, passes in
+    2ba3de474a1d43a6ac67596abf9a6233).
+  At the Security seat in a window 560 high the frame rate lay on the last row.
+The room build plays the hand frame by frame: [BPVP-HAND-FRAMES] PASS frames=25109. Nothing jumps or vanishes, also when the wheel
+  turns 0.05 to 0.3 seconds after a take, and there is one right hand at most. [BPVP-HAND] PASS checks=16555.
+Pictures, with graphics: NewFloorOneAssets.HandViews PASS 56, 71 pictures; each thing in the hand in a lit and in a dark room, and
+  at a body from the front and from behind. BarViews draws the bar in the windows.
+In real windows of the built app: Claude played rounds as the host, a survivor in a window of 700x900 (20:49 to 20:53), with
+  clients of 1400x700, 1900x560 and 1000x780.
+  The bar is there from the start and empty. Two cans, one after the other, come into the hand. One notch of the wheel is one step.
+    G lays down only the thing in the hand. A bandage goes into the free place. Q goes on like the wheel.
+  A paper taken at the fire comes into the hand and shows its symbol on the bar. With M the map covers the picture, the hand and
+    the bar are away, and the wheel does nothing. The glasses leave the hand as it is. The rolled sheet can be read in the dark
+    Laundry. Search, lay down, cut and hang up empty the hand, and the puzzle's place with it.
+  The monster's window has no bar.
+  Steps of the hand list ran in visible windows too, for what one player cannot show: the violet bar of a cursed hand with things
+    in its places and its seconds, and the bar and the hand of a survivor whom a friend watches. That second short run ended with
+    a failed step, because the shortened list left out the step that brings the can; the whole list passes.
+  No error line in the logs of the played rounds. The six small fixes of the second review came after these rounds. The final
+    build was started in four windows once more: all joined, and no log has an error line.
+The whole suite on the Mac, 2026-12-25, 21:04 to 22:00. The last change of the game's code is from 20:59. After
+  the build of 21:04 only test steps changed, and the project was built again for them.
+  Room build: 74 check lines, NEW-FLOOR-FIT 1689, FINDS 121357, GATE-RULES 3965, CHASE-CHECKS 569, HAND 16555.
+  Hand list PASS 39 through the Editor's runner on the final build (61d99ae841d546fd84e88c941a7baac6). Finds list PASS 95 in one
+    go (726c46940af54aebb1bc098bdd92606d), round list PASS 131 (eb27e4c13aa442d1a8ebcb582f85a82e), moving list PASS 69
+    (a220cda78f544368b647d686523b2747), layout choice PASS 54 (7bec5e89f9c44131b45b247c4ef3e959), journey PASS 72
+    (546c115fe1d84149a716b7f36884d952), chase PASS 28 (c5b2c75cbfb644208ad40692ac81b28b).
+  Client checks 22 and 4x SMOKE on the final build. The test floor 176, 252 and 376, stone rules 23196, darkness 0.477 and
+    0.042, VoiceSoundChecks 96.
+  Both build flavors, compiled for Windows on the Mac (scripts only): 147 checks, no test code in the release.
+  The older lists: input order PASS 46 (3d9b358b28de4276b40a28cef1a80520), VoiceContinuity 50
+    (ab8befa3851c4c37bea4ecbcf4a18248), SameSectorRadio 53 (bb40876add98405a9a6cf838a1c021d2), PartyVoice 51
+    (ca480c528f104d7195377d209934c20a), VoiceBounds 79 (8a37d93df4144646a8fb60d159da97e4), SecurityAccess 32
+    (29a2f8dbbfa34d278647681c2376e632).
+With simulated delay and loss: the hand list PASS 39 (0bbbdab037a84f6b8e69780d6252c7c8) and the moving list PASS 69
+  (4c95aefa127a44999414e78ba22f9828), each in one go. The round list in eight parts, among them
+  33e6b433bb92407cad1764efb0ec08a6, bc6d4811dee042f9ac6f9869d35ac521 and 18e2e3b21899451fad86aa6ae4bba0cf. The finds list in
+  five parts, among them d228390870674b9589008b469c8737c8, 5a2c95c2b1c741639b0e66cc9dbbbee6 and
+  97986e49fe77441d9414d9e41873f05a.
+  Journey PASS 72 (d13b1ecff3a54123af50d8b2aa830645) and layout choice PASS 54 (b9435963202a4f948d64dce6435cd4f5).
+  Two runs stopped before their first step, because a window did not join (6f895260a4224430b00ab2900dda0d9e,
+  f1e3be304c004700a9549c7f29023bb7): the known stall of the simulated join.
+  The chase list does not pass this way: chase-sprint wants an empty bar 0.2 seconds after the sprint, which is less than the
+    delay (cb9a27ed35644e7097f732b002fce937). It fails the same way on the build from before this work, NEW-FLOOR-SPEED-v87
+    (three of three), so it is nothing new. The list was never run with delay before. It passes without delay.
+Steps that failed on the way and were the test's fault, not the game's. Each has more time now and passes:
+  wedge-turns (41fc196fcbeb4921b776b82afb7a5dd5), busy-gate (f04a67e0b54044a2ad16e3d9e60058f5), stun-lag
+    (5457190e856f4b35a659bb18412f00d3), loops-drop, where the host caught client 2 before the other windows had looked, and
+    jump-friend (c429595cf62140828cf1f592d0ed1918), where the clients see a landing 0.3 seconds later. After loops-drop every
+    step of the hand was read for the same thing.
+  hand-raw (075630de85254889ba88d73662eabfae, 177b54d25fa04349be6bdbe9fe8803cd): the host let a changed client drink that names
+    its can and a map in turn. A record of what the host received (5a1250678b43422aa6bc3e76b4609fc9) shows the can for 0.10
+    seconds, the map for 0.06 and the can for 0.10: the delay had moved the turns together, and the hand really was up. The
+    test's turns are longer now, seven of seven runs pass, and a host that forgets the map is still caught
+    (19322aead13745118c4e8e8a4d694a2d).
+Known and not changed: with the map up the lines at a gate, a hurt friend and a third find still say "Wheel or Q"; the map covers
+  them. In narrow test windows Unity's words "Development Build" lie over the signs for M and the keys. A release has no such words.
+Not checked: Bora's own try, the feel of the wheel, the numbers that a real mouse wheel and the trackpad send on the Mac (the log
+  writes them as [BPVP-WHEEL]), two computers, and every Windows check of v88 to v90 (Test-CctvLifecycle.ps1 has the new switch
+  -NewFloorHand).
+Pending: Bora's try (Docs/FloorOneTestGuide.md, "The bar and the thing in your hand").

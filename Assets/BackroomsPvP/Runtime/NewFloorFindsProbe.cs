@@ -36,7 +36,7 @@ namespace BackroomsPvP
             }
         }
 
-        // This computer shows every find where the board has it: on the floor, at the belt of a body, in the hands that use it, and never
+        // This computer shows every find where the board has it: on the floor, at the belt or in the hand of a body, in the hands that use it, and never
         // at the own belt.
         private void RequireFinds(string what)
         {
@@ -70,9 +70,8 @@ namespace BackroomsPvP
                         continue;
                     }
                     if (view.ArmShown(k).Shown) Require(false, name + " is not in use and its arm still shows");
-                    if (find.Carrier == EyesHere && !uses) { Require(!shown, name + " shows before the eyes of its own carrier"); continue; }
-                    hands |= find.Carrier == EyesHere;
-                    RequireInHands(name, find.Carrier, shown, at, uses ? 1.2f : 0.5f);
+                    hands |= find.Carrier == EyesHere && (uses || Run.TestPictureHand.Thing == HandRules.Of(k) && Run.TestPictureHand.Way > 0);
+                    RequireInHands(name, find.Carrier, shown, at, uses ? 1.2f : 0.5f, uses ? HandRules.Empty : HandRules.Of(k));
                 }
             }
             Require(view.HandShown == hands, what + ": the hand before the eyes shows: " + view.HandShown);
@@ -81,8 +80,12 @@ namespace BackroomsPvP
         // One step: what the hands of this computer's player do now.
         private float findTime, findYaw; private Vector3? findFace; private Vector2 findAxes; private bool findSprint, findCrouch, findTurns;      // findTurns: the test holds the view
         private bool Once(int stage, float at) { if (findStage != stage || findTime < at) return false; findStage++; findAt = findTime; return true; }
+        // The next turn of the wheel in this step is due.
+        private bool Turned(int turn, float at) { if (findTurn != turn || findTime < at) return false; findTurn++; return true; }
+        private int findTurn; private Vector3 findKept;       // where the host took a find away from for a moment
         private bool Down(float from, float to) => findTime >= from && findTime < to;
         private Vector3 FindOn(int k) => Run.Finds[k].At + Vector3.up * FindSet.Lift;
+        private FindKind AtBelt(int player, int loop = 0) => FindRules.KindOf(Run.Finds.At(ids[player], loop));
         private bool Has(int player, int k) => Run.Finds[k].State == FindState.Belt && Run.Finds[k].Carrier == ids[player];
         private void PutAt(int player, Vector3 thing, string what) { Require(Beside(thing, out var feet), "a free place beside " + what + " at " + thing); Player(player).ResetForRunOnServer(feet); }
         private void PutHomeNow(int player) { Require(session.Rooms.NewFloorLayout.TryGetEntry(Run.Lobby, ids[player], out var entry), "the entry of player " + player); Player(player).ResetForRunOnServer(entry); }
@@ -97,11 +100,12 @@ namespace BackroomsPvP
         private void RunAhead(float from, float to) { if (Down(from, to)) { findAxes.y = 1; findSprint = true; } }       // out of breath, a little
         private static bool Flat(Vector3 a, Vector3 b, float metres) => new Vector2(a.x - b.x, a.z - b.z).magnitude < metres;
 
+        private static readonly string[] FindSteps = { "find-", "drink", "bandage-", "wedge-", "stun-" };
         private bool StepNewFloorFinds()
         {
             if (findHeldOver && Local != null) { if (slot == Worker) Local.HoldTestUse(); if (slot == Searcher) Local.HoldTestRawUse(); }        // over the end of a round
             if (bandageHeldOver && Local != null && slot == Searcher) Local.HoldTestUse();
-            if (!command.StartsWith("find-", StringComparison.Ordinal) && !command.StartsWith("drink", StringComparison.Ordinal) && !command.StartsWith("bandage-", StringComparison.Ordinal) && !command.StartsWith("wedge-", StringComparison.Ordinal) && !command.StartsWith("stun-", StringComparison.Ordinal)) return false;
+            if (!Array.Exists(FindSteps, step => command.StartsWith(step, StringComparison.Ordinal)) && !IsHandStep(command)) return false;
             if ((command == "find-left" || command == "bandage-left") && slot == Carrier && !manager.IsListening) { Ack(); return true; }     // away
             var local = Local;
             if (Run == null || local == null) return true;
@@ -110,7 +114,7 @@ namespace BackroomsPvP
             acted = true;
             if (first)
             {
-                findStage = findPress = 0; findAt = 0; findMark = -1; findMost = findHigh = 0; findBar = 1; findSeen = findHandSeen = findLineSeen = false;
+                findStage = findPress = findTurn = 0; findAt = 0; findMark = -1; findMost = findHigh = 0; findBar = 1; findSeen = findHandSeen = findLineSeen = false;
                 findsBefore = Run.Finds;
                 // Who comes back hears nothing of what was before: find-return counts from the last step that this computer saw.
                 if (command != "find-return") { MarkFindSounds(); MarkGateSounds(); }
@@ -132,9 +136,10 @@ namespace BackroomsPvP
             if (command == "find-old")
             {
                 // Today's floors have no finds: nothing lies there, and the mouse button uses nothing.
-                Require(Run.FindSetShown == null && view == null && !board.Active && Run.FindOf(local.OwnerClientId) == FindKind.None, "a floor of today has finds");
+                Require(!local.Bar.Shown && !local.HasBar && Run.ItemPictures == null, "a floor of today has a bar");
+                Require(Run.FindSetShown == null && view == null && !board.Active && !Run.HasFind(local.OwnerClientId, FindKind.Drink), "a floor of today has finds");
                 if (Down(0.4f, 1.2f)) local.HoldTestUse();
-                if (Once(0, 0.8f)) { local.SendTestFindTake(0, 90, 0); local.SendTestFindPut(); }
+                if (Once(0, 0.8f)) { local.SendTestFindTake(0, 90, 0); local.SendTestFindPut(0); }
                 Require(local.FindInUse.Kind == FindKind.None && local.TestFindLine == null, "hands use a find on a floor of today");
                 if (local.Life.IsFree && !local.RejoinedSpectator) local.SubmitTestInput(findAxes, findYaw);
                 if (t > 1.8f) { RequireFindSounds("a floor of today"); Ack(); }
@@ -194,14 +199,18 @@ namespace BackroomsPvP
                     if (slot == Worker && board.Lies(0)) findFace = FindOn(0);
                     if (Once(0, 0.9f) && slot == Worker) PressOn(0, TakeDrinkLine);
                     if (t < 2.6f) break;
-                    Require(Has(Worker, 0) && Run.FindOf(ids[Worker]) == FindKind.Drink, "client 2 took the can: " + board[0].Carrier);
-                    RequireFinds("client 2 has a can");
+                    Require(Has(Worker, 0) && AtBelt(Worker) == FindKind.Drink, "client 2 took the can: " + board[0].Carrier);
+                    if (Once(1, 2.6f)) RequireFinds("client 2 has a can");
+                    // For the next step a second one hangs beside it: the belt is full.
+                    if (Once(2, 3.2f) && slot == 0) { findKept = board[3].At; Run.AddTestFind(ids[Worker], 3); }
+                    if (t < 4) break;
+                    Require(Has(Worker, 3) && board[3].Loop == 1, "a second can hangs in the second loop: " + board[3].State + " " + board[3].Loop); RequireFinds("client 2 has two cans");
                     done = true;
                     break;
                 case "find-cannot":
                 {
                     // The monster takes none, nor does a survivor from 2.2 m, a survivor who looks away or a cursed hand. What hangs at a belt and what
-                    // is no find cannot be taken, and who has a can takes no second one. A changed client sends all of it.
+                    // is no find cannot be taken, and who has two cans takes no third one. A changed client sends all of it.
                     if (first && slot == 0)
                     {
                         var places = AllBeside(board[1].At);
@@ -216,7 +225,7 @@ namespace BackroomsPvP
                     {
                         if (slot == 0) { Require(local.TestStoneLine == null, "the monster reads " + local.TestStoneLine); local.PressTestKnock(); }
                         if (slot == Carrier) { Require(local.TestStoneLine == null, "a survivor 2.2 m away reads " + local.TestStoneLine); SendTake(1); }
-                        if (slot == Worker) PressOn(1, "You have one like this at your belt.");
+                        if (slot == Worker) PressOn(1, "You have two like this at your belt.");
                     }
                     if (Once(1, 1.5f)) { if (slot == 0) SendTake(1); if (slot == Carrier) SendTake(0); if (slot == Worker) SendTake(1); if (slot == Searcher) SendTake(2, 90); }
                     if (Once(2, 1.8f)) { if (slot == Carrier) SendTake(FindRules.MaxFinds); if (slot == Searcher) SendTake(FindRules.MaxFinds - 1); }
@@ -236,7 +245,7 @@ namespace BackroomsPvP
                     {
                         var places = AllBeside(board[1].At);
                         Put(Searcher, places[0], "the first place at find 1"); Put(Carrier, places[1], "the second place at find 1");
-                        PutHomeNow(0); PutHomeNow(Worker);
+                        PutHomeNow(0); PutHomeNow(Worker); Run.LayTestFind(3, findKept);
                     }
                     bool presses = slot == Searcher || slot == Carrier; int next = findStage < 2 ? 1 : 2;
                     if (presses && board.Lies(next)) findFace = FindOn(next);
@@ -247,7 +256,7 @@ namespace BackroomsPvP
                     }
                     if (Once(1, 2.4f))
                     {
-                        Require(Has(Searcher, 1) != Has(Carrier, 1) && (Run.FindOf(ids[Searcher]) == FindKind.None) != (Run.FindOf(ids[Carrier]) == FindKind.None), "one of the two has the find: " + board[1].Carrier);
+                        Require(Has(Searcher, 1) != Has(Carrier, 1) && (AtBelt(Searcher) == FindKind.None) != (AtBelt(Carrier) == FindKind.None), "one of the two has the find: " + board[1].Carrier);
                         findOwner = Has(Searcher, 1) ? Searcher : Carrier;
                         if (slot == 0) PutAt(Searcher + Carrier - findOwner, board[2].At, "find 2");
                     }
@@ -259,15 +268,17 @@ namespace BackroomsPvP
                     break;
                 }
                 case "find-put":
-                    // Client 2 also takes the glasses. The first G lays the glasses down, the second one the can; E takes the can again.
+                    // Client 2 also takes the glasses. They go onto the face, and the can stays in the hand. With their place chosen G lays them down, and with
+                    // the can chosen the can; E takes the can again.
                     if (first && slot == 0) PutAt(Worker, Run.Stones.GlassesAt, "the glasses");
                     if (slot == Worker && findStage < 2) findFace = Run.Stones.GlassesAt;
                     if (Once(0, 0.9f) && slot == Worker) { Require(local.TestStoneLine != null && local.TestStoneLine.Contains("glasses"), "the look at the glasses reads: " + (local.TestStoneLine ?? "nothing") + ", from " + local.transform.position + " to " + findFace); local.PressTestKnock(); }
                     // Client 2 goes on when every computer has looked.
                     if (Once(1, 2)) { Require(Run.Carried(ids[Worker]) == StoneThing.Glasses && Has(Worker, 0), "client 2 has the glasses and the can: " + Run.Carried(ids[Worker]) + ", " + board[0].State); RequireFinds("a can beside the glasses"); }
-                    if (Once(2, 2.5f) && slot == Worker) local.SendTestStonePut();
-                    if (Once(3, 3.5f)) Require(Run.Carried(ids[Worker]) == StoneThing.None && Has(Worker, 0), "G lays the glasses down first");
-                    if (Once(4, 4) && slot == Worker) local.SendTestFindPut();
+                    if (slot == Worker) { if (Turned(0, 2.3f)) local.TurnTestWheel(1); if (Turned(1, 3.7f)) local.TurnTestWheel(1); }
+                    if (Once(2, 2.6f) && slot == Worker) local.PressTestLay();
+                    if (Once(3, 3.5f)) Require(Run.Carried(ids[Worker]) == StoneThing.None && Has(Worker, 0), "G lays the glasses down");
+                    if (Once(4, 4) && slot == Worker) local.PressTestLay();
                     if (Once(5, 5))
                     {
                         float beside = Vector3.Distance(board[0].At, new Vector3(Player(Worker).transform.position.x, board[0].At.y, Player(Worker).transform.position.z));
@@ -278,9 +289,9 @@ namespace BackroomsPvP
                     if (Once(6, 5.8f) && slot == Worker) PressOn(0);
                     if (Once(7, 7.4f)) { Require(Has(Worker, 0), "client 2 took the can again"); RequireFinds("a can that was taken again"); RequireFindSounds("no can was opened"); }
                     // On the same spot client 2 lays down the can and then a bandage: the two lie apart.
-                    if (Once(8, 7.8f) && slot == Worker) local.SendTestFindPut();
+                    if (Once(8, 7.8f) && slot == Worker) local.PressTestLay();
                     if (Once(9, 8.6f) && slot == 0) Run.GiveTestFind(ids[Worker], Roll);
-                    if (Once(10, 9.4f) && slot == Worker) local.SendTestFindPut();
+                    if (Once(10, 9.4f) && slot == Worker) local.PressTestLay();
                     if (t < 10.4f) break;
                     Require(board.Lies(0) && board.Lies(Roll) && !Flat(board[0].At, board[Roll].At, 0.25f), "two finds that were laid down on one spot lie apart: " + board[0].At + ", " + board[Roll].At);
                     done = true;
@@ -323,7 +334,7 @@ namespace BackroomsPvP
                     // Client 3 is back as a spectator. The picture shows the finds as they are, nothing old is heard, and a spectator takes and uses none.
                     if (Once(0, 1)) { RequireFinds("after a return"); RequireFindSounds("after a return"); }
                     if (slot == Carrier && Down(1.2f, 2)) local.HoldTestUse();
-                    if (Once(1, 1.5f) && slot == Carrier) { Require(local.RejoinedSpectator && local.TestStoneLine == null, "a spectator reads " + (local.TestStoneLine ?? "nothing")); local.SendTestFindTake(3, 90, 60); local.SendTestFindPut(); }
+                    if (Once(1, 1.5f) && slot == Carrier) { Require(local.RejoinedSpectator && local.TestStoneLine == null, "a spectator reads " + (local.TestStoneLine ?? "nothing")); local.SendTestFindTake(3, 90, 60); local.SendTestFindPut(3); }
                     if (t < 2.4f) break;
                     Require(board.Equals(findsBefore) && use.Kind == FindKind.None, "a spectator took or used a find");
                     done = true;
@@ -484,8 +495,8 @@ namespace BackroomsPvP
                         if (Down(0.9f, 2.1f) || Down(3, 4.2f)) local.HoldTestUse();
                         if (Down(1.4f, 2) || Down(3.5f, 4.1f)) Require(use.Kind == FindKind.Drink && local.TestStoneLine == null, "client 2 drinks and reads nothing of E: " + use.Kind + ", " + (local.TestStoneLine ?? "nothing"));
                         LookAt(local.PhysicalEye, findFace.Value, out float yaw, out float pitch);
-                        if (findPress == 0 && t > 1.5f) { findPress = 1; local.SendTestFindPut(); local.SendTestStonePut(); local.SendTestKeyTake(0, yaw, pitch); local.PressTestKnock(); }
-                        if (findPress == 1 && t > 3.6f) { findPress = 2; local.SendTestFindPut(); Require(local.SendTestInteraction(Run.NetworkObject, yaw, pitch), "client 2 asks for the paper map"); }
+                        if (findPress == 0 && t > 1.5f) { findPress = 1; local.SendTestFindPut(0); local.SendTestStonePut(); local.SendTestKeyTake(0, yaw, pitch); local.PressTestKnock(); }
+                        if (findPress == 1 && t > 3.6f) { findPress = 2; local.SendTestFindPut(0); Require(local.SendTestInteraction(Run.NetworkObject, yaw, pitch), "client 2 asks for the paper map"); }
                     }
                     Require(Has(Worker, 0) && Run.GateKeys.Lies(0) && !Run.HasFloorMap(ids[Worker]), "hands that drink took or laid down something: " + board[0].State + ", key " + Run.GateKeys[0].Carrier + ", map " + Run.HasFloorMap(ids[Worker]) + ", at " + t + ", drinks " + Player(Worker).FindInUse.Kind);
                     if (t < 5) break;
@@ -544,7 +555,7 @@ namespace BackroomsPvP
                     if (slot == Searcher)
                     {
                         findTurns = false;
-                        void Send(uint number, byte gate) => local.SendTestSequencedInput(unchecked(findSequence + number), Vector2.zero, 90, 0, Run.Stamp, local.Life.Epoch, gate: gate);
+                        void Send(uint number, byte gate) => local.SendTestSequencedInput(unchecked(findSequence + number), Vector2.zero, 90, 0, Run.Stamp, local.Life.Epoch, gate: gate, hand: HandRules.Of(1));
                         if (Once(1, 1)) { local.SuspendTestInputSending = true; findSequence = local.ReserveTestInputSequences(80); Send(1, 0); }
                         int packet = Mathf.FloorToInt((t - 1.2f) / 0.1f);
                         if (findStage == 2 && packet > findPress && packet < 30)
@@ -558,7 +569,7 @@ namespace BackroomsPvP
                     if (Player(Searcher).FindInUse.Kind == FindKind.Drink) findSeen = true;
                     else Require(!findSeen || board[1].State == FindState.Gone || Simulated, "a late packet stopped the drink");
                     if (t < 5) break;
-                    Require(findSeen && board[1].State == FindState.Gone && Run.FindOf(ids[Searcher]) == FindKind.None, "client 1 drank one can: " + board[1].State);
+                    Require(findSeen && board[1].State == FindState.Gone && AtBelt(Searcher) == FindKind.None, "client 1 drank one can: " + board[1].State);
                     for (int k = 0; k < FindRules.Total; k++) if (k != 1) Require(board[k].Equals(findsBefore[k]), "find " + k + " changed too");
                     RequireFinds("one can of repeated packets");
                     done = true;
@@ -614,7 +625,7 @@ namespace BackroomsPvP
                     // takes it and drinks; the client hits the host in the middle of it, and the can stays full. Then the host drinks it.
                     int monster = Array.FindIndex(ids, id => Run.AssignedRole(id) == VoiceRole.Monster); var host = Player(0);
                     Require(monster > 0, "a client is the monster: " + monster);
-                    int own = Run.Finds.Of(ids[0]);
+                    int own = Run.Finds.At(ids[0], 0);
                     if (slot == 0)
                     {
                         if (findStage < 2) findTurns = false;
@@ -630,11 +641,13 @@ namespace BackroomsPvP
                     if (Down(4.6f, 5.4f)) Require(findSeen && host.Life.Condition == SurvivorCondition.Injured && host.FindInUse.Kind == FindKind.None && own >= 0, "a hit stops the host's drink: " + findSeen + ", " + host.Life.Condition + ", " + host.FindInUse.Kind + ", find " + own);
                     if (t < 9) break;
                     Require(own < 0, "the host drank the can: " + own);
+                    Require(local.Bar.Shown == (slot != monster), "every survivor has a bar, also the host, and the monster has none: " + local.Bar.Shown);
                     RequireFinds("the host drank a can");
                     done = true;
                     break;
                 }
                 default:
+                    if (IsHandStep(command)) { done = StepHand(first); break; }
                     bool wedge = command.StartsWith("wedge-", StringComparison.Ordinal), stun = command.StartsWith("stun-", StringComparison.Ordinal);
                     Require(wedge || stun || command.StartsWith("bandage-", StringComparison.Ordinal), "unknown step of the finds " + command);
                     done = wedge ? StepWedge(first) : stun ? StepStun(first) : StepBandage(first);

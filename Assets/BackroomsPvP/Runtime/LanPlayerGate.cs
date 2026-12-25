@@ -89,7 +89,7 @@ namespace BackroomsPvP
             { Gate = (byte)(gate + 1), Action = action, Slow = slow, Began = NetworkManager.ServerTime.Time - holdTime / (slow ? StoneRules.CursedLift : 1) };
             // Everyone sees the wedge go in.
             bool wedges = action == GateAction.WedgeIn;
-            if (wedges != (findUse.Value.Kind == FindKind.Wedge)) findUse.Value = wedges ? new FindUse { Kind = FindKind.Wedge, Began = NetworkManager.ServerTime.Time - holdTime, For = (ulong)gate } : default;
+            if (wedges != (findUse.Value.Kind == FindKind.Wedge)) findUse.Value = wedges ? new FindUse { Kind = FindKind.Wedge, Began = NetworkManager.ServerTime.Time - holdTime, For = (ulong)gate, Find = (byte)Mathf.Max(0, HandFindOnServer(RoomTestRun.Active)) } : default;
         }
 
         // Host: the lift or the tug is done. The hands are free; E starts nothing until it has been let go.
@@ -223,8 +223,9 @@ namespace BackroomsPvP
                     run.GateSet.LockInReach(aimedGate, transform.position) ? "Hold E: turn a gate key in the lock" : "Its lock box is out of your reach");
             if (run.GateOpen(aimedGate))
                 return monster ? "An open gate. The monster cannot pull it down." : "An open gate, latched.\nHold E: tug the latch free; it falls by its weight";
-            if (!monster && run.FindOf(OwnerClientId) == FindKind.Wedge && run.GateLift(aimedGate) <= 0)
-                return "A heavy gate. Hold E: pull it up.\n" + (run.GateSet.WedgeInReach(aimedGate, transform.position) ? "Hold the left mouse button: wedge it" : "The place for the wedge is out of your reach");
+            if (!monster && !Cursed && run.HasFind(OwnerClientId, FindKind.Wedge) && run.GateLift(aimedGate) <= 0)
+                return "A heavy gate. Hold E: pull it up.\n" + (ChosenKind != FindKind.Wedge ? "Wheel or Q: take the wedge into your hand" :
+                    run.GateSet.WedgeInReach(aimedGate, transform.position) ? "Hold the left mouse button: wedge it" : "The place for the wedge is out of your reach");
             return monster ? "A gate.\nHold E: lift it with one hand" :
                 "A heavy gate. Hold E: grab it and pull it up.\nCrouched, you hold it low to duck under";
         }

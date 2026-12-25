@@ -143,7 +143,8 @@ namespace BackroomsPvP
         // The key goes in first, then it turns.
         private static float TurnShown(float turned) => Smooth((turned - 0.3f) / 0.7f);
 
-        // The own right hand brings a key from the belt to the lock and turns it there. It goes back when the turn is over.
+        // The own right hand brings a key from the belt to the lock and turns it there, when the hand with a thing is down. It goes back when the turn is
+        // over.
         private void ShowHand(in GateBoard board, in GateKeyBoard keys, float dt, in StoneEyes eyes, in (int Gate, GateAction Action, float Seconds) hands, bool cut)
         {
             int turning = hands.Action == GateAction.Unlock ? keys.Find(eyes.Client, hands.Gate + 1) : -1;
@@ -152,7 +153,7 @@ namespace BackroomsPvP
                 handKey = turning; handTurn = TurnShown(hands.Seconds / GateRules.UnlockSeconds);
                 handGrip = InKeyhole(hands.Gate, board.KeyInFront(hands.Gate), handTurn);
             }
-            handWay = cut || !keys.Active ? 0 : Mathf.MoveTowards(handWay, turning >= 0 ? 1 : 0, dt / HandSeconds);
+            handWay = cut || !keys.Active ? 0 : Mathf.MoveTowards(handWay, turning >= 0 && (handWay > 0 || eyes.Down) ? 1 : 0, dt / HandSeconds);
             Put(hand, handWay > 0);
             if (handWay <= 0) { handKey = -1; return; }
             float way = Smooth(handWay), size = Mathf.Lerp(ViewSize, 1, way);
@@ -161,6 +162,7 @@ namespace BackroomsPvP
             hand.localScale = new Vector3(-size, size, size);
             handSkin.localRotation = Quaternion.Euler(0, 0, 90 * handTurn);       // the wrist turns, not the arm
         }
+        internal bool HandUp => handWay > 0;
         private static Vector3 Below(Pose view) => view.position + view.rotation * (HandBelow * ViewSize);
 
         private void ShowKey(int k, in GateBoard board, in GateKeyBoard keys, float dt, in StoneEyes eyes, bool own, Func<ulong, Transform> bodyOf, bool cut)

@@ -329,9 +329,9 @@ namespace BackroomsPvP
             if (!board.Equals(gates.Value)) gates.Value = board;
         }
 
-        // Host: a survivor with a wedge at the belt, whose hand is not cursed and reaches the rail.
+        // Host: a survivor with a wedge in the hand, whose hand is not cursed and reaches the rail.
         private bool MayWedge(FloorGateSet set, int gate, LanPlayer player) =>
-            FindOf(player.OwnerClientId) == FindKind.Wedge && !player.CursedOnServer && set.WedgeInReach(gate, player.transform.position);
+            FindRules.KindOf(player.HandFindOnServer(this)) == FindKind.Wedge && !player.CursedOnServer && set.WedgeInReach(gate, player.transform.position);
 
         // Host: each work at a gate goes on only with its own button: the left mouse button knocks the wedge in, E does everything else.
         private bool WedgeWorkGoesOn(FloorGateSet set, int gate, LanPlayer player)

@@ -11,22 +11,23 @@ namespace BackroomsPvP
     {
         public FindState State;  // Gone: used up, or not in this round
         public ulong Carrier;    // whose belt it hangs at; only at a belt
+        public byte Loop;        // in which of the belt's loops
         public Vector3 At;       // where it lies; only on the floor
         public byte Gate;        // a wedge: the gate that it holds, and whether it went in from the gate's front
         public bool Front;
         public byte Hits;        // a wedge: the monster's punches in it. They stay in it wherever it goes
 
         public readonly Find ToFloor(Vector3 at) => new Find { State = FindState.Floor, At = at, Hits = Hits };
-        public readonly Find ToBelt(ulong carrier) => new Find { State = FindState.Belt, Carrier = carrier, Hits = Hits };
+        public readonly Find ToBelt(ulong carrier, int loop) => new Find { State = FindState.Belt, Carrier = carrier, Loop = (byte)loop, Hits = Hits };
         public readonly Find ToGate(int gate, bool front) => new Find { State = FindState.Gate, Gate = (byte)gate, Front = front, Hits = Hits };
 
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
-            serializer.SerializeValue(ref State); serializer.SerializeValue(ref Carrier); serializer.SerializeValue(ref At);
+            serializer.SerializeValue(ref State); serializer.SerializeValue(ref Carrier); serializer.SerializeValue(ref Loop); serializer.SerializeValue(ref At);
             serializer.SerializeValue(ref Gate); serializer.SerializeValue(ref Front); serializer.SerializeValue(ref Hits);
         }
 
-        public readonly bool Equals(Find o) => State == o.State && Carrier == o.Carrier && At.Equals(o.At) && Gate == o.Gate && Front == o.Front && Hits == o.Hits;
+        public readonly bool Equals(Find o) => State == o.State && Carrier == o.Carrier && Loop == o.Loop && At.Equals(o.At) && Gate == o.Gate && Front == o.Front && Hits == o.Hits;
     }
 
     // What every computer knows of the finds. Fields and no array: a board is copied by value.
@@ -56,12 +57,32 @@ namespace BackroomsPvP
 
         public readonly bool Lies(int find) => Active && find >= 0 && find < FindRules.MaxFinds && this[find].State == FindState.Floor;
 
-        // The find at this survivor's belt, or -1.
-        public readonly int Of(ulong client)
+        // This find hangs at this survivor's belt.
+        public readonly bool Hangs(int find, ulong client) => Active && find >= 0 && find < FindRules.MaxFinds && this[find].State == FindState.Belt && this[find].Carrier == client;
+
+        // The find in this loop of a survivor's belt, or -1.
+        public readonly int At(ulong client, int loop)
         {
-            for (int find = 0; Active && find < FindRules.MaxFinds; find++) if (this[find].State == FindState.Belt && this[find].Carrier == client) return find;
+            for (int find = 0; Active && find < FindRules.MaxFinds; find++) if (Hangs(find, client) && this[find].Loop == loop) return find;
             return -1;
         }
+
+        // The first loop of this survivor's belt without a find, or -1.
+        public readonly int FreeLoop(ulong client)
+        {
+            for (int loop = 0; loop < HandRules.Loops; loop++) if (At(client, loop) < 0) return loop;
+            return -1;
+        }
+
+        // A find of this kind at this survivor's belt, or -1.
+        public readonly int Of(ulong client, FindKind kind)
+        {
+            for (int find = 0; Active && find < FindRules.Total; find++) if (FindRules.KindOf(find) == kind && Hangs(find, client)) return find;
+            return -1;
+        }
+
+        // Nobody can tell these two from each other: the same kind, and as many punches in it.
+        public readonly bool Alike(int one, int other) => FindRules.KindOf(one) == FindRules.KindOf(other) && this[one].Hits == this[other].Hits;
 
         // The wedge that holds this gate, or -1.
         public readonly int InGate(int gate)
@@ -86,8 +107,8 @@ namespace BackroomsPvP
         }
     }
 
-    // The things to find in a round (decision 137). The host deals them, hangs one at the belt of the survivor who takes it, lays it
-    // down where its carrier is caught or leaves, and uses it up. LanPlayerFinds.cs holds the hands.
+    // The things to find in a round (decision 137). The host deals them, hangs them at the belt of the survivor who takes them, lays them
+    // down where their carrier is caught or leaves, and uses them up. LanPlayerFinds.cs and LanPlayerHand.cs hold the hands.
     public sealed partial class RoomTestRun
     {
         private readonly NetworkVariable<FindBoard> finds = new NetworkVariable<FindBoard>(default,
@@ -96,8 +117,8 @@ namespace BackroomsPvP
         private FindView findView; private FindSet findViewSet;
 
         public FindBoard Finds => finds.Value;
-        // What hangs at this survivor's belt.
-        public FindKind FindOf(ulong client) => PvpRunning ? FindRules.KindOf(finds.Value.Of(client)) : FindKind.None;
+        // A find of this kind hangs at this survivor's belt.
+        public bool HasFind(ulong client, FindKind kind) => PvpRunning && finds.Value.Of(client, kind) >= 0;
 
         // The finds' places and models on the floor that shows, or null: today's Floor 1 and Floor 2 have none.
         public FindSet FindSetShown
@@ -136,62 +157,83 @@ namespace BackroomsPvP
             return FindDeal.Create(seed, FindSet.InPlaces, FindRules.Dealt(FindKind.Drink), set.Places.Length, set.Sure, taken, set.GunsShare, out gun);
         }
 
-        // A press of E on a find that lies there. One at a time hangs at the belt: with another one the two change places, and two of a
-        // kind stay where they are. A cursed hand takes none.
-        internal bool TakeFindOnServer(LanPlayer player, int find, Ray view)
+        // A press of E on a find that lies there. It goes into a free loop of the belt. With both loops full it changes places with the one that the
+        // survivor's computer names, and two that are alike stay where they are. A cursed hand takes none.
+        internal bool TakeFindOnServer(LanPlayer player, int find, int put, Ray view)
         {
             var board = finds.Value;
             if (!IsServer || !PvpRunning || !GameplayOpen || !StoneSurvivor(player) || player.CursedOnServer || !board.Lies(find) ||
                 FindSet.Sees(board[find].At, view, player.transform.position, StoneSet.Slack / 2) < 0) return false;
-            int held = board.Of(player.OwnerClientId);
-            if (held >= 0 && FindRules.KindOf(held) == FindRules.KindOf(find)) return false;
-            if (held >= 0) board[held] = board[held].ToFloor(board[find].At);
-            board[find] = board[find].ToBelt(player.OwnerClientId);
+            int loop = board.FreeLoop(player.OwnerClientId);
+            if (loop < 0)
+            {
+                if (!board.Hangs(put, player.OwnerClientId) || board.Alike(put, find)) return false;
+                loop = board[put].Loop;
+                board[put] = board[put].ToFloor(board[find].At);
+            }
+            board[find] = board[find].ToBelt(player.OwnerClientId, loop);
             finds.Value = board;
             return true;
         }
 
-        // G with empty hands: the find goes from the belt to the floor beside the feet.
-        internal bool PutFindDownOnServer(LanPlayer player)
+        // Every physics step, before the gates, the puzzle and the finds: each survivor's hand goes on to the chosen thing.
+        private void StepHandsOnServer(float dt)
         {
-            int side = 0;
-            return IsServer && PvpRunning && GameplayOpen && StoneSurvivor(player) && DropFindOnServer(player.OwnerClientId, player.transform.position, ref side);
+            if (NetworkManager.ShutdownInProgress) return;
+            var clients = NetworkManager.ConnectedClientsList;
+            for (int i = 0; i < clients.Count; i++)
+                if (clients[i].PlayerObject != null && clients[i].PlayerObject.TryGetComponent<LanPlayer>(out var player)) player.StepHandOnServer(this, dt);
         }
 
-        // Wherever its carrier is caught, is eliminated or leaves, the find lies on the spot, on a side of the feet that no gate key has.
-        private bool DropFindOnServer(ulong owner, Vector3 feet, ref int side)
+        // G: this find goes to the floor beside the feet.
+        internal bool PutFindDownOnServer(LanPlayer player, int find)
         {
-            var board = finds.Value; int find = board.Of(owner);
-            if (!IsServer || find < 0) return false;
-            board[find] = board[find].ToFloor(KeyBeside(feet, ref side));
+            int side = 0; var board = finds.Value;
+            if (!IsServer || !PvpRunning || !GameplayOpen || !StoneSurvivor(player) || !board.Hangs(find, player.OwnerClientId)) return false;
+            board[find] = board[find].ToFloor(KeyBeside(player.transform.position, ref side));
             finds.Value = board;
             return true;
         }
 
-        // Host: the find at this survivor's belt is used up.
-        internal void UseUpFindOnServer(ulong client)
+        // Wherever their carrier is caught, is eliminated or leaves, the finds lie on the spot, each on a side of the feet that no gate key has.
+        private bool DropFindsOnServer(ulong owner, Vector3 feet, ref int side)
         {
-            var board = finds.Value; int find = board.Of(client);
-            if (!IsServer || find < 0) return;
+            if (!IsServer) return false;
+            bool fell = false;
+            for (int loop = 0; loop < HandRules.Loops; loop++)
+            {
+                var board = finds.Value; int find = board.At(owner, loop);
+                if (find < 0) continue;
+                board[find] = board[find].ToFloor(KeyBeside(feet, ref side));
+                finds.Value = board; fell = true;
+            }
+            return fell;
+        }
+
+        // Host: this find at the survivor's belt is used up.
+        internal void UseUpFindOnServer(ulong client, int find)
+        {
+            var board = finds.Value;
+            if (!IsServer || !board.Hangs(find, client)) return;
             board[find] = default;
             finds.Value = board;
         }
 
-        // Host: the wedge from this survivor's belt is in the rail of the gate. Its punches come with it.
+        // Host: the wedge from this survivor's hand is in the rail of the gate. Its punches come with it.
         private void WedgeGateOnServer(LanPlayer player, int gate, bool front)
         {
-            var board = finds.Value; int find = board.Of(player.OwnerClientId);
-            if (find < 0) return;
+            var board = finds.Value; int find = player.HandFindOnServer(this);
+            if (FindRules.KindOf(find) != FindKind.Wedge) return;
             board[find] = board[find].ToGate(gate, front); gateMotion[gate].WedgeHits = board[find].Hits;
             finds.Value = board;
         }
 
-        // Host: the wedge is out: at the belt, or at the feet of one whose belt has another find or whose hand is cursed.
+        // Host: the wedge is out: in a free loop of the belt, or at the feet of one who has none or whose hand is cursed.
         private void UnwedgeGateOnServer(LanPlayer player, int gate)
         {
-            var board = finds.Value; int find = board.InGate(gate), side = 0;
+            var board = finds.Value; int find = board.InGate(gate), side = 0, loop = player.CursedOnServer ? -1 : board.FreeLoop(player.OwnerClientId);
             if (find < 0) return;
-            board[find] = board.Of(player.OwnerClientId) < 0 && !player.CursedOnServer ? board[find].ToBelt(player.OwnerClientId) : board[find].ToFloor(KeyBeside(player.transform.position, ref side));
+            board[find] = loop >= 0 ? board[find].ToBelt(player.OwnerClientId, loop) : board[find].ToFloor(KeyBeside(player.transform.position, ref side));
             finds.Value = board;
         }
 
@@ -227,10 +269,12 @@ namespace BackroomsPvP
         private void ShowFindSet(FindSet set)
         {
             if (set == findViewSet) return;
-            if (findView != null) { findView.Dispose(); stunView.Dispose(); }
+            if (findView != null) { findView.Dispose(); stunView.Dispose(); ItemPictures.Dispose(); }
             findView = set != null && StoneSetShown != null ? new FindView(set, StoneSetShown, GateSet) : null; findViewSet = set;
             stunView = findView != null ? new StunView(set) : null;
+            ItemPictures = findView != null ? new ItemPictures(set, StoneSetShown, GateSet) : null;
         }
+        internal ItemPictures ItemPictures { get; private set; }
 
         private Func<ulong, FindInHands> findUseShown;
         private FindInHands FindUseShown(ulong client)
@@ -243,15 +287,45 @@ namespace BackroomsPvP
         // Test driver: the seed of the next deal of the finds, on every computer, so each window knows what the host dealt.
         public static ulong? TestFindSeed;
         internal FindView TestFindView => findView;
-        // Test driver: the host hangs this find at a survivor's belt, also one that was used up. What hung there goes away.
+        // Test driver: the host hangs this find into the first loop of a survivor's belt, also one that was used up. What hung there goes away.
         internal void GiveTestFind(ulong client, int find, byte hits = 0)
         {
-            var board = finds.Value; int held = board.Of(client);
+            var board = finds.Value; int held = board.At(client, 0);
             if (!Debug.isDebugBuild || !IsServer || !board.Active) return;
             if (held >= 0) board[held] = default;
             if (board[find].State == FindState.Gate) gateMotion[board[find].Gate].Wedged = false;
             board[find] = new Find { State = FindState.Belt, Carrier = client, Hits = hits };
             finds.Value = board;
+        }
+        // Test driver: the host hangs this find into a free loop, empties a belt, lays a find onto the floor, and puts a paper into the hand.
+        internal void AddTestFind(ulong client, int find, byte hits = 0)
+        {
+            var board = finds.Value; int loop = board.FreeLoop(client);
+            if (!Debug.isDebugBuild || !IsServer || !board.Active || loop < 0) return;
+            board[find] = new Find { State = FindState.Belt, Carrier = client, Loop = (byte)loop, Hits = hits };
+            finds.Value = board;
+        }
+        internal void EmptyTestBelt(ulong client)
+        {
+            var board = finds.Value;
+            if (!Debug.isDebugBuild || !IsServer || !board.Active) return;
+            for (int find = 0; find < FindRules.Total; find++) if (board.Hangs(find, client)) board[find] = default;
+            finds.Value = board;
+        }
+        internal void LayTestFind(int find, Vector3 at, byte hits = 0)
+        {
+            var board = finds.Value;
+            if (!Debug.isDebugBuild || !IsServer || !board.Active) return;
+            FloorUnder(at, out var floor);
+            board[find] = new Find { State = FindState.Floor, At = floor, Hits = hits };
+            finds.Value = board;
+        }
+        internal void GiveTestPaper(ulong client, int paper)
+        {
+            var board = stones.Value;
+            if (!Debug.isDebugBuild || !IsServer || !PvpRunning || board.Carried(client) != StoneThing.None) return;
+            board.Papers[paper] = new StonePaper { Place = PaperPlace.Hand, Carrier = client };
+            stones.Value = board;
         }
         // Test driver: the host gives this survivor the glasses, these gate keys and the paper map.
         internal void GiveTestThings(ulong client, bool glasses, bool map, params int[] keys)
