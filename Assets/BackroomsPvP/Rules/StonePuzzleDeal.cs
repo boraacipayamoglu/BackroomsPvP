@@ -30,7 +30,7 @@ namespace BackroomsPvP
         public static StonePuzzleDeal Create(ulong seed, int spots)
         {
             if (spots < 2) throw new ArgumentOutOfRangeException(nameof(spots), spots, "The glasses and the sheet need two places.");
-            var random = new Dice(seed);
+            var random = new SeedDice(seed);
             var deal = new StonePuzzleDeal { Seed = unchecked((int)seed) };
             // The order of the shuffled symbols gives the parts: right red, right blue, two false, two red and two blue that burn.
             int[] part = random.Shuffled(Symbols);
@@ -55,30 +55,5 @@ namespace BackroomsPvP
         public int ColumnSymbol(int column) => columns[column];
         public int RowSymbol(int row) => rows[row];
         public int WallSymbol(int slot) => wall[slot];
-
-        // Its own small generator (splitmix64): System.Random may differ between runtimes, and every player needs the same deal.
-        private struct Dice
-        {
-            private ulong state;
-            public Dice(ulong seed) { state = seed; }
-            private ulong Next()
-            {
-                unchecked
-                {
-                    ulong z = state += 0x9E3779B97F4A7C15UL;
-                    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
-                    z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
-                    return z ^ (z >> 31);
-                }
-            }
-            public int Below(int count) => (int)((Next() >> 32) * (ulong)count >> 32);
-            public int[] Shuffled(int count)
-            {
-                var list = new int[count];
-                for (int i = 0; i < count; i++) list[i] = i;
-                for (int i = count - 1; i > 0; i--) { int j = Below(i + 1); (list[i], list[j]) = (list[j], list[i]); }
-                return list;
-            }
-        }
     }
 }

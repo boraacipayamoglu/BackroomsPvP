@@ -203,10 +203,17 @@ namespace BackroomsPvP.Editor
             {
                 var x = ga.Gates[i]; var y = gb.Gates[i];
                 if (x.Name != y.Name || x.Bars == null || y.Bars == null || x.Stops == null || y.Stops == null ||
-                    Path(built, x.Bars) != Path(saved, y.Bars) || Path(built, x.Stops) != Path(saved, y.Stops) || !Near(x.Centre, y.Centre) || !Near(x.Size, y.Size))
+                    Path(built, x.Bars) != Path(saved, y.Bars) || Path(built, x.Stops) != Path(saved, y.Stops) || !Near(x.Centre, y.Centre) || !Near(x.Size, y.Size) ||
+                    x.Locked != y.Locked || !SamePaths(LockParts(x), LockParts(y)))
                 { difference = "gate " + i + " (" + x.Name + ") is listed differently"; return false; }
             }
+            if (!SamePaths(ga.Keys, gb.Keys)) { difference = "its gate keys are listed differently"; return false; }
+            if (!ga.KeySectors.SequenceEqual(gb.KeySectors)) { difference = "the places of its gate keys differ"; return false; }
             return true;
+            // A set from a floor without locks has no list for them.
+            Transform[] LockParts(FloorGateSet.Gate g) => new[] { g.Locks, g.Bent }.Concat(g.Bends ?? new Transform[0]).ToArray();
+            bool SamePaths(Transform[] x, Transform[] y) =>
+                x.Select(t => t == null ? "" : Path(built, t)).SequenceEqual(y.Select(t => t == null ? "" : Path(saved, t)));
         }
 
         private static Material[] StoneLooks(StoneSet s) =>

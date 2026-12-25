@@ -6,6 +6,7 @@ namespace BackroomsPvP
     // The small gates step of the new floor plan, inside the new floor's round test (Scripts/NewFloorRoundFixtureCommands.txt):
     // the unlocked gates in a four-player round. The host is the monster, client 1 stands behind the bars, client 2 lifts.
     // Gate 0 is the test gate. Nothing reaches through closed bars and the monster cannot swing while it lifts (decision 131).
+    // The locked gates have a test of their own (NewFloorKeysProbe.cs); here they stay locked.
     public sealed partial class CctvLifecycleProbe
     {
 #if UNITY_EDITOR || DEBUG
@@ -15,20 +16,45 @@ namespace BackroomsPvP
         private int gateFeedback, gatePhase;
         private bool gatePulled;
         private Vector3 gateFrom;
+        // What the steps of this round have done to the gates, on every computer: the one that stands open, whose locks are off
+        // (a bit for each), the one that is broken, and how often each was punched.
+        private int openGate = -1, brokenGate = -1;
+        private uint locksOff;
+        private readonly int[] gatePunched = new int[GateRules.MaxGates];
+        private void ForgetGates() { openGate = brokenGate = -1; locksOff = 0; Array.Clear(gatePunched, 0, gatePunched.Length); }
 
-        // Every gate of the shown floor stands as the host has it: `open` open and fully up, every other closed and down,
-        // with the bars and what stops bodies and rays at the same place on this computer.
-        private void RequireGates(JourneyFloorLayout floor, int open = -1)
+        private void RequireGates(JourneyFloorLayout floor, int open) { openGate = open; RequireGates(floor); }
+
+        // Every gate of the shown floor stands as the steps left it: openGate open and fully up, every other closed and down, with
+        // the bars and what stops bodies and rays at the same place on this computer, locks that hang or lie on the floor, and
+        // bars that are bent as often as they were punched.
+        private void RequireGates(JourneyFloorLayout floor)
         {
-            var set = Run.GateSet;
-            Require(set != null && set == floor.Gates && set.Count == 20, "the new floor has its 20 gates: " + (set != null ? set.Count.ToString() : "no set"));
+            var set = Run.GateSet; var view = Run.TestGateView;
+            Require(set != null && set == floor.Gates && set.Count == 26 && view != null, "the new floor has its 26 gates: " + (set != null ? set.Count.ToString() : "no set"));
             for (int g = 0; g < set.Count; g++)
             {
                 string name = "gate " + g + " (" + set.Gates[g].Name + ")";
-                bool up = g == open;
+                bool up = g == openGate, broken = g == brokenGate, lockable = g >= 20, locked = lockable && (locksOff & 1u << g) == 0;
                 Require(Run.GateOpen(g) == up && Run.GateLift(g) == (up ? 1 : 0), name + (up ? " stands open: " : " stands closed: ") + Run.GateLift(g));
                 Require(Mathf.Abs(set.BarsLift(g) - (up ? 1 : 0)) < 0.01f && Mathf.Abs(set.StopsLift(g) - (up ? 1 : 0)) < 0.01f,
                     name + " shows its bars " + (up ? "up: " : "down: ") + set.BarsLift(g) + ", stops " + set.StopsLift(g));
+                Require(set.Gates[g].Locked == lockable && Run.Gates.Locked(g) == locked && Run.Gates.Broken(g) == broken && Run.Gates.Bend(g) == gatePunched[g] && Run.Gates.Turned(g) == 0,
+                    name + " is locked " + Run.Gates.Locked(g) + ", broken " + Run.Gates.Broken(g) + ", bent " + Run.Gates.Bend(g) + ", its key turned " + Run.Gates.Turned(g));
+                // A ray across the opening meets this gate's own box, on this computer, unless the gate is open or broken.
+                var opening = set.Opening(g); var across = (opening.size.x > opening.size.z ? Vector3.forward : Vector3.right) * 0.45f;
+                bool stops = Physics.Linecast(opening.center + across, opening.center - across, out var hit, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) &&
+                    hit.collider.transform.IsChildOf(set.Gates[g].Stops);
+                Require(stops == !(up || broken), name + (stops ? " stops a ray" : " lets a ray through"));
+                if (!lockable) continue;
+                Require(set.Gates[g].Bars.GetComponent<Renderer>().enabled == (gatePunched[g] == 0 && !broken) && set.Gates[g].Bent.gameObject.activeSelf == broken, name + " shows the wrong bars");
+                for (int k = 0; k < GateRules.Punches; k++) Require(set.Gates[g].Bends[k].gameObject.activeSelf == (!broken && gatePunched[g] == k + 1), name + " shows bars bent " + (k + 1) + " times");
+                foreach (bool front in new[] { true, false })
+                {
+                    var box = view.BoxAt(g, front) - set.LockAt(g);
+                    Require(locked ? box.magnitude < 0.07f : view.BoxAt(g, front).y < 0.12f && new Vector2(box.x, box.z).magnitude < 0.25f,
+                        name + (locked ? " has no lock box: " : " still has its lock box: ") + view.BoxAt(g, front));
+                }
             }
         }
 
@@ -64,7 +90,7 @@ namespace BackroomsPvP
                 // A new round starts with every gate closed, on every computer.
                 if (Elapsed < 0.5) return true;
                 Require(Run.PvpRunning && session.Rooms.ShownLayout == floor, "the new floor shows");
-                RequireGates(floor);
+                RequireGates(floor, -1);
                 for (int i = 0; i < 4; i++) if (slot == 0 && Player(i) != null) Require(Player(i).HoldingGate < 0, "player " + i + " holds no gate");
                 Ack();
                 return true;
@@ -132,7 +158,7 @@ namespace BackroomsPvP
                     if (slot == Lifter) Require(gateDipSeen < -0.5f && Mathf.Abs(local.TestGateHold.Dip) < 0.01f && local.TestGateHold.Gate < 0,
                         "the lifter's eye goes down to the lower bar and comes back: lowest " + gateDipSeen + ", now " + local.TestGateHold.Dip);
                     if (slot == 0) Require(lifter.HoldingGate < 0, "the lifter still holds the gate");
-                    RequireGates(floor);
+                    RequireGates(floor, -1);
                     Require(Across(opening, lifter.transform.position) > 0.2f, "the lifter passed a gate that was never up");
                     break;
                 }
@@ -222,7 +248,7 @@ namespace BackroomsPvP
                         Require(gatePhase == 1 && local.AttackFeedbackCount == gateFeedback + 1 && local.LastAttackResult == AttackTestResult.HitSeen,
                             "the hit under the half-lifted gate is a seen one: " + local.LastAttackResult + ", highest lift " + gateSeen);
                     Require(victim.Life.Condition == SurvivorCondition.Injured, "the survivor behind the half-lifted gate is injured, not captured: " + victim.Life.Condition);
-                    RequireGates(floor);
+                    RequireGates(floor, -1);
                     break;
                 }
                 case "gate-monster-drop":
@@ -265,7 +291,7 @@ namespace BackroomsPvP
                     if (slot == monsterSlot) Require(gatePhase == 3 && local.AttackFeedbackCount == gateFeedback + 1 && local.LastAttackResult == AttackTestResult.Miss,
                         "the monster swings again when the gate is down, at closed bars: phase " + gatePhase + ", " + local.LastAttackResult);
                     Require(victim.Life.Condition == SurvivorCondition.Injured, "the survivor behind the falling gate is hit again: " + victim.Life.Condition);
-                    RequireGates(floor);
+                    RequireGates(floor, -1);
                     break;
                 }
                 case "gate-rest-on-body":
@@ -294,7 +320,7 @@ namespace BackroomsPvP
                     if (gateDone < 0 && Run.GateLift(TestGate) == 0) gateDone = Time.realtimeSinceStartupAsDouble;
                     if (Elapsed < 1.6) return true;
                     Require(gateDone > 0 && gateDone - gateMark < 1.2, "the freed gate falls shut when the opening is free: " + (gateDone - gateMark));
-                    RequireGates(floor);
+                    RequireGates(floor, -1);
                     Require(BarsInTheWay(), "the fallen gate has its bars in the way on this computer");
                     break;
                 }
@@ -303,7 +329,7 @@ namespace BackroomsPvP
                     // The monster lifts with one hand in 1.1 s and moves slowly meanwhile. A swing and a lunge in the middle of the
                     // lift are refused (decision 131); after it has let go, it swings again.
                     double now = Time.realtimeSinceStartupAsDouble;
-                    if (!acted) { acted = true; gateMark = gateDone = -1; gatePhase = 0; gateFeedback = monster.AttackFeedbackCount; gateFrom = monster.transform.position; }
+                    if (!acted) { acted = true; gateMark = gateDone = -1; gatePhase = 0; gateFeedback = monster.AttackFeedbackCount; gateFrom = monster.transform.position; MarkGateSounds(); }
                     bool lifting = Elapsed > 0.3 && gateDone < 0;
                     if (slot == monsterSlot)
                     {
@@ -342,6 +368,7 @@ namespace BackroomsPvP
                     if (slot == monsterSlot) Require(local.AttackFeedbackCount == gateFeedback + 1, "the monster swings again after it let go: feedback " + local.AttackFeedbackCount);
                     Require(victim.Life.Condition == SurvivorCondition.Injured, "the refused swing or the swing away changed the survivor: " + victim.Life.Condition);
                     RequireGates(floor, TestGate);
+                    RequireGateSounds("the monster lifts a gate");      // quietly (decision 136)
                     break;
                 }
                 case "gate-holder-moved":
@@ -379,7 +406,7 @@ namespace BackroomsPvP
                     if (now - gateMark < 2.0) return true;
                     gatePhase = 3;
                     if (slot == Lifter) Require(local.TestGateHold.Gate < 0 && Mathf.Abs(local.TestGateHold.Dip) < 0.01f, "the moved lifter's hands and eye are free again");
-                    RequireGates(floor);
+                    RequireGates(floor, -1);
                     break;
                 }
                 case "gate-leave-open":

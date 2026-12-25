@@ -91,7 +91,7 @@ namespace BackroomsPvP
         // What this survivor carries lies on the floor under that place.
         private static void LayStoneThing(ref StoneBoard board, ulong client, Vector3 over, float turn)
         {
-            var floor = Physics.Raycast(over + Vector3.up * 0.5f, Vector3.down, out var hit, 4, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? hit.point : over;
+            FloorUnder(over, out var floor);
             switch (board.Carried(client))
             {
                 case StoneThing.Sheet: board.SheetCarrier = StoneBoard.Nobody; board.SheetAt = floor; break;
@@ -127,15 +127,17 @@ namespace BackroomsPvP
             return player != null ? player.transform : null;
         }
 
-        // The fire room, the colour room, the carried things and the pipes, after the local player's camera has its place: whose eyes
-        // this picture is decides what is in the hand before them and who sees a colour.
+        // The fire room, the colour room, the carried things, the pipes and the gates' locks and keys, after the local player's
+        // camera has its place: whose eyes this picture is decides what is in the hand before them and who sees a colour.
         internal void ShowStoneRooms(LanPlayer local)
         {
             if (stoneRooms == null) return;
             stoneCarrierShown ??= StoneCarrierShown;
             var board = PvpRunning ? stones.Value : default; var eyes = local.StoneEyesShown();
             stoneRooms.Show(board, NetworkManager.ServerTime.Time, Time.deltaTime, eyes, stoneCarrierShown);
-            stonePipes.Show(board, Time.deltaTime, eyes.View, eyes.Client == local.OwnerClientId && !eyes.Away, local.CanAttack);
+            bool own = eyes.Client == local.OwnerClientId && !eyes.Away;
+            stonePipes.Show(board, Time.deltaTime, eyes.View, own, local.CanAttack);
+            if (gateView != null) gateView.Show(gates.Value, PvpRunning ? gateKeys.Value : default, Time.deltaTime, eyes, own, local.GateHands, stoneCarrierShown);
         }
 
 #if UNITY_EDITOR || DEBUG

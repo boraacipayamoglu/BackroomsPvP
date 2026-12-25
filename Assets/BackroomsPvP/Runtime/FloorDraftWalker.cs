@@ -15,7 +15,7 @@ namespace BackroomsPvP
     {
         // Iron-bar gates, keys, jump and crouch (Bora 2026-12-18); the survivor's lift by the body, the monster's one-handed
         // lift and its punches at a locked gate (Bora 2026-12-19). First numbers. The game has gates too, so the numbers and
-        // the curves of lifting and pulling down live in GateRules; the others are here.
+        // the curves of its gates live in GateRules; the others are here.
         public const float GateReach = GateRules.Reach;             // hold E within this many metres of a gate, looking at it
         public const float GateHeight = GateRules.Height;            // the bars; the wall piece above closes the opening up to the ceiling
         public const float JumpApex = 1.0f;              // the feet rise this high: onto 0.9 m things, not onto 1.1 m ones
@@ -53,11 +53,11 @@ namespace BackroomsPvP
         public const float MonsterEyeSpeed = (StandEye - CrouchEye) / MonsterGrabSeconds;
         public static string[] PartNames(bool monster) => monster ? new[] { "grabbing", "lifting with one hand", "latched" } : new[] { "grabbing", "pulling", "latched" };
         // A locked gate the monster only punches through: it gives at the third punch.
-        public const float MonsterBreakSeconds = 4.0f;   // the monster breaks through a locked gate ...
-        public const int BreakJolts = 3;                 // ... in this many punches, the bars bending at each ...
-        public static readonly float[] BreakJoltTimes = { 1.0f, 2.2f, 3.4f };   // ... at these seconds, before they give
-        public const float JoltShakeSeconds = 0.15f, JoltShakeMetres = 0.01f;   // each punch shakes the bars (0.03 m until 2026-12-19)
-        public const float BreakHeardMetres = 25f;       // everyone this near hears a punch (no sound on the test floor)
+        public const float MonsterBreakSeconds = GateRules.BreakSeconds;   // the monster breaks through a locked gate ...
+        public const int BreakJolts = GateRules.Punches;                    // ... in this many punches, the bars bending at each ...
+        public static readonly float[] BreakJoltTimes = { GateRules.PunchAt(1), GateRules.PunchAt(2), GateRules.PunchAt(3) };   // ... at these seconds, before they give
+        public const float JoltShakeSeconds = GateRules.ShakeSeconds, JoltShakeMetres = GateRules.ShakeMetres;   // each punch shakes the bars
+        public const float BreakHeardMetres = GateRules.BreakHeardMetres;   // everyone this near hears a punch (no sound on the test floor)
 
         public const float PullEnd = GrabSeconds + StandUpSeconds + OverheadSeconds;   // the top, before the latch's overshoot
         public const float MonsterPullEnd = MonsterGrabSeconds + MonsterStandUpSeconds + MonsterOverheadSeconds;

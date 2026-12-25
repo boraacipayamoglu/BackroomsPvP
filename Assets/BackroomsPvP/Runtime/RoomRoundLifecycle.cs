@@ -107,6 +107,7 @@ namespace BackroomsPvP
                 shiftingWall.Value = Wall.Reset(); ResetWallCrossings();
                 ResetGatesOnServer();
                 ResetStonesOnServer();
+                ResetGateKeysOnServer();
                 ResetSecurityAccess(nextFloor);
                 ResetFloorMap(layout);
                 escapeFinale.Value = Finale.Reset();

@@ -34,6 +34,7 @@ param(
     [switch]$Chase,
     [switch]$LayoutChoice,
     [switch]$NewFloorRound,
+    [switch]$NewFloorMoving,
     [switch]$LevelLayout,
     [ValidateRange(0,10)][int]$RehostCycles=0,
     [switch]$Finale,
@@ -69,6 +70,7 @@ if ($NavigationTrials) { $kind = 'NavigationTrials' }
 if ($Chase) { $kind = 'Chase' }
 if ($LayoutChoice) { $kind = 'LayoutChoice'; $SessionTrace=$true }
 if ($NewFloorRound) { $kind = 'NewFloorRound'; $SessionTrace=$true }
+if ($NewFloorMoving) { $kind = 'NewFloorMoving'; $SessionTrace=$true }
 if ($LevelLayout) { $kind = 'LevelLayout' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($SameSectorRadio) { $kind = 'SameSectorRadio' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
 if ($PvpEntry) { $kind = 'PvpEntry' + $(if ($NetworkConditions) { '-NetworkConditions' } else { '' }) }
@@ -385,6 +387,10 @@ try {
         # The Editor runner (BackroomsPvP.Editor.NewFloorRoundFixture.Run) reads the same list, also on the Mac.
         $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\NewFloorRoundFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
     }
+    if ($NewFloorMoving) {
+        # The Editor runner (BackroomsPvP.Editor.NewFloorMovingFixture.Run) reads the same list, also on the Mac.
+        $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\NewFloorMovingFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
+    }
     if ($Chase) {
         # The Editor runner (BackroomsPvP.Editor.ChaseFixture.Run) reads the same list, also on the Mac.
         $commands = @(Get-Content -LiteralPath (Join-Path $projectRoot 'Scripts\ChaseFixtureCommands.txt') | Where-Object { $_.Trim() } | ForEach-Object { $_.Trim() })
@@ -506,6 +512,7 @@ try {
     if ($Chase) { $cases = 'chase-rules-in-four-players' }
     if ($LayoutChoice) { $cases = 'layout-round-start,layout-round-end,base-round,monster-departure,journey-after-layout' }
     if ($NewFloorRound) { $cases = 'no-wall-no-panel,new-map,no-card-no-code,host-jumps,doorways,cameras-station,slow-zone,capture-rescue,spectator-return,host-ends,base-round-wall-and-panel' }
+    if ($NewFloorMoving) { $cases = 'locked-gates-keys-and-breaking' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

@@ -36,6 +36,10 @@ namespace BackroomsPvP
         internal bool HearsAtPipe(ulong client, Vector3 mouth) =>
             manager.IsServer && Snapshot(client, out var listener) && VoiceRoutingPolicy.HearsAtPipe(listener, mouth);
 
+        // Host: this player hears a sound at that place.
+        internal bool HearsAt(ulong client, Vector3 at, float metres) =>
+            manager.IsServer && Snapshot(client, out var listener) && VoiceRoutingPolicy.HearsAt(listener, at, metres);
+
         private bool TryGetPipeMouth(PipeMouth end, out Vector3 at)
         {
             at = default;

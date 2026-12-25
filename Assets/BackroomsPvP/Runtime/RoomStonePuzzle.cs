@@ -168,11 +168,8 @@ namespace BackroomsPvP
                 if (stones.Value.Active) stones.Value = default;
                 return;
             }
-            // 64 bits that only the host knows: the board shows everyone the strips and the sheet's place, and from 32
-            // bits a changed client could try every seed until those fit.
-            var bytes = new byte[8];
-            using (var dice = System.Security.Cryptography.RandomNumberGenerator.Create()) dice.GetBytes(bytes);
-            ulong seed = BitConverter.ToUInt64(bytes, 0);
+            // The board shows everyone the strips and the sheet's place; the rest is the host's secret.
+            ulong seed = SecretSeed();
 #if UNITY_EDITOR || DEBUG
             if (Debug.isDebugBuild && TestStoneSeed.HasValue) seed = unchecked((ulong)TestStoneSeed.Value);
 #endif

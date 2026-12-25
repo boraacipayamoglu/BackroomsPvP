@@ -4,9 +4,11 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // The iron-bar gates of a saved floor that players lift and pull down (GateRules), in the drawing's order. Each gate has
-    // its bars as a picture and, beside them, what stops a body and a ray. The host moves the stops in its physics step;
-    // every computer moves the picture. The floor's builder fills this in; nothing here decides a rule.
+    // The iron-bar gates of a saved floor (GateRules): first the ones that players lift and pull down, then the locked ones,
+    // each in the drawing's order. A gate has its bars as a picture and, beside them, what stops a body and a ray. The host
+    // moves the stops in its physics step; every computer moves the picture. A locked gate also has a lock box on both sides,
+    // its bars after each of the monster's punches and its bars broken open. The set also holds the round's gate keys and
+    // which item places they may lie in. The floor's builder fills this in; nothing here decides a rule.
     public sealed class FloorGateSet : MonoBehaviour
     {
         [Serializable]
@@ -15,9 +17,17 @@ namespace BackroomsPvP
             public string Name;
             public Transform Bars, Stops;      // the picture, and the colliders: one per bar for bodies and one box across for rays
             public Vector3 Centre, Size;       // the opening, in this object's own space
+            public bool Locked;                // at the start of a round. Only such a gate has the three below:
+            public Transform Locks, Bent;      // the lock boxes, in front (the gate's own z) and behind; the bars broken open
+            public Transform[] Bends;          // the bars after each punch, inside Bars. They bow to the gate's front
         }
 
+        // A lock box hangs this far from the end of the bars and this high, on both sides.
+        public const float LockFromEnd = 0.3f, LockHeight = 1.1f;
+
         public Gate[] Gates = new Gate[0];
+        public Transform[] Keys = new Transform[0];     // the round's gate keys, hidden until they lie somewhere
+        public byte[] KeySectors = new byte[0];         // for each item place (StoneSet.Spots): its sector, or 0 where no key lies
         private Collider[][] stops;
 
         public int Count => Gates != null ? Gates.Length : 0;
@@ -27,15 +37,27 @@ namespace BackroomsPvP
             get
             {
                 if (Count < 1 || Count > GateRules.MaxGates) return false;
+                bool locks = false;
                 foreach (var gate in Gates)
+                {
                     if (gate.Bars == null || gate.Stops == null || gate.Bars == gate.Stops || !Owns(gate.Bars) || !Owns(gate.Stops) ||
                         !(gate.Size.x > 0.1f) || !(gate.Size.z > 0.1f) || Mathf.Abs(gate.Size.y - GateRules.Height) > 0.001f ||
-                        gate.Stops.GetComponentInChildren<Collider>(true) == null) return false;
+                        gate.Bars.GetComponent<Renderer>() == null || gate.Stops.GetComponentInChildren<Collider>(true) == null) return false;
+                    if (!gate.Locked) continue;
+                    locks = true;
+                    if (!Owns(gate.Locks) || gate.Locks.childCount != 2 || !Owns(gate.Bent) || gate.Bends == null || gate.Bends.Length != GateRules.Punches) return false;
+                    foreach (var bend in gate.Bends) if (bend == null || bend.parent != gate.Bars) return false;
+                }
+                // A floor with locks has its keys and enough places for them. Whether the places are the stone puzzle's item
+                // places, the floor's layout looks (JourneyFloorLayout.HasBindings).
+                if (!locks) return true;
+                if (Keys == null || Keys.Length != GateRules.Keys || !GateKeyDeal.Fits(KeySectors)) return false;
+                foreach (var key in Keys) if (!Owns(key)) return false;
                 return true;
             }
         }
 
-        private bool Owns(Transform part) => part != transform && part.IsChildOf(transform);
+        private bool Owns(Transform part) => part != null && part != transform && part.IsChildOf(transform);
 
         // The opening in the world. The floor stands unturned, so its box lies along the world's axes.
         public Bounds Opening(int gate) => new Bounds(transform.TransformPoint(Gates[gate].Centre), Gates[gate].Size);
@@ -43,18 +65,44 @@ namespace BackroomsPvP
         public float BarsLift(int gate) => Gates[gate].Bars.localPosition.y / GateRules.Height;
         public float StopsLift(int gate) => Gates[gate].Stops.localPosition.y / GateRules.Height;
 
-        // Moves what stops bodies and rays. It stops them until the gate is fully up. The caller syncs the physics.
-        public void Apply(int gate, float lift)
+        // A gate key that lies at this place, under the view line and within reach; the distance along the line, or -1.
+        public const float KeyLift = 0.03f;
+        public static float SeesKey(Vector3 at, Ray view, Vector3 feet, float slack) =>
+            StoneSet.Under(new Bounds(at + Vector3.up * KeyLift, Vector3.one * 0.32f), view, feet, slack);
+
+        // Moves what stops bodies and rays. It stops them until the gate is fully up; a broken gate stops nothing. The caller
+        // syncs the physics.
+        public void Apply(int gate, float lift, bool broken = false)
         {
             lift = GateRules.ClampLift(lift);
             Gates[gate].Stops.localPosition = Vector3.up * (lift * GateRules.Height);
-            bool solid = lift < 1 - 0.0001f;
+            bool solid = !broken && lift < 1 - 0.0001f;
             foreach (var stop in Stops(gate)) if (stop.enabled != solid) stop.enabled = solid;
         }
 
-        // Moves the bars one sees.
-        public void Show(int gate, float lift) =>
-            Gates[gate].Bars.localPosition = Vector3.up * (GateRules.ClampLift(lift) * GateRules.Height);
+        // Moves the bars one sees and shows how far they are bent. toFront: the bars bow to the gate's front, away from a
+        // monster behind it. shake: the bars tremble from a punch.
+        public void Show(int gate, float lift, int bend = 0, bool broken = false, bool toFront = true, Vector3 shake = default)
+        {
+            var g = Gates[gate];
+            lift = GateRules.ClampLift(lift);
+            g.Bars.localPosition = Vector3.up * (lift * GateRules.Height) + shake;
+            if (!g.Locked) return;
+            var turn = toFront ? Quaternion.identity : Quaternion.Euler(0, 180, 0);
+            bool straight = bend <= 0 && !broken;
+            var bars = g.Bars.GetComponent<Renderer>();
+            if (bars.enabled != straight) bars.enabled = straight;
+            for (int k = 0; k < g.Bends.Length; k++)
+            {
+                bool show = !broken && k == bend - 1;
+                if (g.Bends[k].gameObject.activeSelf != show) g.Bends[k].gameObject.SetActive(show);
+                // The wall piece presses the bowed bars flat enough to take them in.
+                if (show) { g.Bends[k].localRotation = turn; g.Bends[k].localScale = new Vector3(1, 1, Mathf.Lerp(1, BendInWall, lift)); }
+            }
+            if (g.Bent.gameObject.activeSelf != broken) g.Bent.gameObject.SetActive(broken);
+            g.Bent.localRotation = turn;
+        }
+        private const float BendInWall = 0.6f;
 
         private Collider[] Stops(int gate)
         {
@@ -74,10 +122,32 @@ namespace BackroomsPvP
         }
 
         // Nothing but the gate itself stands on the view line between the eye and the opening, `distance` away
-        // (HoldDistance): nobody takes hold of a gate through a wall.
-        public bool Clear(int gate, Vector3 eye, Vector3 look, float distance) =>
-            distance <= 0 || !Physics.Raycast(eye, look, out var hit, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
-            hit.collider.transform.IsChildOf(Gates[gate].Stops);
+        // (HoldDistance): nobody takes hold of a gate through a wall. held: the hands are at it already, and a player who walks
+        // between does not take them off.
+        public bool Clear(int gate, Vector3 eye, Vector3 look, float distance, bool held)
+        {
+            if (distance <= 0 || !Physics.Raycast(eye, look, out var first, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+            if (first.collider.transform.IsChildOf(Gates[gate].Stops)) return true;
+            if (!held || first.collider.GetComponentInParent<LanPlayer>() == null) return false;
+            foreach (var hit in Physics.RaycastAll(eye, look, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!hit.collider.transform.IsChildOf(Gates[gate].Stops) && hit.collider.GetComponentInParent<LanPlayer>() == null) return false;
+            return true;
+        }
+
+        // Whether a body there stands before the gate's front, its own +z.
+        public bool InFront(int gate, Vector3 at) => Gates[gate].Bars.parent.InverseTransformPoint(at).z > 0;
+
+        // Where the lock boxes hang, in the middle between the two.
+        public Vector3 LockAt(int gate) =>
+            Gates[gate].Bars.parent.TransformPoint(Mathf.Max(Gates[gate].Size.x, Gates[gate].Size.z) / 2 - LockFromEnd, LockHeight, 0);
+
+        // The hand of a body there reaches the lock box of this gate.
+        public bool LockInReach(int gate, Vector3 feet)
+        {
+            if (gate < 0 || gate >= Count || !Gates[gate].Locked) return false;
+            var away = LockAt(gate) - feet;
+            return new Vector2(away.x, away.z).magnitude <= GateRules.Reach;
+        }
 
         // Whether the collider is one of a gate's stops: a bar that stops bodies or the box across that stops rays.
         public bool Holds(Collider part)

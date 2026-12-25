@@ -13,7 +13,7 @@ namespace BackroomsPvP.Editor
     // with graphics and without -quit.
     public static class VoiceSoundChecks
     {
-        private enum Feed { Voice, NothingQueued, NoBuffer, Knock, Footstep }
+        private enum Feed { Voice, NothingQueued, NoBuffer, Knock, Footstep, Gate }
 
         // A sine this high has this loudness (root mean square) in an ear when nothing is taken away from it.
         private const float Height = 0.5f, Full = 0.3535f;
@@ -25,6 +25,7 @@ namespace BackroomsPvP.Editor
         private sealed class Case
         {
             public string Name; public VoiceChannel Channel; public Vector3 At; public float Hertz = 440; public Feed Feed;
+            public GateSound Gate;
             public Vector3? From;            // where the voice begins
             public bool NewDevice;           // the computer gets another sound device while it plays
             public Vector2 Left, Right;      // the least and the most
@@ -94,6 +95,20 @@ namespace BackroomsPvP.Editor
             // The sounds that the game makes in code must come back after a headset was put in.
             Add("a knock after the sound device has changed", VoiceChannel.Unknown, Ahead(1), all_, all_, 0, Feed.Knock); all[all.Count - 1].NewDevice = true;
             Add("a footstep after the sound device has changed", VoiceChannel.Unknown, Ahead(1), all_, all_, 0, Feed.Footstep); all[all.Count - 1].NewDevice = true;
+            // A gate (decision 136): full to 3 m, silent where nobody hears it any more, and from its side.
+            void Gate(string name, GateSound sound, Vector3 at, Vector2 left, Vector2 right)
+            { Add("a gate's " + sound + ", " + name, VoiceChannel.Unknown, at, left, right, 0, Feed.Gate); all[all.Count - 1].Gate = sound; }
+            foreach (GateSound sound in Enum.GetValues(typeof(GateSound)))
+            {
+                if (sound == GateSound.None) continue;
+                float range = sound == GateSound.Punch || sound == GateSound.Break ? GateRules.BreakHeardMetres : GateRules.HeardMetres;
+                Gate("1 m ahead", sound, Ahead(1), all_, all_);
+                Gate("half way", sound, Ahead((3 + range) / 2), part, part);
+                Gate("almost out of range", sound, Ahead(range - 0.1f), little, little);
+                Gate("out of range", sound, Ahead(range + 0.5f), Gone, Gone);
+                Gate("2 m to the right", sound, new Vector3(2, 0, 0), little, new Vector2(0.88f, 1.12f));
+            }
+            Gate("after the sound device has changed", GateSound.Punch, Ahead(1), all_, all_); all[all.Count - 1].NewDevice = true;
             return all;
         }
 
@@ -151,9 +166,9 @@ namespace BackroomsPvP.Editor
             }
             var now = cases[index];
             frame = 0; samples = 0; squaresLeft = squaresRight = phase = 0;
-            if (now.Feed == Feed.Knock || now.Feed == Feed.Footstep)
+            if (now.Feed == Feed.Knock || now.Feed == Feed.Footstep || now.Feed == Feed.Gate)
             {
-                strike = StonePipesView.RingSource(null, now.At);
+                strike = now.Feed == Feed.Gate ? GateView.Source(null, now.At, now.Gate) : StonePipesView.RingSource(null, now.At);
                 if (Clip(now) == null) throw new InvalidOperationException("no clip for " + now.Name);     // made before the device changes
                 return;
             }
@@ -163,7 +178,7 @@ namespace BackroomsPvP.Editor
             for (int i = 0; i < QueuedFirst; i++) Speak(now);
         }
 
-        private static AudioClip Clip(Case now) => now.Feed == Feed.Knock ? ChaseSounds.Knock : ChaseSounds.Footstep;
+        private static AudioClip Clip(Case now) => now.Feed == Feed.Gate ? ChaseSounds.OfGate(now.Gate) : now.Feed == Feed.Knock ? ChaseSounds.Knock : ChaseSounds.Footstep;
 
         // How loud a struck clip is over the measured time, when nothing is taken away from it.
         private static double Loudness(Case now)

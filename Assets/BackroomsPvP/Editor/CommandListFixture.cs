@@ -45,4 +45,11 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Run New Floor Round Test")]
         public static void Run() => CommandListFixture.Run("NewFloorRound", "NEW-FLOOR-ROUND", 7993, "-lanTrace");
     }
+
+    // The locked gates, the crouch and the jump on the new Floor 1 (Docs/NewFloorMovingBuildPlan.md; Test-CctvLifecycle.ps1 -NewFloorMoving).
+    public static class NewFloorMovingFixture
+    {
+        [MenuItem("BackroomsPvP/Local PvP/Run New Floor Moving Test")]
+        public static void Run() => CommandListFixture.Run("NewFloorMoving", "NEW-FLOOR-MOVING", 7994, "-lanTrace");
+    }
 }

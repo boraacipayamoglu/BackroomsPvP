@@ -427,6 +427,15 @@ namespace BackroomsPvP.Editor
             return (size, turn);
         }
 
+        // Both checks of the new floor without a room build, on the saved scene. Writes nothing.
+        [MenuItem("BackroomsPvP/Level/Check New Floor 1")]
+        public static void Check()
+        {
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            EditorSceneManager.OpenScene(RoomPrototypeBuilder.ScenePath, OpenSceneMode.Single);
+            CheckSaved(); CheckLayout();
+        }
+
         // The room build's check of the new floor in the scene. Writes nothing.
         public static void CheckLayout()
         {
@@ -474,11 +483,11 @@ namespace BackroomsPvP.Editor
                 Vector2.Distance(new Vector2(floor.MapHome.position.x, floor.MapHome.position.z), new Vector2(spot.at[0], spot.at[1])) <
                     map.NearestWall(new Vector3(spot.at[0], 0, spot.at[1])).distance + 0.01f &&
                 Mathf.Abs(floor.MapHome.position.y - MapShelfHeight) < 0.01f, "the paper map lies on a shelf at the wall beside its drawn spot");
-            // The gates that players lift: every unlocked gate of the drawing, in its order, each closed and at its drawn place.
-            var drawn = map.bars.Where(b => !b.locked).ToArray();
+            // Every gate of the drawing, first the ones that players lift, then the locked ones, each closed and at its drawn place.
+            var drawn = map.bars.OrderBy(b => b.locked).ToArray();
             var gates = floor.Gates;
             Require(gates != null && gates.transform.IsChildOf(instances[0]) && gates.IsValid && gates.Count == drawn.Length && gates.Count <= GateRules.MaxGates,
-                "it has the drawing's " + drawn.Length + " unlocked gates as its gate set");
+                "it has the drawing's " + drawn.Length + " gates as its gate set, not " + (gates != null ? gates.Count : 0));
             for (int i = 0; i < drawn.Length; i++)
             {
                 var gate = gates.Gates[i]; var r = drawn[i].r; var opening = gates.Opening(i);
@@ -486,7 +495,9 @@ namespace BackroomsPvP.Editor
                     Vector3.Distance(opening.size, new Vector3(r[2] - r[0], GateRules.Height, r[3] - r[1])) < 0.001f, "gate " + i + " is " + drawn[i].n + " at its drawn opening");
                 Require(gates.BarsLift(i) == 0 && gates.StopsLift(i) == 0 && gate.Bars.GetComponent<Collider>() == null &&
                     gate.Stops.GetComponentsInChildren<Collider>(true).All(c => c.enabled && !c.isTrigger), gate.Name + " stands closed");
+                Require(gate.Locked == drawn[i].locked && (gate.Locked ? i >= drawn.Length - 6 : gate.Locks == null && gate.Bent == null), gate.Name + " is locked as it is drawn");
             }
+            Require(gates.KeySectors.Length == floor.Stones.Spots.Length, "each of the stone puzzle's item places says whether a gate key may lie there");
             Require(floor.Stones != null && floor.Stones.transform.IsChildOf(instances[0]) && floor.Stones.IsValid &&
                 floor.Stones.Places.Length == map.stones.Length, "it has the stone puzzle's pieces at the drawing's " + map.stones.Length + " stone walls as its stone set");
             var panel = floor.Placements.First(p => p.Target == run.Panel.transform);

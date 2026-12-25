@@ -17,7 +17,7 @@ namespace BackroomsPvP.Editor
             "BackroomsPvP.LanJoinPayload","BackroomsPvP.LanParticipantRegistry",
             "BackroomsPvP.JourneyRoster","BackroomsPvP.JourneyRosterMember","BackroomsPvP.JourneyRosterRole","BackroomsPvP.JourneyConnectionMode",
             "BackroomsPvP.ChaseTuning","BackroomsPvP.ChaseRules","BackroomsPvP.ChaseStamina","BackroomsPvP.ChaseLunge","BackroomsPvP.LungePhase",
-            "BackroomsPvP.StonePuzzleDeal","BackroomsPvP.StonePuzzleDeal+Dice","BackroomsPvP.SymbolColour","BackroomsPvP.StoneWallRules","BackroomsPvP.StoneRules","BackroomsPvP.StoneAct","BackroomsPvP.StoneThing","BackroomsPvP.GateRules","BackroomsPvP.GateRules+Shape","BackroomsPvP.GateAction","BackroomsPvP.GateMotion","BackroomsPvP.SheetState","BackroomsPvP.PullResult","BackroomsPvP.HandCurse","BackroomsPvP.StoneSymbols","BackroomsPvP.FireRules","BackroomsPvP.PaperState","BackroomsPvP.HandHeat"};
+            "BackroomsPvP.StonePuzzleDeal","BackroomsPvP.SeedDice","BackroomsPvP.GateKeyDeal","BackroomsPvP.SymbolColour","BackroomsPvP.StoneWallRules","BackroomsPvP.StoneRules","BackroomsPvP.StoneAct","BackroomsPvP.StoneThing","BackroomsPvP.GateRules","BackroomsPvP.GateRules+Shape","BackroomsPvP.GateAction","BackroomsPvP.GateMotion","BackroomsPvP.SheetState","BackroomsPvP.PullResult","BackroomsPvP.HandCurse","BackroomsPvP.StoneSymbols","BackroomsPvP.FireRules","BackroomsPvP.PaperState","BackroomsPvP.HandHeat"};
         [Serializable] private sealed class Definition
         {
             public string name="";public string[] references=Array.Empty<string>(),precompiledReferences=Array.Empty<string>();

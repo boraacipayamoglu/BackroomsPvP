@@ -37,7 +37,7 @@ namespace BackroomsPvP
         public Transform CardStand, DefenseZone;
         // Where its paper map lies at the start of a round, turned like its shelf. Without one the map lies beside the CCTV station.
         public Transform MapHome;
-        // Its iron-bar gates that players lift and pull down. Without a set it has none.
+        // Its iron-bar gates and their keys. Without a set it has none.
         public FloorGateSet Gates;
         // The stone puzzle's pieces on this floor, or null: today's Floor 1 and Floor 2 have none.
         public StoneSet Stones;
@@ -63,7 +63,9 @@ namespace BackroomsPvP
                 rooms == null || !TryGetIdentity(out _) || !Owns(CardStand) || !Owns(DefenseZone) ||
                 Entries == null || Entries.Length != 4 || Placements == null || Placements.Length == 0 ||
                 Gates != null && (!Owns(Gates.transform) || !Gates.IsValid) ||
-                Stones != null && (!Owns(Stones.transform) || !Stones.IsValid)) return false;
+                Stones != null && (!Owns(Stones.transform) || !Stones.IsValid) ||
+                // The gate keys lie in the stone puzzle's item places.
+                Gates != null && Gates.Keys.Length > 0 && (Stones == null || Gates.KeySectors.Length != Stones.Spots.Length)) return false;
             var targets = new HashSet<Transform>();
             foreach (var placement in Placements)
                 // NGO moves the session root and its anchors to the persistent scene on startup.

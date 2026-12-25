@@ -103,19 +103,23 @@ namespace BackroomsPvP
         {
             if (!IsServer || NetworkManager.ShutdownInProgress) return;
             DropSecurityCardOnServer(owner, feet);
-            bool fell = DropStoneThingOnServer(owner, feet);
+            bool fell = DropStoneThingOnServer(owner, feet) | DropGateKeysOnServer(owner, feet);
             if (floorMap.Value.Carrier == owner && owner != ulong.MaxValue)
                 floorMap.Value = new MapLocation(ulong.MaxValue, (fell ? MapBeside(feet) : feet) + Vector3.up * 0.04f);
         }
 
         // Half a metre from there, on the first of eight sides with free floor: the map must not cover a paper or a key that fell
         // with it.
-        private static Vector3 MapBeside(Vector3 feet)
+        private Vector3 MapBeside(Vector3 feet)
         {
+            var keys = gateKeys.Value;
             for (int turn = 0; turn < 8; turn++)
             {
                 var at = feet + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.5f; var over = at + Vector3.up * 0.3f;
-                if (Physics.Linecast(feet + Vector3.up * 0.3f, over, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
+                bool covers = false;
+                for (int key = 0; key < GateRules.Keys; key++)
+                    covers |= keys.Lies(key) && Mathf.Abs(keys[key].At.x - at.x) < 0.44f && Mathf.Abs(keys[key].At.z - at.z) < 0.345f;
+                if (covers || Physics.Linecast(feet + Vector3.up * 0.3f, over, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
                     !Physics.Raycast(over, Vector3.down, 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 bool free = true;
                 foreach (var hit in Physics.OverlapBox(over, new Vector3(0.24f, 0.2f, 0.15f), Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

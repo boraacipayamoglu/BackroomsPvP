@@ -34,9 +34,9 @@ namespace BackroomsPvP.Editor
 
         // The room build's check that the round's objects fit the floor. It shows the floor, looks with the physics a body
         // and a view meet in the game, and puts everything back. All failures come in one message. Writes nothing.
-        // The gates (decision 131). Closed: no body passes on any lane and no ray passes at any height, every 5 cm across the
-        // opening, so nothing reaches between the bars. Fully up: bodies and rays pass. Half up: a ray passes under the bars
-        // and stops at them. The six locked gates stand closed in the same way. The floor shows only for the look.
+        // The gates (decision 131), the locked ones too. Closed: no body passes on any lane and no ray passes at any height,
+        // every 5 cm across the opening, so nothing reaches between the bars. Fully up: bodies and rays pass. Half up: a ray
+        // passes under the bars and stops at them. The floor shows only for the look.
         private static void CheckGates(JourneyFloorLayout floor, FloorOneMap map, Action<bool, string> check)
         {
             const int bodies = ~0;
@@ -89,14 +89,15 @@ namespace BackroomsPvP.Editor
                             var feet = new Vector3(opening.center.x, 0.1f, opening.center.z) + gateAcross * (0.9f * side);
                             Vector3 eye = feet + Vector3.up * GateRules.StandEye, look = -gateAcross * side;
                             float distance = set.HoldDistance(i, feet, eye, look);
-                            check(distance > 0.45f && set.Clear(i, eye, look, distance), name + " cannot be taken from " + feet + ": distance " + distance);
+                            check(distance > 0.45f && set.Clear(i, eye, look, distance, false), name + " cannot be taken from " + feet + ": distance " + distance);
                             var wall = new GameObject("Test wall", typeof(BoxCollider));
                             try
                             {
                                 wall.transform.position = eye + look * 0.4f;
                                 wall.transform.localScale = gateAlongX ? new Vector3(1, 1, 0.05f) : new Vector3(0.05f, 1, 1);
                                 Physics.SyncTransforms();
-                                check(!set.Clear(i, eye, look, distance), name + " can be taken through a wall from " + feet);
+                                check(!set.Clear(i, eye, look, distance, false), name + " can be taken through a wall from " + feet);
+                                check(!set.Clear(i, eye, look, distance, true), name + " stays in the hands behind a wall from " + feet);
                             }
                             finally { UnityEngine.Object.DestroyImmediate(wall); Physics.SyncTransforms(); }
                         }
@@ -110,13 +111,7 @@ namespace BackroomsPvP.Editor
                     }
                     finally { set.Apply(i, 0); set.Show(i, 0); Physics.SyncTransforms(); }
                 }
-                foreach (var bar in map.bars.Where(b => b.locked))
-                {
-                    var opening = new Bounds(new Vector3((bar.r[0] + bar.r[2]) / 2, GateRules.Height / 2, (bar.r[1] + bar.r[3]) / 2),
-                        new Vector3(bar.r[2] - bar.r[0], GateRules.Height, bar.r[3] - bar.r[1]));
-                    var closed = Passing(opening, 1.2f);
-                    check(closed.bodies == 0 && closed.rays == 0, "the locked gate " + bar.n + " lets " + closed.bodies + " bodies and " + closed.rays + " rays pass");
-                }
+                CheckLocks(set, map, Passing, check);
             });
         }
 
@@ -518,10 +513,11 @@ namespace BackroomsPvP.Editor
             CheckStones(floor, map, Check);
             CheckClues(floor, map, Check);
             CheckPipes(floor, map, Check);
+            CheckKeys(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
                 "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +
-                "the gates stop bodies and rays when closed and let them pass when up; the five stone walls and the sheet's 15 places are in reach.");
+                "the gates stop bodies and rays when closed and let them pass when up or broken; the five stone walls, the sheet's 15 places and the gate keys' places are in reach.");
         }
     }
 }

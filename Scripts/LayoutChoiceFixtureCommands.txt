@@ -22,6 +22,7 @@ layout-voice-fenced
 layout-voice
 pipe-host-talks
 knock-client-monster
+lock-client-monster
 end-round
 layout-check-base
 stop-host

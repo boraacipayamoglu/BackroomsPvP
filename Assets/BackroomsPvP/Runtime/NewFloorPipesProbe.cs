@@ -453,7 +453,8 @@ namespace BackroomsPvP
                     // the monster is 8.6 m away. E stays down while client 1 turns to the gate behind them: that press was the knock's, and
                     // the gate stays down. With a new press it goes up, and the hands at it do not knock.
                     var gates = Run.GateSet; int gate = -1;
-                    for (int i = 0; i < gates.Count; i++) if (gate < 0 || gates.Opening(i).SqrDistance(atFire) < gates.Opening(gate).SqrDistance(atFire)) gate = i;
+                    for (int i = 0; i < gates.Count; i++)
+                        if (!gates.Gates[i].Locked && (gate < 0 || gates.Opening(i).SqrDistance(atFire) < gates.Opening(gate).SqrDistance(atFire))) gate = i;
                     Require(gates.Opening(gate).SqrDistance(atFire) < 1.5f, "a gate stands beside the place at the fire's pipe: " + gates.Gates[gate].Name);
                     var bars = gates.Opening(gate).center;
                     if (!Knocked(0, () =>
@@ -635,6 +636,12 @@ namespace BackroomsPvP
                     if (into < presses * each + 0.8f) return true;
                     Require(stoneStage == presses, "every press was looked at: " + stoneStage);
                     if (slot == 0) Require(Run.HostJumpHelp.Contains("Last knock heard at the fire: you") && Run.HostJumpHelp.Substring(Run.HostJumpHelp.IndexOf("left pipe: ", StringComparison.Ordinal)).Contains("Player " + ids[friend]), "the host reads " + Run.HostJumpHelp);
+                    // P brings the answer back in the place of L's lines. It stays until the round ends: the next floor-start looks.
+                    if (slot == 0)
+                    {
+                        Run.SwitchHostAnswer();
+                        Require(Run.HostJumpHelp.StartsWith("Answer: ", StringComparison.Ordinal) && !Run.HostJumpHelp.Contains("Last knock"), "P shows the answer in the place of L's lines: " + Run.HostJumpHelp);
+                    }
                     done = true;
                     break;
                 }

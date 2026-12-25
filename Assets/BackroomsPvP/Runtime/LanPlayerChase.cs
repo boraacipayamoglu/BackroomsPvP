@@ -70,8 +70,8 @@ namespace BackroomsPvP
             var tuning = ChaseTuningOrNull();
             if (tuning == null || !run.PvpRunning) { sprintingNow = false; return; }
             bool survivor = run.AssignedRole(OwnerClientId) == VoiceRole.Survivor;
-            // Nobody sprints while going down at a gate and pulling it up.
-            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !LiftingGateOnServer;
+            // Nobody sprints with the hands at a gate.
+            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !WorkingAtGateOnServer;
             sprintingNow = stamina.Step(tuning, wants, Time.fixedDeltaTime);
             float fraction = stamina.Fraction(tuning);
             bool edge = (fraction <= 0 || fraction >= 1) && fraction != staminaFraction.Value;
@@ -88,7 +88,7 @@ namespace BackroomsPvP
             if (MonsterStopped || lunge.Stopped(FixedNow)) return 0;
             bool monster = run.AssignedRole(OwnerClientId) == VoiceRole.Monster;
             float speed = ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
-            return LiftingGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : speed;
+            return WorkingAtGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : speed;
         }
 
         // A 160 x 10 bar above the life status box, for a survivor who can move. Hidden for the monster and at the station.

@@ -182,16 +182,24 @@ namespace BackroomsPvP
             ResetCluesOnServer();
         }
 
+        // Host: this survivor may take something with this look, and not more often than any other interaction.
+        private bool MayTakeOnServer(float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams, out Ray view)
+        {
+            view = default;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) || serverGate >= 0 ||
+                !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85) return false;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (now < nextInteraction) return false;
+            nextInteraction = now + InteractionInterval;
+            view = new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
+            return true;
+        }
+
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void TakeStoneRpc(byte thing, byte paper, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) || serverGate >= 0 ||
-                !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 || thing < (byte)StoneThing.Sheet || thing > (byte)StoneThing.Paper ||
-                paper >= StonePuzzleDeal.Symbols) return;
-            double now = Time.realtimeSinceStartupAsDouble;
-            if (now < nextInteraction) return;
-            nextInteraction = now + InteractionInterval;
-            var view = new Ray(transform.TransformPoint(cameraOffset), Quaternion.Euler(pitch, yaw, 0) * Vector3.forward);
+            if (thing < (byte)StoneThing.Sheet || thing > (byte)StoneThing.Paper || paper >= StonePuzzleDeal.Symbols ||
+                !MayTakeOnServer(yaw, pitch, stamp, epoch, rpcParams, out var view)) return;
             // The press that takes a thing starts nothing else until E has been let go.
             if (RoomTestRun.Active != null && RoomTestRun.Active.TakeStoneThingOnServer(this, (StoneThing)thing, paper, view)) stoneFinished = true;
         }
@@ -219,21 +227,25 @@ namespace BackroomsPvP
             bool keys = keyboard != null && Application.isFocused && Cursor.lockState == CursorLockMode.Locked, survivor = StoneAllowed;
             var carrying = survivor ? run.Carried(OwnerClientId) : StoneThing.None;
             if (keys && keyboard.gKey.wasPressedThisFrame && carrying != StoneThing.None) PutStoneDownRpc(inputStamp, inputLifeEpoch);
-            if (lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
+            // Hands at a gate take nothing and stay there.
+            if (GateAtHand >= 0 || lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
                 lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
             Vector3 eye = transform.TransformPoint(cameraOffset), look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
             stoneAim = survivor ? set.Aim(run.Stones, carrying, stoneHold.Value.Act, new Ray(eye, look), transform.position, run.ExitLeaf, NetworkManager.ServerTime.Time, HotLeft) :
                 set.PipeAim(run.Stones, new Ray(eye, look), transform.position, false);
+            // Hands that work at the puzzle take no key.
+            if (survivor && stoneHold.Value.Act == StoneAct.None) AimAtKeys(run, new Ray(eye, look));
             pressed |= keys && keyboard.eKey.wasPressedThisFrame;
-            if (!pressed || Cursed || stoneAim.Thing == StoneThing.None && stoneAim.Knock == PipeMouth.None) return;
+            if (!pressed || Cursed || stoneAim.Thing == StoneThing.None && stoneAim.Knock == PipeMouth.None && stoneAim.Key == 0) return;
             // This press starts nothing else.
             stoneSpent = true;
             if (stoneAim.Knock != PipeMouth.None) KnockOn(stoneAim.Knock);
+            else if (stoneAim.Key != 0) TakeKeyRpc((byte)(stoneAim.Key - 1), lookYaw, lookPitch, inputStamp, inputLifeEpoch);
             else TakeStoneRpc((byte)stoneAim.Thing, (byte)stoneAim.Paper, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
         }
 
         // Owner: E is on the puzzle, and no gate may use it.
-        private bool StoneUsesE => stoneAim.Act != StoneAct.None || stoneAim.Thing != StoneThing.None || stoneAim.Knock != PipeMouth.None;
+        private bool StoneUsesE => stoneAim.Act != StoneAct.None || stoneAim.Thing != StoneThing.None || stoneAim.Knock != PipeMouth.None || stoneAim.Key != 0;
 
         private ushort ReadStoneInput(ulong rescue)
         {
@@ -291,6 +303,8 @@ namespace BackroomsPvP
             var carrying = RoomTestRun.Active.Carried(OwnerClientId);
             if (carrying == StoneThing.Glasses) GUILayout.Label("Wearing the glasses. G puts them down.");
             else if (carrying != StoneThing.None) GUILayout.Label("Carrying " + StoneSet.NameOf(carrying) + ". G puts it down.");
+            int keys = RoomTestRun.Active.GateKeysOf(OwnerClientId);
+            if (keys > 0) GUILayout.Label("Gate keys at your belt: " + keys);
             if (Cursed) GUILayout.Label("Your hand is cursed: " + Mathf.CeilToInt((float)CurseLeft) + " s");
             if (HotLeft > 0) GUILayout.Label("Your hand is hot: " + Mathf.CeilToInt((float)HotLeft) + " s");
         }

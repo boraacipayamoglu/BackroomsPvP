@@ -1043,3 +1043,18 @@ Claude chose these details as first values, and Bora judges them in the try:
 - One knock takes 0.35 seconds, the time the fist needs. A cursed hand cannot knock.
 
 [Pipes build plan, part 3](NewFloorPipesBuildPlan.md) · [Stone puzzle design](StonePuzzlePlan.md) · [New floor plan](NewFloorPlan.md)
+
+## 136 - The rest of moving on the new Floor 1: gate keys that fall, a monster that stays on the floor, quiet crouching and loud gates (2026-12-25)
+
+Bora chose step 4 of the new floor plan as the next step, with all of its parts: the six locked gates with keys and breaking, crouching and ducking under gates, and jumping and climbing. Bora chose four rules that were still open:
+
+- **Gate keys lie in new places each round, and they fall.** When a survivor is caught, is eliminated or leaves, their gate keys fall on the spot, and a friend can pick them up.
+- **The monster neither jumps nor crouches.** It stays on the floor. So that nobody has a safe place, its hit reaches a survivor who stands on a desk or a bed.
+- **A crouching survivor's steps are heard, but only close:** within 6 m. A walking survivor is heard within 12 m and a sprinting one within 18 m, as before.
+- **Survivors are loud at a gate and the monster is quiet.** A survivor's gate clunks into its latch, and any gate that falls shut bangs. Everyone within 12 m hears it. The monster's lift with one hand stays quiet. Its three punches at a locked gate are heard within 25 m.
+
+The other rules come from the test floor, which Bora has tried (decisions 102 to 108): a key opens one locked gate and is used up, the monster cannot take keys and breaks a locked gate with three punches in four seconds, a crouched survivor passes under a gate that is held at 1.55 m, and a jump lifts the feet one metre.
+
+Claude chose the details that nobody had decided. The [build plan](NewFloorMovingBuildPlan.md) lists them under "Claude's rulings", and Bora judges them in the try. The largest one: the desks of Offices, the beds of the Dark Ward and the south counter of the Wash Block get narrower. As they were drawn, a survivor on them could stay out of the monster's reach for ever.
+
+[Build plan](NewFloorMovingBuildPlan.md) · [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md)

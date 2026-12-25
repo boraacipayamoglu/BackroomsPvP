@@ -9,6 +9,8 @@ namespace BackroomsPvP
         public StoneThing Thing;         // a thing that a press of E takes
         public int Paper;                // which paper, when Thing is one
         public PipeMouth Knock;          // the end of a pipe that a press of E knocks on
+        public int Key;                  // the gate key that a press of E takes, plus one (LanPlayerKeys.cs)
+        public float Distance;           // along the look to a thing that lies there or to the end of a pipe
         public string Line;
         public ushort Wish => StoneRules.Pack(Act, A, B);
     }
@@ -168,12 +170,20 @@ namespace BackroomsPvP
         {
             if (thing == StoneThing.Paper && board.Active && board.Papers[paper].Place == PaperPlace.Wall)
                 return AtFire(view, feet, slack, out var on) && OnPaper(paper, on, slack) ? Vector3.Distance(view.origin, Fire.TransformPoint(on)) : -1;
-            if (!board.Lies(thing, paper)) return -1;
-            var bounds = BoundsOf(board, thing, paper);
-            var wide = bounds; wide.Expand(slack * 2);
-            return wide.IntersectRay(view, out float distance) && Flat(bounds.center - feet) <= StoneRules.Reach + slack && Clear(view.origin, bounds.center) ?
+            return board.Lies(thing, paper) ? Under(BoundsOf(board, thing, paper), view, feet, slack) : -1;
+        }
+
+        // A small thing under the view line, within reach and with nothing in between; the distance along the line, or -1.
+        internal static float Under(Bounds thing, Ray view, Vector3 feet, float slack)
+        {
+            var wide = thing; wide.Expand(slack * 2);
+            return wide.IntersectRay(view, out float distance) && Flat(thing.center - feet) <= StoneRules.Reach + slack && Clear(view.origin, thing.center) ?
                 Mathf.Max(0, distance) : -1;
         }
+
+        // How far the view line passes from the middle of a thing. Where dropped things lie close together, the nearest is meant.
+        internal static float Off(Ray view, Vector3 middle) => Vector3.Cross(view.direction, middle - view.origin).magnitude;
+        internal static float Off(in StoneBoard board, StoneThing thing, int paper, Ray view) => Off(view, BoundsOf(board, thing, paper).center);
 
         // What E would do for a survivor who looks along this line. holding: the act the survivor's hands are in. exit: the
         // exit door's leaf. now: the host's clock, for the stones that are stuck. hot: the seconds the survivor's hand is hot.
@@ -191,12 +201,13 @@ namespace BackroomsPvP
                     float distance = board.Lies(thing, paper) ? Sees(board, thing, view, feet, 0, paper) : -1;
                     if (distance < 0 || distance >= nearest) continue;
                     nearest = distance;
-                    best = TakeAim(thing, paper, carrying);
+                    best = TakeAim(thing, paper, carrying); best.Distance = distance;
                 }
             // The end of a pipe is as small, and free hands can knock on it.
             if (holding == StoneAct.None)
             {
                 var knock = PipeAim(board, view, feet, true, out float metal);
+                knock.Distance = metal;
                 if (metal < nearest) return knock;
             }
             if (best.Line != null) return best;

@@ -5,52 +5,76 @@ using UnityEngine;
 
 namespace BackroomsPvP
 {
-    // What every computer knows of the gates: how high each one stands, in 255 steps, and which are latched open.
+    // What every computer knows of the gates: how high each one stands (a locked one: how far its key is turned), in 255
+    // steps, which are latched open, locked or broken, how far the monster's punches have bent their bars, and on which side
+    // the bars bow and the last key went in.
     public struct GateBoard : INetworkSerializable, IEquatable<GateBoard>
     {
-        private ulong first, second, third;   // eight lifts each
-        private uint open;
+        private ulong first, second, third, fourth;   // eight gates each
+        private ulong bends;                          // two bits a gate
+        private uint open, locked, broken, keyBehind, bowsBehind;
 
-        public float Lift(int gate) => Step(gate) / 255f;
-        public bool Open(int gate) => gate >= 0 && gate < GateRules.MaxGates && (open & (1u << gate)) != 0;
+        public float Lift(int gate) => Locked(gate) ? 0 : Step(gate) / 255f;
+        public float Turned(int gate) => Locked(gate) ? Step(gate) / 255f : 0;
+        public bool Open(int gate) => Has(open, gate);
+        public bool Locked(int gate) => Has(locked, gate);
+        public bool Broken(int gate) => Has(broken, gate);
+        public int Bend(int gate) => IsGate(gate) ? (int)(bends >> gate * 2 & 3) : 0;
+        public bool BowsToFront(int gate) => !Has(bowsBehind, gate);
+        public bool KeyInFront(int gate) => !Has(keyBehind, gate);
+
+        private static bool IsGate(int gate) => gate >= 0 && gate < GateRules.MaxGates;
+        private static bool Has(uint bits, int gate) => IsGate(gate) && (bits & 1u << gate) != 0;
+        private static uint Mark(uint bits, int gate, bool on) => on ? bits | 1u << gate : bits & ~(1u << gate);
 
         private byte Step(int gate)
         {
-            if (gate < 0 || gate >= GateRules.MaxGates) return 0;
-            ulong word = gate < 8 ? first : gate < 16 ? second : third;
+            if (!IsGate(gate)) return 0;
+            ulong word = gate < 8 ? first : gate < 16 ? second : gate < 24 ? third : fourth;
             return (byte)(word >> (gate % 8 * 8));
         }
 
-        // A gate that is not down never reads as down, and only a gate at the top reads as at the top.
-        public GateBoard With(int gate, float lift, bool latched)
+        // turned: how far the key in the lock is turned, from 0 to 1. A gate that is not down never reads as down, and only a
+        // gate at the top reads as at the top.
+        public GateBoard With(int gate, in GateMotion motion, float turned = 0)
         {
             var next = this;
-            if (gate < 0 || gate >= GateRules.MaxGates) return next;
-            ulong step = (ulong)Mathf.RoundToInt(Mathf.Clamp01(lift) * 255);
-            if (lift > 0 && step == 0) step = 1;
-            if (lift < 1 - 0.0001f && step == 255) step = 254;
+            if (!IsGate(gate)) return next;
+            float high = motion.Locked ? turned : motion.Lift;
+            ulong step = (ulong)Mathf.RoundToInt(Mathf.Clamp01(high) * 255);
+            if (high > 0 && step == 0) step = 1;
+            if (high < 1 - 0.0001f && step == 255) step = 254;
             int shift = gate % 8 * 8;
             ulong mask = ~(0xFFul << shift);
             if (gate < 8) next.first = first & mask | step << shift;
             else if (gate < 16) next.second = second & mask | step << shift;
-            else next.third = third & mask | step << shift;
-            next.open = latched ? open | 1u << gate : open & ~(1u << gate);
+            else if (gate < 24) next.third = third & mask | step << shift;
+            else next.fourth = fourth & mask | step << shift;
+            next.bends = bends & ~(3ul << gate * 2) | (ulong)Math.Min(motion.Punches, (byte)3) << gate * 2;
+            next.open = Mark(open, gate, motion.Open);
+            next.locked = Mark(locked, gate, motion.Locked);
+            next.broken = Mark(broken, gate, motion.Broken);
             return next;
         }
 
+        // The side on which the key goes into the lock, and the side to which the bars bow.
+        public GateBoard WithKey(int gate, bool front) { var next = this; if (IsGate(gate)) next.keyBehind = Mark(keyBehind, gate, !front); return next; }
+        public GateBoard WithBow(int gate, bool front) { var next = this; if (IsGate(gate)) next.bowsBehind = Mark(bowsBehind, gate, !front); return next; }
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
-            serializer.SerializeValue(ref first);
-            serializer.SerializeValue(ref second);
-            serializer.SerializeValue(ref third);
-            serializer.SerializeValue(ref open);
+            serializer.SerializeValue(ref first); serializer.SerializeValue(ref second); serializer.SerializeValue(ref third); serializer.SerializeValue(ref fourth);
+            serializer.SerializeValue(ref bends); serializer.SerializeValue(ref open); serializer.SerializeValue(ref locked); serializer.SerializeValue(ref broken);
+            serializer.SerializeValue(ref keyBehind); serializer.SerializeValue(ref bowsBehind);
         }
 
-        public bool Equals(GateBoard other) => first == other.first && second == other.second && third == other.third && open == other.open;
+        public bool Equals(GateBoard o) => first == o.first && second == o.second && third == o.third && fourth == o.fourth && bends == o.bends &&
+            open == o.open && locked == o.locked && broken == o.broken && keyBehind == o.keyBehind && bowsBehind == o.bowsBehind;
     }
 
-    // The iron-bar gates of the shown floor in a round (GateRules, decision 131). The host moves every gate in its physics
-    // step and publishes one board; each computer moves its own bars from that board.
+    // The iron-bar gates of the shown floor in a round (GateRules, decisions 131 and 136). The host moves every gate in its
+    // physics step and publishes one board; each computer moves its own bars from that board. RoomGateKeys.cs holds the keys
+    // and RoomGateSounds.cs what one hears; GateView.cs draws the locks, the keys and the hands at them.
     public sealed partial class RoomTestRun
     {
         private const ulong NoHolder = ulong.MaxValue;
@@ -70,7 +94,10 @@ namespace BackroomsPvP
         private readonly List<CharacterController> gateBodies = new List<CharacterController>(4);
         // Every computer: where the bars it shows stand, and the set they were last shown on.
         private readonly float[] gateShown = new float[GateRules.MaxGates];
+        private readonly int[] gateLook = new int[GateRules.MaxGates];         // how its bars are bent, and to which side
+        private readonly float[] gateShake = new float[GateRules.MaxGates];    // the seconds that a punch still shakes its bars
         private FloorGateSet shownGates;
+        private GateView gateView;
 
         // The gates of the floor that shows, or null: today's Floor 1 and Floor 2 have none.
         // The set is looked over once for each layout that shows, not at every use.
@@ -89,6 +116,7 @@ namespace BackroomsPvP
         }
         private JourneyFloorLayout gateSetLayout;
         private FloorGateSet gateSet;
+        public GateBoard Gates => gates.Value;
         public float GateLift(int gate) => gates.Value.Lift(gate);
         public bool GateOpen(int gate) => gates.Value.Open(gate);
 
@@ -101,7 +129,14 @@ namespace BackroomsPvP
         private void DestroyGates()
         {
             if (shownGates != null) CloseBars(shownGates);
-            shownGates = null;
+            ShowGateSet(null);
+        }
+
+        private void ShowGateSet(FloorGateSet set)
+        {
+            shownGates = set;
+            if (gateView != null) gateView.Dispose();
+            gateView = set != null && set.Keys.Length > 0 && StoneSetShown != null ? new GateView(set, StoneSetShown) : null;
         }
 
         private static void CloseBars(FloorGateSet set)
@@ -110,7 +145,7 @@ namespace BackroomsPvP
             Physics.SyncTransforms();
         }
 
-        // A new round or a new floor: every gate is closed and nobody holds one.
+        // A new round or a new floor: every gate is closed, the locked ones are locked, and nobody holds one.
         private void ResetGatesOnServer()
         {
             if (!IsServer) return;
@@ -120,8 +155,9 @@ namespace BackroomsPvP
             }
             gatesUsed = gatesMoving = false;
             ClearGateHandsOnServer();
-            gates.Value = default;
-            var set = GateSet;
+            var set = GateSet; var board = default(GateBoard);
+            for (int g = 0; set != null && g < set.Count; g++) { gateMotion[g].Locked = set.Gates[g].Locked; board = board.With(g, gateMotion[g]); }
+            gates.Value = board;
             if (set != null) CloseBars(set);
             shownGates = null;   // The next frame shows the bars at the board's places at once.
         }
@@ -143,8 +179,9 @@ namespace BackroomsPvP
                     player.SetGateHoldOnServer(-1, GateAction.None, 0);
         }
 
-        // One physics step of the host. A holder keeps its gate only while it still wishes it; a free gate that a player
-        // wishes begins; a held gate steps; every other gate falls if it was let go, never onto a body in its opening.
+        // One physics step of the host. A holder keeps its gate only while it still wishes it, and a key in the lock only while
+        // the hand reaches it; a free gate that a player wishes begins; a held gate steps; every other gate falls if it was let
+        // go, never onto a body in its opening.
         private void StepGatesOnServer(float dt)
         {
             var set = GateSet;
@@ -175,11 +212,15 @@ namespace BackroomsPvP
                 busy |= wish >= 0;
             }
             if (!busy) return;   // Nobody is at a gate and none moves: nothing to do in this step.
+            var board = gates.Value;
             for (int g = 0; g < count; g++)
             {
                 if (gateAction[g] == GateAction.None) continue;
                 int holder = GatePlayer(gateHolder[g]);
-                if (holder >= 0 && gateWishes[holder] == g) continue;
+                bool turns = gateAction[g] == GateAction.Unlock;
+                if (holder >= 0 && gateWishes[holder] == g &&
+                    (!turns || gateKeys.Value.Find(gateHolder[g], g + 1) >= 0 && set.LockInReach(g, gatePlayers[holder].transform.position))) continue;
+                if (turns) TakeKeyOutOnServer(gateHolder[g], g);
                 bool lifted = gateAction[g] == GateAction.Lift;
                 gateMotion[g].LetGo(gateAction[g]);
                 gateAction[g] = GateAction.None; gateHolder[g] = NoHolder;
@@ -193,25 +234,47 @@ namespace BackroomsPvP
             {
                 int g = gateWishes[p];
                 if (g < 0 || gateAction[g] != GateAction.None) continue;
-                var action = gateMotion[g].Begin(IsMonster(gatePlayers[p]), out float holdTime);
+                ulong client = gatePlayers[p].OwnerClientId; var feet = gatePlayers[p].transform.position; bool monster = IsMonster(gatePlayers[p]);
+                var action = gateMotion[g].Begin(monster, !monster && gateKeys.Value.Find(client, 0) >= 0 && set.LockInReach(g, feet), out float holdTime);
                 if (action == GateAction.None) continue;
                 FreeGateDropperOnServer(g, p);
-                gateAction[g] = action; gateHolder[g] = gatePlayers[p].OwnerClientId; gateHoldTime[g] = holdTime; gatesUsed = true;
+                gateAction[g] = action; gateHolder[g] = client; gateHoldTime[g] = holdTime; gatesUsed = true;
+                if (action != GateAction.Unlock) continue;
+                PutKeyInLockOnServer(client, g);
+                board = board.WithKey(g, set.InFront(g, feet));
             }
             bool moved = false, bodiesRead = false;
             gatesMoving = false;
-            var board = gates.Value;
             for (int g = 0; g < count; g++)
             {
                 if (gateAction[g] != GateAction.None)
                 {
                     var holder = gatePlayers[GatePlayer(gateHolder[g])];
-                    // A cursed hand lifts at half speed (Docs/StonePuzzlePlan.md, the curse).
-                    bool slow = gateAction[g] == GateAction.Lift && holder.CursedOnServer;
-                    bool done = gateMotion[g].Hold(gateAction[g], IsMonster(holder), ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt);
+                    var action = gateAction[g]; bool monster = IsMonster(holder); int punches = gateMotion[g].Punches;
+                    // A cursed hand lifts and turns a key at half speed (Docs/StonePuzzlePlan.md, the curse).
+                    bool slow = (action == GateAction.Lift || action == GateAction.Unlock) && holder.CursedOnServer;
+                    bool done = gateMotion[g].Hold(action, monster, ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt);
+                    if (gateMotion[g].Punches > punches)
+                    {
+                        // The bars bow away from the first punch; the next ones bend them on.
+                        if (punches == 0) board = board.WithBow(g, !set.InFront(g, holder.transform.position));
+                        SoundGateOnServer(set, g, GateSound.Punch);
+                    }
+                    if (done && action == GateAction.Unlock)
+                    {
+                        // The lock box falls off with the key in it, and the same hold of E goes on into the lift. There is no free
+                        // step in between: nobody else gets the gate now.
+                        UseKeyOnServer(gateHolder[g], g);
+                        SoundGateOnServer(set, g, GateSound.Lock);
+                        gateAction[g] = gateMotion[g].Begin(false, false, out gateHoldTime[g]);
+                        done = false;
+                    }
                     holder.SetGateHoldOnServer(g, gateAction[g], gateHoldTime[g], slow);
                     if (done)
                     {
+                        // Survivors are loud at a gate, and the monster's one-handed lift is quiet (decision 136).
+                        if (action == GateAction.Lift && !monster) SoundGateOnServer(set, g, GateSound.Latch);
+                        if (action == GateAction.Break) { set.Apply(g, 0, true); moved = true; SoundGateOnServer(set, g, GateSound.Break); }
                         holder.EndGateHoldOnServer();
                         gateAction[g] = GateAction.None; gateHolder[g] = NoHolder;
                     }
@@ -227,15 +290,20 @@ namespace BackroomsPvP
                     gateMotion[g].Tick(set.RestOnBody(g, gateBodies), dt);
                     // Down, or stopped over a body: the hand that let it go is free.
                     if (!gateMotion[g].Falling || gateMotion[g].Speed == 0) FreeGateDropperOnServer(g, -1);
+                    if (gateMotion[g].Banged) SoundGateOnServer(set, g, GateSound.Shut);
                 }
                 gatesMoving |= gateAction[g] != GateAction.None || gateMotion[g].Falling;
                 float lift = gateMotion[g].Lift;
-                if (Mathf.Abs(set.StopsLift(g) - GateRules.ClampLift(lift)) > 0.00001f) { set.Apply(g, lift); moved = true; }
-                board = board.With(g, lift, gateMotion[g].Open);
+                if (Mathf.Abs(set.StopsLift(g) - GateRules.ClampLift(lift)) > 0.00001f) { set.Apply(g, lift, gateMotion[g].Broken); moved = true; }
+                board = board.With(g, gateMotion[g], gateAction[g] == GateAction.Unlock ? gateHoldTime[g] / GateRules.UnlockSeconds : 0);
             }
             if (moved) Physics.SyncTransforms();
             if (!board.Equals(gates.Value)) gates.Value = board;
         }
+
+#if UNITY_EDITOR || DEBUG
+        internal GateView TestGateView => gateView;
+#endif
 
         private int GatePlayer(ulong client)
         {
@@ -245,25 +313,41 @@ namespace BackroomsPvP
 
         private bool IsMonster(LanPlayer player) => AssignedRole(player.OwnerClientId) == VoiceRole.Monster;
 
-        // Every computer, every frame: the bars glide to where the host has the gate. A client also moves its own stops, so
-        // that its own view line meets the bars where they are. A floor that has just come into view shows them at once.
+        // Every computer, every frame: the bars glide to where the host has the gate, bend at a punch and tremble from it. A
+        // client also moves its own stops, so that its own view line meets the bars where they are. A floor that has just come
+        // into view shows every gate at once, as the board has it.
         private void UpdateGateViews()
         {
             var set = IsSpawned ? GateSet : null;
-            if (set == null) { shownGates = null; return; }
+            if (set == null) { if (shownGates != null || gateView != null) ShowGateSet(null); return; }
             bool fresh = set != shownGates;
-            shownGates = set;
+            if (fresh) ShowGateSet(set);
+            var board = gates.Value;
             float glide = 1 - Mathf.Exp(-40 * Time.deltaTime);
             bool moved = false;
             for (int g = 0; g < set.Count; g++)
             {
-                float to = IsServer ? Mathf.Min(gateMotion[g].Lift, 1) : gates.Value.Lift(g);
+                float to = IsServer ? Mathf.Min(gateMotion[g].Lift, 1) : board.Lift(g);
                 float now = fresh || Mathf.Abs(gateShown[g] - to) < 0.0005f ? to : Mathf.Lerp(gateShown[g], to, glide);
                 gateShown[g] = now;
-                if (Mathf.Abs(set.BarsLift(g) - now) > 0.00001f) set.Show(g, now);
-                if (!IsServer && Mathf.Abs(set.StopsLift(g) - now) > 0.00001f) { set.Apply(g, now); moved = true; }
+                int bend = board.Bend(g), look = bend | (board.Broken(g) ? 4 : 0) | (board.BowsToFront(g) ? 8 : 0);
+                bool changed = fresh || look != gateLook[g];
+                if (fresh) gateShake[g] = 0; else if (bend > (gateLook[g] & 3)) gateShake[g] = GateRules.ShakeSeconds;
+                gateLook[g] = look;
+                bool shakes = gateShake[g] > 0;
+                if (shakes) gateShake[g] = Mathf.Max(0, gateShake[g] - Time.deltaTime);
+                if (changed || shakes || Mathf.Abs(set.BarsLift(g) - now) > 0.00001f)
+                    set.Show(g, now, bend, board.Broken(g), board.BowsToFront(g), GateTremble(gateShake[g]));
+                if (!IsServer && (changed || Mathf.Abs(set.StopsLift(g) - now) > 0.00001f)) { set.Apply(g, now, board.Broken(g)); moved = true; }
             }
             if (moved) Physics.SyncTransforms();
+        }
+
+        // The bars tremble from a punch, less and less. left: the seconds until they are still.
+        private static Vector3 GateTremble(float left)
+        {
+            float far = GateRules.ShakeMetres * left / GateRules.ShakeSeconds;
+            return new Vector3(Mathf.Sin(97 * left) * far, Mathf.Sin(131 * left + 1) * far / 2, Mathf.Sin(61 * left + 2) * far / 2);
         }
     }
 }

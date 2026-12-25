@@ -65,11 +65,15 @@ namespace BackroomsPvP
             sender.ClientId != recipient.ClientId && IsSpeakingSurvivor(sender) && sender.LifeState == VoiceLifeState.Free && HearsAtPipe(recipient, mouth);
 
         // What sounds at the opening of a pipe, a voice or a knock, is for everybody alive near it, in whatever sector they stand.
-        public static bool HearsAtPipe(VoiceParticipant listener, Vector3 mouth)
+        public static bool HearsAtPipe(VoiceParticipant listener, Vector3 mouth) => HearsAt(listener, mouth, StoneRules.PipeHears);
+
+        // A sound at a place, for everybody alive within that many metres of it, in whatever sector they stand. A height does not
+        // count.
+        public static bool HearsAt(VoiceParticipant listener, Vector3 at, float metres)
         {
-            if (!CanHear(listener) || !Finite(mouth) || !Finite(listener.Position)) return false;
-            float x = listener.Position.x - mouth.x, z = listener.Position.z - mouth.z;
-            return x * x + z * z <= StoneRules.PipeHears * StoneRules.PipeHears;
+            if (!CanHear(listener) || !Finite(at) || !Finite(listener.Position) || !Finite(metres) || metres <= 0) return false;
+            float x = listener.Position.x - at.x, z = listener.Position.z - at.z;
+            return x * x + z * z <= metres * metres;
         }
 
         private static bool CanHear(VoiceParticipant participant) => IsSpeakingSurvivor(participant) ||

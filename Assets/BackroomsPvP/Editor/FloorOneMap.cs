@@ -261,11 +261,22 @@ namespace BackroomsPvP.Editor
             return (foot, new Vector3(-side.x, 0, -side.y));
         }
 
-        // The item places a survivor reaches from the start without the card and without a key.
-        internal List<Spot> OpenItems()
+        // The item places a survivor reaches from the start without the card and without a key, and how long the walk is.
+        internal List<Spot> OpenItems() => OpenWalks().Select(w => w.spot).ToList();
+
+        private List<(Spot spot, float walk)> openWalks;
+        internal List<(Spot spot, float walk)> OpenWalks()
         {
-            var start = Middle("Start");
-            return items.Where(i => i.n == "Item" && Way(start, new Vector3(i.at[0], 0, i.at[1]), false, true).Count > 0).ToList();
+            if (openWalks != null) return openWalks;
+            var start = Middle("Start"); var found = new List<(Spot, float)>();
+            foreach (var item in items.Where(i => i.n == "Item"))
+            {
+                var way = Way(start, new Vector3(item.at[0], 0, item.at[1]), false, true);
+                float walk = 0;
+                for (int i = 1; i < way.Count; i++) walk += Vector3.Distance(way[i - 1], way[i]);
+                if (way.Count > 0) found.Add((item, walk));
+            }
+            return openWalks = found;
         }
 
         private static Vector2Int Nearest(IEnumerable<Vector2Int> cells, Vector3 point) =>

@@ -43,8 +43,8 @@ namespace BackroomsPvP.Editor
         }
 
         // Which pieces a build gets (Docs/NewFloorPlan.md, step 1a). The test floor walks alone with its card doors, working
-        // gates, marks, things and puzzle. The game gets the shell that the game's own objects go into later: the 20
-        // unlocked gates that players lift and pull down (FloorGateSet), and the six locked ones standing closed.
+        // gates, marks, things and puzzle. The game gets the shell that the game's own objects go into later, with all 26
+        // gates and the gate keys in one FloorGateSet.
         internal enum Shell { TestFloor, Game }
         internal const string GameRootName = "New Floor 1";
 
@@ -171,12 +171,17 @@ namespace BackroomsPvP.Editor
             }
             (Look plus, Look minus, Look under) PieceLooks(float[] r) => (SideLook(r, 1), SideLook(r, -1), LookOf(map.RoomAt(FloorOneMap.CellAt(Mid(r)))));
             Vector3 Mid(float[] r) => new Vector3((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2);
+            // In the game the locked gates come last, so the others keep the numbers they had before there were locks.
             var working = new List<FloorGateSet.Gate>();
-            foreach (var bar in map.bars)
+            foreach (var bar in test ? map.bars : map.bars.OrderBy(b => b.locked).ToArray())
                 if (test) BuildGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
-                else if (bar.locked) BuildClosedGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r)));
                 else working.Add(BuildWorkingGate(map, gates, bar, PieceLooks(bar.r), Dark(Mid(bar.r))));
-            if (!test) gates.gameObject.AddComponent<FloorGateSet>().Gates = working.ToArray();
+            if (!test)
+            {
+                var set = gates.gameObject.AddComponent<FloorGateSet>();
+                set.Gates = working.ToArray();
+                BuildGateKeys(map, gates, set);
+            }
             // Open doorways (Bora 2026-12-19): only the wall piece above 2.4 m, no frame; the sides of the opening are plain wall.
             foreach (var doorway in map.doorways) BuildOpening(map, doorways, doorway.n, doorway.r, PieceLooks(doorway.r), Dark(Mid(doorway.r)), false);
             // The game has no card doors (decision 130). Their drawn openings are plain doorways there, like the open doorways:
@@ -319,32 +324,17 @@ namespace BackroomsPvP.Editor
             bent.SetActive(false);
         }
 
-        // The game's locked gate: standing closed, with one box across the opening on the default layer, so hits and E stop
-        // there; the bars themselves stay on the Ignore Raycast layer. Nobody breaks it yet, so its bent bars stay out of the
-        // saved floor (each is a large mesh).
-        private static void BuildClosedGate(FloorOneMap map, Transform parent, FloorOneMap.Bar bar, (Look plus, Look minus, Look under) looks, bool dark)
-        {
-            BuildGate(map, parent, bar, looks, dark);
-            var gate = parent.GetChild(parent.childCount - 1);
-            var bars = gate.Find("Bars");
-            foreach (var hidden in new[] { gate.Find("Bent") }.Concat(Enumerable.Range(1, FloorDraftWalker.BreakJolts).Select(k => bars.Find("Bend " + k))))
-                Object.DestroyImmediate(hidden.gameObject);
-            float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = FloorDraftWalker.GateHeight;
-            var blocker = new GameObject("Blocker");
-            blocker.transform.SetParent(gate, false);
-            var stop = blocker.AddComponent<BoxCollider>();
-            stop.center = new Vector3(0, h / 2, 0); stop.size = new Vector3(width, h, 0.1f);
-        }
-
-        // The game's gate that players lift and pull down: the frame and wall piece, the bars as a picture (no lock boxes and no
-        // bent bars: nobody locks or breaks it), and beside them what stops: one collider per bar for bodies, on the Ignore
-        // Raycast layer, and one box across the opening on the default layer, so nothing reaches between closed bars (decision
-        // 131). The host lifts the stops, each computer the picture. The answer is the gate as the floor's gate set lists it.
+        // The game's gate: the frame and wall piece, the bars as a picture, and beside them what stops: one collider per bar for
+        // bodies, on the Ignore Raycast layer, and one box across the opening on the default layer, so nothing reaches between
+        // closed bars (decision 131). The host lifts the stops, each computer the picture. A locked gate also has a lock box on
+        // both sides, which falls off when it opens, and the pictures of its bent and broken bars. The answer is the gate as the
+        // floor's gate set lists it.
         private static FloorGateSet.Gate BuildWorkingGate(FloorOneMap map, Transform parent, FloorOneMap.Bar bar, (Look plus, Look minus, Look under) looks, bool dark)
         {
             var gate = BuildOpening(map, parent, bar.n, bar.r, looks, dark, true);
             float width = FloorOneMap.AlongX(bar.r) ? bar.r[2] - bar.r[0] : bar.r[3] - bar.r[1], h = GateRules.Height;
-            var bars = Show(gate, "Bars", Bars(width, 0), GateMaterial("Iron bars", new Color(0.24f, 0.24f, 0.25f), 0.55f, dark));
+            var iron = GateMaterial("Iron bars", new Color(0.24f, 0.24f, 0.25f), 0.55f, dark);
+            var bars = Show(gate, "Bars", Bars(width, 0), iron);
             var stops = new GameObject("Stops");
             stops.transform.SetParent(gate, false);
             stops.layer = BodyOnlyLayer;
@@ -358,12 +348,56 @@ namespace BackroomsPvP.Editor
             blocker.transform.SetParent(stops.transform, false);
             var across = blocker.AddComponent<BoxCollider>();
             across.center = new Vector3(0, h / 2, 0); across.size = new Vector3(width, h, 0.1f);
-            return new FloorGateSet.Gate
+            var listed = new FloorGateSet.Gate
             {
-                Name = bar.n, Bars = bars.transform, Stops = stops.transform,
+                Name = bar.n, Bars = bars.transform, Stops = stops.transform, Locked = bar.locked, Bends = new Transform[0],
                 Centre = new Vector3((bar.r[0] + bar.r[2]) / 2, h / 2, (bar.r[1] + bar.r[3]) / 2), Size = new Vector3(bar.r[2] - bar.r[0], h, bar.r[3] - bar.r[1]),
             };
+            if (!bar.locked) return listed;
+            listed.Bends = Enumerable.Range(1, GateRules.Punches)
+                .Select(k => Hidden(Show(bars.transform, "Bend " + k, Bars(width, (float)k / (GateRules.Punches + 1)), iron)).transform).ToArray();
+            listed.Bent = Hidden(Show(gate, "Bent", Bars(width, 1), iron)).transform;
+            listed.Locks = new GameObject("Locks").transform;
+            listed.Locks.SetParent(gate, false);
+            foreach (float s in new[] { 1f, -1f })
+            {
+                var box = Show(listed.Locks, s > 0 ? "Lock front" : "Lock back", LockBox(), GateMaterial("Lock box", new Color(0.62f, 0.12f, 0.07f), 0.9f, dark), GateMaterial("Keyhole", new Color(0.05f, 0.05f, 0.05f), 0, dark));
+                box.transform.localPosition = new Vector3(width / 2 - FloorGateSet.LockFromEnd, FloorGateSet.LockHeight, s * 0.055f);
+                box.transform.localRotation = s > 0 ? Quaternion.identity : Quaternion.Euler(0, 180, 0);     // its keyhole to the player
+            }
+            return listed;
         }
+
+        // The gate keys of a round, hidden until they lie somewhere, and where they may lie (decision 136): in the item places
+        // that are a walk from the start, with the sector of their room. A key lies along its own z with the bit in front; its
+        // origin is where the shaft goes into a lock.
+        private static void BuildGateKeys(FloorOneMap map, Transform gates, FloorGateSet set)
+        {
+            var teal = GateMaterial("Gate key", new Color(0.05f, 0.8f, 0.7f), 0.6f, false);
+            set.Keys = Enumerable.Range(0, GateRules.Keys).Select(k => Hidden(Show(gates, "Gate key " + k, KeyMesh(), teal)).transform).ToArray();
+            var owner = NewFloorOneAssets.SectorOwners(map);
+            set.KeySectors = map.OpenWalks().Select(w => w.walk <= NewFloorOneAssets.KeyWalk ? (byte)0 :
+                (byte)owner[map.RoomAt(FloorOneMap.CellAt(new Vector3(w.spot.at[0], 0, w.spot.at[1]))).n]).ToArray();
+        }
+
+        private static Mesh LockBox() => GateMesh("Lock box", () =>
+        {
+            var parts = new MeshParts(2);
+            parts.Box(Vector3.zero, new Vector3(0.14f, 0.18f, 0.06f));
+            foreach (var (low, high, half) in new[] { (-0.035f, 0.012f, 0.008f), (0.004f, 0.036f, 0.016f) })     // the slot and the round part over it
+                parts.Quad(1, new Vector3(-half, low, 0.031f), new Vector3(half, low, 0.031f), new Vector3(half, high, 0.031f), new Vector3(-half, high, 0.031f), Vector3.forward, v => Vector2.zero);
+            return parts;
+        });
+
+        private static Mesh KeyMesh() => GateMesh("Gate key", () =>
+        {
+            var parts = new MeshParts(1);
+            parts.Beam(new Vector3(0, 0, -0.11f), new Vector3(0, 0, 0.05f), 0.022f);
+            parts.Box(new Vector3(0.024f, 0, 0.012f), new Vector3(0.03f, 0.014f, 0.014f)); parts.Box(new Vector3(0.029f, 0, 0.04f), new Vector3(0.04f, 0.014f, 0.016f));
+            Vector3 Ring(int i) => new Vector3(Mathf.Sin(i * Mathf.PI / 4) * 0.045f, 0, -0.155f + Mathf.Cos(i * Mathf.PI / 4) * 0.045f);
+            for (int i = 0; i < 8; i++) parts.Beam(Ring(i), Ring(i + 1), 0.018f);
+            return parts;
+        });
 
         // An opening: the wall piece from 2.4 m up to the highest ceiling over the opening (a body stop on the Ignore Raycast
         // layer) and, for a gate, its frame: two posts and a beam at 2.4 m. Local x along the opening's width, z across.
@@ -422,6 +456,13 @@ namespace BackroomsPvP.Editor
         private const float BracketRise = 0.14f;
         private static readonly float[] CrossBars = { 0.25f, 2.25f };
         private static readonly Dictionary<string, Material> gateMaterials = new Dictionary<string, Material>();
+        // The meshes that gates of one width share: the bars at each bend are large.
+        private static readonly Dictionary<string, Mesh> gateMeshes = new Dictionary<string, Mesh>();
+        private static Mesh GateMesh(string name, Func<MeshParts> build)
+        {
+            if (!gateMeshes.TryGetValue(name, out var mesh) || mesh == null) gateMeshes[name] = mesh = build().ToMesh(name);
+            return mesh;
+        }
         private static Material GateMaterial(string name, Color colour, float glow, bool dark)
         {
             string key = name + (dark ? " dark" : "");
@@ -432,7 +473,11 @@ namespace BackroomsPvP.Editor
         // The bars at a bend from 0 (straight) to 1 (broken open by the monster: the bars of the middle 1.1 m torn from the
         // bottom rail and pushed aside and outward, still held by the top rail; the bottom rail broken in the middle). Between,
         // after each of the monster's jolts: the middle bars bowed outward and a little apart, the bottom rail bent with them.
-        private static Mesh Bars(float width, float bend)
+        private static Mesh Bars(float width, float bend) =>
+            GateMesh((bend >= 1 ? "Bent bars " : bend > 0 ? "Bending bars " + bend.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) + " " : "Bars ") +
+                width.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture), () => BarParts(width, bend));
+
+        private static MeshParts BarParts(float width, float bend)
         {
             var parts = new MeshParts(1);
             float h = FloorDraftWalker.GateHeight, hole = 0.55f;
@@ -471,7 +516,7 @@ namespace BackroomsPvP.Editor
                     parts.Beam(new Vector3(s * (width / 2 - 0.01f), CrossBars[0], 0), new Vector3(s * (hole + 0.1f), CrossBars[0], 0), 0.04f);
                     parts.Beam(new Vector3(s * (hole + 0.1f), CrossBars[0], 0), new Vector3(s * (hole - 0.1f), CrossBars[0] + 0.12f, 0.28f), 0.04f);
                 }
-            return parts.ToMesh(broken ? "Bent bars" : bend > 0 ? "Bending bars" : "Bars");
+            return parts;
         }
 
         // The drawn floor's ceilings as few rectangles: cells grouped by height, grown along x, then along z.
@@ -615,8 +660,8 @@ namespace BackroomsPvP.Editor
         // Materials of the road landmarks, made once per build and per dark or lit road.
         private static readonly Dictionary<string, Material> roadMaterials = new Dictionary<string, Material>();
 
-        // Forgets the materials and the box kept between builds, after the builds' meshes and materials were removed or saved.
-        internal static void Forget() { gateMaterials.Clear(); roadMaterials.Clear(); box = null; }
+        // Forgets the materials, the shared meshes and the box kept between builds, after the builds' meshes and materials were removed or saved.
+        internal static void Forget() { gateMaterials.Clear(); gateMeshes.Clear(); roadMaterials.Clear(); box = null; }
 
         private static Material RoadMaterial(string name, Color colour, float glow, bool dark)
         {

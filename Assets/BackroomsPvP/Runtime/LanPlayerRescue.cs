@@ -18,6 +18,7 @@ namespace BackroomsPvP
         private void ReadRescueInput(out ulong target, out uint epoch)
         {
             target = ulong.MaxValue; epoch = 0;
+            if (GateAtHand >= 0) return;      // hands at a gate stay there
             LanPlayer prisoner = null;
             bool held = Application.isFocused && Cursor.lockState == CursorLockMode.Locked &&
                 Keyboard.current != null && Keyboard.current.eKey.isPressed;

@@ -18,7 +18,7 @@ namespace BackroomsPvP
         private StonePipesView stonePipes;
 
         // Host: a fist on an end of a pipe. It rings there and at the other end, for everybody alive near one of them, whoever
-        // knocked. Nothing says who that was, except to a tester who has just used the test key L.
+        // knocked. Nothing says who that was. After the test key L the host's own window says who heard it (NoteHostKnock).
         internal void KnockOnServer(LanPlayer player, PipeMouth end, Ray view)
         {
             var set = StoneSetShown;

@@ -66,7 +66,7 @@ namespace BackroomsPvP
             switch (command)
             {
                 case "floor-start":
-                    monsterSlot = 0; targetSlot = 1;
+                    monsterSlot = 0; targetSlot = 1; ForgetGates();
                     if (!acted && slot == 0)
                     {
                         acted = true;
@@ -208,7 +208,7 @@ namespace BackroomsPvP
                     if (at > jumpStep && at < jumps) Require(Run.TryHostJump(To(at)), "the host jumps to " + RoomTestRun.HostJumpNames[(int)To(at)]);
                     jumpStep = at;
                     if (at < jumps) return true;
-                    // P shows the answer, until the round ends: floor-start looks.
+                    // P shows the answer. L takes it off again in pipe-friend, which switches it on once more for the next floor-start.
                     Run.SwitchHostAnswer(); Require(Run.HostJumpHelp.Contains("Answer: "), "P shows the answer: " + Run.HostJumpHelp);
                     break;
                 }
@@ -353,8 +353,8 @@ namespace BackroomsPvP
                             Require(Vector3.Distance(placement.Target.position, placement.Pose.position) < 0.001f &&
                                 Quaternion.Angle(placement.Target.rotation, placement.Pose.rotation) < 0.05f,
                                 "the late join has " + placement.Target.name + " at its new-floor place");
-                        // The gates as the host has them: the one the monster left open stands open, the others closed.
-                        RequireGates(floor, 0);
+                        // The gates as the host has them: one that somebody left open stands open, the others closed.
+                        RequireGates(floor);
                     }
                     break;
                 }

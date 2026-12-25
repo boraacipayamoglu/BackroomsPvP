@@ -11,15 +11,17 @@ namespace BackroomsPvP
 
         private const int Rate = 22050;
         private static AudioClip growl, footstep, alarm, knock;
+        private static readonly AudioClip[] ofGates = new AudioClip[6];      // by GateSound
 
         // With another sound device, such as a headset that is put in, Unity forgets every clip that was made in code: the next
-        // growl, step, alarm or knock needs a new one.
+        // growl, step, alarm, knock or gate needs a new one.
         static ChaseSounds() => AudioSettings.OnAudioConfigurationChanged += _ =>
         {
-            foreach (var clip in new[] { growl, footstep, alarm, knock })
-                if (clip == null) continue; else if (Application.isPlaying) Object.Destroy(clip); else Object.DestroyImmediate(clip);
-            growl = footstep = alarm = knock = null;
+            foreach (var clip in new[] { growl, footstep, alarm, knock }) Forget(clip);
+            foreach (var clip in ofGates) Forget(clip);
+            growl = footstep = alarm = knock = null; System.Array.Clear(ofGates, 0, ofGates.Length);
         };
+        private static void Forget(AudioClip clip) { if (clip == null) return; if (Application.isPlaying) Object.Destroy(clip); else Object.DestroyImmediate(clip); }
 
         // 0.35 s of low, rough noise that swells and fades.
         public static AudioClip Growl => growl != null ? growl : growl = Make("Chase growl", 0.35f, 9701, 0.04f, 0.9f, t => Mathf.Sin(Mathf.PI * t));
@@ -54,29 +56,53 @@ namespace BackroomsPvP
 
         // 0.7 s of struck metal, for a fist on a pipe (decision 135): five tones, the high ones fade first, after the short click of
         // the knuckles.
-        public static AudioClip Knock
+        public static AudioClip Knock => knock != null ? knock : knock = Struck("Pipe knock", 0.7f, 2718,
+            new[] { 310, 742, 1190, 1870, 2560f }, new[] { 1, 0.75f, 0.55f, 0.35f, 0.25f }, new[] { 6, 8, 11, 15, 20f }, 900, (0, 1));
+
+        // The heavy iron gates (decision 136); first sounds. A latch that clunks, a gate that bangs shut and settles, a lock that clicks
+        // open and whose box is on the floor half a second later, a fist on the bars, and the bars that give.
+        public static AudioClip OfGate(GateSound sound)
         {
-            get
+            ref var clip = ref ofGates[(int)sound];
+            if (clip == null) clip = sound switch
             {
-                if (knock != null) return knock;
-                const float seconds = 0.7f;
-                float[] tones = { 310, 742, 1190, 1870, 2560 }, loud = { 1, 0.75f, 0.55f, 0.35f, 0.25f }, fade = { 6, 8, 11, 15, 20 };
-                int count = Mathf.RoundToInt(seconds * Rate);
-                var samples = new float[count];
-                var random = new System.Random(2718);
-                float peak = 0;
-                for (int i = 0; i < count; i++)
+                GateSound.Latch => Struck("Gate latch", 0.45f, 3141, new[] { 95, 240, 560, 1130f }, new[] { 1, 0.8f, 0.5f, 0.3f }, new[] { 14, 18, 26, 38f }, 120, (0, 1), (0.07f, 0.6f)),
+                GateSound.Shut => Struck("Gate bang", 1, 1618, new[] { 62, 148, 331, 705, 1420f }, new[] { 1, 0.9f, 0.7f, 0.5f, 0.3f }, new[] { 5, 7, 9, 13, 20f }, 40, (0, 1), (0.09f, 0.35f), (0.17f, 0.2f)),
+                GateSound.Lock => Struck("Gate lock", 0.8f, 5772, new[] { 420, 980, 1740, 2900f }, new[] { 0.8f, 1, 0.6f, 0.4f }, new[] { 22, 28, 36, 48f }, 200, (0, 0.6f), (0.47f, 1), (0.58f, 0.4f)),
+                GateSound.Punch => Struck("Gate punch", 0.6f, 1414, new[] { 70, 175, 390, 860f }, new[] { 1, 0.9f, 0.6f, 0.35f }, new[] { 9, 11, 15, 22f }, 60, (0, 1)),
+                GateSound.Break => Struck("Gate break", 1.4f, 1732, new[] { 55, 130, 290, 640, 1210, 2100f }, new[] { 1, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, new[] { 4, 5, 7, 9, 13, 18f }, 50,
+                    (0, 1), (0.12f, 0.7f), (0.27f, 0.8f), (0.45f, 0.4f)),
+                _ => throw new System.ArgumentOutOfRangeException(nameof(sound)),
+            };
+            return clip;
+        }
+
+        // Struck metal: tones that each fade at their own rate, after a burst of noise that fades at `click`. hits: when it is struck,
+        // and how hard.
+        private static AudioClip Struck(string name, float seconds, int seed, float[] tones, float[] loud, float[] fade, float click, params (float At, float Hard)[] hits)
+        {
+            int count = Mathf.RoundToInt(seconds * Rate);
+            var samples = new float[count];
+            var random = new System.Random(seed);
+            float peak = 0;
+            for (int i = 0; i < count; i++)
+            {
+                float t = i / (float)Rate, noise = (float)random.NextDouble() * 2 - 1, all = 0;
+                foreach (var hit in hits)
                 {
-                    float t = i / (float)Rate, sum = ((float)random.NextDouble() * 2 - 1) * Mathf.Exp(-900 * t);
-                    for (int tone = 0; tone < tones.Length; tone++) sum += loud[tone] * Mathf.Exp(-fade[tone] * t) * Mathf.Sin(2 * Mathf.PI * tones[tone] * t);
-                    samples[i] = sum * Mathf.Clamp01((seconds - t) * 20);
-                    peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
+                    float since = t - hit.At;
+                    if (since < 0) continue;
+                    float sum = noise * Mathf.Exp(-click * since);
+                    for (int tone = 0; tone < tones.Length; tone++) sum += loud[tone] * Mathf.Exp(-fade[tone] * since) * Mathf.Sin(2 * Mathf.PI * tones[tone] * since);
+                    all += hit.Hard * sum;
                 }
-                for (int i = 0; i < count; i++) samples[i] *= 0.9f / peak;
-                knock = AudioClip.Create("Pipe knock", count, 1, Rate, false);
-                knock.SetData(samples, 0);
-                return knock;
+                samples[i] = all * Mathf.Clamp01((seconds - t) * 20);
+                peak = Mathf.Max(peak, Mathf.Abs(samples[i]));
             }
+            for (int i = 0; i < count; i++) samples[i] *= 0.9f / peak;
+            var clip = AudioClip.Create(name, count, 1, Rate, false);
+            clip.SetData(samples, 0);
+            return clip;
         }
 
         // Noise through a one-pole low-pass filter. A smaller smoothing value gives a lower sound.

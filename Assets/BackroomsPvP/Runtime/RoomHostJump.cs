@@ -17,6 +17,7 @@ namespace BackroomsPvP
             { Key.Digit1, Key.Digit2, Key.Digit3, Key.Digit4, Key.Digit5, Key.Digit6, Key.Digit7, Key.Digit8, Key.Digit0, Key.Digit9 };
         private const float HostJumpEye = 1.6f;
         private int hostJumpCamera = -1, hostJumpStone = -1;
+        private int hostKey = -1, hostLock = -1;      // K: the last gate key, and the last side of a locked gate (two for each gate)
         private PipeMouth hostPipe;
         private bool hostAtPipes;            // L was the last of the jump keys
         private Vector3 hostPipeBody;
@@ -31,7 +32,7 @@ namespace BackroomsPvP
                 string answer = HostStoneAnswer, note = hostJumpNote.Length > 0 && (answer == null || !hostAtPipes) ? "\n" + hostJumpNote : "";
                 return (answer ?? (hostAtPipes ? "Test keys: L the next end of a pipe, the others as before" :
                     "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
-                    (StoneSetShown != null ? "\n9 stone puzzle, P its answer, L two ends of a pipe" : ""))) + note;
+                    (StoneSetShown != null ? "\n9 stone puzzle, P answer, L pipe ends, K gate keys" : ""))) + note;
             }
         }
 
@@ -56,6 +57,7 @@ namespace BackroomsPvP
                 if (keyboard[HostJumpKeyList[i]].wasPressedThisFrame) TryHostJump((HostJump)i);
             if (keyboard.pKey.wasPressedThisFrame) SwitchHostAnswer();
             if (keyboard.lKey.wasPressedThisFrame) TryHostPipe();
+            if (keyboard.kKey.wasPressedThisFrame) TryHostKey();
         }
 
         public void SwitchHostAnswer() => hostStoneAnswer = !hostStoneAnswer;
@@ -118,6 +120,47 @@ namespace BackroomsPvP
             return true;
         }
 
+        // K (decision 136): a survivor without a gate key goes to the next one that lies somewhere. With a key, or as the monster, the
+        // host goes to the next locked gate: first to one side of it, then to the other.
+        public bool TryHostKey()
+        {
+            hostAtPipes = false;
+            if (!HostJumpReady(out var player)) return false;
+            var set = GateSet; var keys = gateKeys.Value; Vector3 feet;
+            if (set == null || !keys.Active) { hostJumpNote = "No jump: this floor has no gate keys."; return false; }
+            for (int next = 1; !IsMonster(player) && keys.Of(player.OwnerClientId) == 0 && next <= GateRules.Keys; next++)
+            {
+                int key = (hostKey + next + GateRules.Keys) % GateRules.Keys;
+                if (!keys.Lies(key)) continue;
+                hostKey = key;
+                for (int turn = 0; turn < 8; turn++)
+                {
+                    feet = keys[key].At + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f;
+                    if (!HostJumpFree(ref feet) || !StoneSet.Clear(feet + Vector3.up * HostJumpEye, keys[key].At + Vector3.up * 0.1f)) continue;
+                    player.ResetForRunOnServer(feet); HostJumpFace(player, feet, keys[key].At);
+                    hostJumpNote = "Jumped to a gate key.";
+                    return true;
+                }
+                hostJumpNote = "No free place at a gate key.";
+                return false;
+            }
+            int sides = set.Count * 2;
+            for (int next = 1; next <= sides; next++)
+            {
+                int side = (hostLock + next + sides) % sides, gate = side / 2;
+                if (!gates.Value.Locked(gate)) continue;
+                hostLock = side;
+                Vector3 at = set.LockAt(gate), way = set.Gates[gate].Bars.parent.forward * (side % 2 == 0 ? 1 : -1);
+                feet = at + way * 0.9f;
+                if (!HostJumpFree(ref feet)) continue;
+                player.ResetForRunOnServer(feet); HostJumpFace(player, feet, at);
+                hostJumpNote = "Jumped to the locked gate " + set.Gates[gate].Name + (side % 2 == 0 ? ". K again: its other side." : ", the other side.");
+                return true;
+            }
+            hostJumpNote = "No jump: no gate is locked any more.";
+            return false;
+        }
+
         // Near enough to talk into the pipe and to knock on it.
         private static bool HostPipePlace(StoneSet set, in StoneBoard board, PipeMouth end, out Vector3 feet, out Vector3 mouth)
         {
@@ -156,7 +199,11 @@ namespace BackroomsPvP
         }
 
         // A new round or floor: the keys begin again, and nothing tells of the round before.
-        private void ForgetHostJumps() { hostJumpStone = -1; hostPipe = PipeMouth.None; hostAtPipes = hostStoneAnswer = false; hostJumpNote = ""; }
+        private void ForgetHostJumps()
+        {
+            hostJumpCamera = hostJumpStone = hostKey = hostLock = -1;
+            hostPipe = PipeMouth.None; hostAtPipes = hostStoneAnswer = false; hostJumpNote = "";
+        }
 
         // The place to stand for a jump and the thing to face there. A place with no thing to face keeps the view's direction.
         private bool HostJumpPlace(HostJump to, LanPlayer player, out Vector3 feet, out Vector3 look, out string name)

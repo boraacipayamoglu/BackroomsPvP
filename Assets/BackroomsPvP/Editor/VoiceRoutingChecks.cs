@@ -100,6 +100,17 @@ namespace BackroomsPvP.Editor
             foreach (var way in new[] { Vector3.right * 8.01f, new Vector3(6, 0, 6), new Vector3(float.NaN, 0, 0), new Vector3(0, 0, float.NegativeInfinity) })
                 Check("a ring not heard at " + way, VoiceRoutingPolicy.HearsAtPipe(Near(way), mouth), false, ref passed);
             Check("a ring at no place", VoiceRoutingPolicy.HearsAtPipe(Near(Vector3.zero), new Vector3(float.NaN, 1.45f, 40)), false, ref passed);
+            // A gate is heard by the same people, further away (decision 136).
+            foreach (float metres in new[] { GateRules.HeardMetres, GateRules.BreakHeardMetres })
+            {
+                for (int target = 0; target < 8; target++)
+                    Check("a gate for profile " + target + ", heard within " + metres + " m", VoiceRoutingPolicy.HearsAt(Profile(target, 100, 2), Vector3.up, metres), rings[target] == '1', ref passed);
+                foreach (var way in new[] { Vector3.right, Vector3.back, new Vector3(0.6f, 0, 0.8f) })
+                    foreach (var (at, heard) in new[] { (metres - 0.001f, true), (metres + 0.01f, false) })
+                        Check("a gate " + at + " m away towards " + way + ", heard within " + metres + " m", VoiceRoutingPolicy.HearsAt(Near(way * at), mouth, metres), heard, ref passed);
+            }
+            foreach (float metres in new[] { 0, -1, float.NaN, float.PositiveInfinity })
+                Check("a gate heard within " + metres + " m", VoiceRoutingPolicy.HearsAt(Near(Vector3.zero), mouth, metres), false, ref passed);
             Check("a pipe is not a channel of the direct voice", VoiceRoutingPolicy.CanReceive(speaker, Survivor(2, 2), VoiceChannel.Pipe), false, ref passed);
 
             Debug.Log("[BPVP-VOICE-POLICY] PASS checks=" + passed +

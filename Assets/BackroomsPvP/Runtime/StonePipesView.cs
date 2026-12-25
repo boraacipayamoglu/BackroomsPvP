@@ -14,7 +14,7 @@ namespace BackroomsPvP
         private const float RimAt = -0.265f, RimRadius = 0.095f;
         // The fist comes from below the picture, at half its size and distance like the hand of StoneRoomsView.
         private static readonly Vector3 InView = new Vector3(-0.34f, -0.5f, 0.5f); private const float ViewSize = 0.5f;
-        private static readonly Color BeastSkin = new Color(0.1f, 0.085f, 0.08f), BeastSleeve = new Color(0.05f, 0.045f, 0.045f);
+        internal static readonly Color BeastSkin = new Color(0.1f, 0.085f, 0.08f), BeastSleeve = new Color(0.05f, 0.045f, 0.045f);
 
         private sealed class End
         {
