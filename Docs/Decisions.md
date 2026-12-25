@@ -1058,3 +1058,11 @@ The other rules come from the test floor, which Bora has tried (decisions 102 to
 Claude chose the details that nobody had decided. The [build plan](NewFloorMovingBuildPlan.md) lists them under "Claude's rulings", and Bora judges them in the try. The largest one: the desks of Offices, the beds of the Dark Ward and the south counter of the Wash Block get narrower. As they were drawn, a survivor on them could stay out of the monster's reach for ever.
 
 [Build plan](NewFloorMovingBuildPlan.md) · [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md)
+
+## 137 - One find at the belt, a wedge for gates, a bandage by a friend, and two monster speeds (2026-12-25)
+
+Bora chose the open rules of the things to find on the new Floor 1, step 5 of the new floor plan. **Carrying:** a survivor carries one find, a bandage, a wedge, an energy drink or the stun gun, at the belt, besides the one thing in the hands and the gate keys. Everyone sees it there, the monster too. To take another one the survivor swaps, and the old one stays on the floor. **Wedge:** the new floor has no doors, so the wedge jams a closed gate. A survivor pushes it into the gate's rail and knocks it in, and the monster can hear that. Nobody can lift the gate until a survivor pulls the wedge out. The monster breaks the wedge with three loud punches in 4 seconds, and the gate stays whole. This replaces "blocks a door" in decision 099. **Bandage:** a survivor winds it around their own arm in 5 seconds, or a friend does it in 2.5 seconds. Letting go early means starting again. **Monster speed:** it stays at 4.8 m/s, and the host can choose 5.0 m/s in the lobby before a round, so that friends can compare both on one evening. The seconds are first numbers. The energy drink and the stun gun keep the rules of decision 099.
+
+Claude chose the details that nobody had decided. The [build plan](NewFloorFindsBuildPlan.md) lists them under "Claude's rulings", and Bora judges them in the try.
+
+[Build plan](NewFloorFindsBuildPlan.md) · [New floor plan](NewFloorPlan.md) · [Map plan](FloorOneMapPlan.md)

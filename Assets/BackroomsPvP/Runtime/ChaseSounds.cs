@@ -11,7 +11,8 @@ namespace BackroomsPvP
 
         private const int Rate = 22050;
         private static AudioClip growl, footstep, alarm, knock;
-        private static readonly AudioClip[] ofGates = new AudioClip[6];      // by GateSound
+        private static readonly AudioClip[] ofGates = new AudioClip[System.Enum.GetValues(typeof(GateSound)).Length];
+        private static readonly AudioClip[] ofFinds = new AudioClip[System.Enum.GetValues(typeof(FindSound)).Length];
 
         // With another sound device, such as a headset that is put in, Unity forgets every clip that was made in code: the next
         // growl, step, alarm, knock or gate needs a new one.
@@ -19,7 +20,8 @@ namespace BackroomsPvP
         {
             foreach (var clip in new[] { growl, footstep, alarm, knock }) Forget(clip);
             foreach (var clip in ofGates) Forget(clip);
-            growl = footstep = alarm = knock = null; System.Array.Clear(ofGates, 0, ofGates.Length);
+            foreach (var clip in ofFinds) Forget(clip);
+            growl = footstep = alarm = knock = null; System.Array.Clear(ofGates, 0, ofGates.Length); System.Array.Clear(ofFinds, 0, ofFinds.Length);
         };
         private static void Forget(AudioClip clip) { if (clip == null) return; if (Application.isPlaying) Object.Destroy(clip); else Object.DestroyImmediate(clip); }
 
@@ -72,6 +74,24 @@ namespace BackroomsPvP
                 GateSound.Punch => Struck("Gate punch", 0.6f, 1414, new[] { 70, 175, 390, 860f }, new[] { 1, 0.9f, 0.6f, 0.35f }, new[] { 9, 11, 15, 22f }, 60, (0, 1)),
                 GateSound.Break => Struck("Gate break", 1.4f, 1732, new[] { 55, 130, 290, 640, 1210, 2100f }, new[] { 1, 0.9f, 0.8f, 0.6f, 0.4f, 0.25f }, new[] { 4, 5, 7, 9, 13, 18f }, 50,
                     (0, 1), (0.12f, 0.7f), (0.27f, 0.8f), (0.45f, 0.4f)),
+                GateSound.Blow => Struck("Wedge blow", 0.3f, 2236, new[] { 180, 410, 760f }, new[] { 1, 0.6f, 0.3f }, new[] { 24, 34, 48f }, 150, (0, 1)),       // wood in iron
+                GateSound.Splinter => Struck("Wedge splinters", 0.7f, 2645, new[] { 140, 520, 1310, 2700f }, new[] { 0.7f, 0.8f, 0.7f, 0.5f }, new[] { 18, 30, 40, 55f }, 25,
+                    (0, 1), (0.06f, 0.8f), (0.15f, 0.6f), (0.31f, 0.4f)),
+                _ => throw new System.ArgumentOutOfRangeException(nameof(sound)),
+            };
+            return clip;
+        }
+
+        // A find in somebody's hands (decision 137); first sounds. A can that cracks open and hisses, and a gulp.
+        public static AudioClip OfFind(FindSound sound)
+        {
+            ref var clip = ref ofFinds[(int)sound];
+            if (clip == null) clip = sound switch
+            {
+                FindSound.Open => Make("Can opens", 0.45f, 3301, 0.85f, 0.6f, t => t < 0.06f ? 1 : 0.35f * Mathf.Exp(-5 * t)),
+                FindSound.Gulp => Make("Gulp", 0.16f, 5081, 0.05f, 0.7f, t => Mathf.Sin(Mathf.PI * t) * Mathf.Sin(Mathf.PI * t)),
+                FindSound.Wind => Make("Bandage", 0.4f, 6607, 0.35f, 0.45f, t => Mathf.Sin(Mathf.PI * t) * (0.6f + 0.4f * Mathf.Sin(t * 40))),     // cloth that is pulled
+                FindSound.Shot => Make("Stun gun", 0.7f, 8513, 0.95f, 0.9f, t => (t < 0.05f ? 1 : 0.7f * Mathf.Exp(-3 * t)) * (Mathf.Repeat(t * 26, 1) < 0.45f ? 1 : 0.2f)),     // a crack, and a crackle
                 _ => throw new System.ArgumentOutOfRangeException(nameof(sound)),
             };
             return clip;

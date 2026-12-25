@@ -52,4 +52,11 @@ namespace BackroomsPvP.Editor
         [MenuItem("BackroomsPvP/Local PvP/Run New Floor Moving Test")]
         public static void Run() => CommandListFixture.Run("NewFloorMoving", "NEW-FLOOR-MOVING", 7994, "-lanTrace");
     }
+
+    // The things to find on the new Floor 1 (Docs/NewFloorFindsBuildPlan.md; Test-CctvLifecycle.ps1 -NewFloorFinds).
+    public static class NewFloorFindsFixture
+    {
+        [MenuItem("BackroomsPvP/Local PvP/Run New Floor Finds Test")]
+        public static void Run() => CommandListFixture.Run("NewFloorFinds", "NEW-FLOOR-FINDS", 7995, "-lanTrace");
+    }
 }

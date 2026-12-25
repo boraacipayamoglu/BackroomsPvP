@@ -242,7 +242,7 @@ namespace BackroomsPvP.Editor
                 Label(signs, "Station " + i, i.ToString(), BlockIn(map, "Station " + i) + Vector3.up * 3f, 0.9f,
                     Plain("Sign", new Color(0.95f, 0.95f, 0.9f), 0.8f));
             BuildLandmarks(map, landmarks, at => LookOf(map.RoomAt(FloorOneMap.CellAt(at))));
-            if (test) BuildPuzzle(map, Part("Puzzle")); else BuildGamePuzzle(map, Part("Puzzle"));
+            if (test) BuildPuzzle(map, Part("Puzzle")); else { BuildGamePuzzle(map, Part("Puzzle")); BuildFinds(map, Part("Finds")); }
             return root;
         }
 
@@ -1000,17 +1000,34 @@ namespace BackroomsPvP.Editor
                 }
             }
 
-            // A square beam of this thickness from a to b, any direction.
-            public void Beam(Vector3 a, Vector3 b, float thick)
+            // A square beam of this thickness from a to b, any direction. high: another thickness across the first one, up for a
+            // level beam.
+            public void Beam(Vector3 a, Vector3 b, float thick, int sub = 0, float high = 0)
             {
                 var d = (b - a).normalized;
                 var u = Vector3.Cross(d, Mathf.Abs(d.y) > 0.9f ? Vector3.right : Vector3.up).normalized * thick / 2;
-                var v = Vector3.Cross(d, u).normalized * thick / 2;
+                var v = Vector3.Cross(d, u).normalized * (high > 0 ? high : thick) / 2;
                 Vector2 Zero(Vector3 p) => Vector2.zero;
                 foreach (var (p, q) in new[] { (u, v), (v, -u), (-u, -v), (-v, u) })
-                    Quad(0, a + p - q, b + p - q, b + p + q, a + p + q, p.normalized, Zero);
-                Quad(0, a - u - v, a + u - v, a + u + v, a - u + v, -d, Zero);
-                Quad(0, b - u - v, b + u - v, b + u + v, b - u + v, d, Zero);
+                    Quad(sub, a + p - q, b + p - q, b + p + q, a + p + q, p.normalized, Zero);
+                Quad(sub, a - u - v, a + u - v, a + u + v, a - u + v, -d, Zero);
+                Quad(sub, b - u - v, b + u - v, b + u + v, b - u + v, d, Zero);
+            }
+
+            // A round piece from a to b with these radii and an even number of sides. ends: with its two flat ends.
+            public void Round(int sub, Vector3 a, Vector3 b, float ra, float rb, int sides, bool ends = false)
+            {
+                var d = (b - a).normalized;
+                var u = Vector3.Cross(d, Mathf.Abs(d.y) > 0.9f ? Vector3.right : Vector3.up).normalized; var v = Vector3.Cross(d, u);
+                Vector3 Out(float i) => u * Mathf.Cos(i / sides * Mathf.PI * 2) + v * Mathf.Sin(i / sides * Mathf.PI * 2);
+                Vector2 Zero(Vector3 p) => Vector2.zero;
+                for (int i = 0; i < sides; i++)
+                    Quad(sub, a + Out(i) * ra, b + Out(i) * rb, b + Out(i + 1) * rb, a + Out(i + 1) * ra, Out(i + 0.5f), Zero);
+                for (int i = 0; ends && i < sides; i += 2)
+                {
+                    Quad(sub, a, a + Out(i) * ra, a + Out(i + 1) * ra, a + Out(i + 2) * ra, -d, Zero);
+                    Quad(sub, b, b + Out(i) * rb, b + Out(i + 1) * rb, b + Out(i + 2) * rb, d, Zero);
+                }
             }
 
             public Mesh ToMesh(string name)

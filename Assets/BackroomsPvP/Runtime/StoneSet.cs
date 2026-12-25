@@ -10,6 +10,7 @@ namespace BackroomsPvP
         public int Paper;                // which paper, when Thing is one
         public PipeMouth Knock;          // the end of a pipe that a press of E knocks on
         public int Key;                  // the gate key that a press of E takes, plus one (LanPlayerKeys.cs)
+        public int Find;                 // the find that a press of E takes, plus one (LanPlayerFinds.cs)
         public float Distance;           // along the look to a thing that lies there or to the end of a pipe
         public string Line;
         public ushort Wish => StoneRules.Pack(Act, A, B);

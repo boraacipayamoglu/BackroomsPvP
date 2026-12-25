@@ -149,6 +149,25 @@ namespace BackroomsPvP
             return new Vector2(away.x, away.z).magnitude <= GateRules.Reach;
         }
 
+        // The wedge (decision 137) goes between the last bar and the post, at the end where a lock box would hang, and sticks out on both
+        // sides. In the gate's own space.
+        public const float WedgeFromEnd = 0.06f, WedgeHeight = 1.05f;
+        private Vector3 WedgeHome(int gate) => new Vector3(Mathf.Max(Gates[gate].Size.x, Gates[gate].Size.z) / 2 - WedgeFromEnd, WedgeHeight, 0);
+        public Vector3 WedgeAt(int gate) => Gates[gate].Bars.parent.TransformPoint(WedgeHome(gate));
+        // front: its thick end is before the gate's front. out: how far it still sticks out there. It trembles with the bars.
+        public Pose WedgePose(int gate, bool front, float outward)
+        {
+            var root = Gates[gate].Bars.parent; float side = front ? 1 : -1;
+            return new Pose(root.TransformPoint(WedgeHome(gate) + Vector3.forward * (side * outward) + Gates[gate].Bars.localPosition), Quaternion.LookRotation(root.forward * -side, root.right * -1));
+        }
+        // The hand of a body there reaches the wedge's place, on either side of the gate.
+        public bool WedgeInReach(int gate, Vector3 feet)
+        {
+            if (gate < 0 || gate >= Count) return false;
+            var away = WedgeAt(gate) - feet;
+            return new Vector2(away.x, away.z).magnitude <= GateRules.Reach;
+        }
+
         // Whether the collider is one of a gate's stops: a bar that stops bodies or the box across that stops rays.
         public bool Holds(Collider part)
         {

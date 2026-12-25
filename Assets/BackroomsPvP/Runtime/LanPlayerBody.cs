@@ -92,7 +92,7 @@ namespace BackroomsPvP
         {
             float dt = Time.fixedDeltaTime;
             bool ground = BodyMotion.Grounded(controller);
-            bool jumps = jumpWish > 0 && ground && !Crouched && !WorkingAtGateOnServer;
+            bool jumps = jumpWish > 0 && ground && !Crouched && !HandsBusyOnServer;
             jumpWish = jumps ? 0 : Mathf.Max(0, jumpWish - dt);
             if (jumps) verticalVelocity = BodyRules.JumpSpeed;
             if (ground && offGround > BodyRules.LandingSeconds)       // also when the next jump begins at once

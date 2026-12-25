@@ -1,4 +1,5 @@
 ready
+speed-choice
 journey-start
 flashlight-first
 journey-voice-prime
@@ -18,6 +19,7 @@ journey-solve
 journey-land
 party-intermission
 journey-arrived
+speed-second-floor
 flashlight-first
 journey-voice-stale
 journey-voice-fresh
@@ -50,6 +52,7 @@ journey-vote-before-return
 journey-return
 journey-arrived
 end-round
+speed-back
 ready
 journey-start-client-monster
 journey-code-position

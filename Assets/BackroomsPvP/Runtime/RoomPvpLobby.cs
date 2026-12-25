@@ -262,6 +262,7 @@ namespace BackroomsPvP
             GUI.enabled = previous && IsHost && Lobby.Count == 4 && entriesReady && contentReady && newFloorReady;
             if (GUILayout.Button("Start new Floor 1 test")) TryStartNewFloorRound();
             GUI.enabled = previous;
+            DrawMonsterSpeed();
 #if UNITY_EDITOR || DEBUG
             if (IsHost && Debug.isDebugBuild && GUILayout.Button("Navigation trials")) showTrialOptions = true;
 #endif

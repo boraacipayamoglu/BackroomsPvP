@@ -95,6 +95,7 @@ namespace BackroomsPvP
         // Every computer: where the bars it shows stand, and the set they were last shown on.
         private readonly float[] gateShown = new float[GateRules.MaxGates];
         private readonly int[] gateLook = new int[GateRules.MaxGates];         // how its bars are bent, and to which side
+        private readonly byte[] gateWedgeLook = new byte[GateRules.MaxGates];  // the punches in the wedge that holds it
         private readonly float[] gateShake = new float[GateRules.MaxGates];    // the seconds that a punch still shakes its bars
         private FloorGateSet shownGates;
         private GateView gateView;
@@ -198,9 +199,10 @@ namespace BackroomsPvP
             {
                 var player = clients[i].PlayerObject != null ? clients[i].PlayerObject.GetComponent<LanPlayer>() : null;
                 if (player == null || !player.IsSpawned) continue;
-                // The lowest client ID comes first, so it wins a gate that two players wish in the same step.
-                int at = gatePlayers.Count;
-                while (at > 0 && gatePlayers[at - 1].OwnerClientId > player.OwnerClientId) at--;
+                // Of two players who wish a free gate in the same step the monster gets it, so that survivors who take turns do not keep it out
+                // (decision 137); then the lowest client ID.
+                int at = gatePlayers.Count; bool monster = IsMonster(player);
+                while (at > 0 && !IsMonster(gatePlayers[at - 1]) && (monster || gatePlayers[at - 1].OwnerClientId > player.OwnerClientId)) at--;
                 gatePlayers.Insert(at, player);
             }
             bool busy = gatesMoving;
@@ -218,10 +220,10 @@ namespace BackroomsPvP
                 if (gateAction[g] == GateAction.None) continue;
                 int holder = GatePlayer(gateHolder[g]);
                 bool turns = gateAction[g] == GateAction.Unlock;
-                if (holder >= 0 && gateWishes[holder] == g &&
+                if (holder >= 0 && gateWishes[holder] == g && WedgeWorkGoesOn(set, g, gatePlayers[holder]) &&
                     (!turns || gateKeys.Value.Find(gateHolder[g], g + 1) >= 0 && set.LockInReach(g, gatePlayers[holder].transform.position))) continue;
                 if (turns) TakeKeyOutOnServer(gateHolder[g], g);
-                bool lifted = gateAction[g] == GateAction.Lift;
+                bool lifted = gateAction[g] == GateAction.Lift, wedges = gateAction[g] == GateAction.WedgeIn;
                 gateMotion[g].LetGo(gateAction[g]);
                 gateAction[g] = GateAction.None; gateHolder[g] = NoHolder;
                 if (holder < 0) continue;
@@ -229,6 +231,8 @@ namespace BackroomsPvP
                 bool drop = lifted && gateMotion[g].Falling && IsMonster(gatePlayers[holder]);
                 if (drop) gateDropper[g] = gatePlayers[holder].OwnerClientId;
                 gatePlayers[holder].SetGateHoldOnServer(drop ? g : -1, drop ? GateAction.Fall : GateAction.None, 0);
+                // A press that stopped knocking a wedge in is over until the button is up, like every use of a find.
+                if (wedges && gatePlayers[holder].WedgesOnServer) gatePlayers[holder].EndGateHoldOnServer();
             }
             for (int p = 0; p < gatePlayers.Count; p++)
             {
@@ -237,13 +241,16 @@ namespace BackroomsPvP
                 ulong client = gatePlayers[p].OwnerClientId; var feet = gatePlayers[p].transform.position; bool monster = IsMonster(gatePlayers[p]);
                 // The monster's hand takes over a gate that a crouched survivor holds low (decision 136): one who sits behind such a
                 // gate would otherwise be out of its reach for good.
-                if (monster && gateAction[g] == GateAction.Low)
+                if (monster && !gatePlayers[p].WedgesOnServer && gateAction[g] == GateAction.Low)
                 {
                     gatePlayers[GatePlayer(gateHolder[g])].EndGateHoldOnServer();
                     gateAction[g] = GateAction.None; gateHolder[g] = NoHolder;
                 }
                 if (gateAction[g] != GateAction.None) continue;
-                var action = gateMotion[g].Begin(monster, !monster && gateKeys.Value.Find(client, 0) >= 0 && set.LockInReach(g, feet), out float holdTime, gatePlayers[p].Crouched);
+                float holdTime = 0; GateAction action;
+                if (gatePlayers[p].WedgesOnServer) action = !monster && MayWedge(set, g, gatePlayers[p]) ? gateMotion[g].BeginWedge() : GateAction.None;
+                else if (gateMotion[g].Wedged && !monster && !set.WedgeInReach(g, feet)) action = GateAction.None;
+                else action = gateMotion[g].Begin(monster, !monster && gateKeys.Value.Find(client, 0) >= 0 && set.LockInReach(g, feet), out holdTime, gatePlayers[p].Crouched);
                 if (action == GateAction.None) continue;
                 FreeGateDropperOnServer(g, p);
                 gateAction[g] = action; gateHolder[g] = client; gateHoldTime[g] = holdTime; gatesUsed = true;
@@ -258,16 +265,28 @@ namespace BackroomsPvP
                 if (gateAction[g] != GateAction.None)
                 {
                     var holder = gatePlayers[GatePlayer(gateHolder[g])];
-                    var action = gateAction[g]; bool monster = IsMonster(holder); int punches = gateMotion[g].Punches;
+                    var action = gateAction[g]; bool monster = IsMonster(holder); int punches = gateMotion[g].Punches, blows = gateMotion[g].WedgeBlows, hits = gateMotion[g].WedgeHits;
                     // A cursed hand lifts and turns a key at half speed (Docs/StonePuzzlePlan.md, the curse). It holds a gate low like any
                     // other, and it is a slow hand all the time, so that the pull goes on slowly from there.
-                    bool slow = (action == GateAction.Lift || action == GateAction.Low || action == GateAction.Unlock) && holder.CursedOnServer;
+                    bool slow = (action == GateAction.Lift || action == GateAction.Low || action == GateAction.Unlock || action == GateAction.WedgeOut) && holder.CursedOnServer;
                     bool done = gateMotion[g].Hold(ref gateAction[g], monster, ref gateHoldTime[g], slow ? dt * StoneRules.CursedLift : dt, holder.Crouched);
                     if (gateMotion[g].Punches > punches)
                     {
                         // The bars bow away from the first punch; the next ones bend them on.
                         if (punches == 0) board = board.WithBow(g, !set.InFront(g, holder.transform.position));
                         SoundGateOnServer(set, g, GateSound.Punch);
+                    }
+                    if (action == GateAction.WedgeIn && gateMotion[g].WedgeBlows > blows) SoundGateOnServer(set, g, GateSound.Blow);
+                    if (action == GateAction.WedgeBreak && gateMotion[g].WedgeHits > hits) { HitWedgeOnServer(g, gateMotion[g].WedgeHits, false); SoundGateOnServer(set, g, GateSound.Punch); }
+                    if (done && action == GateAction.WedgeIn) WedgeGateOnServer(holder, g, set.InFront(g, holder.transform.position));
+                    if (done && action == GateAction.WedgeOut) UnwedgeGateOnServer(holder, g);
+                    if (done && action == GateAction.WedgeBreak)
+                    {
+                        // The wedge is in splinters, and the same hold of E goes on into the lift, as after a lock.
+                        HitWedgeOnServer(g, 0, true);
+                        SoundGateOnServer(set, g, GateSound.Splinter);
+                        gateAction[g] = gateMotion[g].Begin(true, false, out gateHoldTime[g]);
+                        done = false;
                     }
                     if (done && action == GateAction.Unlock)
                     {
@@ -310,8 +329,28 @@ namespace BackroomsPvP
             if (!board.Equals(gates.Value)) gates.Value = board;
         }
 
+        // Host: a survivor with a wedge at the belt, whose hand is not cursed and reaches the rail.
+        private bool MayWedge(FloorGateSet set, int gate, LanPlayer player) =>
+            FindOf(player.OwnerClientId) == FindKind.Wedge && !player.CursedOnServer && set.WedgeInReach(gate, player.transform.position);
+
+        // Host: each work at a gate goes on only with its own button: the left mouse button knocks the wedge in, E does everything else.
+        private bool WedgeWorkGoesOn(FloorGateSet set, int gate, LanPlayer player)
+        {
+            var action = gateAction[gate];
+            if (player.WedgesOnServer != (action == GateAction.WedgeIn)) return false;
+            return action == GateAction.WedgeIn ? MayWedge(set, gate, player) : action != GateAction.WedgeOut || set.WedgeInReach(gate, player.transform.position);
+        }
+
 #if UNITY_EDITOR || DEBUG
         internal GateView TestGateView => gateView;
+        // Test driver: the host has this gate stand open, or down.
+        internal void SetTestGateOpen(int gate, bool open)
+        {
+            if (!Debug.isDebugBuild || !IsServer || GateSet == null) return;
+            gateMotion[gate] = new GateMotion { Lift = open ? 1 : 0, Open = open };
+            GateSet.Apply(gate, gateMotion[gate].Lift, false); Physics.SyncTransforms(); gatesUsed = true;
+            gates.Value = gates.Value.With(gate, gateMotion[gate]);
+        }
 #endif
 
         private int GatePlayer(ulong client)
@@ -341,7 +380,9 @@ namespace BackroomsPvP
                 gateShown[g] = now;
                 int bend = board.Bend(g), look = bend | (board.Broken(g) ? 4 : 0) | (board.BowsToFront(g) ? 8 : 0);
                 bool changed = fresh || look != gateLook[g];
-                if (fresh) gateShake[g] = 0; else if (bend > (gateLook[g] & 3)) gateShake[g] = GateRules.ShakeSeconds;
+                int wedge = finds.Value.InGate(g); byte hits = wedge >= 0 ? finds.Value[wedge].Hits : (byte)0;
+                if (fresh) gateShake[g] = 0; else if (bend > (gateLook[g] & 3) || hits > gateWedgeLook[g]) gateShake[g] = GateRules.ShakeSeconds;
+                gateWedgeLook[g] = hits;
                 gateLook[g] = look;
                 bool shakes = gateShake[g] > 0;
                 if (shakes) gateShake[g] = Mathf.Max(0, gateShake[g] - Time.deltaTime);

@@ -242,7 +242,7 @@ namespace BackroomsPvP
                     if (Elapsed < 3.2) return true;
                     Require(Run.DefenseActive, "the slow zone is still on when the walk is measured");
                     float walked = Vector3.Distance(walkFrom, Player(monsterSlot).transform.position);
-                    float scale = Run.Chase.Tuning.MonsterWalk / Run.Chase.Tuning.SurvivorWalk;
+                    float scale = Run.MonsterWalk / Run.Chase.Tuning.SurvivorWalk;
                     Require(area.ContainsFeet(walkFrom) && area.ContainsFeet(Player(monsterSlot).transform.position),
                         "the monster walks inside the slow zone: from " + walkFrom + " to " + Player(monsterSlot).transform.position);
                     Require(walked >= 1.6f * scale && walked <= 2.5f * scale, "the monster walks at half speed in the slow zone: " + walked + " m in one second");

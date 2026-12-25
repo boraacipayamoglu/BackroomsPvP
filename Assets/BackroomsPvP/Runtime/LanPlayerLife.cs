@@ -41,7 +41,8 @@ namespace BackroomsPvP
 
         private void LifeChanged(SurvivorState before, SurvivorState after)
         {
-            if (IsServer)
+            // A healed player goes on with what they do.
+            if (IsServer && before.Epoch != after.Epoch)
             {
                 serverAxes = Vector2.zero; verticalVelocity = 0; lastServerInput = 0;
                 CancelRescueOnServer();
@@ -102,13 +103,22 @@ namespace BackroomsPvP
             return true;
         }
 
-        private void RescueOnServer()
+        internal void RescueOnServer()
         {
             var next = Life;
             if (!IsServer || !next.Rescue(NetworkManager.ServerTime.Time)) return;
             life.Value = next; // Stay at the holding spot and walk out, with three seconds of immunity.
             NetworkManager.GetComponent<LanVoice>()?.PvpStateChanged();
             Debug.Log("[BPVP-LIFE] Rescued player=" + OwnerClientId + " captures=" + Life.Captures);
+        }
+
+        // Host: a bandage is around this survivor's arm.
+        private void HealOnServer()
+        {
+            var next = Life;
+            if (!IsServer || !next.Heal()) return;
+            life.Value = next;
+            Debug.Log("[BPVP-LIFE] Healed player=" + OwnerClientId + " captures=" + Life.Captures);
         }
 
         public const float LifeBoxWidth = 380;
@@ -118,7 +128,7 @@ namespace BackroomsPvP
                 RoomTestRun.Active.AssignedRole(OwnerClientId) != VoiceRole.Survivor) return;
             if (CctvAllowed || SpectatingAllowed) return;
             string text = Life.Condition + " | Captures " + Life.Captures + "/2";
-            if (Life.Condition == SurvivorCondition.Injured) text += "\nAnother hit captures you. Injury does not heal yet.";
+            if (Life.Condition == SurvivorCondition.Injured) text += TreatedLine() ?? (RoomTestRun.Active.FindSetShown != null ? "\nAnother hit captures you. A bandage heals it." : "\nAnother hit captures you.");
             if (Life.Condition == SurvivorCondition.Imprisoned) text += "\n" + VoicePanelText.Prisoner(NetworkManager.GetComponent<LanVoice>().HasRadio);
             if (Life.Condition == SurvivorCondition.Eliminated) text += "\nOut for this round. Left/right: spectate.\nNormal voice/audio unavailable.";
             if (IsProtected) text += "\nRescue protection: " + (Life.ProtectedUntil - NetworkManager.ServerTime.Time).ToString("0.0") + " s";

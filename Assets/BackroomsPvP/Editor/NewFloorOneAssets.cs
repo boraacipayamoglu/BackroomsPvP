@@ -171,7 +171,8 @@ namespace BackroomsPvP.Editor
                 if (!Near(built.worldToLocalMatrix * a[i].localToWorldMatrix, saved.worldToLocalMatrix * b[i].localToWorldMatrix))
                 { difference = where + " stands elsewhere"; return false; }
                 if (!SameColliders(a[i], b[i], out difference) || !SameLight(a[i], b[i], out difference) || !SameLook(a[i], b[i], out difference) ||
-                    !SameGates(built, a[i], saved, b[i], out difference) || !SameStones(built, a[i], saved, b[i], out difference))
+                    !SameGates(built, a[i], saved, b[i], out difference) || !SameStones(built, a[i], saved, b[i], out difference) ||
+                    !SameFinds(built, a[i], saved, b[i], out difference))
                 { difference = where + ": " + difference; return false; }
             }
             return true;
@@ -240,6 +241,20 @@ namespace BackroomsPvP.Editor
             for (int i = 0; i < sa.Symbols.Length; i++)
                 if (!SameMesh(sa.Symbols[i], sb.Symbols[i], out _) || !SameMesh(sa.WallSymbols[i], sb.WallSymbols[i], out _))
                 { difference = "symbol " + i + " is drawn differently"; return false; }
+            return true;
+        }
+
+        // The things to find and their places, as the floor's find set lists them.
+        private static bool SameFinds(Transform built, Transform a, Transform saved, Transform b, out string difference)
+        {
+            difference = null;
+            var fa = a.GetComponent<FindSet>(); var fb = b.GetComponent<FindSet>();
+            if (fa == null && fb == null) return true;
+            if (fa == null || fb == null || !fa.IsValid || !fb.IsValid) { difference = "its find set is missing or not valid"; return false; }
+            if (!fa.Pieces.Select(t => Path(built, t)).SequenceEqual(fb.Pieces.Select(t => Path(saved, t)))) { difference = "its find set lists the models differently"; return false; }
+            bool SamePlaces(Vector3[] x, Vector3[] y, string[] xNames, string[] yNames) => x.Length == y.Length && x.Zip(y, (p, q) => Near(p, q)).All(near => near) && xNames.SequenceEqual(yNames);
+            if (!SamePlaces(fa.Places, fb.Places, fa.PlaceNames, fb.PlaceNames) || !fa.Sure.SequenceEqual(fb.Sure)) { difference = "the places of its finds differ"; return false; }
+            if (!SamePlaces(fa.GunPlaces, fb.GunPlaces, fa.GunPlaceNames, fb.GunPlaceNames)) { difference = "the places of its stun gun differ"; return false; }
             return true;
         }
 

@@ -21,7 +21,7 @@ namespace BackroomsPvP
             lookedAtDefense = null;
             lookedAtStation = null;
             securityPrompt = null;
-            if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || LocalCamera == null || !LocalCamera.enabled ||
+            if (!IsOwner || (!PuzzleInteractionAllowed && !CanAttack) || HandsAtFind || LocalCamera == null || !LocalCamera.enabled ||
                 Cursor.lockState != CursorLockMode.Locked || !Application.isFocused)
                 return;
             if (TryLookAtInteraction(out var hit))
@@ -69,7 +69,7 @@ namespace BackroomsPvP
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void InteractRpc(NetworkObjectReference target, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || !AcceptPlayerInput(stamp, epoch) ||
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !PuzzleInteractionAllowed || HandsAtFindOnServer || !AcceptPlayerInput(stamp, epoch) ||
                 !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85) return;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return;
@@ -115,18 +115,20 @@ namespace BackroomsPvP
                 return;
             }
             DrawGlassesTint();
+            DrawStunned();
             DrawLifeStatus();
             DrawStamina();
             if (Cursor.lockState != CursorLockMode.Locked || !Application.isFocused) return;
             GUI.Label(new Rect(Screen.width * 0.5f - 5, Screen.height * 0.5f - 10, 20, 20), "+");
-            DrawCodePrompt();
             DrawAttackFeedback();
+            DrawBodyPrompt();
+            DrawFindNote();
+            if (DrawFindPrompt()) return;       // hands that use a find: E does nothing
+            DrawCodePrompt();
             DrawRescuePrompt();
             DrawDefensePrompt();
             DrawCctvStationPrompt();
-            DrawGatePrompt();
-            DrawStonePrompt();
-            DrawBodyPrompt();
+            DrawGatePrompt(); DrawStonePrompt();
             if (PuzzleInteractionAllowed && securityPrompt != null)
                 GUI.Box(new Rect(Screen.width * 0.5f - 170, Screen.height * 0.5f + 28, 340, 40), securityPrompt);
             if (lookedAtSwitch == null || !lookedAtSwitch.IsSpawned) return;

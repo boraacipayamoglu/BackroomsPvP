@@ -112,6 +112,7 @@ namespace BackroomsPvP.Editor
                     finally { set.Apply(i, 0); set.Show(i, 0); Physics.SyncTransforms(); }
                 }
                 CheckLocks(set, map, Passing, check);
+                CheckWedges(set, map, check);
             });
         }
 
@@ -514,12 +515,13 @@ namespace BackroomsPvP.Editor
             CheckClues(floor, map, Check);
             CheckPipes(floor, map, Check);
             CheckKeys(floor, map, Check);
+            CheckFinds(floor, map, Check);
             CheckTops(run, floor, map, Check);
             CheckJumps(floor, map, Check);
             if (failures.Count > 0) throw new InvalidOperationException("[BPVP-NEW-FLOOR-FIT] FAIL (" + failures.Count + " of " + checks + "): " + string.Join("; ", failures));
             Debug.Log("[BPVP-NEW-FLOOR-FIT] PASS checks=" + checks + "; the exit and its landing, Holding, three plain doorways without card doors, the paper map, " +
                 "the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; no card, terminal or clues; " +
-                "the gates stop bodies and rays when closed and let them pass when up or broken; the five stone walls, the sheet's 15 places and the gate keys' places are in reach.");
+                "the gates stop bodies and rays when closed and let them pass when up or broken; the five stone walls, the sheet's 15 places, the gate keys' places and the places of the finds are in reach.");
         }
     }
 }

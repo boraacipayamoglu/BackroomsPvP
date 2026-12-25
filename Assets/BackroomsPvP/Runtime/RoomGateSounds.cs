@@ -3,14 +3,14 @@ using UnityEngine;
 namespace BackroomsPvP
 {
     // What one hears of a gate (decision 136): it clunks into its latch, it bangs shut, its lock box falls to the floor, and the
-    // monster punches at a locked one until it gives.
-    public enum GateSound : byte { None, Latch, Shut, Lock, Punch, Break }
+    // monster punches at a locked one until it gives. A fist knocks a wedge into its rail (Blow), and the monster breaks it (Splinter; decision 137).
+    public enum GateSound : byte { None, Latch, Shut, Lock, Punch, Break, Blow, Splinter }
 
     // The host says who hears a gate, by the rule of the pipes: everybody alive within so many metres, in whatever sector they
     // stand. A sound never comes from the board, so nobody who joins late hears an old one.
     public sealed partial class RoomTestRun
     {
-        private readonly int[] gateSounds = new int[6];      // this computer's, by GateSound
+        private readonly int[] gateSounds = new int[System.Enum.GetValues(typeof(GateSound)).Length];      // this computer's, by GateSound
 
         private void SoundGateOnServer(FloorGateSet set, int gate, GateSound sound)
         {

@@ -136,8 +136,9 @@ namespace BackroomsPvP.Editor
     // onto and never misses one; the monster stays on the floor and goes around them. Both know where the other is. The survivor is lost
     // when the monster stands within the reach of its hit and no high block is between them. Solved backwards from the lost pairs, so each
     // pair is handled once. A grid of 0.125 m gives the same answers for this floor's rooms. In 48 other arrangements of blocks this grid
-    // missed no safe place, and found three where the finer one has none: among desks of 1.5 m (2026-12-25). The speeds are today's: 4.25 m/s is what a survivor averages who sprints whenever the bar allows it. They do not follow
-    // ChaseSettings, so a try of other speeds never stops a build.
+    // missed no safe place, and found three where the finer one has none: among desks of 1.5 m (2026-12-25). The monster has the slower
+    // of its two speeds here; 5.0 m/s only makes it easier for it. 4.25 m/s is what a survivor averages who sprints whenever the bar allows it.
+    // They do not follow ChaseSettings, so a try of other speeds never stops a build.
     internal sealed class ClimbChase
     {
         private const float Grid = 0.25f, Turn = 0.3125f, Monster = 4.8f, Survivor = 4.25f, JumpRun = 5.5f, Reach = 2f, Hides = 1.73f;

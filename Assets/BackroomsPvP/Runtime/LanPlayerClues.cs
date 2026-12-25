@@ -54,6 +54,7 @@ namespace BackroomsPvP
             var eyes = new StoneEyes
             {
                 Client = who.OwnerClientId, View = new Pose(LocalCamera.transform.position, LocalCamera.transform.rotation), Colours = stoneColours.Value,
+                Busy = who.HandsAtFind,
             };
             if (who != this) return eyes;
             var hold = stoneHold.Value;

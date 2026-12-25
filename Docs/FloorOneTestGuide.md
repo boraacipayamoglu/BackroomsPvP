@@ -27,7 +27,7 @@ This is a test floor for one person. It shows the new Floor 1 with the real body
 | **H** | Hide or show the text |
 | **Esc**, then click | Free the mouse, then catch it again |
 
-Walk onto a thing to take it. Orange is an item, white is the stun gun, yellow is the security card and a flat turquoise piece is a key. The stun gun and the card are in a random one of their places each time. Things have no effect yet, except the card: walk up to a yellow door with it and the door opens.
+Walk onto a thing to take it. Orange is an item, white is the stun gun, yellow is the security card and a flat turquoise piece is a key. The stun gun and the card are in a random one of their places each time. Things have no effect on this test floor, except the card (in the game they work, [see below](#things-to-find-in-the-game)): walk up to a yellow door with it and the door opens.
 
 A blue strip under the ceiling marks the shifting wall. Pink strips mark the places for later gates. Both are open for now.
 
@@ -127,7 +127,7 @@ Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the pu
 
 ## The new floor in the game (steps 1b to 3)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, all 26 gates with their keys, crouch, jump and the whole stone puzzle work there (build **NEW-FLOOR-JUMP-v82**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). Locked gates, crouch and jump are [further down](#locked-gates-crouch-and-jump-in-the-game). The test floor's items are not in the game yet. The host can still end a round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, all 26 gates with their keys, crouch, jump, the things to find and the whole stone puzzle work there (build **NEW-FLOOR-SPEED-v87**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). Locked gates, crouch and jump are [further down](#locked-gates-crouch-and-jump-in-the-game). The [things to find](#things-to-find-in-the-game) are there too. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -151,7 +151,8 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **0** | Your own start |
 | **9** | The stone puzzle, one place further with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall, and again from the start. It leaves out the glasses and the sheet while somebody carries them. Only on a floor with the stone puzzle |
 | **L** | A pipe: you stand at one end and the first free friend at the other, and both look at it. Press again for the next end: the fire, the left pipe of the symbols, the right pipe of the symbols, the stone wall. Only on a floor with the stone puzzle |
-| **K** | The next gate key. With a key at the belt, or as the monster: the next locked gate, one side after the other |
+| **K** | The next gate key. With a key at the belt, or as the monster: the next locked gate, one side after the other. With a wedge at the belt: the next closed gate that takes it |
+| **J** | The next thing to find. With the stun gun at the belt: 3 m in front of the monster, looking at it. The host's panel names the thing. Only on the new Floor 1 |
 
 **P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys. After **L** the panel shows only the ends of the pipe and the last knock; a number key brings the list back. A new round starts with the list.
 
@@ -366,7 +367,7 @@ What to look at:
 
 The rest of moving (builds **NEW-FLOOR-KEYS-v80**, **NEW-FLOOR-CROUCH-v81** and **NEW-FLOOR-JUMP-v82**, decision 136). Bora's try is pending.
 
-**Locked gates and keys.** Six gates have a red lock box on both sides. Three close short cuts: between the Grated walk and the Pump Hall, between the Boiler Plant and the Pipe passage, and between the Dark Ward and the Ward passage. Three close nooks: the Sump, the Battery locker and the Coal bunker. The nooks are empty until the things to find are in the game.
+**Locked gates and keys.** Six gates have a red lock box on both sides. Three close short cuts: between the Grated walk and the Pump Hall, between the Boiler Plant and the Pipe passage, and between the Dark Ward and the Ward passage. Three close nooks: the Sump, the Battery locker and the Coal bunker. Each nook holds one of the [things to find](#things-to-find-in-the-game).
 
 - **Keys:** four teal gate keys lie on the floor in new places each round, at least one in every sector. Press **E** to take one. You can carry several beside the one carried thing. They hang at your belt, and everyone sees them. When you are caught, eliminated or leave, they fall on the spot.
 - **Open:** stand within 1.5 m of the lock box and hold **E**. Your hand turns the key for 1 second, the box falls off, and the same hold lifts the gate. The key is used up. Let go early and you keep it.
@@ -404,14 +405,50 @@ What to look at:
 - Does the hit on a desk feel right for both?
 - Are the smaller desks and beds good, or do the rooms look empty now?
 
+### Things to find in the game
+
+Step 5 of the new floor (builds **NEW-FLOOR-DRINK-v83** to **NEW-FLOOR-SPEED-v87**, decision 137). Bora's try is pending.
+
+Twelve things lie on the floor each round, in new places: four energy drinks, four bandages, three wedges and one stun gun. The three nooks behind locked gates always hold one, and never a drink. Only survivors take them.
+
+- **Take:** look at a thing from up to 1.5 m and press **E**. It hangs at your belt, and everyone sees it, the monster too. You carry one at a time, besides the thing in your hands and the gate keys. With one at the belt already, the two change places.
+- **Lay down:** **G** lays down what your hands carry. With empty hands it lays down the thing from the belt. When you are caught, eliminated or leave, it falls on the spot.
+- **Use:** hold the **left mouse button**. A line says what the thing does. A cursed hand uses nothing. One press is one use: after a stop, let the button go first.
+
+| Thing | What the hands do | What happens |
+| --- | --- | --- |
+| **Energy drink** (can) | You drink for 1.5 seconds | The sprint bar is full, and you can sprint at once. Not with a full bar. Heard within 6 m |
+| **Bandage** (roll) | You wind it around your own arm for 5 seconds and walk slowly meanwhile. With a hurt friend in front of you, you wind it around the friend's arm in 2.5 seconds, and both of you stand still | The injury is healed. The captures stay. Heard within 6 m |
+| **Wedge** (wood) | At a closed gate, within 1.5 m of the rail: you push it in and knock three times, 1.5 seconds | Nobody lifts the gate. A survivor pulls the wedge out with **E** in 1 second. The monster holds **E** and breaks it with three punches in 4 seconds. The knocks are heard within 12 m, the punches within 25 m |
+| **Stun gun** | Hold the button: the gun comes up. Let go: it fires once, 4 m far. **E** or **Esc** takes it down without a shot | The monster stands still for 3 seconds. It can look, but not walk, hit, lunge, lift, punch or knock. A gate in its hands falls. A miss wastes the shot. Heard within 25 m |
+
+**Monster speed:** in the lobby the host clicks **Monster speed: 4.8 m/s (click: 5.0)**. Everybody reads the choice.
+
+Try it in four windows:
+
+1. Start a round. In the host's window press **J**: you stand before the next thing and look at it. Press **E**. Press **J** again and **E**: the two change places. If the host is the monster, **J** only shows the places. End the round and start again until the host is a survivor.
+2. **Drink:** hold **Shift** and run until the bar is low, then hold the left mouse button.
+3. **Bandage:** let the monster hit you from the front. Hold the button. Then the same with a friend: one is hurt, the other one stands before them with the bandage.
+4. **Wedge:** with a wedge at the belt press **K**: you stand at a gate that takes it. Hold the left mouse button. Then hold **E** as the monster.
+5. **Stun gun:** with the gun at the belt press **J**: you stand 3 m before the monster and look at it. Hold the button and let it go. Look at the monster's window too.
+6. Play one round with each speed.
+
+What to look at:
+
+- Do you find the things with the flashlight? Are twelve too many or too few?
+- Do you see at a friend's belt what hangs there?
+- Are 5 seconds and 2.5 seconds right for the bandage? Does anybody get the time in a chase?
+- Does the wedge help, or does it only cost time? Is it clear that a gate has one? The wedge itself is small from 3 m away; the gate's line names it.
+- Is a shot of 4 m hard enough? Are 3 seconds enough to get away, and are they fair for the monster? Is the flicker on its screen bearable?
+- Which speed is better, 4.8 or 5.0 m/s?
+
 What is not there:
 
 - No arm on another player's body when they knock, and no ring for a spectator.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
-- None of the test floor's own items: bandage, wedge, energy drink and stun gun.
 
-Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (35 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On the new floor the host talks into a pipe there, and a monster on another computer knocks on a pipe, breaks a locked gate, and hits the host while the host crouches and jumps. On today's floors nobody crouches or jumps. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
+Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (54 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On the new floor the host talks into a pipe there, and a monster on another computer knocks on a pipe, breaks a locked gate, and hits the host while the host crouches and jumps. With the monster on another computer it also tries the finds, a bandage in a chase, the wedge and the stun gun, and at the end a new session, which begins with the monster at 4.8 m/s. On today's floors nobody crouches or jumps. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
 A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (131 commands) plays five rounds on the new floor with four local players; the host is the monster. In the first round it checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each jump place, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down.
 
@@ -425,11 +462,13 @@ The same test plays the stone puzzle:
 
 On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`.
 
-The room build runs `[BPVP-NEW-FLOOR-FIT]` (1405 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall. The six locked ones do the same, their lock boxes are in reach on both sides, and nothing stops at a broken one. A body reaches every place of a gate key with all locked gates closed. Nobody can dodge the monster for ever on or around a block, its hit reaches every top, and the host's own jump steps climb what is up to 1.0 m high and nothing higher. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
+The things to find, without a person: **BackroomsPvP > Local PvP > Run New Floor Finds Test** (95 commands) plays nine rounds. It deals the twelve things anew each round, takes, swaps, lays down and drops them, and uses each one: the drink, the bandage for the own arm and for a friend, the wedge with its knocks and the monster's punches, and the stun gun against a body, a wall and closed bars. It stops each use in every way that a round can stop it, sends the packets that a changed client could forge, and plays one round with each monster speed. Every computer checks what it shows, hears and says. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorFinds`.
+
+The room build runs `[BPVP-NEW-FLOOR-FIT]` (1689 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall. The six locked ones do the same, their lock boxes are in reach on both sides, and nothing stops at a broken one. A body reaches every place of a gate key with all locked gates closed. Nobody can dodge the monster for ever on or around a block, its hit reaches every top, and the host's own jump steps climb what is up to 1.0 m high and nothing higher. Every thing to find lies in reach with the locked gates closed, and with wedges in any three gates the monster breaks at most one of them on its way to any place. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (3965 checks) on the lift curves, the latch, the tug, the fall, the locks and the wedge, `[BPVP-FINDS]` (121373 checks) on the deal, the hands and every sound, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
 
 Fire room and colour room pictures, without a person: `NewFloorOneAssets.ClueViews` (batch mode, with graphics) saves 21 pictures to `TestResults/NewFloorClues/`: the fire, the white and the coloured symbols, each thing in the hand and at a body, and the fist at a pipe.
 
-Loudness and direction of voices, without a person and without a sound: `VoiceSoundChecks.Run` (batch mode, with graphics and without `-quit`) plays a tone through the game's own sound sources into memory and measures each ear (40 cases): nearby, camera, group and radio voice, the voice out of a pipe, the knock, and the change to another headset while they play.
+Loudness and direction of voices, without a person and without a sound: `VoiceSoundChecks.Run` (batch mode, with graphics and without `-quit`) plays a tone through the game's own sound sources into memory and measures each ear (96 checks): nearby, camera, group and radio voice, the voice out of a pipe, the knock, a footstep, the gates, the things to find, and the change to another headset while they play.
 
 Doorway pictures, without a person: `NewFloorOneAssets.DoorwayViews` (batch mode, with graphics) saves each of the three doorways from both sides to `TestResults/NewFloorDoorways/`.
 

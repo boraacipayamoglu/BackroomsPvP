@@ -68,9 +68,9 @@ namespace BackroomsPvP.Editor
             Check(!RoundLifecycleRules.TryStop(active,4,PvpStopReason.PlayerLeft,99,out _,out _) &&
                 !RoundLifecycleRules.TryStop(active,4,PvpStopReason.HostEnded,10,out _,out _),"departure context rejected");
             Check(RoundLifecycleRules.TryStop(active,4,PvpStopReason.PlayerLeft,10,out _,out _),"monster disconnect also interrupts");
-            var onLayout = active; onLayout.Layout = FloorLayouts.NewFloorOne;
+            var onLayout = active; onLayout.Layout = FloorLayouts.NewFloorOne; onLayout.FastMonster = true;
             Check(RoundLifecycleRules.TryStop(onLayout,4,PvpStopReason.HostEnded,ulong.MaxValue,out var backHome,out _) &&
-                backHome.Layout == FloorLayouts.Base && backHome.Floor == 0,"stop returns to today's Floor 1 layout");
+                backHome.Layout == FloorLayouts.Base && backHome.Floor == 0 && backHome.FastMonster,"stop returns to today's Floor 1 layout and keeps the monster's speed");
             var broken = active; broken.Player3 = ulong.MaxValue;
             Check(!RoundLifecycleRules.ValidRunningRoster(broken),"incomplete original roster");
             broken = active; broken.Player3 = broken.Player0;

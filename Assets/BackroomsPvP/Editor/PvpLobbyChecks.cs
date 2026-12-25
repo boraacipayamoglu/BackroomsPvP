@@ -27,15 +27,17 @@ namespace BackroomsPvP.Editor
                 }
                 Require(monsters == 1 && survivors == 3 && running.RoleOf(99) == VoiceRole.Unknown &&
                     running.RoleOf(ulong.MaxValue) == VoiceRole.Unknown && !running.TryStart(0, out _), "Role membership/start guard");
-                running.Layout = FloorLayouts.NewFloorOne;
+                running.Layout = FloorLayouts.NewFloorOne; running.FastMonster = true;
                 using var writer = new FastBufferWriter(128, Allocator.Temp);
                 writer.WriteNetworkSerializable(running);
                 using var reader = new FastBufferReader(writer, Allocator.Temp);
                 reader.ReadNetworkSerializable(out PvpLobbyState decoded);
-                Require(decoded.Equals(running) && decoded.Layout == FloorLayouts.NewFloorOne, "Snapshot round trip");
+                Require(decoded.Equals(running) && decoded.Layout == FloorLayouts.NewFloorOne && decoded.FastMonster, "Snapshot round trip");
                 var otherLayout = running; otherLayout.Layout = FloorLayouts.Ventilation;
                 Require(!otherLayout.Equals(running), "Layout is part of the snapshot");
-                checks += 1;
+                var otherSpeed = running; otherSpeed.FastMonster = false;
+                Require(!otherSpeed.Equals(running) && !PvpLobbyState.Empty.FastMonster, "The monster's speed is part of the snapshot, and a new session begins without it");
+                checks += 2;
                 running.Phase = PvpPhase.Lobby; running.Reason = PvpStopReason.PlayerLeft;
                 running.Departed = 19; running.Monster = ulong.MaxValue;
                 Require(running.RoleOf(0) == VoiceRole.Unknown && running.TryStart(selected, out var restarted) &&

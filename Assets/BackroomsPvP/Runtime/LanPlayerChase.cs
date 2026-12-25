@@ -38,13 +38,14 @@ namespace BackroomsPvP
         // Everyone. True while the host moves this survivor at sprint speed.
         public bool Sprinting => sprinting.Value;
 
-        // Server only. True while the monster stands still after injuring a survivor.
-        public bool MonsterStopped => IsServer && Time.realtimeSinceStartupAsDouble < monsterStoppedUntil;
+        // Server only. True while the monster stands still after injuring a survivor, or because the stun gun holds it. The later end counts.
+        public bool MonsterStopped => IsServer && (Time.realtimeSinceStartupAsDouble < monsterStoppedUntil || Stunned);
 
         internal void StopMonsterOnServer(double seconds)
         {
             if (!IsServer || !(seconds > 0)) return;
-            monsterStoppedUntil = Time.realtimeSinceStartupAsDouble + seconds;
+            // Stops do not add up: the one that ends later counts.
+            monsterStoppedUntil = System.Math.Max(monsterStoppedUntil, Time.realtimeSinceStartupAsDouble + seconds);
         }
 
         private static ChaseTuning ChaseTuningOrNull()
@@ -61,7 +62,15 @@ namespace BackroomsPvP
             var tuning = ChaseTuningOrNull();
             stamina = tuning != null ? ChaseStamina.Full(tuning) : new ChaseStamina { Seconds = 1, SinceSprint = 1 };
             if (!IsServer || !IsSpawned) return;
-            staminaFraction.Value = 1; sprinting.Value = false; lungeReadyAt.Value = 0;
+            staminaFraction.Value = 1; sprinting.Value = false; lungeReadyAt.Value = stunnedUntil.Value = 0;
+        }
+
+        // Host: the energy drink fills the bar once, and nobody is exhausted after it (decision 099).
+        private bool StaminaFullOnServer => ChaseTuningOrNull() is ChaseTuning tuning && stamina.Fraction(tuning) >= 1;
+        private void RefillStaminaOnServer()
+        {
+            if (!(ChaseTuningOrNull() is ChaseTuning tuning)) return;
+            stamina = ChaseStamina.Full(tuning); staminaFraction.Value = 1;
         }
 
         // Called every FixedUpdate. Stamina drains only while a free survivor moves forward with Shift held.
@@ -71,8 +80,8 @@ namespace BackroomsPvP
             var tuning = ChaseTuningOrNull();
             if (tuning == null || !run.PvpRunning) { sprintingNow = false; return; }
             bool survivor = run.AssignedRole(OwnerClientId) == VoiceRole.Survivor;
-            // Nobody sprints with the hands at a gate or crouched.
-            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !WorkingAtGateOnServer && !Crouched;
+            // Nobody sprints with the hands at a gate or at a find, or crouched.
+            bool wants = canMove && survivor && serverSprint && serverAxes.y > 0 && !HandsBusyOnServer && !Crouched;
             sprintingNow = stamina.Step(tuning, wants, Time.fixedDeltaTime);
             float fraction = stamina.Fraction(tuning);
             bool edge = (fraction <= 0 || fraction >= 1) && fraction != staminaFraction.Value;
@@ -88,8 +97,8 @@ namespace BackroomsPvP
             if (run == null || !run.PvpRunning || !run.HasChaseSettings) return WalkSpeed;
             if (MonsterStopped || lunge.Stopped(FixedNow)) return 0;
             bool monster = run.AssignedRole(OwnerClientId) == VoiceRole.Monster;
-            float speed = Crouched ? BodyRules.CrouchedSpeed(axes.y, run.Chase.Tuning.BackwardFactor) : ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow);
-            return WorkingAtGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : speed;
+            float speed = Crouched ? BodyRules.CrouchedSpeed(axes.y, run.Chase.Tuning.BackwardFactor) : ChaseRules.MoveSpeed(run.Chase.Tuning, monster, axes.y, sprintingNow, run.Lobby.FastMonster);
+            return WorkingAtGateOnServer ? Mathf.Min(speed, GateRules.LiftMoveSpeed) : WindsOwnArmOnServer ? Mathf.Min(speed, FindRules.BandageMoveSpeed) : speed;
         }
 
         // A 160 x 10 bar above the life status box, for a survivor who can move. Hidden for the monster and at the station.
@@ -110,7 +119,7 @@ namespace BackroomsPvP
         // Right mouse button, for the monster with the mouse captured. A short local delay stops repeated requests.
         private bool RequestLunge()
         {
-            if (!IsOwner || !CanAttack || gateHold.Value.Gate != 0 || Time.realtimeSinceStartupAsDouble < nextLocalLunge) return false;
+            if (!IsOwner || !CanAttack || Stunned || gateHold.Value.Gate != 0 || Time.realtimeSinceStartupAsDouble < nextLocalLunge) return false;
             nextLocalLunge = Time.realtimeSinceStartupAsDouble + 0.25;
             LungeRpc(inputStamp, inputLifeEpoch);
             return true;
@@ -198,6 +207,12 @@ namespace BackroomsPvP
         {
             if (!Debug.isDebugBuild || !IsSpawned || !IsOwner) return false;
             LungeRpc(stamp, Life.Epoch); return true;
+        }
+        // Test driver: how full the host has this survivor's sprint bar.
+        internal void SetTestStamina(float fraction)
+        {
+            if (!Debug.isDebugBuild || !IsServer || !(ChaseTuningOrNull() is ChaseTuning tuning)) return;
+            stamina = ChaseStamina.Full(tuning); stamina.Seconds *= fraction; stamina.SinceSprint = 0; staminaFraction.Value = fraction;
         }
 #endif
     }

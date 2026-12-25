@@ -256,6 +256,8 @@ namespace BackroomsPvP.Editor
                 Check(received.Equals(board), "the board changes on its way to another computer");
             }
 
+            Wedges(Check);
+
             // The keys' board: whose they are, which lie, and in which lock one is.
             var keys = new GateKeyBoard { Active = true };
             keys[0] = new GateKey { Carrier = 7, At = new Vector3(1, 2, 3) }; keys[1] = new GateKey { Carrier = StoneBoard.Nobody, At = new Vector3(4, 5, 6) };
@@ -273,6 +275,74 @@ namespace BackroomsPvP.Editor
             for (int k = 0; k < GateRules.Keys; k++) { var changed = keys; changed[k] = new GateKey { Carrier = 9 }; Check(!changed.Equals(keys), "a change of key " + k + " does not reach the other computers"); }
 
             Debug.Log("[BPVP-GATE-RULES] PASS checks=" + checks);
+        }
+
+        private static void Wedges(Action<bool, string> Check)
+        {
+            bool Near(float a, float b, float tolerance = 0.0001f) => Mathf.Abs(a - b) <= tolerance;
+            // The wedge (decision 137): 1.5 seconds and three blows, and only into a gate that is down.
+            Check(Near(GateRules.BlowAt(0), 0) && Near(GateRules.BlowAt(1), 0.7f) && Near(GateRules.BlowAt(2), 1.05f) && Near(GateRules.BlowAt(3), 1.4f) && GateRules.BlowAt(3) < GateRules.WedgeSeconds, "the three blows come at 0.7, 1.05 and 1.4 s");
+            // Holds an action to its end. Returns the seconds, and when each count of `seen` went up.
+            float Work(ref GateMotion gate, GateAction action, float hold, bool asMonster, Func<GateMotion, int> seen, out System.Collections.Generic.List<float> at)
+            {
+                at = new System.Collections.Generic.List<float>(); var kept = action; int steps = 0;
+                while (steps < 1000)
+                {
+                    int before = seen(gate); steps++;
+                    bool over = gate.Hold(ref kept, asMonster, ref hold, Step);
+                    Check(gate.Lift == 0 && !gate.Open && !gate.Falling && kept == action, "a gate moves while hands are at its wedge");
+                    if (seen(gate) == before + 1) at.Add(steps * Step); else Check(seen(gate) == before || over, "two blows in one step");
+                    if (over) return steps * Step;
+                }
+                Check(false, "the work at a wedge never ends"); return 0;
+            }
+            var wedged = default(GateMotion); float needed;
+            Check(wedged.BeginWedge() == GateAction.WedgeIn && !wedged.Wedged, "a wedge goes into a gate that is down");
+            needed = Work(ref wedged, GateAction.WedgeIn, 0, false, m => m.WedgeBlows, out var blows);
+            Check(Near(needed, 1.5f, 0.021f) && wedged.Wedged && wedged.WedgeHits == 0 && blows.Count == 3 && Near(blows[0], 0.7f, 0.021f) && Near(blows[1], 1.06f, 0.021f) && Near(blows[2], 1.4f, 0.021f), "the wedge is in after " + needed + " s, with blows at " + string.Join(", ", blows));
+            // Let go before the end: nothing is in the gate, and the next try begins at the first blow.
+            var early = default(GateMotion); var into = early.BeginWedge(); float held = 0;
+            for (int i = 0; i < 70; i++) Check(!early.Hold(ref into, false, ref held, Step), "a wedge is in after " + held + " s");
+            early.LetGo(into);
+            Check(!early.Wedged && !early.Falling && early.Lift == 0 && early.WedgeBlows == 3 && early.Begin(false, false, out _) == GateAction.Lift && early.BeginWedge() == GateAction.WedgeIn && early.WedgeBlows == 0, "a wedge that was let go holds the gate, or keeps its blows");
+            foreach (var (gate, why) in new[] { (new GateMotion { Open = true, Lift = 1 }, "an open"), (new GateMotion { Lift = 0.4f }, "a lifted"), (new GateMotion { Lift = 0.4f, Falling = true }, "a falling"), (new GateMotion { Locked = true }, "a locked"),
+                (new GateMotion { Broken = true }, "a broken"), (new GateMotion { Wedged = true }, "a wedged") })
+            { var m = gate; Check(m.BeginWedge() == GateAction.None && m.Equals(gate), "a wedge goes into " + why + " gate"); }
+            // Nobody lifts it: a survivor pulls the wedge out in a second, the monster punches it, with a key at the belt or without one, crouched or not.
+            foreach (bool key in new[] { false, true })
+                foreach (bool crouched in new[] { false, true })
+                {
+                    var m = wedged; Check(m.Begin(false, key, out float from, crouched) == GateAction.WedgeOut && from == 0 && m.Wedged, "a survivor at a wedged gate does something else than to pull the wedge out");
+                    m = wedged; Check(m.Begin(true, key, out from, crouched) == GateAction.WedgeBreak && from == 0 && m.Wedged, "the monster at a wedged gate does something else than to punch the wedge");
+                }
+            var pulled = wedged; needed = Work(ref pulled, pulled.Begin(false, false, out _), 0, false, _ => 0, out _);
+            Check(Near(needed, 1, 0.021f) && !pulled.Wedged && pulled.Begin(true, false, out _) == GateAction.Lift, "a wedge is out after " + needed + " s, and the gate lifts again");
+            var half = wedged; var pulls = half.Begin(false, false, out held);
+            for (int i = 0; i < 45; i++) half.Hold(ref pulls, false, ref held, Step);
+            half.LetGo(pulls);
+            Check(half.Wedged && half.Begin(false, false, out held) == GateAction.WedgeOut && held == 0, "a wedge that was let go after 0.9 s of pulling is loose");
+            // The monster: punches at 1.0, 2.2 and 3.4 seconds, and after four seconds the wedge is gone. The bars of a gate that was punched before,
+            // while it was locked, stay as they are, and the wedge holds its full time there too.
+            foreach (byte bends in new byte[] { 0, 2 })
+            {
+                var m = wedged; m.Punches = bends;
+                needed = Work(ref m, m.Begin(true, false, out held), held, true, g => g.WedgeHits, out var punches);
+                Check(Near(needed, 4, 0.021f) && !m.Wedged && !m.Broken && m.Punches == bends && m.WedgeHits == 0 && punches.Count == 3 && Near(punches[0], 1, 0.021f) && Near(punches[1], 2.2f, 0.021f) && Near(punches[2], 3.4f, 0.021f),
+                    "the wedge breaks after " + needed + " s, with punches at " + string.Join(", ", punches) + ", bars bent " + m.Punches);
+                Check(m.Begin(true, false, out held) == GateAction.Lift && held == 0, "the monster lifts the gate after the wedge is broken");
+            }
+            // A stopped break: the punches stay in the wedge, and it goes on from the last one.
+            for (byte before = 1; before <= 3; before++)
+            {
+                var m = wedged; m.WedgeHits = before; var hits = m.Begin(true, false, out held);
+                Check(hits == GateAction.WedgeBreak && Near(held, GateRules.PunchAt(before)), "a wedge with " + before + " punches begins at " + held + " s");
+                needed = Work(ref m, hits, held, true, g => g.WedgeHits, out var punches);
+                Check(Near(needed, 4 - GateRules.PunchAt(before), 0.041f) && punches.Count == 3 - before && !m.Wedged, "a wedge with " + before + " punches breaks after " + needed + " s");
+            }
+            var stopped = wedged; var blow = stopped.Begin(true, false, out held);
+            for (int i = 0; i < 100; i++) stopped.Hold(ref blow, true, ref held, Step);
+            stopped.LetGo(blow);
+            Check(stopped.Wedged && stopped.WedgeHits == 1, "two seconds of punching leave " + stopped.WedgeHits + " punches in the wedge");
         }
     }
 }

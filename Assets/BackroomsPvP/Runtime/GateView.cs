@@ -27,8 +27,8 @@ namespace BackroomsPvP
             public bool Off; public float Fell;           // the boxes have come off, and for how many seconds
         }
 
-        // A key goes from place to place: it moves from where it was.
-        private sealed class Piece
+        // A key, or a find (FindView.cs), goes from place to place: it moves from where it was.
+        internal sealed class Piece
         {
             public Transform T; public Renderer Look; public Vector3 Home; public Quaternion HomeTurn;
             public ulong Place; public Vector3 From; public Quaternion FromTurn; public float FromSize, Way = 1;
@@ -78,15 +78,16 @@ namespace BackroomsPvP
 
         // ---- Sounds ----
 
-        public static float Heard(GateSound sound) => sound == GateSound.Punch || sound == GateSound.Break ? GateRules.BreakHeardMetres : GateRules.HeardMetres;
+        public static float Heard(GateSound sound) => sound == GateSound.Punch || sound == GateSound.Break || sound == GateSound.Splinter ? GateRules.BreakHeardMetres : GateRules.HeardMetres;
 
         // The source of a gate's sounds: the loudness goes down in a straight line and is over where the sound is not heard any more.
-        public static AudioSource Source(Transform parent, Vector3 at, GateSound sound)
+        public static AudioSource Source(Transform parent, Vector3 at, GateSound sound) => Source(parent, at, Heard(sound));
+        public static AudioSource Source(Transform parent, Vector3 at, float metres)
         {
             var source = new GameObject("Gate sound").AddComponent<AudioSource>();
             source.transform.SetParent(parent, false); source.transform.position = at;
             source.playOnAwake = false; source.spatialBlend = 1; source.dopplerLevel = 0;
-            source.rolloffMode = AudioRolloffMode.Linear; source.minDistance = FullMetres; source.maxDistance = Heard(sound);
+            source.rolloffMode = AudioRolloffMode.Linear; source.minDistance = FullMetres; source.maxDistance = metres;
             return source;
         }
 
@@ -106,7 +107,7 @@ namespace BackroomsPvP
         // Every frame, after the camera has its place. eyes: whose view the picture is. own: it is this computer's own player, with
         // no map before the eyes, and `hands` is what the host says they do at a gate. bodyOf: where a carrier's body stands,
         // or null when it does not show in this picture.
-        public void Show(in GateBoard board, in GateKeyBoard keys, float dt, in StoneEyes eyes, bool own, (int Gate, GateAction Action, float Seconds) hands, Func<ulong, Transform> bodyOf)
+        public void Show(in GateBoard board, in GateKeyBoard keys, float dt, in StoneEyes eyes, bool own, (int Gate, GateAction Action, float Seconds) hands, Func<ulong, Transform> bodyOf, in FindBoard finds = default)
         {
             bool fresh = !shown, cut = fresh || eyes.Client != shownEyes;       // the picture jumps to other eyes: nothing glides
             shown = keys.Active; shownEyes = eyes.Client;
@@ -114,7 +115,7 @@ namespace BackroomsPvP
             foreach (var one in locks) ShowBoxes(one, keys.Active && !board.Locked(one.Gate), fresh, dt);
             ShowHand(board, keys, dt, eyes, hands, cut);
             for (int k = 0; k < pieces.Length; k++) ShowKey(k, board, keys, dt, eyes, own, bodyOf, cut);
-            ShowFist(board, dt, eyes.View, hands, cut);
+            ShowFist(board, finds, dt, eyes.View, hands, cut);
         }
 
         // The two boxes of a lock hang on both sides of the bars. When the lock is open or broken they fall to the floor and stay
@@ -208,7 +209,7 @@ namespace BackroomsPvP
             piece.Unlit = unlit; piece.Look.SetPropertyBlock(unlit ? tint : null);
         }
 
-        private static void Go(Piece piece, ulong place, Vector3 at, Quaternion turn, float size, float dt, bool cut)
+        internal static void Go(Piece piece, ulong place, Vector3 at, Quaternion turn, float size, float dt, bool cut)
         {
             if (piece.Place != place)
             {
@@ -228,16 +229,24 @@ namespace BackroomsPvP
 
         // The monster's fist: it comes up with the hold of E, winds up before each punch and is at the bars when they bend. A last
         // push with it breaks them.
-        private void ShowFist(in GateBoard board, float dt, Pose view, in (int Gate, GateAction Action, float Seconds) hands, bool cut)
+        private void ShowFist(in GateBoard board, in FindBoard finds, float dt, Pose view, in (int Gate, GateAction Action, float Seconds) hands, bool cut)
         {
-            bool punches = hands.Action == GateAction.Break;
+            // At a wedge it hits the end that sticks out on this side.
+            int wedge = hands.Action == GateAction.WedgeBreak ? finds.InGate(hands.Gate) : -1;
+            bool punches = hands.Action == GateAction.Break || wedge >= 0;
+            int bent = !punches ? 0 : wedge >= 0 ? finds[wedge].Hits : board.Bend(hands.Gate);
             fistUp = cut ? 0 : Mathf.MoveTowards(fistUp, punches ? 1 : 0, dt / RaiseSeconds);
-            fistPast = !punches ? -1 : fistPast < 0 ? board.Bend(hands.Gate) : fistPast;
+            fistPast = !punches ? -1 : fistPast < 0 ? bent : fistPast;
             Put(fist, fistUp > 0);
             if (fistUp <= 0) return;
             Vector3 ready = view.position + view.rotation * (FistReady * ViewSize), at = Vector3.Lerp(view.position + view.rotation * (FistBelow * ViewSize), ready, Smooth(fistUp));
             float way = punches ? Swing(hands.Seconds, fistPast) : 0;
-            if (punches) fistAt = OnBars(hands.Gate, view, board.Bend(hands.Gate));
+            if (punches && wedge >= 0 && set.WedgeInReach(hands.Gate, view.position))
+            {
+                var pose = set.WedgePose(hands.Gate, finds[wedge].Front, 0);
+                fistAt = pose.position + pose.rotation * Vector3.forward * ((finds[wedge].Front == set.InFront(hands.Gate, view.position) ? -1 : 1) * FindSet.WedgeLength / 2);
+            }
+            else if (punches) fistAt = OnBars(hands.Gate, view, wedge >= 0 ? 0 : bent);
             Vector3 to = fistAt - at;
             fist.SetPositionAndRotation(at + to * way, Quaternion.LookRotation(to, view.rotation * Vector3.up));
             fist.localScale = Vector3.one * Mathf.Lerp(ViewSize, 1, way);
@@ -284,7 +293,7 @@ namespace BackroomsPvP
             foreach (var copy in new[] { hand, fist }) if (copy != null) Remove(copy.gameObject);
             foreach (var source in sources) if (source != null) Remove(source.gameObject);
         }
-        private static void Remove(GameObject made) { if (Application.isPlaying) Object.Destroy(made); else Object.DestroyImmediate(made); }
+        internal static void Remove(GameObject made) { if (Application.isPlaying) Object.Destroy(made); else Object.DestroyImmediate(made); }
 
 #if UNITY_EDITOR || DEBUG
         // For the test driver: what this computer shows.

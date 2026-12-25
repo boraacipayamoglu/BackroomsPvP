@@ -331,7 +331,7 @@ namespace BackroomsPvP
         // Every computer, every frame: the pieces stand as the board says.
         private void UpdateStoneView()
         {
-            ShowStoneSet(StoneSetShown);
+            ShowStoneSet(StoneSetShown); ShowFindSet(FindSetShown);
             if (stoneView == null) return;
             var board = PvpRunning ? stones.Value : default;
             LanPlayer doer = board.Active ? PlayerShown(board.Doer) : null, local = null;

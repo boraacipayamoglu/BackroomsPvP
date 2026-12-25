@@ -26,7 +26,8 @@ namespace BackroomsPvP
         private bool RequestAttack(float yaw, float pitch)
         {
             // A monster with a gate in the hand lets go first (decision 131).
-            if (!IsOwner || !CanAttack || gateHold.Value.Gate != 0 || !AttackGeometry.ValidAim(yaw, pitch) ||
+            // One that the stun gun holds does not strike either, and its click costs no wait after that.
+            if (!IsOwner || !CanAttack || Stunned || gateHold.Value.Gate != 0 || !AttackGeometry.ValidAim(yaw, pitch) ||
                 Time.realtimeSinceStartupAsDouble < nextLocalAttack) return false;
             nextLocalAttack = Time.realtimeSinceStartupAsDouble + Mathf.Max(0.1f, AttackCooldown);
             AttackRpc(yaw, pitch, inputStamp, inputLifeEpoch);

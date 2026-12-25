@@ -42,6 +42,7 @@ namespace BackroomsPvP
 #if UNITY_EDITOR || DEBUG
             pressed |= Debug.isDebugBuild && TestReadMap;
 #endif
+            pressed &= !HandsAtFind;        // both hands use a find
             if (pressed && heldMap == null) CreateHeldMap(run);
             if (heldMap == null) return;
             mapLift = Mathf.MoveTowards(mapLift, pressed ? 1 : 0, Time.unscaledDeltaTime * 4.5f);

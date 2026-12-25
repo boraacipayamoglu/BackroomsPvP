@@ -792,3 +792,89 @@ By hand, in four windows of the built app: Claude played two rounds as the host 
 Not checked: Bora's own try of step 4, the feel and the numbers of keys, locks, crouch and jump, the sounds by ear, real
   headphones, two computers, and every Windows check of v80 to v82 (Test-CctvLifecycle.ps1 has the new switch -NewFloorMoving).
 Pending: Bora's try (Docs/FloorOneTestGuide.md, "Locked gates, crouch and jump in the game").
+
+
+Things to find and the monster's speed (NEW-FLOOR-DRINK-v83, NEW-FLOOR-BANDAGE-v84, NEW-FLOOR-WEDGE-v85, NEW-FLOOR-STUN-v86,
+  NEW-FLOOR-SPEED-v87, decision 137), 2026-12-25, on the Mac.
+Bora chose step 5 and its four open rules the same day (decision 137): one find at the belt that everyone sees; a wedge that jams
+  a closed gate until a survivor pulls it out or the monster breaks it with three punches in 4 seconds; a bandage of 5 seconds
+  for the own arm and 2.5 for a friend's; 4.8 m/s for the monster, and 5.0 when the host chooses it in the lobby.
+Built after Docs/NewFloorFindsBuildPlan.md. It lists what Claude chose where nothing was decided.
+
+Seen to fail before the code was there: the rule check of the deal (FindChecks), and every step of the finds list in the part that
+  it belongs to.
+Each part on its own build (folders of the finds list's rounds, NewFloorRound-Sim):
+  v83, finds and the drink: d459e6c6abf149ec89018e2fcd813a59; layout choice a8d883e18c43440e9eaef515b3b05400, moving
+    79deb6182dfe48ca8daa7cd4e1a3c57d.
+  v84, the bandage: 3442b6076c774ff381c6249cac393da7, 0aaa1f980d35495cb22c94b0edf537cb, 5f6c33e719a14bb8b47a828e310202d9; with
+    simulated delay and loss 57ae60936ad14ea1bf64ebd28f10d303, fa07d4d98f35438898ab62114edf9392.
+  v85, the wedge: a7f4fa8692614f05a0955099520ba590, 7c50e87031e34650b3b195cafd9f19c3, 2c20621935184fd987248e87ed2af948,
+    b8eddcbe2508497081cb0f4f169170d5, 660605fa1d2b47ddabfd015f628632ea; with delay and loss 0d77c00153e04d3795e43e7bbf3be3b3.
+  v86, the stun gun: 9cde567454f94c9cb35baf626d23c485, 0d76f16ebb8e4661a5718e4149a61d31, 94c13616b7c94b4eb6d8325d13e25878; with
+    delay and loss 8ac2dc0627e74e77bfefb754c5b7cc18.
+Found by the new steps before the review, each fixed with its step:
+  G laid the find down although the hands were using it. The can showed twice for a moment. The bolt went past a body right on
+    its middle line. The end of a stun counted on two clocks, so the monster's first click after it was lost. An old line lay
+    under the raised gun.
+82 faults put into the code by a script, one at a time. 70 are caught by their step. 12 change nothing that a player can see,
+  because a second guard does the same; the working notes give the reason for each.
+  One of them showed a real fault: E that went down while the wedge went in pulled it out again at once. Fixed (wedge-in).
+A fresh review of all five parts (readers for the parts, each finding checked by a sceptic, and a reader for the gaps): 31
+  findings, one of them important, one the wedge fault from above, 1 not a fault, the others small faults and missing tests.
+  All of them are worked in, each fault with a test that failed first:
+  After a hit, or a quarter of a second without a packet, the host took the gun down but the shooter's own screen kept it up,
+    and letting go fired nothing (stun-down, 3aa680d116634a96994f6774616e6878). The screen follows the host now and says so.
+  G laid down the glasses or the wedge while the wedge went in (wedge-in, bf89989da5a34e8ab4cba692e2375d2f).
+  Two things that were laid down on one spot lay on each other (find-put, 5f59be10076a40a88414f19fa2d88c35).
+  A changed client as the monster freed a gate that a survivor held low by asking for a wedge there (wedge-cannot,
+    9e9275c4221e45628564d84605185f3e; planted again in the new step).
+  A wedge that stopped because the player looked away went on with the same press (wedge-stop).
+  Who waited with a wedge at a gate that got one meanwhile read nothing (wedge-wait).
+  A click that went down and up within one frame did nothing (FindChecks).
+  The bolt went through a prisoner (stun-wall, f47f3108bb034badbc07eb77a65d4e21).
+  Who watched through the monster's eyes had its sparks right before the picture (stun-lunge,
+    b21cf8c8ab644b398d4b0a07d9734f7e).
+  A gate's line hid the one about a hurt friend (bandage-friend, eeebb67fbb9944a58c2030c9a6d0f1ce). News about a find and the
+    hurt friend have a row of their own now, and the line about the voice lies under it.
+  The belt's line in the round's panel took two rows. It fits one now (FindChecks).
+  A friend at the Security seat could be named for a bandage. The own screen leaves them out now; the host already refused it.
+By hand, in four windows of the built app: Claude played three rounds as the host, a survivor (2026-12-25, 17:38 to 17:46).
+  The lobby's button changes the monster's speed to 5.0. The friends' windows show the line with the speed; that it changes
+    there too is checked by the finds list (speed-choice).
+  The can on the floor and its line, the full bar ("You are not out of breath. The can stays shut"), a sprint, the can at the
+    mouth, a full bar after it. A bandage on the floor. A wedge pushed and knocked in, the gate's line, pulled out again with E.
+    A second wedge: "You have one like this". The swap for the stun gun: "The wedge stays here".
+  The gun raised, the shot, the bolt, the sparks, "Hit. The monster stands still for 3 seconds"; the monster's own window
+    flickers and says for how long it cannot move.
+  The monster's window hit the host from behind: caught. In the next round it hit the host from the front: injured. The host
+    laid the gun down, took a bandage and wound it around the own arm: healthy after 5 seconds.
+  It found a real fault that no test could see: the stun gun made no sound and logged an error on every computer that should
+    have heard it. The table of the sounds had one place too few, and the test windows are silent and never ask for a sound.
+    FindChecks makes every sound of the finds and the gates now. It failed first and passes now (121373). After the fix no
+    error line in the four logs.
+The whole suite on the final build, on the Mac, 2026-12-25, 17:47 to 18:17:
+  Room build: 72 check lines, NEW-FLOOR-FIT 1689, FINDS 121373, GATE-RULES 3965, CHASE-CHECKS 569.
+  Finds list PASS 95 in one go (1955940413aa404092b6f13f21a85fd8), round list PASS 131 (526a342501a741d28861b737e17def14),
+    moving list PASS 69 (6d3c675fd49d4885a1a0646cc70b05ae), layout choice PASS 54 (8d5ecb033a9f4d14bf3e4560574290a9), journey
+    PASS 72 (eca8ab50d8d84b70834b66b2f30dc019), chase PASS 28 (32a35bc08a7149eb96ec5ca0bf46728e).
+  Client checks 22 and 4x SMOKE. The test floor 176, 252 and 376, stone rules 23196, darkness 0.477 and 0.042,
+    VoiceSoundChecks 76, and 96 after the four sounds of the finds were added to it.
+  Those four are measured for loudness, range and side now. The can and the shot first measured 16 to 18% too quiet. That was the
+    expected value and not the game: a sound device that draws straight lines between the samples makes sharp noise quieter.
+    With that in the expected value every sound of the gates and the finds is within 4% of it.
+  Both build flavors, compiled for Windows on the Mac (scripts only): 143 checks, no test code in the release.
+  The older lists: input order PASS 46 (d4ee074908004bcb836eb22da321fe70), VoiceContinuity 50
+    (3498bf341fbf49439c8841cd9872ce0f), SameSectorRadio 53 (9d7746ab1b7242318dd3b1c02f68c5ea), PartyVoice 51
+    (2249f132faed498084977c9c0b774f4a), VoiceBounds 79 (9a10981d923e47f8a160b6ff5564a6c4), SecurityAccess 32
+    (802ee7a80aad40978bd92997fd89af71).
+With simulated delay and loss, on the build before the sound's fix (parts of the finds list): PASS for the drink, the bandage, the
+  wedge, the stun gun and the two speeds, among them 529a497cd77e44a49b4a3509219b1623, 67b625f9442a48fc9361ac77a8328497,
+  b8b1cc6b3f424dbd9ed7373d110962a0, 190df2a996b347ad91f8f884ed5e45bc, 806d5addfb18467c8a4547553dbd91ef and
+  02bba990014b4c9c8634827da9638ca1. Two of the runs stopped before their first step, because a window did not join
+  (f37f79b396784d839e9d43c3dd6b02bf, 266ac2b3fad148a29d2454b789bd5d5d): the known stall of the simulated join. Both passed
+  when they ran again (21b8bfb4f1904c32806c1c816465749b, 68c65b7713d5490d9a7fdc0dc1b87e88).
+Known and not changed: the first time that a computer plays one of these sounds it makes the sound in that frame, which takes
+  about 20 to 30 ms once, as with the gates. A wedge in a rail is a small dot from 3 m away; the gate's line says that it is there.
+Not checked: Bora's own try of step 5, the feel and the numbers of the four things and of both speeds, the sounds by ear, two
+  computers, and every Windows check of v83 to v87 (Test-CctvLifecycle.ps1 has the new switch -NewFloorFinds).
+Pending: Bora's try (Docs/FloorOneTestGuide.md, "Things to find in the game").

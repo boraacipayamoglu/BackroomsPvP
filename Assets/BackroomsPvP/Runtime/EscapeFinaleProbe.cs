@@ -50,7 +50,7 @@ namespace BackroomsPvP
                 {
                     var delta = Player(0).transform.position - finaleMoveStart; delta.y = 0;
                     // 0.8 s of input at the chase monster speed (decision 097), 3.84 m with the default 4.8 m/s.
-                    float expected = Run.Chase.Tuning.MonsterWalk * 0.8f;
+                    float expected = Run.MonsterWalk * 0.8f;
                     Require(Mathf.Abs(delta.magnitude - expected) < 0.4f, "normal monster walking speed changed, expected " + expected);
                     if (command.EndsWith("before", StringComparison.Ordinal)) finaleNormalDistance = delta.magnitude;
                     // Input windows are quantized by render/physics frames; retain the absolute no-boost bound above.

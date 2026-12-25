@@ -44,8 +44,8 @@ The numbers in "The five changes" below describe the second drawing. Three of th
 
 | Item | Rule |
 | --- | --- |
-| Bandage | Heals an injury. Hold **E**. The time is open. |
-| Door wedge | Blocks a door for some seconds. The monster hears it and can break through. The numbers are open. |
+| Bandage | Heals an injury: 5 seconds around the own arm, 2.5 seconds when a friend winds it (decision 137). |
+| Door wedge | Jams a closed gate until a survivor pulls it out. The monster hears it go in and breaks it with three punches in 4 seconds (decision 137). |
 | Energy drink | Refills the sprint bar once. It does not raise the speed. |
 | Stun gun | One per floor, in one of four places. One shot at close range stops the monster for about 3 seconds. A miss wastes it. |
 | Security card | In one of three places each round. |
@@ -104,7 +104,7 @@ No station, Holding, Security, fuse, power switch or exit can be cut off by one 
 
 ## Monster speed
 
-Proposed: 4.8 m/s for the grey test version, then 5.0 when the items are in, because the items help the survivors.
+Proposed: 4.8 m/s for the grey test version, then 5.0 when the items are in, because the items help the survivors. Bora chose both (decision 137): it stays at 4.8 m/s, and the host can choose 5.0 in the lobby before a round.
 
 ## Building it
 

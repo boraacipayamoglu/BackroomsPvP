@@ -24,14 +24,14 @@ namespace BackroomsPvP
         private Vector3 keyFrom;
         private Vector3 keyStood;            // where client 3 stood before leaving
         private GateKeyBoard keysBefore;
-        private readonly int[] gateSoundsBefore = new int[6];
+        private readonly int[] gateSoundsBefore = new int[8];
 
-        private void MarkGateSounds() { for (int i = 0; i < 6; i++) gateSoundsBefore[i] = Run.GateSounds((GateSound)i); }
+        private void MarkGateSounds() { for (int i = 0; i < gateSoundsBefore.Length; i++) gateSoundsBefore[i] = Run.GateSounds((GateSound)i); }
 
         // Since the mark this computer has heard each of these so often, and nothing else of a gate.
         private void RequireGateSounds(string what, params (GateSound Sound, int Times)[] heard)
         {
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < gateSoundsBefore.Length; i++)
             {
                 int got = Run.GateSounds((GateSound)i) - gateSoundsBefore[i], wanted = 0;
                 foreach (var one in heard) if ((int)one.Sound == i) wanted = one.Times;

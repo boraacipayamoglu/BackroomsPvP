@@ -42,6 +42,11 @@ namespace BackroomsPvP
         public const float ShakeSeconds = 0.15f, ShakeMetres = 0.01f;   // each punch shakes the bars (0.03 m until 2026-12-19)
         // Who hears a gate (decision 136): the latch and a gate that falls shut, and the punches at a locked one.
         public const float HeardMetres = 12f, BreakHeardMetres = 25f;
+        // A wedge in the rail of a closed gate (decision 137): the hand pushes it in, and the fist knocks on it three times. Nobody lifts the
+        // gate until a survivor has pulled the wedge out, or the monster has broken it with the punches of a locked gate.
+        public const float WedgeSeconds = 1.5f, WedgeOutSeconds = 1.0f;
+        public const int Blows = 3;
+        public static float BlowAt(int blow) => blow < 1 ? 0 : 0.35f + blow * 0.35f;     // 0.7, 1.05 and 1.4 s
         public const float BangSpeed = 1.0f;             // a falling gate bangs at the floor from this speed on, about 6 cm of fall
 
         // One lift's numbers: the survivor's two-handed pull or the monster's one-handed lift.
@@ -111,17 +116,18 @@ namespace BackroomsPvP
 
     // Fall: the monster's hand is still on a gate that it let go before the latch, until the gate is down (decision 132).
     // Unlock: a survivor turns a gate key in the lock. Break: the monster punches a locked gate. Low: a crouched survivor holds
-    // a gate low.
-    public enum GateAction : byte { None, Lift, Tug, Fall, Unlock, Break, Low }
+    // a gate low. WedgeIn, WedgeOut: a survivor knocks a wedge into the rail or pulls it out. WedgeBreak: the monster punches the wedge.
+    public enum GateAction : byte { None, Lift, Tug, Fall, Unlock, Break, Low, WedgeIn, WedgeOut, WedgeBreak }
 
     // One gate's motion in the game. Lift: 0 down, 1 fully up in the wall piece (a little more in the latch). Open: latched.
     // Locked: nobody lifts it. Punches: how far its bars are bent. Broken: it stands bent open for good. Banged: in the last
-    // step it fell shut, hard enough to hear.
+    // step it fell shut, hard enough to hear. Wedged: a wedge in its rail holds it down; WedgeHits: the punches in that wedge;
+    // WedgeBlows: how often the fist has hit the wedge that goes in.
     public struct GateMotion
     {
         public float Lift, Speed;
-        public bool Open, Falling, Locked, Broken, Banged;
-        public byte Punches;
+        public bool Open, Falling, Locked, Broken, Banged, Wedged;
+        public byte Punches, WedgeHits, WedgeBlows;
 
         // What holding E starts at this gate. None: the monster at an open gate (it cannot pull a gate down), a survivor
         // without a key at a locked one, and everyone at a broken one. A gate that is not down is caught where it is, and a
@@ -137,11 +143,26 @@ namespace BackroomsPvP
                 holdTime = GateRules.PunchAt(Punches);
                 return GateAction.Break;
             }
+            if (Wedged)
+            {
+                if (!monster) return GateAction.WedgeOut;
+                holdTime = GateRules.PunchAt(WedgeHits);
+                return GateAction.WedgeBreak;
+            }
             if (Open) return monster ? GateAction.None : GateAction.Tug;
             Falling = false; Speed = 0;
             if (crouched && !monster && Lift >= GateRules.DuckLift - 0.0001f) return GateAction.Low;
             if (Lift > 0) holdTime = GateRules.TimeAt(GateRules.For(monster), Lift);
             return GateAction.Lift;
+        }
+
+        // What holding the left mouse button with a wedge starts: only a gate that is down takes one, and a locked, a broken or a
+        // wedged one takes none.
+        public GateAction BeginWedge()
+        {
+            if (Broken || Locked || Wedged || Open || Falling || Lift > 0) return GateAction.None;
+            WedgeBlows = 0;
+            return GateAction.WedgeIn;
         }
 
         // One step of a held gate. True when the action is finished: the gate is latched, its latch is free and it falls, its
@@ -192,11 +213,34 @@ namespace BackroomsPvP
                 Locked = false; Broken = true;
                 return true;
             }
+            if (action == GateAction.WedgeIn)
+            {
+                holdTime += dt;
+                while (WedgeBlows < GateRules.Blows && holdTime >= GateRules.BlowAt(WedgeBlows + 1) - 0.0001f) WedgeBlows++;
+                if (holdTime < GateRules.WedgeSeconds - 0.0001f) return false;
+                Wedged = true;
+                return true;
+            }
+            if (action == GateAction.WedgeOut)
+            {
+                holdTime += dt;
+                if (holdTime < GateRules.WedgeOutSeconds - 0.0001f) return false;
+                Wedged = false;
+                return true;
+            }
+            if (action == GateAction.WedgeBreak)
+            {
+                holdTime += dt;
+                while (WedgeHits < GateRules.Punches && holdTime >= GateRules.PunchAt(WedgeHits + 1) - 0.0001f) WedgeHits++;
+                if (holdTime < GateRules.BreakSeconds - 0.0001f) return false;
+                Wedged = false; WedgeHits = 0;
+                return true;
+            }
             return false;
         }
 
         // The holder lets go before the end: a gate lifted short of the latch falls by its weight, a tug that has not freed
-        // the latch and a key that has not opened the lock are undone. Bent bars stay bent.
+        // the latch and a key that has not opened the lock are undone. Bent bars stay bent, and punches stay in a wedge.
         public void LetGo(GateAction action)
         {
             if ((action == GateAction.Lift || action == GateAction.Low) && !Open) { Falling = Lift > 0; Speed = 0; }

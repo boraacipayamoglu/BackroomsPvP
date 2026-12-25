@@ -90,7 +90,7 @@ namespace BackroomsPvP
                     if(Elapsed<3.2)return true;
                     Require(Run.DefenseActive,"movement must be measured before expiry");
                     float moved=Vector3.Distance(zoneMovementStart,Player(0).transform.position);bool slow=command=="zone-walk-inside";
-                    float monsterScale=Run.Chase.Tuning.MonsterWalk/Run.Chase.Tuning.SurvivorWalk; // The monster is faster (decision 097).
+                    float monsterScale=Run.MonsterWalk/Run.Chase.Tuning.SurvivorWalk; // The monster is faster (decision 097).
                     Require(moved>=(slow?1.6f:3.3f)*monsterScale && moved<=(slow?2.5f:4.7f)*monsterScale,"relocated monster movement="+moved);
                     Require(area.ContainsFeet(Player(0).transform.position)==slow,"movement used wrong authored region");
                     float survivor=Vector3.Distance(zoneSurvivorStart,Player(2).transform.position);

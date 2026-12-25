@@ -108,6 +108,7 @@ namespace BackroomsPvP
                 ResetGatesOnServer();
                 ResetStonesOnServer();
                 ResetGateKeysOnServer();
+                ResetFindsOnServer();
                 ResetSecurityAccess(nextFloor);
                 ResetFloorMap(layout);
                 escapeFinale.Value = Finale.Reset();

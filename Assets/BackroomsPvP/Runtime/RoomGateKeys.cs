@@ -77,6 +77,8 @@ namespace BackroomsPvP
         private readonly NetworkVariable<GateKeyBoard> gateKeys = new NetworkVariable<GateKeyBoard>(default,
             NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
+        private int[] keyPlaces;             // host: the item places where this round's keys lay at the start
+
         public GateKeyBoard GateKeys => gateKeys.Value;
         public int GateKeysOf(ulong client) => PvpRunning ? gateKeys.Value.Of(client) : 0;
 
@@ -94,13 +96,14 @@ namespace BackroomsPvP
         {
             if (!IsServer) return;
             var set = GateSet; var spots = StoneSetShown; var board = default(GateKeyBoard);
+            keyPlaces = null;
             if (set != null && spots != null && stoneDeal != null && set.Keys.Length > 0)
             {
                 ulong seed = SecretSeed();
 #if UNITY_EDITOR || DEBUG
                 if (Debug.isDebugBuild && TestKeySeed.HasValue) seed = TestKeySeed.Value;
 #endif
-                var places = GateKeyDeal.Create(seed, set.KeySectors, stoneDeal.GlassesSpot, stoneDeal.SheetSpot);
+                var places = keyPlaces = GateKeyDeal.Create(seed, set.KeySectors, stoneDeal.GlassesSpot, stoneDeal.SheetSpot);
                 board.Active = true;
                 for (int key = 0; key < places.Length; key++) board[key] = new GateKey { Carrier = StoneBoard.Nobody, At = spots.Spot(places[key]) };
             }
@@ -132,11 +135,10 @@ namespace BackroomsPvP
 
         // Wherever a survivor is caught, is eliminated or leaves, their gate keys lie on the spot, also the one in a lock. They
         // lie around the feet, so that a friend sees each one and none lies under what the hands carried.
-        private bool DropGateKeysOnServer(ulong owner, Vector3 feet)
+        private bool DropGateKeysOnServer(ulong owner, Vector3 feet, ref int side)
         {
             var board = gateKeys.Value;
             if (!IsServer || board.Of(owner) == 0) return false;
-            int side = 0;
             for (int key = 0; key < GateRules.Keys; key++)
                 if (board[key].Carrier == owner) board[key] = new GateKey { Carrier = StoneBoard.Nobody, At = KeyBeside(feet, ref side) };
             gateKeys.Value = board;
@@ -144,20 +146,29 @@ namespace BackroomsPvP
         }
 
         private static readonly float[] KeySides = { 180, 240, 120, 300, 60 };
-        private static Vector3 KeyBeside(Vector3 feet, ref int side)
+        private Vector3 KeyBeside(Vector3 feet, ref int side)
         {
             FloorUnder(feet, out var middle);
             while (side < KeySides.Length)
             {
                 var way = Quaternion.Euler(0, KeySides[side++], 0) * Vector3.forward * 0.3f;
                 // Free to the wall on that side, and the same floor.
-                if (!Blocked(middle + Vector3.up * 0.2f, way * 1.4f) && FloorUnder(middle + way, out var at) && Mathf.Abs(at.y - middle.y) < 0.1f) return at;
+                if (!Blocked(middle + Vector3.up * 0.2f, way * 1.4f) && FloorUnder(middle + way, out var at) && Mathf.Abs(at.y - middle.y) < 0.1f && !SmallThingAt(at)) return at;
             }
             return middle;
         }
 
+        // A gate key or a find lies at this place already.
+        private bool SmallThingAt(Vector3 at)
+        {
+            var keys = gateKeys.Value; var things = finds.Value; bool there = false;
+            for (int key = 0; key < GateRules.Keys; key++) there |= keys.Lies(key) && (keys[key].At - at).sqrMagnitude < 0.04f;
+            for (int find = 0; find < FindRules.Total; find++) there |= things.Lies(find) && (things[find].At - at).sqrMagnitude < 0.04f;
+            return there;
+        }
+
         // Something that is no player stands on this way.
-        private static bool Blocked(Vector3 from, Vector3 way)
+        internal static bool Blocked(Vector3 from, Vector3 way)
         {
             foreach (var hit in Physics.RaycastAll(from, way.normalized, way.magnitude, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
                 if (hit.collider.GetComponentInParent<LanPlayer>() == null) return true;

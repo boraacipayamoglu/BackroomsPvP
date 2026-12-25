@@ -74,7 +74,7 @@ namespace BackroomsPvP
             float left = Mathf.Max(355, Screen.width * 0.5f - 190), wide = Mathf.Max(120, Mathf.Min(Screen.width * 0.5f + 190, Panel.x - 5) - left);
             GUI.Box(new Rect(left, TalkLineTop, wide, talkStyle.CalcHeight(new GUIContent(line), wide)), line, talkStyle);
         }
-        private float TalkLineTop => LocalVoicePlayer.NoRoomToStand ? LanPlayer.BodyPrompt.yMax + 4 : LanPlayer.BodyPrompt.y;
+        private float TalkLineTop => LocalVoicePlayer.NextRow;
         private GUIStyle talkStyle;
 
 #if UNITY_EDITOR || DEBUG

@@ -38,6 +38,14 @@ namespace BackroomsPvP
             return true;
         }
 
+        // A bandage. It is no new life: what the healed player's hands and feet do goes on, so the epoch stays.
+        public bool Heal()
+        {
+            if (Condition != SurvivorCondition.Injured) return false;
+            Condition = SurvivorCondition.Healthy;
+            return true;
+        }
+
         public void NetworkSerialize<T>(BufferSerializer<T> serializer) where T : IReaderWriter
         {
             serializer.SerializeValue(ref Condition); serializer.SerializeValue(ref Captures);

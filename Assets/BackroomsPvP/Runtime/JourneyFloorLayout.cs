@@ -41,6 +41,8 @@ namespace BackroomsPvP
         public FloorGateSet Gates;
         // The stone puzzle's pieces on this floor, or null: today's Floor 1 and Floor 2 have none.
         public StoneSet Stones;
+        // The things to find and their places, or null.
+        public FindSet Finds;
         private Pose[] basePoses;
         private bool lit;
         private AmbientMode foundMode;
@@ -65,7 +67,9 @@ namespace BackroomsPvP
                 Gates != null && (!Owns(Gates.transform) || !Gates.IsValid) ||
                 Stones != null && (!Owns(Stones.transform) || !Stones.IsValid) ||
                 // The gate keys lie in the stone puzzle's item places.
-                Gates != null && Gates.Keys.Length > 0 && (Stones == null || Gates.KeySectors.Length != Stones.Spots.Length)) return false;
+                Gates != null && Gates.Keys.Length > 0 && (Stones == null || Gates.KeySectors.Length != Stones.Spots.Length) ||
+                // The finds lie in the item places that the puzzle's things and the gate keys leave free.
+                Finds != null && (!Owns(Finds.transform) || !Finds.IsValid || Gates == null || Gates.Keys.Length == 0 || !Finds.Continues(Stones))) return false;
             var targets = new HashSet<Transform>();
             foreach (var placement in Placements)
                 // NGO moves the session root and its anchors to the persistent scene on startup.

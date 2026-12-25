@@ -28,7 +28,7 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 | **1d. Cameras and defense** | Ten camera places and the slow zone, which the drawing does not have yet | The Security seat. All good (Bora, 2026-12-22): the seat, the ten views and the lamps. The places of the switch, the slow zone and the fuse are good for now |
 | **2 and 3. Gates and stone puzzle** | Two steps. The evening after 1c decides which comes first (see below) | Each one alone, then with friends |
 | **4. The rest of moving** | The six locked gates with keys and breaking, jump, crouch, ducking under gates | Chases over desks and under gates. Built (2026-12-25), Bora's try is pending |
-| **5. Things to find** | Bandage, door wedge, energy drink, stun gun, one at a time. Then a new look at the monster's speed (5.0 m/s) | Exploring for loot |
+| **5. Things to find** | Bandage, door wedge, energy drink, stun gun, one at a time. Then a new look at the monster's speed (5.0 m/s) | Exploring for loot. Built (2026-12-25), Bora's try is pending |
 | **6. The switch** | The new floor becomes Floor 1 of the journey. The old floor stays hidden until its tests are moved, then it goes | A two-floor journey |
 
 **Small gates step:** the 20 unlocked gates, lifting and pulling down. Nothing else, because the lunge of that time went over a crouched survivor. **Built in build NEW-FLOOR-GATES-v76 (2026-12-22)** after the [gates build plan](NewFloorGatesBuildPlan.md). Bora's try is pending.
@@ -44,6 +44,14 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 1. The six locked gates with four keys, breaking, and gate sounds. **Built in build NEW-FLOOR-KEYS-v80 (2026-12-25).**
 2. Crouching and ducking under gates. **Built in build NEW-FLOOR-CROUCH-v81 (2026-12-25).**
 3. Jumping and climbing. **Built in build NEW-FLOOR-JUMP-v82 (2026-12-25).** Desks, beds and counters became smaller, so that nobody can dodge the monster on them for ever.
+
+**The things to find (step 5), in five parts,** after the [build plan](NewFloorFindsBuildPlan.md). Bora chose its four open rules on 2026-12-25 (decision 137). Bora's try is pending.
+
+1. Finding, the belt and the energy drink. **Built in build NEW-FLOOR-DRINK-v83 (2026-12-25).**
+2. The bandage. **Built in build NEW-FLOOR-BANDAGE-v84 (2026-12-25).**
+3. The door wedge, which jams a closed gate. **Built in build NEW-FLOOR-WEDGE-v85 (2026-12-25).**
+4. The stun gun. **Built in build NEW-FLOOR-STUN-v86 (2026-12-25).**
+5. The monster's speed, 4.8 or 5.0 m/s, which the host chooses in the lobby. **Built in build NEW-FLOOR-SPEED-v87 (2026-12-25).**
 
 Friends play the puzzle only when all three parts of it work. The fire room and the colour room are in different sectors, so without pipes nobody can talk between them. Without the trail the monster gets no signs.
 

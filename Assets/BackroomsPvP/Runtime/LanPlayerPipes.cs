@@ -25,7 +25,7 @@ namespace BackroomsPvP
         private void KnockOn(PipeMouth end)
         {
             double now = Time.realtimeSinceStartupAsDouble;
-            if (now < fistUntil || gateHold.Value.Gate != 0) return;
+            if (now < fistUntil || gateHold.Value.Gate != 0 || Stunned) return;
             fistUntil = now + StoneRules.KnockSeconds;
             RoomTestRun.Active.ShowKnock(end);
             KnockRpc((byte)end, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
@@ -37,7 +37,7 @@ namespace BackroomsPvP
         private void KnockRpc(byte end, float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams = default)
         {
             if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !GateAllowed || !AcceptPlayerInput(stamp, epoch) ||
-                serverGate >= 0 || serverStoneAct != StoneAct.None || CursedOnServer || !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 ||
+                serverGate >= 0 || UsingFindOnServer || Stunned || serverStoneAct != StoneAct.None || CursedOnServer || !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85 ||
                 end < (byte)PipeMouth.Fire || end > (byte)PipeMouth.Stone) return;
             // One fist. Two knocks may still arrive together: the network does not keep the time between them.
             double now = Time.realtimeSinceStartupAsDouble;

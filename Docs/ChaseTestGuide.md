@@ -22,6 +22,8 @@ Updated 2026-12-16 for build **FOOTSTEPS-v71**. The chase has four slices: speed
 
 **Speeds.** As the monster, follow a survivor down a corridor: you close the gap slowly. Walk backwards with **S**: it is clearly slower. Hit a survivor who faces you: you stand still for 2 seconds.
 
+**Both speeds.** In the lobby the host clicks **Monster speed: 4.8 m/s (click: 5.0)** before a round. The other players read the choice. It counts for every floor and stays until the host changes it. A new session starts at 4.8. The monster's steps get longer with it, so a walk still sounds the same.
+
 **Sprint.** As a survivor, hold **Shift** and **W**. Watch the bar empty in 3 seconds and refill. Keep **Shift** held after it empties: you walk until it has refilled a little. **Shift** does nothing while moving backwards.
 
 **Lunge.** As the monster:

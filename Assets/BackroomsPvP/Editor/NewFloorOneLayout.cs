@@ -59,6 +59,7 @@ namespace BackroomsPvP.Editor
             PrefabUtility.InstantiatePrefab(prefab, root.transform);
             floor.Gates = root.GetComponentInChildren<FloorGateSet>(true);
             floor.Stones = root.GetComponentInChildren<StoneSet>(true);
+            floor.Finds = root.GetComponentInChildren<FindSet>(true);
 
             var assignments = new List<JourneyFloorLayout.Placement>();
             var poses = new GameObject("Floor placements").transform;
@@ -500,6 +501,8 @@ namespace BackroomsPvP.Editor
             Require(gates.KeySectors.Length == floor.Stones.Spots.Length, "each of the stone puzzle's item places says whether a gate key may lie there");
             Require(floor.Stones != null && floor.Stones.transform.IsChildOf(instances[0]) && floor.Stones.IsValid &&
                 floor.Stones.Places.Length == map.stones.Length, "it has the stone puzzle's pieces at the drawing's " + map.stones.Length + " stone walls as its stone set");
+            Require(floor.Finds != null && floor.Finds.transform.IsChildOf(instances[0]) && floor.Finds.IsValid && floor.Finds.Continues(floor.Stones),
+                "it has the things to find, with the stone puzzle's item places first, as its find set");
             var panel = floor.Placements.First(p => p.Target == run.Panel.transform);
             Require(Mathf.Abs(panel.Pose.position.y - (run.Panel.transform.position.y - PanelDepth)) < 0.01f, "the test panel lies " + PanelDepth + " m below its place, out of reach");
             CheckFit(run, map);

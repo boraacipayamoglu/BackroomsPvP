@@ -18,6 +18,7 @@ namespace BackroomsPvP
         private const float HostJumpEye = 1.6f;
         private int hostJumpCamera = -1, hostJumpStone = -1;
         private int hostKey = -1, hostLock = -1;      // K: the last gate key, and the last side of a locked gate (two for each gate)
+        private int hostFind = -1;           // J: the last find
         private PipeMouth hostPipe;
         private bool hostAtPipes;            // L was the last of the jump keys
         private Vector3 hostPipeBody;
@@ -32,7 +33,7 @@ namespace BackroomsPvP
                 string answer = HostStoneAnswer, note = hostJumpNote.Length > 0 && (answer == null || !hostAtPipes) ? "\n" + hostJumpNote : "";
                 return (answer ?? (hostAtPipes ? "Test keys: L the next end of a pipe, the others as before" :
                     "Test keys: 1 seat, 2 switch, 3 slow zone, 4 fuse,\n5 Holding, 6 map, 7 exit, 8 next camera, 0 start" +
-                    (StoneSetShown != null ? "\n9 stone puzzle, P answer, L pipe ends, K gate keys" : ""))) + note;
+                    (StoneSetShown != null ? "\n9 stone puzzle, P answer, L pipes, K gate keys, J finds" : ""))) + note;
             }
         }
 
@@ -58,6 +59,7 @@ namespace BackroomsPvP
             if (keyboard.pKey.wasPressedThisFrame) SwitchHostAnswer();
             if (keyboard.lKey.wasPressedThisFrame) TryHostPipe();
             if (keyboard.kKey.wasPressedThisFrame) TryHostKey();
+            if (keyboard.jKey.wasPressedThisFrame) TryHostFind();
         }
 
         public void SwitchHostAnswer() => hostStoneAnswer = !hostStoneAnswer;
@@ -121,43 +123,74 @@ namespace BackroomsPvP
         }
 
         // K (decision 136): a survivor without a gate key goes to the next one that lies somewhere. With a key, or as the monster, the
-        // host goes to the next locked gate: first to one side of it, then to the other.
+        // host goes to the next locked gate: first to one side of it, then to the other. With a wedge at the belt (decision 137) it goes to
+        // the next gate that takes the wedge, and as the monster also to a wedged one.
         public bool TryHostKey()
         {
             hostAtPipes = false;
             if (!HostJumpReady(out var player)) return false;
             var set = GateSet; var keys = gateKeys.Value; Vector3 feet;
             if (set == null || !keys.Active) { hostJumpNote = "No jump: this floor has no gate keys."; return false; }
-            for (int next = 1; !IsMonster(player) && keys.Of(player.OwnerClientId) == 0 && next <= GateRules.Keys; next++)
+            bool monster = IsMonster(player), wedges = !monster && FindOf(player.OwnerClientId) == FindKind.Wedge;
+            for (int next = 1; !monster && !wedges && keys.Of(player.OwnerClientId) == 0 && next <= GateRules.Keys; next++)
             {
                 int key = (hostKey + next + GateRules.Keys) % GateRules.Keys;
                 if (!keys.Lies(key)) continue;
                 hostKey = key;
-                for (int turn = 0; turn < 8; turn++)
-                {
-                    feet = keys[key].At + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.9f;
-                    if (!HostJumpFree(ref feet) || !StoneSet.Clear(feet + Vector3.up * HostJumpEye, keys[key].At + Vector3.up * 0.1f)) continue;
-                    player.ResetForRunOnServer(feet); HostJumpFace(player, feet, keys[key].At);
-                    hostJumpNote = "Jumped to a gate key.";
-                    return true;
-                }
-                hostJumpNote = "No free place at a gate key.";
-                return false;
+                return HostJumpBeside(player, keys[key].At, "a gate key");
             }
             int sides = set.Count * 2;
             for (int next = 1; next <= sides; next++)
             {
                 int side = (hostLock + next + sides) % sides, gate = side / 2;
-                if (!gates.Value.Locked(gate)) continue;
+                bool locked = gates.Value.Locked(gate), wedged = finds.Value.InGate(gate) >= 0;
+                if (wedges ? locked || wedged || gates.Value.Broken(gate) || GateLift(gate) > 0 : !locked && !(monster && wedged)) continue;
                 hostLock = side;
-                Vector3 at = set.LockAt(gate), way = set.Gates[gate].Bars.parent.forward * (side % 2 == 0 ? 1 : -1);
-                feet = at + way * 0.9f;
+                var root = set.Gates[gate].Bars.parent;
+                Vector3 at = locked ? set.LockAt(gate) : set.WedgeAt(gate), way = root.forward * (side % 2 == 0 ? 1 : -1);
+                feet = at + way * 0.9f - (locked ? Vector3.zero : root.right * 0.35f);
                 if (!HostJumpFree(ref feet)) continue;
                 player.ResetForRunOnServer(feet); HostJumpFace(player, feet, at);
-                hostJumpNote = "Jumped to the locked gate " + set.Gates[gate].Name + (side % 2 == 0 ? ". K again: its other side." : ", the other side.");
+                hostJumpNote = "Jumped to the " + (locked ? "locked " : wedged ? "wedged " : "") + "gate " + set.Gates[gate].Name + (side % 2 == 0 ? ". K again: its other side." : ", the other side.");
                 return true;
             }
-            hostJumpNote = "No jump: no gate is locked any more.";
+            hostJumpNote = wedges ? "No jump: no gate takes the wedge." : "No jump: no gate is locked any more.";
+            return false;
+        }
+
+        // J (decision 137): the next find that lies somewhere, looked at, so that E takes it. With the stun gun at the belt: 3 m before the monster.
+        public bool TryHostFind()
+        {
+            hostAtPipes = false;
+            if (!HostJumpReady(out var player)) return false;
+            var board = finds.Value;
+            if (FindOf(player.OwnerClientId) == FindKind.StunGun && PlayerShown(Lobby.Monster) is LanPlayer monster && HostJumpFreeToMove(monster) &&
+                HostJumpBeside(player, monster.transform.position, "the monster", 3, 1.3f)) return true;
+            for (int next = 1; next <= FindRules.Total; next++)
+            {
+                int find = (hostFind + next + FindRules.Total) % FindRules.Total;
+                if (!board.Lies(find)) continue;
+                hostFind = find;
+                return HostJumpBeside(player, board[find].At, FindSet.NameOf(FindRules.KindOf(find)));
+            }
+            hostJumpNote = "No jump: nothing to find lies on this floor.";
+            return false;
+        }
+
+        // Beside a thing on the floor, with a free look at it.
+        private bool HostJumpBeside(LanPlayer player, Vector3 thing, string name, float away = 0.9f, float high = 0.1f)
+        {
+            for (int turn = 0; turn < 8; turn++)
+            {
+                var feet = thing + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * away;
+                Vector3 eye = feet + Vector3.up * HostJumpEye;
+                // A body is in the way of a look at its middle: the line ends before it.
+                if (!HostJumpFree(ref feet) || !StoneSet.Clear(eye, Vector3.MoveTowards(thing + Vector3.up * high, eye, away > 1 ? 0.5f : 0))) continue;
+                player.ResetForRunOnServer(feet); HostJumpFace(player, feet, thing + Vector3.up * (high > 1 ? high : 0));
+                hostJumpNote = "Jumped to " + name + ".";
+                return true;
+            }
+            hostJumpNote = "No free place at " + name + ".";
             return false;
         }
 
@@ -201,7 +234,7 @@ namespace BackroomsPvP
         // A new round or floor: the keys begin again, and nothing tells of the round before.
         private void ForgetHostJumps()
         {
-            hostJumpCamera = hostJumpStone = hostKey = hostLock = -1;
+            hostJumpCamera = hostJumpStone = hostKey = hostLock = hostFind = -1;
             hostPipe = PipeMouth.None; hostAtPipes = hostStoneAnswer = false; hostJumpNote = "";
         }
 

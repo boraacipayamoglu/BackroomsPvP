@@ -54,7 +54,7 @@ namespace BackroomsPvP
             }
             if (InAir) { strideTravel = 0; return; }
             strideTravel += travel.magnitude;
-            float stride = ChaseRules.FootstepStride(tuning, run.AssignedRole(OwnerClientId) == VoiceRole.Monster);
+            float stride = ChaseRules.FootstepStride(tuning, run.AssignedRole(OwnerClientId) == VoiceRole.Monster, run.Lobby.FastMonster);
             if (strideTravel < stride) return;
             strideTravel -= stride;
             PlayFootstep(StepRange(tuning, Crouched, Sprinting));

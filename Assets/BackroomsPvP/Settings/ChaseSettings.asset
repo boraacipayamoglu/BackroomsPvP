@@ -16,6 +16,7 @@ MonoBehaviour:
     SurvivorWalk: 4
     MonsterWalk: 4.8
     BackwardFactor: 0.6
+    FastMonsterWalk: 5
     SprintSpeed: 5.5
     StaminaSeconds: 3
     StaminaRefillSeconds: 12

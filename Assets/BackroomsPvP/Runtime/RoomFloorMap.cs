@@ -103,22 +103,24 @@ namespace BackroomsPvP
         {
             if (!IsServer || NetworkManager.ShutdownInProgress) return;
             DropSecurityCardOnServer(owner, feet);
-            bool fell = DropStoneThingOnServer(owner, feet) | DropGateKeysOnServer(owner, feet);
+            int side = 0;
+            bool fell = DropStoneThingOnServer(owner, feet) | DropGateKeysOnServer(owner, feet, ref side) | DropFindOnServer(owner, feet, ref side);
             if (floorMap.Value.Carrier == owner && owner != ulong.MaxValue)
                 floorMap.Value = new MapLocation(ulong.MaxValue, (fell ? MapBeside(feet) : feet) + Vector3.up * 0.04f);
         }
 
-        // Half a metre from there, on the first of eight sides with free floor: the map must not cover a paper or a key that fell
-        // with it.
+        // Half a metre from there, on the first of eight sides with free floor: the map must not cover a paper, a key or a
+        // find that fell with it.
         private Vector3 MapBeside(Vector3 feet)
         {
-            var keys = gateKeys.Value;
+            var keys = gateKeys.Value; var things = finds.Value;
             for (int turn = 0; turn < 8; turn++)
             {
                 var at = feet + Quaternion.Euler(0, turn * 45, 0) * Vector3.forward * 0.5f; var over = at + Vector3.up * 0.3f;
                 bool covers = false;
-                for (int key = 0; key < GateRules.Keys; key++)
-                    covers |= keys.Lies(key) && Mathf.Abs(keys[key].At.x - at.x) < 0.44f && Mathf.Abs(keys[key].At.z - at.z) < 0.345f;
+                bool Under(Vector3 thing) => Mathf.Abs(thing.x - at.x) < 0.44f && Mathf.Abs(thing.z - at.z) < 0.345f;
+                for (int key = 0; key < GateRules.Keys; key++) covers |= keys.Lies(key) && Under(keys[key].At);
+                for (int find = 0; find < FindRules.Total; find++) covers |= things.Lies(find) && Under(things[find].At);
                 if (covers || Physics.Linecast(feet + Vector3.up * 0.3f, over, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ||
                     !Physics.Raycast(over, Vector3.down, 0.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
                 bool free = true;

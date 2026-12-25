@@ -32,6 +32,7 @@ namespace BackroomsPvP
         private bool gateTaken, gateLetGo, gateSpent;   // owner: the host took a gate on this press of E; E was let go since; the host ended it with E still down
         private float gateDip;               // owner: how far the eye is down at the lower bar; 0 standing
         private byte serverGateInput;        // host: the gate in the latest input, plus one
+        private bool serverGateUse;          // host: it is the left mouse button that is held there, with a wedge, and not E
         private bool gateFinished;           // host: a lift or tug has finished; E must be let go before the next
         private int serverGate = -1;         // host: the gate in the hands
         private GateAction serverGateAction;
@@ -42,7 +43,9 @@ namespace BackroomsPvP
         // Host only: the gate this player has the hands at, or -1.
         internal int HoldingGate => serverGate;
         // Host: hands that pull, turn a key or punch: no sprint, and only slow steps.
-        private bool WorkingAtGateOnServer => serverGateAction == GateAction.Lift || serverGateAction == GateAction.Unlock || serverGateAction == GateAction.Break;
+        private bool WorkingAtGateOnServer => serverGateAction == GateAction.Lift || serverGateAction == GateAction.Unlock || serverGateAction == GateAction.Break ||
+            serverGateAction == GateAction.WedgeIn || serverGateAction == GateAction.WedgeOut || serverGateAction == GateAction.WedgeBreak;
+        internal bool WedgesOnServer => serverGateUse;
 
         // Free survivors and the monster use gates, in a round.
         private bool GateAllowed
@@ -55,10 +58,11 @@ namespace BackroomsPvP
             }
         }
 
-        private void SetGateInput(byte gate)
+        private void SetGateInput(byte gate, bool use)
         {
-            serverGateInput = gate;
-            if (gate == 0) gateFinished = false;
+            // Another button is another press.
+            if (gate == 0 || use != serverGateUse) gateFinished = false;
+            serverGateInput = gate; serverGateUse = use && gate != 0;
         }
 
         // Host, every physics step: the gate this player holds E on and can hold, or -1. Position, eye and view are the
@@ -66,7 +70,7 @@ namespace BackroomsPvP
         internal int GateWishOnServer(FloorGateSet set)
         {
             if (!IsServer || !IsSpawned || set == null || serverGateInput == 0 || gateFinished || !GateAllowed || !controller.enabled ||
-                Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout || MonsterStopped || lunge.Busy) return -1;
+                Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout || MonsterStopped || lunge.Busy || UsingFindOnServer) return -1;
             int gate = serverGateInput - 1;
             Vector3 eye = PhysicalEye, look = Quaternion.Euler(flashlightPitch.Value, serverYaw, 0) * Vector3.forward;
             float distance = set.HoldDistance(gate, transform.position, eye, look);
@@ -83,6 +87,9 @@ namespace BackroomsPvP
             serverGate = gate; serverGateAction = action; serverGateSlow = slow;
             gateHold.Value = gate < 0 ? default : new GateHoldState
             { Gate = (byte)(gate + 1), Action = action, Slow = slow, Began = NetworkManager.ServerTime.Time - holdTime / (slow ? StoneRules.CursedLift : 1) };
+            // Everyone sees the wedge go in.
+            bool wedges = action == GateAction.WedgeIn;
+            if (wedges != (findUse.Value.Kind == FindKind.Wedge)) findUse.Value = wedges ? new FindUse { Kind = FindKind.Wedge, Began = NetworkManager.ServerTime.Time - holdTime, For = (ulong)gate } : default;
         }
 
         // Host: the lift or the tug is done. The hands are free; E starts nothing until it has been let go.
@@ -101,7 +108,7 @@ namespace BackroomsPvP
         // Host: a new round, a new floor or a new place.
         private void ClearGateOnServer()
         {
-            serverGateInput = 0; gateFinished = false;
+            serverGateInput = 0; gateFinished = serverGateUse = false;
             SetGateHoldOnServer(-1, GateAction.None, 0);
         }
 
@@ -114,7 +121,7 @@ namespace BackroomsPvP
             aimedGate = -1;
             var run = RoomTestRun.Active;
             var set = run != null ? run.GateSet : null;
-            if (!IsOwner || set == null || !GateAllowed || CodeWindowOpen || LocalCamera == null || !LocalCamera.enabled) return;
+            if (!IsOwner || set == null || !GateAllowed || CodeWindowOpen || LocalCamera == null || !LocalCamera.enabled || HandsAtFind && findUse.Value.Kind != FindKind.Wedge) return;
             int gate = GateAtHand; bool held = gate >= 0;
             if (!held && (lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
                 lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned || stoneAim.Line != null)) return;
@@ -140,7 +147,9 @@ namespace BackroomsPvP
             // has been let go: a look away and back must not pull down the gate that was just latched.
             if (!held) { gateSpent = false; gateLetGo = true; }
             if (gateHold.Value.Gate != 0) { if (!gateTaken) { gateTaken = true; gateLetGo = !held; } }
-            else if (gateTaken) { gateTaken = false; gateSpent = held && !gateLetGo; }
+            else if (gateTaken) { gateTaken = false; gateSpent = held && (gateSpent || !gateLetGo); }
+            // An E that goes down while the wedge goes in must not pull it out again at once.
+            if (held && gateHold.Value.Action == GateAction.WedgeIn) gateSpent = true;
             // The press that finished an act at the stone puzzle or took a thing lifts no gate either.
             if (gateSpent || stoneSpent) gate = -1;
             return GateAllowed && gate >= 0 && gate < GateRules.MaxGates ? (byte)(gate + 1) : (byte)0;
@@ -195,13 +204,27 @@ namespace BackroomsPvP
                 return (t >= GateRules.PunchAt(GateRules.Punches) ? "The bars give way" : "Punch " + punch + " of " + GateRules.Punches) +
                     " | Keep holding E\nEveryone within " + GateRules.BreakHeardMetres + " m hears it";
             }
+            if (hold.Action == GateAction.WedgeIn) return null;       // FindLine says it
+            if (hold.Action == GateAction.WedgeOut)
+                return "Pulling the wedge out\n" + Mathf.RoundToInt(Mathf.Clamp01(GateHoldSeconds / GateRules.WedgeOutSeconds) * 100) + "% | Keep holding E";
+            if (hold.Action == GateAction.WedgeBreak)
+            {
+                float t = GateHoldSeconds; int punch = 1;
+                while (punch < GateRules.Punches && t >= GateRules.PunchAt(punch)) punch++;
+                return (t >= GateRules.PunchAt(GateRules.Punches) ? "The wedge gives way" : "Punch " + punch + " of " + GateRules.Punches) +
+                    " | Keep holding E\nEveryone within " + GateRules.BreakHeardMetres + " m hears it";
+            }
             if (aimedGate < 0) return null;
             if (run.Gates.Broken(aimedGate)) return "A broken gate. It stays open.";
+            if (run.Finds.InGate(aimedGate) >= 0)
+                return "A wedge holds this gate.\n" + (monster ? "Hold E: punch it out" : run.GateSet.WedgeInReach(aimedGate, transform.position) ? "Hold E: pull it out" : "It is out of your reach");
             if (run.Gates.Locked(aimedGate))
                 return "A locked gate.\n" + (monster ? "Hold E: punch it open" : run.GateKeysOf(OwnerClientId) == 0 ? "It needs a gate key" :
                     run.GateSet.LockInReach(aimedGate, transform.position) ? "Hold E: turn a gate key in the lock" : "Its lock box is out of your reach");
             if (run.GateOpen(aimedGate))
                 return monster ? "An open gate. The monster cannot pull it down." : "An open gate, latched.\nHold E: tug the latch free; it falls by its weight";
+            if (!monster && run.FindOf(OwnerClientId) == FindKind.Wedge && run.GateLift(aimedGate) <= 0)
+                return "A heavy gate. Hold E: pull it up.\n" + (run.GateSet.WedgeInReach(aimedGate, transform.position) ? "Hold the left mouse button: wedge it" : "The place for the wedge is out of your reach");
             return monster ? "A gate.\nHold E: lift it with one hand" :
                 "A heavy gate. Hold E: grab it and pull it up.\nCrouched, you hold it low to duck under";
         }

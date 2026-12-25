@@ -118,6 +118,8 @@ namespace BackroomsPvP
                 if (body.TryGetComponent<LanPlayer>(out var player)) { stoneBodies.Add(player); if (player.OwnerClientId == client) found = player; }
             return found;
         }
+        // All of them; a new one is there after a fifth of a second.
+        internal List<LanPlayer> PlayersShown { get { PlayerShown(ulong.MaxValue - 1); return stoneBodies; } }
 
         // The body that a carried thing shows at. This computer's own body is not on the Security screen, and what it carries
         // is not either.
@@ -137,7 +139,9 @@ namespace BackroomsPvP
             stoneRooms.Show(board, NetworkManager.ServerTime.Time, Time.deltaTime, eyes, stoneCarrierShown);
             bool own = eyes.Client == local.OwnerClientId && !eyes.Away;
             stonePipes.Show(board, Time.deltaTime, eyes.View, own, local.CanAttack);
-            if (gateView != null) gateView.Show(gates.Value, PvpRunning ? gateKeys.Value : default, Time.deltaTime, eyes, own, local.GateHands, stoneCarrierShown);
+            if (gateView != null) gateView.Show(gates.Value, PvpRunning ? gateKeys.Value : default, Time.deltaTime, eyes, own, local.GateHands, stoneCarrierShown, finds.Value);
+            if (findView != null) findView.Show(PvpRunning ? finds.Value : default, Time.deltaTime, eyes, findUseShown ??= FindUseShown, stoneCarrierShown, own ? local.GateHands : (-1, GateAction.None, 0));
+            ShowStun(Time.deltaTime, eyes.Client);
         }
 
 #if UNITY_EDITOR || DEBUG

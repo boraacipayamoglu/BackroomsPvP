@@ -36,6 +36,15 @@ namespace BackroomsPvP
             if (Phase == LungePhase.Recover && Reached(now, PhaseEndsAt)) Phase = LungePhase.Ready;
         }
 
+        // Something stops the monster in the middle of a lunge (the stun gun, decision 137): the warning or the dash ends here, and the
+        // cooldown begins.
+        public bool Break(ChaseTuning t, double now)
+        {
+            if (Phase != LungePhase.Warning && Phase != LungePhase.Dash || !Valid(now)) return false;
+            Phase = LungePhase.Ready; ReadyAt = now + Seconds(t.LungeCooldownSeconds);
+            return true;
+        }
+
         public void EndWithHit(ChaseTuning t, double now)
         {
             if (Phase != LungePhase.Dash || !Valid(now)) return;

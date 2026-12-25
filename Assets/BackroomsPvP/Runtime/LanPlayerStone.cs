@@ -87,7 +87,7 @@ namespace BackroomsPvP
         // hold nothing here.
         internal ushort StoneWishOnServer()
         {
-            if (!IsServer || !IsSpawned || serverStoneInput == 0 || stoneFinished || !StoneAllowed || !controller.enabled || serverGate >= 0 ||
+            if (!IsServer || !IsSpawned || serverStoneInput == 0 || stoneFinished || !StoneAllowed || !controller.enabled || serverGate >= 0 || UsingFindOnServer ||
                 Time.realtimeSinceStartupAsDouble - lastServerInput > InputTimeout) return 0;
             return CursedOnServer ? (ushort)0 : serverStoneInput;
         }
@@ -186,7 +186,7 @@ namespace BackroomsPvP
         private bool MayTakeOnServer(float yaw, float pitch, uint stamp, uint epoch, RpcParams rpcParams, out Ray view)
         {
             view = default;
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) || serverGate >= 0 ||
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch) || serverGate >= 0 || UsingFindOnServer ||
                 !IsFinite(yaw) || !IsFinite(pitch) || pitch < -85 || pitch > 85) return false;
             double now = Time.realtimeSinceStartupAsDouble;
             if (now < nextInteraction) return false;
@@ -207,7 +207,7 @@ namespace BackroomsPvP
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         private void PutStoneDownRpc(uint stamp, uint epoch, RpcParams rpcParams = default)
         {
-            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || !AcceptPlayerInput(stamp, epoch)) return;
+            if (!IsServer || !IsSpawned || rpcParams.Receive.SenderClientId != OwnerClientId || !StoneAllowed || HandsAtFindOnServer || !AcceptPlayerInput(stamp, epoch)) return;
             if (RoomTestRun.Active != null) RoomTestRun.Active.PutStoneThingDownOnServer(this);
         }
 
@@ -215,7 +215,7 @@ namespace BackroomsPvP
         // thing or knocks on a pipe, and G puts the carried thing down. The monster can only knock.
         private void UpdateStoneAim()
         {
-            stoneAim = default;
+            stoneAim = default; hurtFriend = null;
             bool pressed = false;
 #if UNITY_EDITOR || DEBUG
             pressed = testPress; testPress = false;
@@ -226,26 +226,33 @@ namespace BackroomsPvP
             var keyboard = Keyboard.current;
             bool keys = keyboard != null && Application.isFocused && Cursor.lockState == CursorLockMode.Locked, survivor = StoneAllowed;
             var carrying = survivor ? run.Carried(OwnerClientId) : StoneThing.None;
-            if (keys && keyboard.gKey.wasPressedThisFrame && carrying != StoneThing.None) PutStoneDownRpc(inputStamp, inputLifeEpoch);
-            // Hands at a gate take nothing and stay there.
-            if (GateAtHand >= 0 || lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
+            // G lays down what the hands carry, and with empty hands the find at the belt.
+            if (keys && survivor && keyboard.gKey.wasPressedThisFrame)
+            {
+                if (carrying != StoneThing.None) PutStoneDownRpc(inputStamp, inputLifeEpoch);
+                else if (run.FindOf(OwnerClientId) != FindKind.None) PutFindDownRpc(inputStamp, inputLifeEpoch);
+            }
+            // Hands at a gate or at a find take nothing and stay there.
+            if (survivor) AimAtHurt(run);
+            if (GateAtHand >= 0 || HandsAtFind || lookedAtSwitch != null || lookedAtTerminal != null || lookedAtStation != null || lookedAtDefense != null || securityPrompt != null ||
                 lookedAtPrisoner != null && lookedAtPrisoner.Life.Condition == SurvivorCondition.Imprisoned) return;
             Vector3 eye = PhysicalEye, look = Quaternion.Euler(lookPitch, lookYaw, 0) * Vector3.forward;
             stoneAim = survivor ? set.Aim(run.Stones, carrying, stoneHold.Value.Act, new Ray(eye, look), transform.position, run.ExitLeaf, NetworkManager.ServerTime.Time, HotLeft) :
                 set.PipeAim(run.Stones, new Ray(eye, look), transform.position, false);
-            // Hands that work at the puzzle take no key.
-            if (survivor && stoneHold.Value.Act == StoneAct.None) AimAtKeys(run, new Ray(eye, look));
+            // Hands that work at the puzzle take no key and no find.
+            if (survivor && stoneHold.Value.Act == StoneAct.None) { AimAtKeys(run, new Ray(eye, look)); AimAtFinds(run, new Ray(eye, look)); }
             pressed |= keys && keyboard.eKey.wasPressedThisFrame;
-            if (!pressed || Cursed || stoneAim.Thing == StoneThing.None && stoneAim.Knock == PipeMouth.None && stoneAim.Key == 0) return;
+            if (!pressed || Cursed || stoneAim.Thing == StoneThing.None && stoneAim.Knock == PipeMouth.None && stoneAim.Key == 0 && stoneAim.Find == 0) return;
             // This press starts nothing else.
             stoneSpent = true;
             if (stoneAim.Knock != PipeMouth.None) KnockOn(stoneAim.Knock);
             else if (stoneAim.Key != 0) TakeKeyRpc((byte)(stoneAim.Key - 1), lookYaw, lookPitch, inputStamp, inputLifeEpoch);
+            else if (stoneAim.Find != 0) TakeFindRpc((byte)(stoneAim.Find - 1), lookYaw, lookPitch, inputStamp, inputLifeEpoch);
             else TakeStoneRpc((byte)stoneAim.Thing, (byte)stoneAim.Paper, lookYaw, lookPitch, inputStamp, inputLifeEpoch);
         }
 
         // Owner: E is on the puzzle, and no gate may use it.
-        private bool StoneUsesE => stoneAim.Act != StoneAct.None || stoneAim.Thing != StoneThing.None || stoneAim.Knock != PipeMouth.None || stoneAim.Key != 0;
+        private bool StoneUsesE => stoneAim.Act != StoneAct.None || stoneAim.Thing != StoneThing.None || stoneAim.Knock != PipeMouth.None || stoneAim.Key != 0 || stoneAim.Find != 0;
 
         private ushort ReadStoneInput(ulong rescue)
         {
@@ -305,6 +312,7 @@ namespace BackroomsPvP
             else if (carrying != StoneThing.None) GUILayout.Label("Carrying " + StoneSet.NameOf(carrying) + ". G puts it down.");
             int keys = RoomTestRun.Active.GateKeysOf(OwnerClientId);
             if (keys > 0) GUILayout.Label("Gate keys at your belt: " + keys);
+            DrawFindState();
             if (Cursed) GUILayout.Label("Your hand is cursed: " + Mathf.CeilToInt((float)CurseLeft) + " s");
             if (HotLeft > 0) GUILayout.Label("Your hand is hot: " + Mathf.CeilToInt((float)HotLeft) + " s");
         }

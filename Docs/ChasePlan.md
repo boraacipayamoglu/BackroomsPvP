@@ -17,7 +17,7 @@ Bora chose three things together on 2026-12-15: a faster monster, a survivor spr
 | Rule | Proposal |
 | --- | --- |
 | Survivor walking | 4 m/s, as today. |
-| Monster walking | 4.8 m/s. |
+| Monster walking | 4.8 m/s. The host can choose 5.0 m/s in the lobby ([decision 137](Decisions.md)). |
 | Backwards | 60% speed for everyone, also diagonally backwards. |
 | Sprint | Hold **Shift** while moving forward. 5.5 m/s for up to 3 seconds. |
 | Stamina | It starts to refill 1 second after the sprint ends. An empty bar takes 12 seconds to fill. After it runs empty, the survivor needs 1 second of stamina to sprint again. Only its owner sees the bar. |

@@ -61,6 +61,7 @@ namespace BackroomsPvP
             CreateGates();
             CreateStones();
             ResetGateKeysOnServer();
+            ResetFindsOnServer();
             CreateEscapeFinale();
             InitializeFloorProgression();
             if (!RemoteViewPrivacyReady) Debug.LogError("[BPVP-CCTV] Feed privacy unavailable; remote views will show no scene.");

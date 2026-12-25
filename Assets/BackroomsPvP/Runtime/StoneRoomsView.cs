@@ -13,6 +13,7 @@ namespace BackroomsPvP
         public float Reach;          // 0 to 1: how far the hold at the fire is
         public float Hot;            // 1 to 0: how hot the hand still is
         public bool Away;            // the hands hold the paper map
+        public bool Busy;            // the hands use a find: what they carry is out of the picture
     }
 
     // The fire room, the colour room and everything that survivors carry, on one computer (RoomStoneClues.cs). Only looks: the
@@ -162,7 +163,7 @@ namespace BackroomsPvP
             var carries = board.Carried(eyes.Client); int paper = board.CarriedPaper(eyes.Client);
             if (paper >= 0) handPaper = paper;
             reach = eyes.Reach > 0 ? Smooth(eyes.Reach) : cut ? 0 : Mathf.MoveTowards(reach, 0, dt / BackSeconds);
-            handShown = eyes.Client != StoneBoard.Nobody && !eyes.Away && (carries != StoneThing.None && carries != StoneThing.Glasses || reach > 0 || eyes.Hot > 0);
+            handShown = eyes.Client != StoneBoard.Nobody && !eyes.Away && !eyes.Busy && (carries != StoneThing.None && carries != StoneThing.Glasses || reach > 0 || eyes.Hot > 0);
             Put(hand, handShown);
             if (!handShown) return;
             handAt = Vector3.Lerp(eyes.View.position + eyes.View.rotation * (InView * ViewSize), fire.TransformPoint(StoneSet.InFire(handPaper)), reach);

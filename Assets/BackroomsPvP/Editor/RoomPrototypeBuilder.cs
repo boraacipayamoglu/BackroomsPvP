@@ -165,6 +165,7 @@ namespace BackroomsPvP.Editor
             GateRulesChecks.Run();
             BodyRulesChecks.Run();
             GateKeyChecks.Run();
+            FindChecks.Run();
             StonePuzzleChecks.Run();   // the stone puzzle's rules are in the game since part 1
             ChaseAssets.CheckWiring();
             LevelBlockoutChecks.Run();

@@ -123,6 +123,8 @@ namespace BackroomsPvP
             if (!IsSpawned || !IsOwner) return;
             SyncRunStamp();
             SyncLifeInput();
+            StepUsePress();
+            StepGun();
             if (CodeWindowOpen)
             {
                 UpdateCodeWindow(Keyboard.current);
@@ -191,7 +193,9 @@ namespace BackroomsPvP
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
                 ushort stone = ReadStoneInput(rescue);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone, crouch);
+                byte gate = ReadGateInput(rescue);
+                ReadUseInput(ref rescue, ref rescueEpoch, ref gate, ref stone);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, gate, stone, crouch);
             }
         }
 
@@ -216,14 +220,19 @@ namespace BackroomsPvP
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
-            SetRescueInput(rescue, rescueEpoch);
-            SetGateInput(gate);
-            SetStoneInput(stone);
+            // Hands that use a find do nothing else.
+            bool use = (gate & UseKey) != 0;
+            byte wedged = use ? (byte)(gate & ~UseKey) : (byte)0;        // with a wedge the button is held at a gate
+            SetUseInput(use && wedged == 0, rescue, rescueEpoch);
+            SetRescueInput(use ? ulong.MaxValue : rescue, use ? 0 : rescueEpoch);
+            SetGateInput(use ? wedged : gate, use);
+            SetStoneInput(use ? (ushort)0 : stone);
         }
 
         private void FixedUpdate()
         {
             if (!IsSpawned || !IsServer || !controller.enabled) return;
+            RecordPastOnServer();
             StepBodyOnServer();
             StepStaminaOnServer(GameplayAllowed && !UsingCctvStation && Life.IsFree &&
                 Time.realtimeSinceStartupAsDouble - lastServerInput <= InputTimeout);
