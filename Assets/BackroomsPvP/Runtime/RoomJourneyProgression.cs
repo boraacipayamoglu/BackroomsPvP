@@ -30,7 +30,7 @@ namespace BackroomsPvP
                 if (member.OriginalRole == JourneyRosterRole.Monster) { monsterPresent = true; continue; }
                 if (!player.Life.IsFree) continue;
                 free++;
-                if (PvpRunning && Exit != null && Exit.ContainsLanding(player.transform.position)) arrived++;
+                if (PvpRunning && Exit != null && Exit.ContainsLanding(player.GroundOnServer)) arrived++;   // also in the middle of a jump
             }
             if (!monsterPresent) return;
             if (BetweenFloors)

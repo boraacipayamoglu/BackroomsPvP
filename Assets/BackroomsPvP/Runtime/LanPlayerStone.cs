@@ -132,7 +132,7 @@ namespace BackroomsPvP
             serverStoneMark = place; stoneMark.Value = place;
         }
 
-        // Host: a cursed, free survivor has walked another metre. A jump leaves no mark.
+        // Host: a cursed, free survivor has walked another metre. A placement leaves no mark, and under a jump the mark lies on the ground.
         internal bool LeavesMarkOnServer(bool free, double now, out Vector3 at)
         {
             at = default;
@@ -144,7 +144,7 @@ namespace BackroomsPvP
             if (step > 2) return false;
             trailWay += step;
             if (trailWay < StoneRules.TrailMetres) return false;
-            trailWay -= StoneRules.TrailMetres; at = feet;
+            trailWay -= StoneRules.TrailMetres; at = GroundOnServer;
             return true;
         }
 

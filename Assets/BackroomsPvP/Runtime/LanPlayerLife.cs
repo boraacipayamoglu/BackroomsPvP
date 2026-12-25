@@ -89,7 +89,7 @@ namespace BackroomsPvP
             Vector3 destination=default;
             if(!next.IsFree && !run.TryGetHoldingPosition(OwnerClientId,out destination))return false;
             run.ReleaseCctvStationOnServer(OwnerClientId);
-            if (!next.IsFree) run.DropCarriedItemsOnServer(OwnerClientId, transform.position);
+            if (!next.IsFree) run.DropCarriedItemsOnServer(OwnerClientId, GroundOnServer);
             life.Value = next;
             if (!next.IsFree)
             {

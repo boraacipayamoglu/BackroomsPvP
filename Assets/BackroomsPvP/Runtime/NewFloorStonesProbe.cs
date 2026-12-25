@@ -91,23 +91,30 @@ namespace BackroomsPvP
             Require(stoneError == null, "this computer logged an error during the puzzle: " + stoneError);
             if (command == "stone-escape")
             {
-                // The free survivors stand on the landing behind the open exit: the round ends with their win. The
-                // prisoner does not block it.
-                if (!acted && slot == 0)
+                // The free survivors are on the landing behind the open exit: the round ends with their win. The prisoner does
+                // not block it. Client 1 hops there, and counts in the air as well: the round ends long before the feet are down.
+                float high = Player(Searcher).transform.position.y;
+                if (!acted) { bodyMark = -1; bodyLeast = 99; bodyMost = 0; }
+                if (slot == 0 && Run.PvpRunning)
                 {
-                    acted = true;
-                    var landing = Run.Exit.Landing; var middle = (landing.LocalMin + landing.LocalMax) / 2;
-                    for (int i = 0; i < 2; i++)
+                    void Land(int player, float aside)
                     {
-                        var feet = landing.transform.TransformPoint(middle.x, 0, middle.z + (i == 0 ? -0.6f : 0.6f)); feet.y = 0.1f;
+                        var landing = Run.Exit.Landing; var middle = (landing.LocalMin + landing.LocalMax) / 2;
+                        var feet = landing.transform.TransformPoint(middle.x, 0, middle.z + aside); feet.y = 0.1f;
                         RequireRoom(feet, "the landing place " + feet);
                         Require(Run.Exit.ContainsLanding(feet), "the place " + feet + " is on the escape landing");
-                        Player(i == 0 ? Searcher : Worker).ResetForRunOnServer(feet);
+                        Player(player).ResetForRunOnServer(feet);
                     }
+                    if (!acted) Land(Searcher, -0.6f);
+                    if (bodyMark >= 0) bodyMost = t - (float)bodyMark;
+                    else if (t > 1.2f && Player(Searcher).InAir && high > 0.55f && high > bodyLeast) { bodyMark = t; Land(Worker, 0.6f); }
+                    bodyLeast = high;
                 }
                 acted = true;
+                if (slot == Searcher && t > 0.8f && Run.PvpRunning) local.PressTestJump();
                 local.SubmitTestInput(Vector2.zero, 90);
                 if (Run.PvpRunning || t < 1) return true;
+                if (slot == 0) Require(bodyMark > 0 && bodyMost < 0.25f, "a survivor in the air over the landing counts: the round goes on for " + bodyMost + " s");
                 Require(Run.Lobby.Reason == PvpStopReason.SurvivorsWon, "the survivors won through the exit: " + Run.Lobby.Reason);
                 Ack();
                 return true;

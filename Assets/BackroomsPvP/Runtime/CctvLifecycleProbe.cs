@@ -93,6 +93,7 @@ namespace BackroomsPvP
             if (StepNewFloorGates()) return;
             if (StepNewFloorKeys()) return;
             if (StepNewFloorCrouch()) return;
+            if (StepNewFloorJump()) return;
             if (StepNewFloorClues()) return;
             if (StepNewFloorPipes()) return;
             if (StepNewFloorStones()) return;

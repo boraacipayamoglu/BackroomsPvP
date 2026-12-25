@@ -121,6 +121,11 @@ namespace BackroomsPvP
         }
 
         public int Marks(double clock) { int n = 0; foreach (double until in markUntil) if (until > clock) n++; return n; }
+#if UNITY_EDITOR || DEBUG
+        // How high over the floor of the map the highest of the live marks lies.
+        internal float HighestMark(double clock)
+        { float high = float.MinValue; for (int i = 0; i < marks.Length; i++) if (markUntil[i] > clock) high = Mathf.Max(high, marks[i].position.y - MarkY); return high; }
+#endif
 
         private static float Smooth(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
 

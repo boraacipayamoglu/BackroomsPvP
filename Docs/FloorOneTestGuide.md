@@ -127,7 +127,7 @@ Each log ends with `[BPVP-FLOOR1-…] PASS`. Two shorter ways for work on the pu
 
 ## The new floor in the game (steps 1b to 3)
 
-The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, the 20 unlocked gates and the whole stone puzzle work there (build **NEW-FLOOR-PIPES-v79**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). The gate keys and the items of the test floor are not in the game yet. The host can still end a round with **End test / return to lobby**.
+The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-player round can start on it: paper map, capture, rescue, the ten cameras, the Security seat, the slow zone, all 26 gates with their keys, crouch, jump and the whole stone puzzle work there (build **NEW-FLOOR-JUMP-v82**). It has no security card, no card doors, no code terminal and no codes (decision 130). It has no radio: friends talk within 8 m and through two pipes (decision 135). The exit opens with the stone puzzle's key ([part 1](#the-stone-puzzle-in-the-game-part-1), [part 2](#the-stone-puzzle-in-the-game-part-2) and [part 3](#the-stone-puzzle-in-the-game-part-3) below). Locked gates, crouch and jump are [further down](#locked-gates-crouch-and-jump-in-the-game). The test floor's items are not in the game yet. The host can still end a round with **End test / return to lobby**.
 
 1. In Edit mode, choose **BackroomsPvP > Build Mac Room Test** (or **Build Windows Room Test** on the PC).
 2. Open **Room Greybox**, enter Play mode and click **Host PvP**.
@@ -151,6 +151,7 @@ The game scene now holds the new Floor 1 beside Floor 2 (decision 128). A four-p
 | **0** | Your own start |
 | **9** | The stone puzzle, one place further with each press: the fire, the glasses, the symbols, the rolled sheet, the stone wall, and again from the start. It leaves out the glasses and the sheet while somebody carries them. Only on a floor with the stone puzzle |
 | **L** | A pipe: you stand at one end and the first free friend at the other, and both look at it. Press again for the next end: the fire, the left pipe of the symbols, the right pipe of the symbols, the stone wall. Only on a floor with the stone puzzle |
+| **K** | The next gate key. With a key at the belt, or as the monster: the next locked gate, one side after the other |
 
 **P** shows and hides the stone puzzle's answer in the host's panel: the room of the stone wall, the column and row to cut, and the rooms where the glasses and the sheet lie. While it shows, it takes the place of the list of test keys. After **L** the panel shows only the ends of the pipe and the last knock; a number key brings the list back. A new round starts with the list.
 
@@ -209,7 +210,7 @@ What to look at:
 
 The gates (the small gates step, build **NEW-FLOOR-GATES-v76**). Bora's try is pending.
 
-The 20 unlocked gates work in a round. Every round starts with all of them closed. The six locked gates stay closed until keys and breaking are in the game.
+The 20 unlocked gates work in a round. Every round starts with all of them closed. The six locked gates came later ([below](#locked-gates-crouch-and-jump-in-the-game)).
 
 - **Lift:** stand within 1.5 m, look at the gate and hold **E**. Nobody takes hold of a gate through a wall. A survivor latches it after 1.5 seconds, the monster after 1.1 seconds. Your view goes down to the lower bar and comes up with the gate. While you lift you move at 1.5 m/s at most and cannot sprint.
 - **Let go early:** the gate falls shut by its weight.
@@ -361,15 +362,56 @@ What to look at:
 - Without a radio a capture is silent for the team, and the survivor at the Security seat can tell nobody what the cameras show; only the warning lamp (**R**) is left. Is that good, or does the floor need something there?
 - Left and right are easy to hear, front and back are not. Some wireless headphones play only one channel while their microphone is on.
 
+### Locked gates, crouch and jump in the game
+
+The rest of moving (builds **NEW-FLOOR-KEYS-v80**, **NEW-FLOOR-CROUCH-v81** and **NEW-FLOOR-JUMP-v82**, decision 136). Bora's try is pending.
+
+**Locked gates and keys.** Six gates have a red lock box on both sides. Three close short cuts: between the Grated walk and the Pump Hall, between the Boiler Plant and the Pipe passage, and between the Dark Ward and the Ward passage. Three close nooks: the Sump, the Battery locker and the Coal bunker. The nooks are empty until the things to find are in the game.
+
+- **Keys:** four teal gate keys lie on the floor in new places each round, at least one in every sector. Press **E** to take one. You can carry several beside the one carried thing. They hang at your belt, and everyone sees them. When you are caught, eliminated or leave, they fall on the spot.
+- **Open:** stand within 1.5 m of the lock box and hold **E**. Your hand turns the key for 1 second, the box falls off, and the same hold lifts the gate. The key is used up. Let go early and you keep it.
+- **Break:** the monster holds **E** at a locked gate. Its fist punches after 1.0, 2.2 and 3.4 seconds, the bars bend away from it, and after 4 seconds they give. A broken gate stays open for the round. When it stops, it goes on later from the last punch. It cannot attack or lunge while it punches.
+- **Sounds:** a survivor's gate clunks into its latch, a lock box falls on the floor, and a gate that falls shut bangs: heard within 12 m. The monster's lift is quiet. Its punches and the breaking are heard within 25 m.
+
+**Crouch.** Hold **Ctrl** or **C**. You are 1.1 m high, move at 2 m/s and do not sprint. Your steps are heard within 6 m instead of 12 m.
+
+- **Duck under a gate:** hold **E** with the crouch key down. The gate stops at 1.55 m and stays there. Walk under it with both keys down, or let a friend go first. Let the crouch key go and the gate goes up into its latch. Let **E** go and it falls shut, but it waits over a body.
+- **No room:** under a gate or a counter you cannot stand up. A line says so.
+- **The monster takes a low gate over:** when it holds **E** at a gate that you hold low, the gate is up in a third of a second.
+
+**Jump.** Press **Space**. The feet go 1 m up: onto desks (0.8 m), beds (0.9 m), wash counters and the block in the Start room (1.0 m), not onto things of 1.1 m or more. In the air you can crouch to pull your legs up. The landing sounds like a step of that moment: 12 m far after a walk, 18 m after a sprint, 6 m crouched. No jump while you crouch or have your hands at a gate. Nobody can stand on a friend.
+
+**The monster** neither jumps nor crouches. Its hit reaches a survivor on a desk or a bed from the floor, and one who crouches when it looks down at them. The lunge hits a crouched and a jumping survivor.
+
+**Changed blocks.** As they were drawn, a survivor could dodge the monster for ever by hopping. So the Offices have four desks of 1 x 1 m with aisles between them, the Dark Ward has three short beds, the south wash counter ends at the partition, one wash partition is higher, and the block in the Start room is narrower. No higher thing stands close enough to climb on from a desk now.
+
+Try it in four windows:
+
+1. Start a round. In the host's window press **K**: you stand before a gate key and look at it. Press **E**. Press **K** again: you stand at a locked gate. Hold **E** until the gate is up. If the host is the monster, **K** goes to the locked gates at once: hold **E** and break one.
+2. Hold **E** at a gate with **Ctrl** or **C** down and walk under it. Then let a friend hold it.
+3. Crouch past a friend and listen: from about 6 m on they hear nothing.
+4. As a survivor press **0**: you stand in the Start room. Jump onto its low block. Let the monster attack you up there. The desks are in the Offices, the beds in the Dark Ward.
+5. Let the monster catch a survivor who carries two keys. Take them from the floor.
+
+What to look at:
+
+- Are 4 keys for 6 locked gates right? Do you find the keys with the flashlight?
+- Is 1 second for a key and 4 seconds for breaking right in a chase?
+- Is 25 m right for the punches, and 12 m for the latch and the bang?
+- Is crouching slow enough, and are its quiet steps worth it?
+- Is the jump's height right? Does it look right on the other screens? The picture there is a moment late.
+- Is it fair that the monster takes over a low gate?
+- Does the hit on a desk feel right for both?
+- Are the smaller desks and beds good, or do the rooms look empty now?
+
 What is not there:
 
-- No duck-under, crouch or jump, no keys and no breaking yet. No gate sounds: who hears a gate, and how far, is open.
 - No arm on another player's body when they knock, and no ring for a spectator.
 - No shifting wall and no test panel (decision 129). Both come back in a round on today's Floor 1.
 - No Security wall map. No floor shows one since the paper map came; the new floor's paper map lies on its shelf in Security.
-- None of the test floor's own items or keys. The six locked gates stay closed.
+- None of the test floor's own items: bandage, wedge, energy drink and stun gun.
 
-Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (28 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On the new floor the host talks into a pipe there, and a monster on another computer knocks on one. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
+Automated: **BackroomsPvP > Local PvP > Run Layout Choice Test** (35 commands) starts rounds on Floor 2, today's Floor 1 and the new floor with four local players. It checks the light, the sun, the entries and the voice sectors on each, and sends real voice packets on Floor 2 and on the new floor: voice from the player's own floor is heard, voice marked with another floor is dropped. On the new floor the host talks into a pipe there, and a monster on another computer knocks on a pipe, breaks a locked gate, and hits the host while the host crouches and jumps. On today's floors nobody crouches or jumps. On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -LayoutChoice`. The room build runs `[BPVP-NEW-FLOOR-LAYOUT]`, which checks that every floor cell has its voice sector.
 
 A whole round, without a person: **BackroomsPvP > Local PvP > Run New Floor Round Test** (131 commands) plays five rounds on the new floor with four local players; the host is the monster. In the first round it checks that the card, the card doors, the terminal and the clues are gone and the exit is shut, checks the ten cameras on all four, makes the host jump to each jump place, reads the paper map, walks a survivor through the three plain doorways, plays the gates at one gate (the monster's hit stops at the closed bars, a lift let go early, a lift to the latch with a look away and back while **E** stays down, a walk through, the monster's refused tug, the same hit landing through the open gate, a gate waiting over a body and falling, the monster's lift with a refused attack and lunge, a lifter moved away in the middle of a lift), uses the Security seat and a warning lamp, turns on the slow zone, walks the monster through it, breaks and repairs the fuse, catches and rescues a survivor, and lets one player leave and return as a spectator, who sees the gate that was left open. The host ends the round. Then it starts a round on today's Floor 1 and checks that the shifting wall, the panel and today's cameras are back, and a second round on the new floor, where every gate is closed again and the monster's hit under a half-lifted gate injures the survivor who looks at it; then the monster lets a gate go halfway, and its swing and lunge are refused until the gate is down.
 
@@ -383,7 +425,7 @@ The same test plays the stone puzzle:
 
 On Windows: `.\Scripts\Test-CctvLifecycle.ps1 -NewFloorRound`.
 
-The room build runs `[BPVP-NEW-FLOOR-FIT]` (1021 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall; the six locked gates stop both. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
+The room build runs `[BPVP-NEW-FLOOR-FIT]` (1405 checks): the exit, Holding, the map, the ten cameras, the Security seat, the switch, the fuse and the slow zone fit the walls; the card, the card doors, the terminal and the clues are gone, and nothing solid or shown is left in the three doorways. Each of the 20 gates stops bodies and rays when closed (a ray every 5 cm at three heights), lets them pass when fully up, and lets a ray pass under the bars when half up; it can be taken from 0.9 m on either side and not through a wall. The six locked ones do the same, their lock boxes are in reach on both sides, and nothing stops at a broken one. A body reaches every place of a gate key with all locked gates closed. Nobody can dodge the monster for ever on or around a block, its hit reaches every top, and the host's own jump steps climb what is up to 1.0 m high and nothing higher. At the fire, the symbols, the five stone walls and the 15 item places it checks that a survivor can stand there and reach the things, and that the host takes whatever the survivor's own screen offers. At every pipe's end it checks that a player can stand there, talk and knock, on which side the sound comes out, and that the metal trembles and comes to rest. The room build also runs `[BPVP-GATE-RULES]` (470 checks) on the lift curves, the latch, the tug and the fall, and `[BPVP-STONE-PUZZLE]` (23196 checks) on the deal, the fire, the hot hand and the stone wall.
 
 Fire room and colour room pictures, without a person: `NewFloorOneAssets.ClueViews` (batch mode, with graphics) saves 21 pictures to `TestResults/NewFloorClues/`: the fire, the white and the coloured symbols, each thing in the hand and at a body, and the fist at a pipe.
 

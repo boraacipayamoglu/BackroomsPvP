@@ -512,7 +512,7 @@ try {
     if ($Chase) { $cases = 'chase-rules-in-four-players' }
     if ($LayoutChoice) { $cases = 'layout-round-start,layout-round-end,base-round,monster-departure,journey-after-layout' }
     if ($NewFloorRound) { $cases = 'no-wall-no-panel,new-map,no-card-no-code,host-jumps,doorways,cameras-station,slow-zone,capture-rescue,spectator-return,host-ends,base-round-wall-and-panel' }
-    if ($NewFloorMoving) { $cases = 'locked-gates-keys-breaking-and-crouch' }
+    if ($NewFloorMoving) { $cases = 'locked-gates-keys-breaking-crouch-and-jump' }
     if ($NavigationTrials) { $cases = 'four-peer-trial-placement,capture,guard-position,reverse-route,monster-swap,repeat,ordinary-round' }
     $results += "PASS commands=$($commands.Count) cases=$cases"
     if ($AutomaticWall) { $results += 'Automatic wall: client/host survivors, both directions, pending occupancy, cooldown/ignored crossings, monster exclusion, teleport fences, puzzle preservation, reset/rejoin/rehost.' }

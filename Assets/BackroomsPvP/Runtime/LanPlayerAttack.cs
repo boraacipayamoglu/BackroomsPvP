@@ -74,35 +74,38 @@ namespace BackroomsPvP
         }
 
         // The survivor that the strike line meets first, when this player reaches them, or null. On the monster's own level its
-        // eye must come within reach of theirs. A crouched survivor's eye is lower, so there the distance across the floor
-        // counts: a place that is in reach of a standing body is in reach of a crouched one too (decision 136).
+        // eye must come within reach of theirs. A crouched survivor's eye is lower, and one on a desk or in a jump has it higher, so
+        // there the distance across the floor counts: a place that is in reach of a standing body is in reach of theirs too (decision
+        // 136).
         private LanPlayer StruckOnServer(RaycastHit hit, Vector3 from, bool crouchedOnly)
         {
             var candidate = hit.collider.GetComponentInParent<LanPlayer>();
             if (candidate == null || candidate == this || !candidate.IsSpawned || !candidate.Life.IsFree || crouchedOnly && !candidate.Crouched ||
                 RoomTestRun.Active.AssignedRole(candidate.OwnerClientId) != VoiceRole.Survivor) return null;
-            return (candidate.OffLevel ? AttackGeometry.InReachFlat(candidate.transform.position - transform.position, AttackReach) :
+            return (OffLevel(candidate) ? AttackGeometry.InReachFlat(candidate.transform.position - transform.position, AttackReach) :
                 hit.distance <= AttackReach && AttackGeometry.InReach(candidate.PhysicalEye - from, AttackReach)) ? candidate : null;
         }
 
         // Whether the survivor sees this player, who strikes from this point. Use the latest accepted survivor look, including pitch, not
-        // cosmetic camera FOV. One on the monster's level sees it when its eye is in view. Somebody who is lower looks past a
+        // cosmetic camera FOV. One on the monster's level sees it when its eye is in view. Somebody who is lower or higher looks past a
         // monster's eye at arm's length, so for them any part of its body counts.
         private bool SeenOnServer(LanPlayer survivor, Vector3 from)
         {
             Vector3 eye = survivor.PhysicalEye, view = Quaternion.Euler(survivor.flashlightPitch.Value, survivor.serverYaw, 0) * Vector3.forward;
-            if (!survivor.OffLevel) return AttackGeometry.InsideView(from - eye, view, SurvivorViewAngle) && SeenFromOnServer(eye, from, AttackReach);
+            if (!OffLevel(survivor)) return AttackGeometry.InsideView(from - eye, view, SurvivorViewAngle) && SeenFromOnServer(eye, from, AttackReach);
             for (int part = 0; part <= BodyParts; part++)
             {
-                Vector3 at = transform.position + Vector3.up * Mathf.Lerp(0.2f, cameraOffset.y, part / (float)BodyParts);
+                Vector3 at = transform.position + Vector3.up * Mathf.Lerp(RayEnd, BodyRules.StandHeight - RayEnd, part / (float)BodyParts);
                 if (AttackGeometry.InsideView(at - eye, view, SurvivorViewAngle) && SeenFromOnServer(eye, at, AttackReach * LongStrike)) return true;
             }
             return false;
         }
-        private const float LongStrike = 1.5f;           // of AttackReach: as far as a strike line to somebody lower can be
+        private const float LongStrike = 1.5f;           // of AttackReach: as far as a strike line to somebody lower or higher can be
         private const int BodyParts = 4;
-        // Host: this survivor's eye is not on the level of a monster that stands on the same floor.
-        private bool OffLevel => Crouched;
+        private const float RayEnd = 0.2f;               // a ray meets the host's bodies only from here to as far under the top of the head: Unity makes them smaller for rays
+        private const float Raised = 0.3f;
+        // Host: this survivor's eye is not on this player's level: crouched, on top of something or in a jump.
+        private bool OffLevel(LanPlayer survivor) => survivor.Crouched || survivor.transform.position.y - transform.position.y > Raised;
 
         // Whether a survivor's eye has this point of this player's body in sight. Players see through the bars of a gate (decision
         // 131): the box that stops a hit between the bars does not stop sight, so a hit under a half-lifted gate is a seen one.
@@ -143,7 +146,7 @@ namespace BackroomsPvP
             if (RoomTestRun.Active == null || !RoomTestRun.Active.PvpRunning) return;
             string text = CanAttack ? "LMB: attack | " + AttackReach.ToString("0.#") + " m | cooldown " +
                 AttackCooldown.ToString("0.#") + " s\n" + LungeHudText() : "Seen hit: injury. Unseen hit: capture." +
-                (CrouchAllowed ? "\nShift: sprint | Ctrl or C: crouch" : "");
+                (BodyAllowed ? "\nShift: sprint | Ctrl or C: crouch | Space: jump" : "");
             if (Time.realtimeSinceStartupAsDouble < attackFeedbackUntil)
             {
                 string detail = LastAttackResult == AttackTestResult.Miss ? "Miss" : LastAttackResult == AttackTestResult.FuseDisabled ? "Defense fuse disabled" : LastAttackResult == AttackTestResult.Protected ? "Rescue protection blocked the hit" :

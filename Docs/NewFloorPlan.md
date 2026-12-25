@@ -27,11 +27,11 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 | **1c. A full round** | Holding, card doors, paper map, code puzzle, exit. No shifting wall and no test panel (decision 129). The card, the card doors and the code puzzle were taken out again in build v75 (decision 130) | A round in four windows, then **the first evening with friends on the new floor**. Bora's round on 2026-12-22: the paper map is readable and the three doorways are plain. Holding, capture and rescue are not tried yet |
 | **1d. Cameras and defense** | Ten camera places and the slow zone, which the drawing does not have yet | The Security seat. All good (Bora, 2026-12-22): the seat, the ten views and the lamps. The places of the switch, the slow zone and the fuse are good for now |
 | **2 and 3. Gates and stone puzzle** | Two steps. The evening after 1c decides which comes first (see below) | Each one alone, then with friends |
-| **4. The rest of moving** | The six locked gates with keys and breaking, jump, crouch, ducking under gates | Chases over desks and under gates |
+| **4. The rest of moving** | The six locked gates with keys and breaking, jump, crouch, ducking under gates | Chases over desks and under gates. Built (2026-12-25), Bora's try is pending |
 | **5. Things to find** | Bandage, door wedge, energy drink, stun gun, one at a time. Then a new look at the monster's speed (5.0 m/s) | Exploring for loot |
 | **6. The switch** | The new floor becomes Floor 1 of the journey. The old floor stays hidden until its tests are moved, then it goes | A two-floor journey |
 
-**Small gates step:** the 20 unlocked gates, lifting and pulling down. Nothing else, because jump and crouch break fights with today's code: a lunge goes over a crouched survivor, and a jump leaves the slow zone. **Built in build NEW-FLOOR-GATES-v76 (2026-12-22)** after the [gates build plan](NewFloorGatesBuildPlan.md). Bora's try is pending.
+**Small gates step:** the 20 unlocked gates, lifting and pulling down. Nothing else, because the lunge of that time went over a crouched survivor. **Built in build NEW-FLOOR-GATES-v76 (2026-12-22)** after the [gates build plan](NewFloorGatesBuildPlan.md). Bora's try is pending.
 
 **Stone puzzle step, in three parts:**
 
@@ -39,7 +39,13 @@ The code puzzle on the new floor is temporary but cheap: the game already knows 
 2. The fire room and the colour room. **Built in build NEW-FLOOR-CLUES-v78 (2026-12-24)** after the [clues build plan](NewFloorCluesBuildPlan.md). Bora chose its two open rules the same day (decision 134). Bora's try is pending.
 3. The two voice pipes, with their own test, and knocking. **Built in build NEW-FLOOR-PIPES-v79 (2026-12-24)** after the [pipes build plan](NewFloorPipesBuildPlan.md). Bora chose its open rules the same day (decision 135). Bora's try is pending.
 
-Friends play the puzzle only when all three parts work. The fire room and the colour room are in different sectors, so without pipes nobody can talk between them. Without the trail the monster gets no signs.
+**The rest of moving (step 4), in three parts,** after the [build plan](NewFloorMovingBuildPlan.md). Bora chose its four open rules on 2026-12-25 (decision 136). Bora's try is pending.
+
+1. The six locked gates with four keys, breaking, and gate sounds. **Built in build NEW-FLOOR-KEYS-v80 (2026-12-25).**
+2. Crouching and ducking under gates. **Built in build NEW-FLOOR-CROUCH-v81 (2026-12-25).**
+3. Jumping and climbing. **Built in build NEW-FLOOR-JUMP-v82 (2026-12-25).** Desks, beds and counters became smaller, so that nobody can dodge the monster on them for ever.
+
+Friends play the puzzle only when all three parts of it work. The fire room and the colour room are in different sectors, so without pipes nobody can talk between them. Without the trail the monster gets no signs.
 
 ## Evenings with friends
 
@@ -80,7 +86,9 @@ The host writes the times down by itself. The simulation says 57 s for the first
 | Puzzle | Does the radio work in the colour room? It is in the same sector as two of the five stone places, so there the silent radio would replace the loud pipe. | No. **Bora chose: no radio on the whole new floor, only pipes (decision 135).** |
 | Puzzle | Can a listener knock on the pipe, so that the speaker knows someone is there? | Yes, and the monster near the pipe hears it too. **Bora chose yes, and the monster can knock too (decision 135).** |
 | Puzzle | What do cameras and spectators see of the symbols? | Open. They see what stands in the world: the papers, the white symbols, the sheet, the stones and the key. Only the monster's own view shows the trail. **Bora chose for the colours (decision 134): a spectator sees them while watching the wearer of the glasses. The Security screen always shows white.** |
-| 4 | Can the monster jump and crouch? | Not at first |
+| 4 | Can the monster jump and crouch? | Not at first. **Bora chose: neither. Its hit reaches a survivor on the desks, so that nobody has a safe place (decision 136).** |
+| 4 | Where do the gate keys lie, and what happens to them? | Not asked. **Bora chose: new places each round, and they fall where their carrier is caught, eliminated or leaves (decision 136).** |
+| 4 | Who hears a crouching survivor and a gate? | Not asked. **Bora chose: crouched steps within 6 m; survivors are loud at a gate and the monster is quiet (decision 136).** |
 | 5 | The numbers of every item | Open |
 
 ## What the code check found (for the builder)
@@ -92,7 +100,7 @@ Claude checked the first six in the code. The others are the council's reading.
 3. **The paper map finds only walls that are exactly 3 m high** (`FloorMapSheet.IsFixedWall`). The new walls are 3.6 m and higher.
 4. **Hits and the E key pass through gate bars.** They test only the default layers, and the bars are on **Ignore Raycast**.
 5. **Sector lines cut ten rooms,** and the Pillar Ring lies in three sectors. Two players next to each other could not hear each other. Voice areas must follow the rooms. Proposal: the whole Pillar Ring belongs to sector A.
-6. **The lunge strikes level at standing eye height,** and the slow zone ends at 0.5 m. Both need a change before crouch and jump.
+6. **The lunge strikes level at standing eye height.** It needs a change before crouch and jump. (The slow zone needs none: it slows only the monster, which stays on the floor.)
 7. Card doors and the cameras are made for 3 m ceilings and narrower openings. They need side pieces, pieces above, and lower camera mounts. This is probably the longest hidden work in step 1.
 8. The exit needs about 4.6 m of floor behind its door. The drawing has nothing there.
 9. Geometry is saved as a prefab with its meshes. Places and references stay in the scene, because a prefab cannot point at scene objects.

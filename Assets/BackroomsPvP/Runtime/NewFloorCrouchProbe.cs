@@ -226,9 +226,10 @@ namespace BackroomsPvP
                         if (Once(0, 5.1f)) Require(across < -0.8f, "client 1 is through: " + across);
                         if (Once(1, 5.85f)) RequireBody(Searcher, false, "through the gate");
                         if (bodyStage == 2 && t > 6.5f) { if (across < -0.28f) axes.y = 0.35f; else bodyStage = 3; }
-                        if (Once(3, 9.6f)) Require(Mathf.Abs(across) < 0.3f && local.TestNoRoomToStand, "client 1 is stuck under the bars and reads so: " + across + ", " + local.TestNoRoomToStand);
+                        if (Once(3, 9.6f)) Require(Mathf.Abs(across) < 0.3f && local.NoRoomToStand, "client 1 is stuck under the bars and reads so: " + across + ", " + local.NoRoomToStand);
+                        Require(!local.NoRoomToStand || voice.TestTalkLineTop >= LanPlayer.BodyPrompt.yMax, "the line about the voice covers the one about the room");
                         if (bodyStage == 4 && t > 10.7f && across < 1.2f) axes.y = 1;
-                        if (t < 8.4f) Require(!local.TestNoRoomToStand, "client 1 is told of no room at " + t);
+                        if (t < 8.4f) Require(!local.NoRoomToStand, "client 1 is told of no room at " + t);
                     }
                     if (slot == Carrier)
                     {

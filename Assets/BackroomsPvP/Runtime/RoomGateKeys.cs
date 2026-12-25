@@ -165,7 +165,7 @@ namespace BackroomsPvP
         }
 
         // The floor or the top of something under a place. No player is a floor: what falls beside one does not lie on their head.
-        private static bool FloorUnder(Vector3 over, out Vector3 floor)
+        internal static bool FloorUnder(Vector3 over, out Vector3 floor)
         {
             floor = over; bool found = false; float nearest = float.MaxValue;
             foreach (var hit in Physics.RaycastAll(over + Vector3.up * 0.5f, Vector3.down, 4, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))

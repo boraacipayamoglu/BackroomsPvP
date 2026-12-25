@@ -30,6 +30,21 @@ namespace BackroomsPvP.Editor
                 Check(BodyRules.CrouchedSpeed(axis, tuning.BackwardFactor) < ChaseRules.MoveSpeed(tuning, false, axis, false) && BodyRules.CrouchedSpeed(axis, tuning.BackwardFactor) < ChaseRules.MoveSpeed(tuning, true, axis, false), "a crouched survivor is slower than a walking one and the monster");
             Check(BodyRules.CrouchStepsHeard == 6 && BodyRules.CrouchStepsHeard < tuning.FootstepRange, "crouched steps are heard within " + BodyRules.CrouchStepsHeard + " m");
 
+            // A jump: 1.0 m up, whatever the time of a step, and back down after 0.63 s. Onto things of 1.0 m, not onto things of 1.1 m.
+            foreach (float dt in new[] { 0.005f, 0.02f, 0.05f })
+            {
+                float speed = BodyRules.JumpSpeed, high = 0, top = 0, seconds = 0;
+                for (int step = 0; step < 400 && (step == 0 || high > 0); step++) { float before = speed; speed -= BodyRules.Gravity * dt; high += (before + speed) / 2 * dt; top = Mathf.Max(top, high); seconds += dt; }
+                Check(Near(top, 1.0f, 0.007f) && Near(seconds, BodyRules.AirSeconds(0), dt), "with steps of " + dt + " s a jump goes " + top + " m up and lasts " + seconds + " s");
+            }
+            Check(Near(BodyRules.AirSeconds(0), 0.632f, 0.001f) && Near(BodyRules.AirSeconds(0.8f), 0.458f, 0.001f) && Near(BodyRules.AirSeconds(1), 0.316f, 0.001f), "a jump lasts 0.63 s, and 0.46 s up onto a desk of 0.8 m");
+            Check(BodyRules.AirSeconds(1.0f) > 0 && BodyRules.AirSeconds(1.1f) == 0, "nobody jumps onto something of 1.1 m");
+            Check(Near(tuning.SprintSpeed * BodyRules.AirSeconds(0), 3.48f, 0.01f) && Near(tuning.SurvivorWalk * BodyRules.AirSeconds(0), 2.53f, 0.01f), "a jump goes 3.5 m far out of a sprint and 2.5 m out of a walk");
+            // A press at the top of a jump is no second one. A step down is no jump, and a jump always lands with a sound.
+            Check(BodyRules.JumpWishSeconds > 0 && BodyRules.JumpWishSeconds < BodyRules.AirSeconds(0) / 2, "a press counts for " + BodyRules.JumpWishSeconds + " s, less than the way down from the top");
+            Check(BodyRules.OffGroundSeconds < BodyRules.LandingSeconds && BodyRules.LandingSeconds < BodyRules.AirSeconds(0) / 2, "a landing sounds after " + BodyRules.LandingSeconds + " s in the air");
+            Check(BodyRules.StepOffset < 0.5f && BodyRules.StandEye + BodyRules.JumpApex > 2.5f && BodyRules.Gravity == 20, "a jumping survivor looks over things of 2.5 m");
+
             Debug.Log("[BPVP-BODY-RULES] PASS checks=" + checks);
         }
     }

@@ -160,17 +160,7 @@ namespace BackroomsPvP
         public float EyeHeight => eyeNow;                // the eye over the feet; the body's height follows it (BodyHeight)
         // Going down to grab a gate and lifting it, survivor or monster: slow, no sprint, no jump. Not while holding it at the duck height.
         public bool Lifting => holdGate != null && holdAction == "lift";
-        // On the ground: the controller touches something below and the middle of the body stands on it. A body hanging with its
-        // rounded bottom on the edge of something higher than its feet is not on the ground: it cannot jump again or step up there.
-        public bool Grounded => controller != null && controller.isGrounded && Supported();
-        private bool Supported()
-        {
-            float r = controller.radius * 0.5f;
-            var origin = transform.position + Vector3.up * (r + 0.05f);
-            foreach (var hit in Physics.SphereCastAll(origin, r, Vector3.down, 0.05f + controller.skinWidth + 0.1f, ~0, QueryTriggerInteraction.Ignore))
-                if (hit.collider != controller && hit.distance > 0) return true;
-            return false;
-        }
+        public bool Grounded => controller != null && BodyMotion.Grounded(controller);
         public string Note { get; private set; } = "";   // a refused stand-up
 
         // The view line from the eye.
@@ -325,7 +315,7 @@ namespace BackroomsPvP
         public bool Jump()
         {
             if (!Grounded || Crouching || Lifting || eyeNow < StandEye - 0.001f) return false;
-            verticalVelocity = Mathf.Sqrt(2 * Gravity * JumpApex);
+            verticalVelocity = BodyRules.JumpSpeed;
             return true;
         }
 
@@ -333,13 +323,7 @@ namespace BackroomsPvP
         public bool SetCrouch(bool want)
         {
             if (want == Crouching) { if (!want) Note = ""; return true; }
-            float r = controller.radius;
-            if (!want)
-            {
-                Vector3 p = transform.position;
-                foreach (var c in Physics.OverlapCapsule(p + Vector3.up * (CrouchHeight - r), p + Vector3.up * (StandHeight - r), r - 0.03f, ~0, QueryTriggerInteraction.Ignore))
-                    if (c != controller) { Note = "No room to stand up here"; return false; }
-            }
+            if (!want && !BodyMotion.RoomToStand(controller)) { Note = "No room to stand up here"; return false; }
             Crouching = want; Note = "";
             if (!eyeGlide) SetEye(EyeTarget);   // a plain crouch or stand-up is at once, as before; during a lift the eye glides
             return true;
@@ -510,49 +494,12 @@ namespace BackroomsPvP
             float speed = Crouching ? CrouchSpeed * (axes.y < 0 ? Tuning.BackwardFactor : 1) : ChaseRules.MoveSpeed(Tuning, Monster, axes.y, Sprinting);
             if (lifting) speed = Mathf.Min(speed, LiftMoveSpeed);
             Vector3 velocity = transform.TransformDirection(new Vector3(axes.x, 0, axes.y)) * speed;
-            if (controller.isGrounded && verticalVelocity < 0) verticalVelocity = -2;
-            // The mean speed over the step, so a jump peaks at JumpApex whatever the frame time.
-            float before_ = verticalVelocity;
-            verticalVelocity += -Gravity * dt;
-            velocity.y = (before_ + verticalVelocity) / 2;
-            // No stepping up while in the air: a jump must clear a thing by itself.
-            bool grounded = Grounded;
-            controller.stepOffset = grounded ? Mathf.Min(StepOffset, controller.height / 2) : 0;
-
             Vector3 before = transform.position;
-            Vector3 step = velocity * dt;
-            if (!grounded) { var flat = AirSlide(new Vector3(step.x, 0, step.z)); step = new Vector3(flat.x, step.y, flat.z); }
-            controller.Move(step);
+            BodyMotion.Step(controller, velocity, ref verticalVelocity, Grounded, dt);
             Vector3 moved = transform.position - before; moved.y = 0;
             Metres += moved.magnitude; Seconds += dt;
             TakeThings();
             OpenCardDoors();
-        }
-
-        // In the air the body does not push sideways into anything whose top is above its feet; it slides along it. Without this
-        // the rounded bottom of the capsule rides up an edge up to 0.35 m above the feet, and a 1.0 m jump gets onto 1.1 m things.
-        private Vector3 AirSlide(Vector3 horizontal)
-        {
-            float feet = transform.position.y - controller.skinWidth;   // the body rests one skin width above what it stands on
-            for (int k = 0; k < 2; k++)
-            {
-                float length = horizontal.magnitude;
-                if (length < 1e-5f) break;
-                Vector3 centre = transform.position + controller.center, half = Vector3.up * (controller.height / 2 - controller.radius);
-                bool found = false; Vector3 normal = Vector3.zero; float nearest = float.MaxValue;
-                foreach (var hit in Physics.CapsuleCastAll(centre + half, centre - half, controller.radius, horizontal / length, length + controller.skinWidth, ~0, QueryTriggerInteraction.Ignore))
-                {
-                    if (hit.collider == controller || hit.collider.bounds.max.y <= feet + 0.02f) continue;
-                    var n = new Vector3(hit.normal.x, 0, hit.normal.z);
-                    if (n.sqrMagnitude < 0.01f || hit.distance >= nearest) continue;
-                    found = true; nearest = hit.distance; normal = n.normalized;
-                }
-                if (!found) break;
-                float into = Vector3.Dot(horizontal, normal);
-                if (into >= 0) break;
-                horizontal -= normal * into;
-            }
-            return horizontal;
         }
 
         // Within 1.2 m on the floor and nothing between the chest and the thing.

@@ -43,7 +43,7 @@ namespace BackroomsPvP
         private readonly MaterialPropertyBlock tint = new MaterialPropertyBlock();
         private bool shown; private ulong shownEyes = StoneBoard.Nobody;
         private float handWay, fistUp; private int handKey = -1; private Pose handGrip;
-        private float handTurn; private Vector3 fistAt;
+        private float handTurn; private Vector3 fistAt; private int fistPast = -1;   // the punches from before this hold
 
         public GateView(FloorGateSet set, StoneSet stones)
         {
@@ -232,21 +232,23 @@ namespace BackroomsPvP
         {
             bool punches = hands.Action == GateAction.Break;
             fistUp = cut ? 0 : Mathf.MoveTowards(fistUp, punches ? 1 : 0, dt / RaiseSeconds);
+            fistPast = !punches ? -1 : fistPast < 0 ? board.Bend(hands.Gate) : fistPast;
             Put(fist, fistUp > 0);
             if (fistUp <= 0) return;
             Vector3 ready = view.position + view.rotation * (FistReady * ViewSize), at = Vector3.Lerp(view.position + view.rotation * (FistBelow * ViewSize), ready, Smooth(fistUp));
-            float way = punches ? Swing(hands.Seconds) : 0;
+            float way = punches ? Swing(hands.Seconds, fistPast) : 0;
             if (punches) fistAt = OnBars(hands.Gate, view, board.Bend(hands.Gate));
             Vector3 to = fistAt - at;
             fist.SetPositionAndRotation(at + to * way, Quaternion.LookRotation(to, view.rotation * Vector3.up));
             fist.localScale = Vector3.one * Mathf.Lerp(ViewSize, 1, way);
         }
 
-        // How far the fist is from where it is raised (0) to the bars (1) at this time of the hold; below 0 while it winds up.
-        private static float Swing(float t)
+        // How far the fist is from where it is raised (0) to the bars (1) at this time of the hold; below 0 while it winds up. A hold that goes
+        // on with a stopped break begins after its past punches.
+        private static float Swing(float t, int past)
         {
             float free = 0;
-            for (int punch = 1; punch <= GateRules.Punches + 1; punch++)
+            for (int punch = past + 1; punch <= GateRules.Punches + 1; punch++)
             {
                 float hit = punch <= GateRules.Punches ? GateRules.PunchAt(punch) : GateRules.BreakSeconds, from = Mathf.Max(free, hit - StrikeSeconds - WindUpSeconds);
                 free = hit + RestSeconds + BackSeconds;

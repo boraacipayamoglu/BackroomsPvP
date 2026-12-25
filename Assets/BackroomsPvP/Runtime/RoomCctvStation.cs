@@ -22,7 +22,7 @@ namespace BackroomsPvP
         private MaterialPropertyBlock stationColors;
         internal bool TakeCctvStationOnServer(LanPlayer player)
         {
-            if (!IsServer || !CctvReady || Station.Occupied || player == null || !player.IsSpawned ||
+            if (!IsServer || !CctvReady || Station.Occupied || player == null || !player.IsSpawned || player.InAir ||
                 !CctvRules.Allowed(true, true, PvpRunning, AssignedRole(player.OwnerClientId), player.Life.Condition, true)) return false;
             station.Value = Station.Change(player.OwnerClientId); return true;
         }

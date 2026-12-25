@@ -9,6 +9,7 @@ layout-check-base
 layout-start-base
 layout-check-base-round
 crouch-old
+jump-old
 end-round
 layout-start-ventilation
 layout-monster-leaves
@@ -25,6 +26,9 @@ pipe-host-talks
 knock-client-monster
 lock-client-monster
 crouch-client-monster
+end-round
+layout-start-new-floor
+jump-client-monster
 end-round
 layout-check-base
 stop-host

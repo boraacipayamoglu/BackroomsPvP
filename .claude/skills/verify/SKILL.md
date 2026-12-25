@@ -44,7 +44,15 @@ Keep the four process ids and a time-limited kill beside them. Stop them by id w
 - Mouse look with synthetic moves: after a capture, start a new call with `cursor_position` before `mouse_move`; the first
   move is dropped and both axes are turned around. Step with **S**, **A**, **D** for 0.05 to 0.3 s to bring a floor target
   under the crosshair, because the view does not tilt further down.
+- **K** goes to the next gate key, and with a key at the belt (or as the monster) to the next locked gate. The jump aims at it:
+  **E** takes the key; hold **E** for 3 s to turn it and lift the gate, or 4.5 s as the monster to break it.
+- Crouch is **Ctrl** or **C** held, jump is **Space**. Both need the focused window with the mouse captured, and a survivor.
+  **0** as a survivor lands in the Start room, beside a block of 1.0 m to jump on.
 - The **7** jump lands in reach of the exit door on the new Floor 1; the door's line shows at once.
+- The tools hold one key with its modifiers, not two letters. To duck under a gate, hold `ctrl+e` for 1.6 s and then at once
+  `ctrl+w` for 1.5 s, with no picture between them. This fails now and then: the gate falls under crouch height in 0.3 s. To climb, press `space` and then at once hold `w` for 0.4 s: **7** and then
+  **0** put the host in front of the start room's block, looking at it.
+- A result line in the lobby moves the start buttons down by one row after a round. Take a picture before the click.
 
 ## Look at the clients too
 

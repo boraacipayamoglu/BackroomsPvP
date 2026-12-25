@@ -72,12 +72,14 @@ namespace BackroomsPvP
             if (line == null) return;
             talkStyle ??= new GUIStyle(GUI.skin.box) { wordWrap = true };
             float left = Mathf.Max(355, Screen.width * 0.5f - 190), wide = Mathf.Max(120, Mathf.Min(Screen.width * 0.5f + 190, Panel.x - 5) - left);
-            GUI.Box(new Rect(left, Screen.height * 0.5f + 82, wide, talkStyle.CalcHeight(new GUIContent(line), wide)), line, talkStyle);
+            GUI.Box(new Rect(left, TalkLineTop, wide, talkStyle.CalcHeight(new GUIContent(line), wide)), line, talkStyle);
         }
+        private float TalkLineTop => LocalVoicePlayer.NoRoomToStand ? LanPlayer.BodyPrompt.yMax + 4 : LanPlayer.BodyPrompt.y;
         private GUIStyle talkStyle;
 
 #if UNITY_EDITOR || DEBUG
         internal string TestTalkLine => TalkLineNow();
+        internal float TestTalkLineTop => TalkLineTop;
         // Host only: a copy out of a pipe's end, made by hand, with this state of the voice.
         public void SendTestPipeDown(ulong recipient, ulong speaker, uint packetRevision, PipeMouth end, byte[] pcm)
         {

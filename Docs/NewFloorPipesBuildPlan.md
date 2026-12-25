@@ -231,9 +231,6 @@ All eight tasks are done on the Mac.
 - The fresh review found eight faults, three of them important. All are fixed. The [evidence](Verification/NewFloorEvidence.txt) names each one with its failing test.
 - Left as it is, for the next change of the code:
   - With the paper map and a carried thing the host's panel is 6 to 35 pixels too tall in a 600-high window.
-  - `floor-start` checks that a new round forgets the answer of **P**. In the round's list the key **L** takes the answer away earlier (`pipe-friend`), so only a short list without **L** can see that fault. `pipe-friend` should switch the answer on again at its end.
-  - The comment above `KnockOnServer` in `RoomStonePipes.cs` says that **L** tells who knocked. **L** tells who heard it.
-  - In a new round the test key **8** goes on with the next camera. It does not begin again with the first one (`ForgetHostJumps`).
 - Pending: Bora's try with a microphone and headphones, and the Windows checks.
 
 ## Not in this part

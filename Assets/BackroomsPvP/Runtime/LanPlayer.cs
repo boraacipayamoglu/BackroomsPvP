@@ -92,7 +92,7 @@ namespace BackroomsPvP
 
         public override void OnNetworkDespawn()
         {
-            if (IsServer) RoomTestRun.Active?.DropCarriedItemsOnServer(OwnerClientId, transform.position);
+            if (IsServer) RoomTestRun.Active?.DropCarriedItemsOnServer(OwnerClientId, GroundOnServer);
             ClearChaseOnServer();
             ClearHeldMap();
             RestoreCctvView();
@@ -166,6 +166,7 @@ namespace BackroomsPvP
                     axes.y = (keyboard.wKey.isPressed ? 1f : 0f) - (keyboard.sKey.isPressed ? 1f : 0f);
                     sprint = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
                     crouch = keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed || keyboard.cKey.isPressed;
+                    if (keyboard.spaceKey.wasPressedThisFrame) jumpPresses++;
                     if (keyboard.fKey.wasPressedThisFrame) TryToggleFlashlight();
                 }
                 if (mouse != null)
@@ -190,14 +191,14 @@ namespace BackroomsPvP
                 nextInputSend = Time.realtimeSinceStartupAsDouble + InputInterval;
                 ReadRescueInput(out ulong rescue, out uint rescueEpoch);
                 ushort stone = ReadStoneInput(rescue);
-                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone, crouch ? CrouchKey : (byte)0);
+                SubmitInput(axes, lookYaw, lookPitch, inputStamp, inputLifeEpoch, rescue, rescueEpoch, sprint, ReadGateInput(rescue), stone, crouch);
             }
         }
 
         private void SubmitInput(Vector2 axes, float yaw, float pitch, uint stamp, uint epoch,
-            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0, byte body = 0)
+            ulong rescue = ulong.MaxValue, uint rescueEpoch = 0, bool sprint = false, byte gate = 0, ushort stone = 0, bool crouch = false)
         {
-            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone, body);
+            SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, unchecked(++outgoingInputSequence), rescue, rescueEpoch, gate, stone, BodyByte(crouch));
         }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner, Delivery = RpcDelivery.Unreliable)]
@@ -211,7 +212,7 @@ namespace BackroomsPvP
             axes.y = Mathf.Clamp(axes.y, -1f, 1f);
             serverAxes = Life.IsFree ? Vector2.ClampMagnitude(axes, 1f) : Vector2.zero;
             serverSprint = sprint && Life.IsFree;
-            serverCrouch = (body & CrouchKey) != 0;
+            SetBodyInput(body);
             serverYaw = yaw % 360f;
             flashlightPitch.Value = Mathf.Clamp(pitch, -85f, 85f);
             lastServerInput = Time.realtimeSinceStartupAsDouble;
@@ -237,6 +238,7 @@ namespace BackroomsPvP
             if (DashOnServer()) { hostView.RecordStep(before, transform.position); return; }
             Vector3 velocity = transform.TransformDirection(new Vector3(serverAxes.x, 0f, serverAxes.y)) * ServerMoveSpeed(serverAxes);
             if (RoomTestRun.Active != null) velocity *= RoomTestRun.Active.DefenseSpeed(this);
+            if (BodyAllowed) { MoveBodyOnServer(velocity); hostView.RecordStep(before, transform.position); return; }
             if (controller.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
             verticalVelocity += -20f * Time.fixedDeltaTime;
             velocity.y = verticalVelocity;

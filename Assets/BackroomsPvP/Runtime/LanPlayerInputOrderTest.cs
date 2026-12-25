@@ -21,10 +21,10 @@ namespace BackroomsPvP
 
         // Inject arrival order through the real owner RPC. No validation bypass or life assignment.
         internal void SendTestSequencedInput(uint sequence, Vector2 axes, float yaw, float pitch,
-            uint stamp, uint epoch, ulong target = ulong.MaxValue, uint targetEpoch = 0, bool sprint = false, byte gate = 0)
+            uint stamp, uint epoch, ulong target = ulong.MaxValue, uint targetEpoch = 0, bool sprint = false, byte gate = 0, byte body = 0)
         {
             if (Debug.isDebugBuild && IsSpawned && IsOwner && SuspendTestInputSending)
-                SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, sequence, target, targetEpoch, gate);
+                SubmitInputRpc(axes, sprint, yaw, pitch, stamp, epoch, sequence, target, targetEpoch, gate, 0, body);
         }
 #endif
     }

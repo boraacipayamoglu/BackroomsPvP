@@ -648,7 +648,9 @@ namespace BackroomsPvP
                         if (keyStage == 0) face = GatePlace(opening, 0, 0) + Vector3.up * 1.3f;
                         if (t > 0.5f && !gates.Broken(PunchLock)) local.HoldTestGate(LanPlayer.TestGateInView);
                         if (keyMark < 0 && monster.HoldingGate == PunchLock) keyMark = now;
-                        if (keyPress == 0 && gates.Bend(PunchLock) == 3) { keyPress = 1; Require(Math.Abs(now - keyMark - 1.2) < 0.08, "the third punch comes 1.2 s after the monster goes on: " + (now - keyMark)); }
+                        // The fist comes up from below again and winds up: it is not at the bars with the punch of before.
+                        if (keyMark >= 0 && keyPress == 0 && now - keyMark < 0.6 && view.FistShown) fistNear = Mathf.Min(fistNear, Mathf.Abs(Across(opening, view.FistAt)));
+                        if (keyPress == 0 && gates.Bend(PunchLock) == 3) { keyPress = 1; Require(Math.Abs(now - keyMark - 1.2) < 0.08, "the third punch comes 1.2 s after the monster goes on: " + (now - keyMark)); Require(fistNear > 0.3f && fistNear < 99, "the monster goes on with the fist " + fistNear + " m from the bars"); }
                         if (keyPress == 1 && gates.Broken(PunchLock)) { keyPress = 2; Require(Math.Abs(now - keyMark - 1.8) < 0.08, "the gate gives 1.8 s after the monster goes on: " + (now - keyMark)); }
                     }
                     if (!gates.Broken(PunchLock)) { Require(t < 6, "the monster breaks the gate: bent " + gates.Bend(PunchLock)); break; }

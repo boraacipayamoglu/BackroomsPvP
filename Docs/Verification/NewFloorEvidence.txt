@@ -705,3 +705,90 @@ Pending: Bora's try of part 3 in four windows, with a microphone and headphones.
   -InputOrdering, -VoiceBounds, -SameSectorRadio, -PartyVoice, -VoiceContinuity, -SecurityAccess and -ClueBinding, Validate
   Windows Build Flavors, VoiceSoundChecks.Run, and the two suites that play a tone (Test-Prototype.ps1 -Suite Rooms and
   -Suite Voice).
+
+The rest of moving (NEW-FLOOR-KEYS-v80, NEW-FLOOR-CROUCH-v81, NEW-FLOOR-JUMP-v82, decision 136), 2026-12-25, on the Mac.
+Bora chose step 4 with all of its parts and its four open rules the same day (decision 136): gate keys in new places that
+  fall where their carrier is caught, eliminated or leaves; a monster that neither jumps nor crouches, whose hit reaches a
+  survivor on the desks; crouched steps that are heard within 6 m; survivors loud at a gate and the monster quiet.
+Built after Docs/NewFloorMovingBuildPlan.md. It lists what Claude chose where nothing was decided.
+
+Part 1, locked gates, keys, breaking, gate sounds (NEW-FLOOR-KEYS-v80):
+  Seen to fail before the code was there: the saved floor had 20 gates in its set, not the drawing's 26.
+  Suite: room build 70 check lines, round list PASS 131 (930c20d7839442e49149ff54d215f012), layout choice PASS 29
+    (b88a5c401e0f4331957938e1c1a4555a), journey PASS 69 (57bed152186241b9a5f91b755a46114d), chase PASS 28
+    (0b3e0b66819d4de59803dc08b25dd0c1), the new moving list PASS 37 twice (4f168bf8e32548b78133b57e5157e47f,
+    b9a1d9346bdf49499fb4cb930a6ea56e), client checks 22 and 4x SMOKE, VoiceSoundChecks 66 (every gate sound at 1 m, at half
+    its range, at its range and from its side), the test floor 176, 252 and 376, darkness.
+  41 faults put into the code by a script, one at a time: every one is caught by its step; 11 lists without a fault pass.
+  46 pictures of locks, bent and broken bars, keys on the floor and at a belt, and the hands were looked at.
+Part 2, crouch and duck under gates (NEW-FLOOR-CROUCH-v81):
+  Suite: room build 71 check lines, round list PASS 131 (18465312ae3048e6b0a239f90935ad36), layout choice PASS 31
+    (3a103ffeb02945bc8e324e2c8504c243), chase PASS 28 (65b7b961d6df4b80bbff14691b4d0f5d), moving list PASS 55 in the Editor
+    (9a0a205fa9ba4b45b7a439237b6afb93) and with simulated delay and loss three times (acf5d66e48e14e9a9a251a9077a831b1,
+    de7b59fa80c54d90bb030713bfd8d3f9, 9a9bda2866dc4a24b8f33c7259c89fb4).
+  34 planted faults: every one is caught; six lists without a fault pass.
+Part 3, jump and climb (NEW-FLOOR-JUMP-v82):
+  CheckTops fails on the drawing of before (7 of 1368): on the desks, the beds, the start block and the wash counter a
+    survivor could dodge the monster for ever. The blocks were changed, and it passes.
+  Found by the new steps and checks, each seen to fail first:
+    A jump out of the landing of the one before made no sound, so hopping was silent. The host counts the landings now.
+    A body hung with its toes on an edge and no key but the way back helped. It slips off now.
+    An edge up to 10 cm over the feet counted as ground, so in rare jumps the body stepped up onto 1.1 m things. CheckJumps
+      found it (2 of 1405). It must be at most 5 cm now. In 117072 simulated jumps from the floor nobody gets onto 1.1 m or
+      more, and nobody hangs. In 598080 jumps from the blocks the highest place is a wash partition of 2.0 m.
+  29 planted faults: every one is caught.
+A fresh review of all three parts (four readers, each finding checked by a sceptic, and a reader for the gaps): one important
+  and three small faults. All four are fixed, each with a test that failed first:
+  At the very top of a jump, 0.8 m from the monster, a survivor who looked straight at it did not count as seeing the hit, so
+    a healthy one was caught at once. The highest point of the monster that counted was its eye. It is 1.8 m now
+    (jump-hit, f92f28639d734e2c85fceabb63c699e4; the Editor's moving run found it too, 05de20f88e614fbd8c12b13d360fad7c).
+  A crouched landing was heard 12 m far on a client when the survivor stood up right after it. The landing now says how the
+    body came down (jump-press, 4dde12db1bbb424cb3fd64e09e50a18f).
+  When the monster went on with a stopped break, its fist was on the bars at once (lock-break,
+    fb9799e0451e4724a700031928d19cc9: 2 cm from them). It comes up and winds up now.
+  "No room to stand up here" and the line about the voice lay over each other (crouch-under,
+    78c6c77a9b4a415497b47c1be87c50c0).
+Found by the runs of the final build and fixed:
+  The test floor's walker could not jump, because its body stands right on the floor and not 8 cm over it (FloorOneDraftChecks
+    Walk, and CheckJumps: 19 of 1405). The rule compares with the body's lower end now.
+  A landing could sound while the late picture of a client was still at the top of the jump. It waits for the floor now. The
+    test looks at it in every run, but it was not seen to fail with the older code in five runs.
+Known and not changed: on a client the picture of a jump goes 0.8 to 0.9 m up and not 1.0 m, and now and then only half as high
+  when the computer is busy, because Netcode smooths all positions. The host moves the bodies, and there it is 1.00 m.
+The whole suite, on the Mac, 2026-12-25, 11:55 to 13:00:
+  Room build: 71 check lines, NEW-FLOOR-FIT 1405.
+  Layout choice PASS 35 (fd0af1a6fdba4d7ea3a17fe621d14491), journey PASS 69 (d8f519d2f53e435abac25b8cda8a7f81), chase PASS 28
+    (fed0bcd7f512464a84eeaaa8c2772635), round list PASS 131 (6c2110c802514f0eb269071ec835d7b7), moving list PASS 69
+    (8f1f7e6bc6504793928067481a124174).
+  The test floor 176, 252 and 376, stone rules 23196, darkness 0.477 and 0.042, VoiceSoundChecks 66.
+  Both build flavors, compiled for Windows on the Mac (scripts only): 126 checks, the same network fields (36) and calls (20)
+    in both, no test code in the release.
+  The older lists: input order PASS 46 (f66e66fc69dc427eb000c7190c2a3e61) and with delay (d37a22f672de4f37a17dc0a767f8989f),
+    VoiceContinuity 50 (7dd07d2524504faf96d2376d480cbda0), SameSectorRadio 53 (7e684aba33e54c518aee8627d8f00994), PartyVoice 51
+    (718182516e024bb1962b48e7baa18b1c), VoiceBounds 79 (3ff1d35109e34ef4aa18ffeacdf9c775), SecurityAccess 32
+    (96aeaa6ab2714c158c1f696a005ae9b1).
+  The moving list failed now and then at jump-climb (2d4d412e1d0547c886c9204e590664fa with delay,
+    cd76c736b8654ad59230a6ae8716f44c without): "a body in the air makes a step". It was the test: its survivor sometimes ran
+    over the end of the second desk right after the landing, and the landing sounded when the body was already falling off.
+    With a longer sprint it fails every time. The test tells landings from steps now and stops the sprint in time.
+  The final build after that differs only in test code (71 check lines): round list PASS 131
+    (16a2d4fd33b64719b15a904006f9071b), moving list PASS 69 through Unity (89f72996f4524018bbe0e459b8c2b714) and twice with
+    simulated delay and loss (33ff15607df94f74a712e4491f19a7f9, 16e26a9767784eef8ecf95a347237e50), client checks 22 and 4x SMOKE.
+  29 planted faults of part 3 against the changed test: the moving steps catch 28, and stone-escape of the round list
+    catches the one about an escape in the middle of a jump (f5e3a245559c47e1a3f6baed3d6ea91f). The six lists without a fault pass.
+By hand, in four windows of the built app: Claude played two rounds as the host (2026-12-25, 12:35 to 12:41).
+  As the monster: hold E at a locked gate, the fist, three punches, the bent bars, the fallen lock box, "A broken gate. It
+    stays open.", and a walk through the gap.
+  As a survivor: a gate key on the floor and its line, the key count in the panel, turning the key in the lock with the hand
+    in view, the fallen box with the key in it, crouching, holding the gate low, ducking under it, a jump, a jump onto the
+    start block, crouching on it and walking down.
+  The panel with the rolled sheet, the paper map and a gate key fits into a window 700 pixels high.
+  No error line in any of the eight logs. The friends' windows were looked at, but no friend looked at the host there; what
+    the others see is checked by the four-player lists.
+  A short round on the final build (13:15): the key, the lock, the fallen box and the jump onto the start block work, no error
+    line. The duck did not get through there, because the tool cannot hold E and W together and the gate falls under crouch
+    height in 0.3 s; with both keys held, crouch-low and crouch-under pass twice (d180171e543a4813aeb9b0d240ae4d55,
+    dfc0ec77515c453c831423d69bf1fd8d).
+Not checked: Bora's own try of step 4, the feel and the numbers of keys, locks, crouch and jump, the sounds by ear, real
+  headphones, two computers, and every Windows check of v80 to v82 (Test-CctvLifecycle.ps1 has the new switch -NewFloorMoving).
+Pending: Bora's try (Docs/FloorOneTestGuide.md, "Locked gates, crouch and jump in the game").
